@@ -54,6 +54,16 @@ The WASM files are in `wasm/build/` and ephemeris data in `ephe/`.
 - `computeMidpoints(planetsA, planetsB)` — shorter-arc midpoint for each common planet
 - `DEFAULT_ASPECT_SPECS` — default aspect definitions with standard orbs
 
+**Astro\*Carto\*Graphy** (`src/astrology/astrocartography.ts`): Locational astrology — planetary angle lines and location queries.
+- `queryAstrocartographyLocation(date, { latitude, longitude, orb?, paranOrb?, planets? })` — **primary API**: for each planet, how close is each angle line (MC/IC/AC/DC) to the query location; returns sorted lines, active lines (within orb), and paran crossings
+- `computeAstrocartographyMap(date, { latitudeStep?, latitudeRange?, planets? })` — full map: MC/IC as constant longitudes, AC/DC as lat/lon point arrays from a latitude sweep
+- `computeEquatorialPositions(date, planets?)` — RA/Dec for all planets (uses `CalcFlag.EQUATORIAL`)
+- `computeGMST(julianDay)` — Greenwich Mean Sidereal Time in degrees
+- `computeMCLongitude(gmst, ra)` / `computeICLongitude(gmst, ra)` — geographic longitude of MC/IC lines
+- `computeHorizonLongitude(gmst, ra, dec, latitude, "AC"|"DC")` — geographic longitude of AC/DC lines (null if circumpolar)
+- `findParansAtLatitude(positions, gmst, latitude, paranOrb?)` — paran crossings at a latitude
+- `ASTROCARTOGRAPHY_DEFAULT_PLANETS` — default planet set (Sun–Pluto + Chiron + True Node)
+
 **Synastry & Composite** (`src/astrology/index.ts`):
 - `getSynastryChart(options)` — computes two birth charts + cross-chart aspects
 - `getCompositeChart(options)` — computes two birth charts + midpoint composite (planets, houses, aspects)
@@ -325,6 +335,38 @@ kaabalah astrology:firdaria --input-json='{"natal":{"date":"1990-06-15","time":"
 ```
 
 **Library API:** `getFirdaria(birthDate, isDiurnal, targetDate?, options?)`. Options: `{ nodeSubPeriodStart?: "jupiter-saturn" | "sun-mars" }`.
+
+#### astrology:astrocartography
+
+Generate the full Astro\*Carto\*Graphy map — MC/IC lines (constant longitudes) and AC/DC curves (latitude-swept points) for all planets.
+
+```bash
+kaabalah astrology:astrocartography1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact
+
+# Custom resolution
+kaabalah astrology:astrocartography1990-01-15 14:30 --lat=40.71 --lon=-74 --latitude-step=5 --json
+```
+
+Returns `meridianLines[]` (planet, angle, longitude) and `horizonLines[]` (planet, angle, points[]).
+
+**Library API:** `computeAstrocartographyMap(date, options?)`.
+
+#### astrology:astrocartography:query
+
+Query a specific location for nearby astrocartography planetary lines and paran crossings. This is the primary locational astrology command.
+
+```bash
+kaabalah astrology:astrocartography:query 1990-06-15 14:30 --lat=48.856 --lon=2.352 --query-lat=51.5 --query-lon=-0.12 --orb=3 --json --compact
+
+# With --input-json:
+kaabalah astrology:astrocartography:query --input-json='{"natal":{"date":"1990-06-15","time":"14:30","lat":48.856,"lon":2.352},"queryLat":51.5,"queryLon":-0.12,"orb":3}' --json --compact
+```
+
+Returns `lines[]` (all planet/angle lines sorted by distance from query location), `activeLines[]` (within orb), and `parans[]` (paran crossings at query latitude). Each line includes `planet`, `angle` (MC/IC/AC/DC), `distance` (degrees), `active` (boolean), `longitude` (geographic).
+
+**Flags:** `--query-lat=N`, `--query-lon=N` (required), `--orb=N` (default 2), `--paran-orb=N` (default 1).
+
+**Library API:** `queryAstrocartographyLocation(date, { latitude, longitude, orb?, paranOrb?, planets? })`.
 
 #### astrology:decans
 

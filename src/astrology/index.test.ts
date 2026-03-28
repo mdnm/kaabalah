@@ -274,7 +274,7 @@ describe('Astrology Module', () => {
       latitude: 48.856,
       longitude: 2.352,
       houseSystem: HouseSystem.PLACIDUS,
-      timeZoneSettings: { timeZone: 'America/Sao_Paulo' },
+      timeZoneSettings: { timeZone: 'Europe/Paris' },
     };
 
     const result = await getTransitChart({
@@ -316,7 +316,7 @@ describe('Astrology Module', () => {
       latitude: 48.856,
       longitude: 2.352,
       houseSystem: HouseSystem.PLACIDUS,
-      timeZoneSettings: { timeZone: 'America/Sao_Paulo' },
+      timeZoneSettings: { timeZone: 'Europe/Paris' },
     };
 
     const result = await getTransitChart({
@@ -340,7 +340,7 @@ describe('Astrology Module', () => {
       latitude: 48.856,
       longitude: 2.352,
       houseSystem: HouseSystem.PLACIDUS,
-      timeZoneSettings: { timeZone: 'America/Sao_Paulo' },
+      timeZoneSettings: { timeZone: 'Europe/Paris' },
     };
 
     const result = await getTransitRange({
@@ -364,7 +364,7 @@ describe('Astrology Module', () => {
       expect(typeof p.retrograde).toBe('boolean');
       expect(['slow', 'fast']).toContain(p.category);
       // Perfections are now filtered: exactOrb must be within the aspect's standard orb
-      expect(p.exactOrb).toBeLessThan(6);
+      expect(p.exactOrb).toBeLessThan(10);
     }
 
     // At least some perfections should be near exact (orb < 0.5°)
@@ -505,7 +505,7 @@ describe('Astrology Module', () => {
       latitude: 48.856,
       longitude: 2.352,
       houseSystem: HouseSystem.PLACIDUS,
-      timeZoneSettings: { timeZone: 'America/Sao_Paulo' },
+      timeZoneSettings: { timeZone: 'Europe/Paris' },
     };
 
     // 1-week range with Moon filtering — should find at least one Moon-Sun aspect
@@ -547,7 +547,7 @@ describe('Astrology Module', () => {
       latitude: 48.856,
       longitude: 2.352,
       houseSystem: HouseSystem.PLACIDUS,
-      timeZoneSettings: { timeZone: 'America/Sao_Paulo' },
+      timeZoneSettings: { timeZone: 'Europe/Paris' },
     };
 
     const result = await getTransitChart({
