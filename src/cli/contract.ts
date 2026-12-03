@@ -1120,6 +1120,8 @@ export const COMMANDS: CommandSchema[] = [
       { name: "frame", type: "string", default: DEFAULT_PANCHANGA_FRAME, description: "Nitya yoga frame (tropical, lahiri or dhruva)" },
       { name: "sunrise", type: "string", default: "hindu", description: "Sunrise: hindu (disc centre, no refraction) or almanac (upper limb with refraction)" },
       { name: "current", type: "boolean", default: false, description: "Show only active Panchanga periods, the local planetary hour, Hora, Nadika and Tithyamsa" },
+      { name: "vara", type: "string", description: "Compare both weekday conventions or select local or yamakoti for Muhurta yoga rules (selects current view)" },
+      { name: "nakshatra-frame", type: "string", description: "Nakshatra frame for Muhurta yoga rules: dhruva (default) or lahiri (selects current view)" },
       ...RUNTIME_FLAGS,
     ],
     examples: [

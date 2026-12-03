@@ -3913,5 +3913,33 @@
   "Associated nakshatra {0}": {
     "en": "Associated nakshatra {0}",
     "pt": "Nakshatra associado {0}"
+  },
+  "Compare both weekday conventions or select local or yamakoti for Muhurta yoga rules (selects current view)": {
+    "en": "Compare both weekday conventions or select local or yamakoti for Muhurta yoga rules (selects current view)",
+    "pt": "Compara os dois métodos de Vara ou seleciona local ou yamakoti para as regras de yoga eletivo (abre a visão do momento)"
+  },
+  "Nakshatra frame for Muhurta yoga rules: dhruva (default) or lahiri (selects current view)": {
+    "en": "Nakshatra frame for Muhurta yoga rules: dhruva (default) or lahiri (selects current view)",
+    "pt": "Referencial de nakshatra dos yogas eletivos: dhruva (padrão) ou lahiri (abre a visão do momento)"
+  },
+  "Electional yoga matches · {0} Moon · {1} pada {2}": {
+    "en": "Electional yoga matches · {0} Moon · {1} pada {2}",
+    "pt": "Yogas eletivos ativos · Lua em {0} · {1} pada {2}"
+  },
+  "Local Vara": {
+    "en": "Local Vara",
+    "pt": "Vara local"
+  },
+  "Yamakoti Vara": {
+    "en": "Yamakoti Vara",
+    "pt": "Vara de Yamakoti"
+  },
+  "Unavailable": {
+    "en": "Unavailable",
+    "pt": "Indisponível"
+  },
+  "No chapter 9 matches": {
+    "en": "No chapter 9 matches",
+    "pt": "Nenhuma combinação do capítulo 9"
   }
 }
