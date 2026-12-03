@@ -529,6 +529,7 @@ export async function cmdAstrologyYogakarakas(args: string[], flags: Flags, payl
 // ---------------------------------------------------------------------------
 
 const SUNRISE_NAMES = ["hindu", "almanac"] as const;
+const VARA_NAMES = ["both", "local", "yamakoti"] as const;
 
 function printCurrentElectionalTiming(result: ReturnType<AstrologyModule["getCurrentElectionalTiming"]>, timeZone: string) {
   const language = currentCliLanguage()?.startsWith("pt") ? "pt" : "en";
@@ -542,7 +543,7 @@ function printCurrentElectionalTiming(result: ReturnType<AstrologyModule["getCur
     if (description) console.log(`    ${description[language]}`);
   };
   console.log(cliText("Active periods at {0} ({1})", [format(result.date), timeZone]));
-  const { planetaryHour, panchanga, hora, nadika, tithyamsa } = result;
+  const { planetaryHour, panchanga, hora, nadika, tithyamsa, muhurtaYogas } = result;
   if (planetaryHour.available) {
     period(cliText("Local planetary hour"), String(cliValue(planetaryHour.ruler)), planetaryHour.end);
     describe(planetaryHour.description);
@@ -566,6 +567,22 @@ function printCurrentElectionalTiming(result: ReturnType<AstrologyModule["getCur
     if (panchanga.muhurta) period("Muhurta", panchanga.muhurta.vedicName, panchanga.muhurta.end);
     if (panchanga.choghadiya) period("Choghadiya", panchanga.choghadiya.name, panchanga.choghadiya.end);
   } else console.log(cliText("No panchanga: {0}", [panchanga.message]));
+  console.log(cliText("Electional yoga matches · {0} Moon · {1} pada {2}", [
+    muhurtaYogas.nakshatraFrame, muhurtaYogas.moonNakshatra.replace(/_/g, " "), muhurtaYogas.moonPada,
+  ]));
+  for (const [label, vara] of [
+    [cliText("Local Vara"), muhurtaYogas.local],
+    [cliText("Yamakoti Vara"), muhurtaYogas.yamakoti],
+  ] as const) {
+    if (vara === undefined) continue;
+    if (vara === null) {
+      period(label, cliText("Unavailable"), null);
+      continue;
+    }
+    period(label, String(cliValue(vara.ruler)), vara.nextSunrise);
+    if (!vara.matches.length) console.log(`    ${cliText("No chapter 9 matches")}`);
+    for (const match of vara.matches) console.log(`    ${match.name} · ${match.description[language]}`);
+  }
 }
 
 export async function cmdAstrologyPanchanga(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
@@ -573,7 +590,9 @@ export async function cmdAstrologyPanchanga(args: string[], flags: Flags, payloa
     exitWithError("MISSING_ARGUMENT", cliText("Usage: kaabalah astrology:panchanga <YYYY-MM-DD> [HH:MM] --lat=<N> --lon=<N>"), flags);
   }
   const place = await parseSingleChartRequest(args, flags, payload, ctx);
-  const current = booleanOption(flags, payload, "current", "current");
+  const vara = enumValue(stringOption(flags, payload, "vara", "vara"), VARA_NAMES, "vara", flags);
+  const nakshatraFrame = enumValue(stringOption(flags, payload, "nakshatra-frame", "nakshatraFrame"), NAKSHATRA_FRAME_NAMES, "nakshatra-frame", flags);
+  const current = booleanOption(flags, payload, "current", "current") || vara !== undefined || nakshatraFrame !== undefined;
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), PANCHANGA_FRAME_NAMES, "frame", flags) ?? DEFAULT_PANCHANGA_FRAME;
   const sunrise = enumValue(stringOption(flags, payload, "sunrise", "sunrise"), SUNRISE_NAMES, "sunrise", flags) ?? "hindu";
   await withSwissEph(flags, ctx, async (astro) => {
@@ -605,7 +624,7 @@ export async function cmdAstrologyPanchanga(args: string[], flags: Flags, payloa
       ...(place.resolvedLocation ? { resolvedLocation: place.resolvedLocation } : {}),
     };
     if (current) {
-      const active = astro.getCurrentElectionalTiming(options);
+      const active = astro.getCurrentElectionalTiming({ ...options, vara, nakshatraFrame });
       ctx.throwIfInterrupted();
       if (isJsonMode(flags)) outputJson({ ...active, input }, flags);
       else printCurrentElectionalTiming(active, timeZone);

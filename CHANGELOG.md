@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.5.0 - 2026-12-03
+
+- Compare Wilhelm’s Muhurta combinations under local sunrise and Yamakoti in
+  the Panchanga current view, with rule IDs, bilingual meanings and exceptions.
+- Add an independent nakshatra frame for the combination rules, tithi classes
+  and sets, Sun–Moon nakshatra and pada checks, and Dina Yoga severity.
+- Export the pure `evaluateMuhurtaCombinations` lookup.
+
 ## 8.4.0 - 2026-12-03
 
 - Default to Porphyry houses (`HouseSystem.PORPHYRIUS`, CLI `porphyrius`). Pass

@@ -680,6 +680,13 @@ Active periods at 2026-11-28 12:00:00 (Asia/Kolkata)
   Karana  Kaulava until 2026-11-28 17:15:21
   Muhurta  Samveshana until 2026-11-28 12:36:04
   Choghadiya  Udveg until 2026-11-28 12:14:37
+Electional yoga matches · dhruva Moon · Pushya pada 2
+  Local Vara  Saturn until 2026-11-29 06:53:42
+    Amrita · Supports the longevity of an undertaking.
+    Subha · Favorable for beginning beneficial activities.
+  Yamakoti Vara  Saturn until 2026-11-29 00:14:57
+    Amrita · Supports the longevity of an undertaking.
+    Subha · Favorable for beginning beneficial activities.
 ```
 
 The date and time are local to the place, as in the full Panchanga. Every period is computed for that one instant (`input.instantUtc` in JSON):
@@ -708,6 +715,17 @@ kaabalah astrology:panchanga 2026-12-15 12:00 --lat=78.2232 --lon=15.6267 --time
 # {"planetaryHour":{"reason":"polar-night"},"panchanga":{"reason":"polar-night"},"hora":{"number":17}}
 ```
 
+#### Muhurta yoga matches
+
+The current view compares Chapter 9 combinations under the local and Yamakoti Vara by default. Select one with `--vara=local` or `--vara=yamakoti`. Use `--nakshatra-frame=dhruva` or `--nakshatra-frame=lahiri` for the solar and lunar nakshatras evaluated by these rules. The `--frame` flag selects the Dina Yoga frame separately.
+
+```bash
+kaabalah astrology:panchanga 2026-11-28 12:00 --lat=23.1765 --lon=75.7885 --timezone=Asia/Kolkata \
+  --vara=both --nakshatra-frame=dhruva --json --compact --fields=muhurtaYogas
+```
+
+In JSON, `muhurtaYogas.local.matches` and `muhurtaYogas.yamakoti.matches` contain the matched rules and bilingual descriptions. `muhurtaYogas.dinaYoga` gives the ordinary daily yoga and its electional classification. `muhurtaYogas.nakshatraRules` gives the solar nakshatra and pada checks. Both new flags select the current view.
+
 #### Full Panchanga
 
 Panchanga of the vara (sunrise to sunrise) containing a local date and time at a place (`getPanchanga`) includes vara, tithi, nakshatra, yoga and karana, each with the limb at sunrise, the limb at the given time, and every span in the day with exact start and end. Also gives the lunar month, Shaka and Vikram years with the samvatsara, Rahu Kala, Yamaganda, Gulika, the 30 muhurtas (Vedic names, deities, Abhijit, Brahma muhurta and Dur Muhurta), Varjyam, Amrit Kaal, Choghadiya and the Sarvartha Siddhi windows from the Muhurta Chintamani table. The time defaults to 12:00 local; a time before sunrise belongs to the previous vara.
@@ -724,6 +742,8 @@ kaabalah astrology:panchanga 2026-11-25 18:00 --lat=28.6139 --lon=77.209 --timez
 | `--frame` | string | dhruva | Nitya yoga positions: `dhruva` equatorial, `lahiri` sidereal, or `tropical` ecliptic |
 | `--sunrise` | string | hindu | `hindu` (disc centre, no refraction, as Indian panchangs print it) or `almanac` (upper limb with refraction) |
 | `--current` | boolean | false | Show only the periods active at the given minute, with the local planetary hour, Hora, Nadika and Tithyamsa (see above) |
+| `--vara` | string | both in current view | `both`, `local` or `yamakoti` for combination yoga rules |
+| `--nakshatra-frame` | string | dhruva in current view | `dhruva` or `lahiri` for the solar and lunar nakshatra rules |
 
 **Nitya yoga now defaults to Dhruva.** Earlier releases summed Lahiri sidereal longitudes. Pass `--frame=lahiri` to keep the earlier yoga, or to compare with a Lahiri almanac. Yoga values include the corresponding `nakshatraId` and `lord`, and the frame used is echoed in `input.frame` and `method.yogaFrame`. The other limbs and the calendar use the library’s Lahiri conventions in every frame.
 

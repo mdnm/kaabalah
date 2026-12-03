@@ -35,6 +35,8 @@ export * from "./hora";
 export * from "./nadika";
 export * from "./tithyamsa";
 export * from "./current-timing";
+export { evaluateMuhurtaCombinations, MUHURTA_RULES_METHOD, type MuhurtaCombinationKind } from "./muhurta-combinations";
+export type { MuhurtaVara, CurrentElectionalOptions } from "./muhurta-factors";
 export {
   JYOTISH_BODY_IDS,
   EphemerisTracker,

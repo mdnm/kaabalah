@@ -2560,6 +2560,14 @@ describe("chart facts commands", () => {
     });
     expect(result.panchanga.sunriseDefinition).toBe("disc-centre-without-refraction");
     expect(result.panchanga.yoga.frame).toBe("dhruva");
+    expect(result.muhurtaYogas).toMatchObject({
+      vara: "both",
+      nakshatraFrame: "dhruva",
+      tithi: { number: result.tithyamsa.tithiNumber },
+      local: { ruler: result.panchanga.vara.lord, matches: expect.any(Array) },
+      yamakoti: { ruler: result.hora.varaRuler, matches: expect.any(Array) },
+      dinaYoga: { frame: "dhruva", name: result.panchanga.yoga.value.name },
+    });
     expect(result.nadika).toMatchObject({ varaRuler: "Saturn", varaEffect: { en: expect.any(String) } });
     expect(result.tithyamsa.tithiNumber).toBe(result.panchanga.tithi.value.number);
     expect(result.panchanga.tithi).not.toHaveProperty("spans");
@@ -2567,6 +2575,9 @@ describe("chart facts commands", () => {
     assertSuccess(human, "active Panchanga in Portuguese");
     expect(human.stdout).toContain("Hora planetária local");
     expect(human.stdout).toContain(result.nadika.varaEffect.pt);
+    const selected = cli([...args.filter((argument) => argument !== "--current"), "--vara=yamakoti", "--nakshatra-frame=lahiri"]);
+    expect(selected.muhurtaYogas).toMatchObject({ vara: "yamakoti", nakshatraFrame: "lahiri", dinaYoga: { frame: "dhruva" } });
+    expect(selected.muhurtaYogas).not.toHaveProperty("local");
   });
 
   it("astrology:panchanga --current keeps global periods available during polar night", () => {
@@ -2576,6 +2587,8 @@ describe("chart facts commands", () => {
     expect(result.hora.place).toBe("Yamakoti");
     expect(result.nadika.number).toBeGreaterThan(0);
     expect(result.tithyamsa.number).toBeGreaterThan(0);
+    expect(result.muhurtaYogas).toMatchObject({ local: null, yamakoti: { ruler: result.hora.varaRuler } });
+    expect(result.muhurtaYogas.nakshatraRules.daylight).toBeNull();
   });
 
   it("tree:map ranks spheres and paths with their markers, and says when astrology is left out", () => {
