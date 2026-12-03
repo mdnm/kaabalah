@@ -1,3 +1,4 @@
+import { DEFAULT_HOUSE_SYSTEM_NAME } from "./astro-names";
 import { cliText } from "./language";
 import { TimeZoneOptions } from "../../astrology/swisseph";
 import { exitWithError } from "./errors";
@@ -10,6 +11,7 @@ export const HOUSE_SYSTEM_MAP: Record<string, string> = {
   placidus: "P",
   koch: "K",
   porphyrius: "O",
+  porphyry: "O",
   regiomontanus: "R",
   campanus: "C",
   equal: "E",
@@ -199,7 +201,7 @@ export function parseChartInput(
   );
 
   const { houseSystem, houseSystemCode } = parseHouseSystem(
-    (input.houseSystem as string) ?? defaults.houseSystem ?? "placidus",
+    (input.houseSystem as string) ?? defaults.houseSystem ?? DEFAULT_HOUSE_SYSTEM_NAME,
     flags,
     (value, valid) => cliText("{0}: Unknown house system \"{1}\". Valid: {2}", [label, value, valid.join(", ")])
   );

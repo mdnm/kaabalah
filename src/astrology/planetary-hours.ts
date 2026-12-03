@@ -19,7 +19,7 @@
  */
 
 import { TimelineError } from "./firdaria";
-import { getSunriseWindow, nextSunEvent } from "./solar-events";
+import { getSunriseWindow, HINDU_RISING_FLAGS, nextSunEvent } from "./solar-events";
 import {
   Planet,
   RiseTransitFlag,
@@ -78,10 +78,9 @@ export interface PlanetaryHoursOptions {
 
 export type SunriseDefinition = "upper-limb-with-refraction" | "disc-centre-without-refraction";
 
-/** Swiss rise/set bits per definition: SE_BIT_DISC_CENTER | SE_BIT_NO_REFRACTION | SE_BIT_GEOCTR_NO_ECL_LAT. */
 const SUNRISE_FLAGS: Record<SunriseDefinition, number> = {
   "upper-limb-with-refraction": 0,
-  "disc-centre-without-refraction": RiseTransitFlag.DISC_CENTER | RiseTransitFlag.NO_REFRACTION | 128,
+  "disc-centre-without-refraction": HINDU_RISING_FLAGS,
 };
 
 const SUNRISE_DEFINITION_TEXT: Record<SunriseDefinition, string> = {

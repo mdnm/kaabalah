@@ -176,6 +176,9 @@ describe("CLI contract", () => {
       "astrology:varga",
       "astrology:yogakarakas",
       "astrology:panchanga",
+      "astrology:hora",
+      "astrology:nadika",
+      "astrology:tithyamsa",
       "astrology:collection",
       "capabilities",
       "help",
@@ -1163,7 +1166,7 @@ describe("CLI contract", () => {
     expect(filePayload.bytes).toBeGreaterThan(1000);
     expect(filePayload.input).toMatchObject({
       date: "1990-01-15",
-      houseSystem: "placidus",
+      houseSystem: "porphyrius",
     });
     expect(filePayload.options).toMatchObject({
       background: "transparent",
@@ -2481,12 +2484,21 @@ describe("chart facts commands", () => {
     cliError(["astrology:yogakarakas"], "MISSING_ARGUMENT");
   });
 
-  it("astrology:panchanga reads the local date, time, zone and sunrise flag", () => {
+  it("astrology:panchanga reads the local date, time, zone, sunrise and yoga frame", () => {
     // The calculation itself is tested in panchanga.test.ts; this checks the command's inputs.
     const UJJAIN = ["2026-11-25", "--lat=23.1765", "--lon=75.7885"];
     const day = cli(["astrology:panchanga", ...UJJAIN]);
     // Zone resolved from lat/lon; the default time is 12:00 local.
-    expect(day.input).toMatchObject({ timeZone: "Asia/Kolkata", instantUtc: "2026-11-25T06:30:00.000Z" });
+    expect(day.input).toMatchObject({ timeZone: "Asia/Kolkata", instantUtc: "2026-11-25T06:30:00.000Z", frame: "dhruva" });
+    expect(day.method.yogaFrame).toBe("dhruva");
+    const lahiri = cli(["astrology:panchanga", ...UJJAIN, "--frame=lahiri"]);
+    expect(lahiri.method.yogaFrame).toBe("lahiri");
+    expect(lahiri.yoga.atDate).toMatchObject({ number: 21, nakshatraId: "Ashwini", lord: "ketu" });
+    const tropical = cli(["astrology:panchanga", "--input-json", JSON.stringify({
+      date: "2026-11-25", lat: 23.1765, lon: 75.7885, frame: "tropical",
+    })]);
+    expect(tropical.method.yogaFrame).toBe("tropical");
+    cliError(["astrology:panchanga", ...UJJAIN, "--frame=invalid"], "INVALID_ARGUMENT");
     expect(day.vara.weekday).toBe(3);
     const evening = cli(["astrology:panchanga", "2026-11-25", "18:00", "--lat=23.1765", "--lon=75.7885", "--timezone=Asia/Kolkata"]);
     expect(evening.tithi.atDate.number).toBe(17);
@@ -2495,6 +2507,75 @@ describe("chart facts commands", () => {
     cliError(["astrology:panchanga", ...UJJAIN, "--sunrise=noon"], "INVALID_ARGUMENT");
     cliError(["astrology:panchanga"], "MISSING_ARGUMENT");
     cliError(["astrology:panchanga", "2026-11-25"], "MISSING_ARGUMENT");
+  });
+
+  it("astrology:hora returns the global schedule, and the reference table needs no ephemeris", () => {
+    const schedule = cli(["astrology:hora", "2026-11-25", "06:30"]);
+    expect(schedule.date).toBe("2026-11-25T06:30:00.000Z");
+    expect(schedule.method).toMatchObject({ place: "Yamakoti", latitude: 0 });
+    expect(schedule.horas).toHaveLength(24);
+    expect(schedule.current).toEqual(schedule.horas[schedule.current.number - 1]);
+    expect(schedule.description).toMatchObject({ en: expect.any(String), pt: expect.any(String) });
+
+    const reference = cli(["astrology:hora", "--reference", "--wasm-path=/missing"]);
+    expect(reference.table[23].rulers.Sun).toBe("Mercury");
+    expect(Object.keys(reference.descriptions)).toHaveLength(7);
+    const markdown = runCli(["astrology:hora", "--reference", "--format=markdown", "--language=pt-BR"]);
+    assertSuccess(markdown, "Hora reference table in Markdown");
+    expect(markdown.stdout).toContain("| Regente da Hora | Significado da Hora |");
+    expect(markdown.stdout).toContain("| 24 | Mercúrio |");
+    cliError(["astrology:hora"], "MISSING_ARGUMENT");
+  });
+
+  it("astrology:nadika and astrology:tithyamsa calculate schedules and render static reference tables", () => {
+    const nadika = cli(["astrology:nadika", "2026-11-28", "06:30"]);
+    expect(nadika.nadikas).toHaveLength(60);
+    expect(nadika.varaRuler).toBe("Saturn");
+    expect(nadika.current.varaEffect).toMatchObject({ en: expect.any(String), pt: expect.any(String) });
+    const nadikaTable = cli(["astrology:nadika", "--reference", "--wasm-path=/missing"]);
+    expect(nadikaTable.table[30].saturnVaraEffect).toEqual(nadikaTable.table[0].saturnVaraEffect);
+    expect(nadikaTable.table[30].rulers.Saturn).toBe("Mercury");
+
+    const tithyamsa = cli(["astrology:tithyamsa", "2026-11-25", "06:30"]);
+    expect(tithyamsa.tithi.number).toBe(16);
+    expect(tithyamsa.tithyamsas).toHaveLength(30);
+    expect(tithyamsa.current).toEqual(tithyamsa.tithyamsas[tithyamsa.current.number - 1]);
+    const reference = runCli(["astrology:tithyamsa", "--reference", "--format=markdown", "--language=pt-BR", "--wasm-path=/missing"]);
+    assertSuccess(reference, "Tithyamsa reference table in Markdown");
+    expect(reference.stdout).toContain("Orientação especial");
+    expect(reference.stdout).toContain("Vidhatri");
+  });
+
+  it("astrology:panchanga --current joins local and global periods at one UTC instant", () => {
+    const args = ["astrology:panchanga", "2026-11-28", "12:00", "--lat=23.1765", "--lon=75.7885", "--timezone=Asia/Kolkata", "--current"];
+    const result = cli(args);
+    const instant = result.input.instantUtc;
+    expect(instant).toBe("2026-11-28T06:30:00.000Z");
+    for (const period of [result.planetaryHour, result.hora, result.nadika, result.tithyamsa, result.panchanga.tithi]) {
+      expect(Date.parse(period.start)).toBeLessThanOrEqual(Date.parse(instant));
+      expect(Date.parse(period.end)).toBeGreaterThan(Date.parse(instant));
+    }
+    expect(result.planetaryHour).toMatchObject({
+      sunriseDefinition: "upper-limb-with-refraction", description: { en: expect.any(String), pt: expect.any(String) },
+    });
+    expect(result.panchanga.sunriseDefinition).toBe("disc-centre-without-refraction");
+    expect(result.panchanga.yoga.frame).toBe("dhruva");
+    expect(result.nadika).toMatchObject({ varaRuler: "Saturn", varaEffect: { en: expect.any(String) } });
+    expect(result.tithyamsa.tithiNumber).toBe(result.panchanga.tithi.value.number);
+    expect(result.panchanga.tithi).not.toHaveProperty("spans");
+    const human = runCli([...args, "--no-json", "--language=pt-BR"]);
+    assertSuccess(human, "active Panchanga in Portuguese");
+    expect(human.stdout).toContain("Hora planetária local");
+    expect(human.stdout).toContain(result.nadika.varaEffect.pt);
+  });
+
+  it("astrology:panchanga --current keeps global periods available during polar night", () => {
+    const result = cli(["astrology:panchanga", "2026-12-21", "12:00", "--lat=78.22", "--lon=15.65", "--timezone=Europe/Oslo", "--current"]);
+    expect(result.panchanga).toMatchObject({ available: false, reason: "polar-night" });
+    expect(result.planetaryHour).toMatchObject({ available: false, reason: "polar-night" });
+    expect(result.hora.place).toBe("Yamakoti");
+    expect(result.nadika.number).toBeGreaterThan(0);
+    expect(result.tithyamsa.number).toBeGreaterThan(0);
   });
 
   it("tree:map ranks spheres and paths with their markers, and says when astrology is left out", () => {

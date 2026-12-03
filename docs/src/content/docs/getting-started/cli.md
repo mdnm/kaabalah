@@ -56,7 +56,10 @@ npx kaabalah help
 | `astrology:rulers` | Sign to ruler table, traditional or modern (no birth data) |
 | `astrology:varga <date> [time]` | Divisional charts (D1 to D60) on tropical longitudes with the lagna; Karakamsha for D9 |
 | `astrology:yogakarakas [date] [time]` | Yogakaraka planets for an ascendant sign (`--ascendant`) or a birth chart |
-| `astrology:panchanga <date> [time]` | Panchanga of a day at a place: vara, tithi, nakshatra, yoga, karana, masa, samvatsara, Rahu Kala, muhurtas and Sarvartha Siddhi |
+| `astrology:panchanga <date> [time]` | Panchanga of a day at a place: vara, tithi, nakshatra, yoga, karana, masa, samvatsara, Rahu Kala, muhurtas and Sarvartha Siddhi. `--current` shows only the periods active at that minute, with the local planetary hour, Hora, Nadika and Tithyamsa |
+| `astrology:hora [date] [time]` | Yamakoti Hora schedule (UTC) and ruler descriptions. Use `--reference` for the weekly table. |
+| `astrology:nadika [date] [time]` | Yamakoti Nadika schedule (UTC), 60 per Vara. Use `--reference` for the names, lords and Saturn Vara effects. |
+| `astrology:tithyamsa [date] [time]` | The 30 Tithyamsas of the tithi containing a UTC instant. Use `--reference` for the table. |
 | `tree:map <date> [time]` | Weighted Tree of Life birth map: ranked spheres and paths with markers |
 | `tree:paths <date> [time]` | House quests, Lightning Path and Serpent Path of a natal chart |
 | `astrology:collection` | Bulk people/events/pairs from a manifest (single JSON document, or `--ndjson` stream) |
@@ -296,7 +299,7 @@ kaabalah astrology 1990-01-15 --lat=40.7128 --lon=-74.006
 | `--lat` | number | - | Latitude (-90 to 90) |
 | `--lon` | number | - | Longitude (-180 to 180) |
 | `--location` | string | - | Location for geocoding (requires `GOOGLE_MAPS_API_KEY` or `KAABALAH_GOOGLE_MAPS_API_KEY`) |
-| `--house-system` | string | placidus | House system (see below) |
+| `--house-system` | string | porphyrius | House system (see below) |
 | `--timezone` | string | - | IANA timezone (e.g. `America/New_York`). Auto-resolved from coordinates if omitted |
 | `--max-orb` | number | - | Maximum orb in degrees to include in the aspects array |
 | `--aspect-types` | string | - | Comma-separated aspect names, or `major` |
@@ -305,7 +308,9 @@ kaabalah astrology 1990-01-15 --lat=40.7128 --lon=-74.006
 
 All Swiss Ephemeris commands (everything under `astrology:` except `decans`, `dodecatemoria` and `describe`) accept `--wasm-path` and `--ephe-path`.
 
-**House systems:** placidus, koch, porphyrius, regiomontanus, campanus, equal, whole-sign, meridian, morinus, krusinski, alcabitius
+**House systems:** porphyrius (or porphyry), placidus, koch, regiomontanus, campanus, equal, whole-sign, meridian, morinus, krusinski, alcabitius
+
+**The default is now Porphyry.** Earlier releases defaulted to Placidus, so the cusps (and the houses of planets near them) of any command run without `--house-system` can change. To keep Placidus, pass `--house-system=placidus`, set `"houseSystem": "placidus"` in `kaabalah.config.json`, or set `KAABALAH_HOUSE_SYSTEM=placidus`. Porphyry is defined beyond the polar circles, where an explicit `placidus` or `koch` still fails.
 
 Birth charts include an `aspects` array (conjunction, duodecile, octile, sextile, square, trine, trioctile, quincunx, opposition) and a `sect` field (`"diurnal"` or `"nocturnal"`).
 
@@ -331,7 +336,7 @@ The command uses the same chart calculation inputs as `astrology`, then renders 
 | `--lat` | number | - | Latitude (-90 to 90) |
 | `--lon` | number | - | Longitude (-180 to 180) |
 | `--location` | string | - | Location for geocoding (requires `GOOGLE_MAPS_API_KEY` or `KAABALAH_GOOGLE_MAPS_API_KEY`) |
-| `--house-system` | string | placidus | House system |
+| `--house-system` | string | porphyrius | House system |
 | `--timezone` | string | - | IANA timezone; auto-resolved from coordinates if omitted |
 | `--max-orb` | number | - | Maximum orb in degrees to include in rendered aspect lines |
 | `--aspect-types` | string | - | Comma-separated aspect names, or `major` |
@@ -370,7 +375,7 @@ Each chart object accepts: `date` (YYYY-MM-DD, required), `time` (HH:MM, default
 
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
-| `--house-system` | string | placidus | House system for both charts |
+| `--house-system` | string | porphyrius | House system for both charts |
 | `--timezone` | string | - | Default IANA timezone for both charts when omitted in `chartA`/`chartB` |
 | `--max-orb` | number | - | Maximum orb in degrees |
 | `--aspect-types` | string | - | Comma-separated aspect names, or `major` |
@@ -389,7 +394,7 @@ Returns `compositePlanets` (midpoint longitudes with zodiac positions), `composi
 
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
-| `--house-system` | string | placidus | House system for both charts |
+| `--house-system` | string | porphyrius | House system for both charts |
 | `--timezone` | string | - | Default IANA timezone for both charts when omitted in `chartA`/`chartB` |
 | `--max-orb` | number | - | Maximum orb in degrees |
 | `--aspect-types` | string | - | Comma-separated aspect names, or `major` |
@@ -422,7 +427,7 @@ Positional args are natal date/time. Transit date is specified via `--transit-da
 | `--lat` | number | - | Natal latitude |
 | `--lon` | number | - | Natal longitude |
 | `--location` | string | - | Natal location for geocoding |
-| `--house-system` | string | placidus | House system |
+| `--house-system` | string | porphyrius | House system |
 | `--timezone` | string | - | Natal IANA timezone |
 | `--transit-date` | string | today | Transit date (YYYY-MM-DD) |
 | `--transit-time` | string | 12:00 | Transit time (HH:MM) |
@@ -465,7 +470,7 @@ Returns `{ natalChart, solarReturnChart, exactReturnDate, natalSunLongitude, yea
 | `--lat` | number | - | Natal latitude |
 | `--lon` | number | - | Natal longitude |
 | `--location` | string | - | Natal location for geocoding (requires `GOOGLE_MAPS_API_KEY` or `KAABALAH_GOOGLE_MAPS_API_KEY`) |
-| `--house-system` | string | placidus | House system for natal chart |
+| `--house-system` | string | porphyrius | House system for natal chart |
 | `--timezone` | string | - | Natal IANA timezone |
 | `--year` | number | current year | Solar return year |
 | `--sr-lat` | number | natal lat | Solar return location latitude |
@@ -650,18 +655,111 @@ kaabalah astrology:yogakarakas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --
 
 ### astrology:panchanga
 
-Panchanga of the vara (sunrise to sunrise) containing a local date and time at a place (`getPanchanga`, Lahiri): vara, tithi, nakshatra, yoga and karana, each with the limb at sunrise, the limb at the given time, and every span in the day with exact start and end. Also gives the lunar month, Shaka and Vikram years with the samvatsara, Rahu Kala, Yamaganda, Gulika, the 30 muhurtas (Vedic names, deities, Abhijit, Brahma muhurta and Dur Muhurta), Varjyam, Amrit Kaal, Choghadiya and the Sarvartha Siddhi windows from the Muhurta Chintamani table. The time defaults to 12:00 local; a time before sunrise belongs to the previous vara.
+#### Active periods at one minute (`--current`)
+
+`--current` answers "what is running right now" for one local date and minute at one place. It prints only the periods that contain that instant, each with the local time it ends:
+
+```bash
+kaabalah astrology:panchanga 2026-11-28 12:00 --lat=23.1765 --lon=75.7885 --timezone=Asia/Kolkata --current --no-json
+```
+
+```text
+Active periods at 2026-11-28 12:00:00 (Asia/Kolkata)
+  Local planetary hour  Mercury until 2026-11-28 12:14:37
+    during this hour of mercury, you can organize an idea or clarify an exchange. ...
+  Hora at Yamakoti  #12 Venus until 2026-11-28 12:14:47
+    Well-placed Venus favors enjoyment of what the undertaking yields.
+  Nadika at Yamakoti  #30 Maitri (Moon) until 2026-11-28 12:14:47
+    Favors excavating wells and water storage.
+  Tithyamsa  #8 Abhijit / Vidhi · Victory and creation until 2026-11-28 12:18:09
+    The middle of the first karana is given special weight when choosing a time, ...
+  Vara  Shanivara until 2026-11-29 06:53:42
+  Tithi  Panchami until 2026-11-29 03:57:41
+  Nakshatra  Punarvasu until 2026-11-28 12:50:29
+  Yoga (dhruva)  Brahma until 2026-11-29 02:54:43
+  Karana  Kaulava until 2026-11-28 17:15:21
+  Muhurta  Samveshana until 2026-11-28 12:36:04
+  Choghadiya  Udveg until 2026-11-28 12:14:37
+```
+
+The date and time are local to the place, as in the full Panchanga. Every period is computed for that one instant (`input.instantUtc` in JSON):
+
+- **Local planetary hour**: from the observer's own sunrise, using the almanac sunrise (upper limb with refraction): 12 day hours and 12 night hours. It does not follow `--sunrise`, which only changes the Panchanga's vara.
+- **Hora and Nadika**: at Yamakoti, so they are the same everywhere for the same instant. See [Hora, Nadika and Tithyamsa](/modules/jyotish/#electional-timing-at-one-moment).
+- **Tithyamsa**: the thirtieth part of the running tithi (24 arcminutes of Moon–Sun elongation).
+- **Panchanga**: the running vara, tithi, nakshatra, yoga (in `--frame`) and karana, the muhurta and Choghadiya, and in JSON the `activeWindows` (Rahu Kala, Yamaganda, Gulika, Abhijit, Brahma muhurta, Dur Muhurtas, Varjyam, Amrit Kaal, Sarvartha Siddhi). A window that is not running is `null` or an empty list.
+
+The Nadika line shows the Saturn Vara effect when the Vara is Saturn's. Only Saturn's Vara has a slot-by-slot effect table. On other Varas the line shows the special Nadika guidance (Jyotsna, Sandhya, Maitri) or the description of the nakshatra the Nadika is named after.
+
+Use JSON with `--fields` to keep only what you need. The JSON keys are `date`, `latitude`, `longitude`, `planetaryHour`, `panchanga`, `hora`, `nadika`, `tithyamsa` and `input`:
+
+```bash
+kaabalah astrology:panchanga 2026-11-28 12:00 --lat=23.1765 --lon=75.7885 --timezone=Asia/Kolkata --current \
+  --json --compact --fields=hora,nadika.name,nadika.varaEffect,tithyamsa.name,panchanga.activeWindows
+```
+
+Descriptions in JSON always hold both languages (`{ en, pt }`). `--language pt-BR` translates the text view: labels, planet names and the selected description, for example `Hora em Yamakoti  #12 Vênus até 2026-11-28 12:14:47`.
+
+**Polar day and night.** Where the Sun does not rise or set around the date, the local planetary hour and the Panchanga have no sunrise-to-sunrise day. In JSON both become `{ "available": false, "reason": "polar-night" }` (or `"polar-day"`) with a `message`; the text view prints the message instead. Hora, Nadika and Tithyamsa do not depend on the place and are still given. The command succeeds (exit code 0):
+
+```bash
+kaabalah astrology:panchanga 2026-12-15 12:00 --lat=78.2232 --lon=15.6267 --timezone=Arctic/Longyearbyen --current \
+  --json --compact --fields=planetaryHour.reason,panchanga.reason,hora.number
+# {"planetaryHour":{"reason":"polar-night"},"panchanga":{"reason":"polar-night"},"hora":{"number":17}}
+```
+
+#### Full Panchanga
+
+Panchanga of the vara (sunrise to sunrise) containing a local date and time at a place (`getPanchanga`) includes vara, tithi, nakshatra, yoga and karana, each with the limb at sunrise, the limb at the given time, and every span in the day with exact start and end. Also gives the lunar month, Shaka and Vikram years with the samvatsara, Rahu Kala, Yamaganda, Gulika, the 30 muhurtas (Vedic names, deities, Abhijit, Brahma muhurta and Dur Muhurta), Varjyam, Amrit Kaal, Choghadiya and the Sarvartha Siddhi windows from the Muhurta Chintamani table. The time defaults to 12:00 local; a time before sunrise belongs to the previous vara.
 
 ```bash
 kaabalah astrology:panchanga 2026-11-25 --lat=23.1765 --lon=75.7885 --json --compact --fields=vara,tithi.atSunrise,nakshatra.atSunrise,specialYogas
-kaabalah astrology:panchanga 2026-11-25 18:00 --lat=28.6139 --lon=77.209 --timezone=Asia/Kolkata --json --compact --fields=tithi.atDate
+kaabalah astrology:panchanga 2026-11-25 18:00 --lat=28.6139 --lon=77.209 --timezone=Asia/Kolkata --frame=dhruva --json --compact --fields=yoga.atDate
 ```
 
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
 | `--lat` / `--lon` | number | | Place (or `--location`) |
 | `--timezone` | string | auto | IANA zone of the place; decides the weekday of the sunrise |
+| `--frame` | string | dhruva | Nitya yoga positions: `dhruva` equatorial, `lahiri` sidereal, or `tropical` ecliptic |
 | `--sunrise` | string | hindu | `hindu` (disc centre, no refraction, as Indian panchangs print it) or `almanac` (upper limb with refraction) |
+| `--current` | boolean | false | Show only the periods active at the given minute, with the local planetary hour, Hora, Nadika and Tithyamsa (see above) |
+
+**Nitya yoga now defaults to Dhruva.** Earlier releases summed Lahiri sidereal longitudes. Pass `--frame=lahiri` to keep the earlier yoga, or to compare with a Lahiri almanac. Yoga values include the corresponding `nakshatraId` and `lord`, and the frame used is echoed in `input.frame` and `method.yogaFrame`. The other limbs and the calendar use the library’s Lahiri conventions in every frame.
+
+### astrology:hora, astrology:nadika, astrology:tithyamsa
+
+Standalone schedules for one instant. Unlike `astrology:panchanga`, the date and time are **UTC** (the time defaults to 12:00 UTC) and no place is needed: Hora and Nadika are reckoned at Yamakoti and Tithyamsa from the Moon–Sun elongation, so the result is the same worldwide.
+
+```bash
+kaabalah astrology:hora 2026-11-25 06:30 --json --compact --fields=current,description
+kaabalah astrology:hora 2026-11-25 06:30 --format=markdown
+kaabalah astrology:nadika 2026-11-28 06:30 --json --compact --fields=varaRuler,current
+kaabalah astrology:tithyamsa 2026-11-25 06:30 --json --compact --fields=tithi.number,tithi.name,current
+```
+
+| Command | Result |
+|---|---|
+| `astrology:hora` | The Yamakoti Vara (`sunrise`, `nextSunrise`, `weekday`, `varaRuler`), its 24 `horas`, `current`, the active lord's electional `description` and the generic planetary-hour reading of that lord in `planetaryHourDescription` |
+| `astrology:nadika` | The same Vara cut into 60 `nadikas` (about 24 minutes each, `nadikaMinutes`), `current`, and `interpretation` |
+| `astrology:tithyamsa` | The running `tithi` with its solved `start` and `end`, its 30 `tithyamsas` with solved UTC boundaries, `current`, `interpretation` and `ephemerisUsage` |
+
+| Flag | Description |
+|---|---|
+| `--reference` | Print the reference table instead of a schedule. Needs no date and no ephemeris. |
+| `--format` | `json` or `markdown`. Without it, the output is JSON in `--json` mode (and whenever stdout is not a terminal), otherwise Markdown. |
+| `--language pt-BR` | Portuguese headers, planet names and descriptions in Markdown. JSON always carries both `en` and `pt`. |
+| `--strict-ephemeris` | `astrology:tithyamsa` only: fail instead of accepting a silent Moshier substitution. |
+
+**Reference tables (optional).** These are static tables from the book, for printing or for building your own UI:
+
+```bash
+kaabalah astrology:hora --reference --format=markdown --language=pt-BR   # Hora lords for the 7 Varas, 7 Hora meanings
+kaabalah astrology:nadika --reference --format=markdown                  # 60 names, lords for the 7 Varas, Saturn Vara effects
+kaabalah astrology:tithyamsa --reference --format=markdown               # 30 names, nakshatras, lords, themes, qualifications
+```
+
+In the Nadika table, only Saturn's Vara has a slot-by-slot effect, so its column is headed "Saturn Vara effect". The Tithyamsa table flags the parts that are unfavorable for beneficial activities and gives special guidance for Abhijit / Vidhi (8) and Vidhatri (23). See [Jyotish](/modules/jyotish/#electional-timing-at-one-moment) for the conventions.
 
 ### astrology:astrocartography
 
@@ -684,7 +782,7 @@ Returns `meridianLines[]` (planet, angle, longitude) and `horizonLines[]` (plane
 | `--timezone` | string | - | IANA timezone |
 | `--latitude-step` | number | 1 | Degrees between latitude samples for AC/DC curves |
 | `--latitude-range` | number | 66.5 | Maximum latitude to sweep |
-| `--house-system` | string | placidus | House system |
+| `--house-system` | string | porphyrius | House system |
 
 ### astrology:astrocartography:query
 
@@ -708,7 +806,7 @@ Returns `lines[]` (all planet/angle lines sorted by distance from query location
 | `--query-lon` | number | - | Query longitude (required) |
 | `--orb` | number | 2 | Maximum distance in degrees for active lines |
 | `--paran-orb` | number | 1 | Paran crossing orb in degrees |
-| `--house-system` | string | placidus | House system |
+| `--house-system` | string | porphyrius | House system |
 
 ### tarot
 

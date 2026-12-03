@@ -11,7 +11,8 @@
  *    (shukla paksha, ending at the full moon), 16..30 the dark half (krishna paksha,
  *    ending at the new moon). The ayanamsa cancels in the difference.
  *  - Nakshatra: the Moon's Lahiri sidereal longitude in 27 sectors of 13°20'.
- *  - Yoga (nitya yoga): `(Sun + Moon)` Lahiri sidereal longitudes in 27 sectors of 13°20'.
+ *  - Yoga (nitya yoga): `(Sun + Moon)` in 27 sectors of 13°20', using the selected
+ *    frame (Dhruva by default).
  *  - Karana: half a tithi, `floor((Moon - Sun) / 6)`, 0..59: Kimstughna, then the seven
  *    movable karanas eight times (Bava ... Vishti), then Shakuni, Chatushpada, Naga.
  *
@@ -38,8 +39,9 @@ import { ROOT_SOLVER_METHOD, type RootSolverMethodMetadata } from "../returns";
 import { dateToJd, findAngularRoots, jdToDate } from "../root-solver";
 import { CalcFlag, Planet, SWISS_SIDM_LAHIRI, withSiderealMode } from "../swisseph";
 import { EphemerisTracker, ephemerisFlags, type EphemerisCheckOptions, type EphemerisUsage, type JyotishEphemeris } from "./bodies";
+import { getDhruvaOrigin } from "./dhruva";
 import { normalizeDegrees } from "./frames";
-import { NAKSHATRA_IDS, NAKSHATRA_WIDTH_DEGREES, type NakshatraId } from "./nakshatra";
+import { NAKSHATRA_IDS, NAKSHATRA_WIDTH_DEGREES, VIMSHOTTARI_LORDS, type NakshatraId, type VimshottariLord } from "./nakshatra";
 
 // ---------------------------------------------------------------------------
 // Names
@@ -48,6 +50,13 @@ import { NAKSHATRA_IDS, NAKSHATRA_WIDTH_DEGREES, type NakshatraId } from "./naks
 export const TITHI_WIDTH_DEGREES = 12;
 export const KARANA_WIDTH_DEGREES = 6;
 export const NITYA_YOGA_WIDTH_DEGREES = NAKSHATRA_WIDTH_DEGREES;
+
+const PANCHANGA_YOGA_FRAMES = {
+  tropical: "geocentric apparent tropical ecliptic longitudes of date",
+  lahiri: "geocentric apparent Lahiri sidereal ecliptic longitudes of date",
+  dhruva: "Dhruva equatorial nakPos (geocentric apparent right ascension of date measured from the Galactic Center-derived origin)",
+} as const;
+export type PanchangaYogaFrame = keyof typeof PANCHANGA_YOGA_FRAMES;
 
 /** Names of the 15 tithis of a paksha; the 15th is Purnima (shukla) or Amavasya (krishna). */
 export const TITHI_NAMES = [
@@ -146,12 +155,29 @@ export interface NityaYogaPlacement {
   elapsedFraction: number;
 }
 
-/** Nitya yoga of the sum of the Sun's and Moon's sidereal longitudes (degrees, any real value). */
-export function nityaYogaFromSum(siderealSunPlusMoon: number): NityaYogaPlacement {
-  const s = normalizeDegrees(siderealSunPlusMoon);
+/** Nitya yoga of the sum of the Sun's and Moon's positions in the same frame, in degrees. */
+export function nityaYogaFromSum(sunPlusMoon: number): NityaYogaPlacement {
+  const s = normalizeDegrees(sunPlusMoon);
   const q = s / NITYA_YOGA_WIDTH_DEGREES;
   const index = Math.min(26, Math.floor(q));
   return { index, number: index + 1, name: NITYA_YOGA_NAMES[index], elapsedFraction: q - index };
+}
+
+export interface PanchangaYogaPlacement extends NityaYogaPlacement {
+  /** Nakshatra of the sum shifted forward by 93°20′, starting with Pushya. */
+  nakshatraId: NakshatraId;
+  lord: VimshottariLord;
+}
+
+function panchangaYogaFromSum(sunPlusMoon: number): PanchangaYogaPlacement {
+  const yoga = nityaYogaFromSum(sunPlusMoon);
+  // Classical Muhurta assigns the first yoga to Pushya. The offset is seven whole sectors.
+  const nakshatraIndex = (yoga.index + NAKSHATRA_IDS.indexOf("Pushya")) % NAKSHATRA_IDS.length;
+  return {
+    ...yoga,
+    nakshatraId: NAKSHATRA_IDS[nakshatraIndex],
+    lord: VIMSHOTTARI_LORDS[nakshatraIndex % VIMSHOTTARI_LORDS.length],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -405,6 +431,8 @@ export interface PanchangaOptions extends EphemerisCheckOptions {
   /** How to read the weekday of the sunrise; see `PlanetaryHoursOptions.timeZoneSettings`. */
   timeZoneSettings?: PlanetaryHoursOptions["timeZoneSettings"];
   ephemeris?: JyotishEphemeris;
+  /** Coordinate frame for nitya yoga. Defaults to `"dhruva"`. */
+  frame?: PanchangaYogaFrame;
   /** Default `"disc-centre-without-refraction"` (Hindu rising); see `PlanetaryHoursOptions`. */
   sunriseDefinition?: SunriseDefinition;
 }
@@ -459,6 +487,8 @@ export interface SarvarthaSiddhiDay {
 export interface PanchangaMethod {
   frame: "Lahiri (Chitrapaksha) sidereal, Swiss mode 1, true (nutated) ayanamsa";
   longitudes: "geocentric apparent ecliptic longitudes of date";
+  yogaFrame: PanchangaYogaFrame;
+  yogaCoordinates: (typeof PANCHANGA_YOGA_FRAMES)[PanchangaYogaFrame];
   dayBoundary: "sunrise to next sunrise";
   sunriseDefinition: SunriseDefinition;
   weekdayBasis: PlanetaryWeekdayBasis;
@@ -466,7 +496,8 @@ export interface PanchangaMethod {
   utcOffsetMinutes: number;
   tithi: "floor((Moon - Sun) / 12 deg) + 1";
   nakshatra: "floor(Moon sidereal / 13deg20') + 1";
-  yoga: "floor((Sun + Moon) sidereal / 13deg20') + 1";
+  yoga: "floor(((Sun + Moon) mod 360) / 13deg20') + 1";
+  yogaLordOffsetDegrees: number;
   karana: "floor((Moon - Sun) / 6 deg); 0 Kimstughna, 1..56 movable cycle from Bava, 57 Shakuni, 58 Chatushpada, 59 Naga";
   sarvarthaSiddhi: typeof SARVARTHA_SIDDHI_SOURCE;
   masa: string;
@@ -587,7 +618,7 @@ export interface Panchanga {
   vara: Vara;
   tithi: LimbDay<TithiPlacement>;
   nakshatra: LimbDay<NakshatraValue>;
-  yoga: LimbDay<NityaYogaPlacement>;
+  yoga: LimbDay<PanchangaYogaPlacement>;
   karana: LimbDay<KaranaPlacement>;
   /** Moon minus Sun at sunrise and at `date`, degrees in [0, 360). Above 180 the Moon is waning. */
   elongation: { atSunrise: number; atDate: number };
@@ -632,7 +663,7 @@ const nakshatraValue = (index: number): NakshatraValue => {
 
 interface Quantity<T> {
   value: (jd: number) => number;
-  speed: (jd: number) => number;
+  speed?: (jd: number) => number;
   width: number;
   classify: (degrees: number) => T & { index: number };
 }
@@ -689,6 +720,10 @@ function limbDay<T>(spans: LimbSpan<T>[], atDateMs: number): LimbDay<T> {
  */
 export function getPanchanga(options: PanchangaOptions): PanchangaResult {
   const { date, latitude, longitude } = options;
+  const frame = options.frame ?? "dhruva";
+  if (!Object.prototype.hasOwnProperty.call(PANCHANGA_YOGA_FRAMES, frame)) {
+    throw new TimelineError("INVALID_INPUT", 'frame must be "tropical", "lahiri" or "dhruva".');
+  }
   const hours = getPlanetaryHours({
     date,
     latitude,
@@ -734,7 +769,6 @@ export function getPanchanga(options: PanchangaOptions): PanchangaResult {
 
   const dayPeriods = dayPeriodsOf(hours.weekday, hours.sunrise, hours.sunset);
 
-
   return withSiderealMode(SWISS_SIDM_LAHIRI, () => {
     const cache = new Map<number, { sun: number; moon: number; sunSpeed: number; moonSpeed: number }>();
     const sample = (jd: number) => {
@@ -768,11 +802,19 @@ export function getPanchanga(options: PanchangaOptions): PanchangaResult {
       width: NAKSHATRA_WIDTH_DEGREES,
       classify: (deg) => nakshatraValue(Math.min(26, Math.floor(normalizeDegrees(deg) / NAKSHATRA_WIDTH_DEGREES))),
     };
-    const yogaQ: Quantity<NityaYogaPlacement> = {
-      value: (jd) => normalizeDegrees(sample(jd).sun + sample(jd).moon),
-      speed: (jd) => sample(jd).sunSpeed + sample(jd).moonSpeed,
+    const yogaQ: Quantity<PanchangaYogaPlacement> = {
+      value: (jd) => {
+        if (frame === "lahiri") return normalizeDegrees(sample(jd).sun + sample(jd).moon);
+        const flags = frame === "dhruva" ? tropicalFlags | CalcFlag.EQUATORIAL : tropicalFlags;
+        const sun = tracker.calc(jd, Planet.SUN, flags).longitude;
+        const moon = tracker.calc(jd, Planet.MOON, flags).longitude;
+        const origin = frame === "dhruva" ? getDhruvaOrigin(jd).zeroRightAscension : 0;
+        return normalizeDegrees(sun + moon - 2 * origin);
+      },
+      // The solver differentiates non-Lahiri sums, including motion of the Dhruva origin.
+      ...(frame === "lahiri" ? { speed: (jd: number) => sample(jd).sunSpeed + sample(jd).moonSpeed } : {}),
       width: NITYA_YOGA_WIDTH_DEGREES,
-      classify: nityaYogaFromSum,
+      classify: panchangaYogaFromSum,
     };
 
     const dateMs = date.getTime();
@@ -786,8 +828,8 @@ export function getPanchanga(options: PanchangaOptions): PanchangaResult {
     tithi.atDate = tithiFromElongation(elongation(dateJd));
     karana.atSunrise = karanaFromElongation(elongation(sunriseJd));
     karana.atDate = karanaFromElongation(elongation(dateJd));
-    yoga.atSunrise = nityaYogaFromSum(yogaQ.value(sunriseJd));
-    yoga.atDate = nityaYogaFromSum(yogaQ.value(dateJd));
+    yoga.atSunrise = panchangaYogaFromSum(yogaQ.value(sunriseJd));
+    yoga.atDate = panchangaYogaFromSum(yogaQ.value(dateJd));
 
     // Masa: the amanta month holding the sunrise, between the new moons around it.
     const newMoon = (startJd: number, endJd: number, last: boolean): number => {
@@ -904,6 +946,8 @@ export function getPanchanga(options: PanchangaOptions): PanchangaResult {
       method: {
         frame: "Lahiri (Chitrapaksha) sidereal, Swiss mode 1, true (nutated) ayanamsa",
         longitudes: "geocentric apparent ecliptic longitudes of date",
+        yogaFrame: frame,
+        yogaCoordinates: PANCHANGA_YOGA_FRAMES[frame],
         dayBoundary: "sunrise to next sunrise",
         sunriseDefinition: hours.method.sunriseDefinition,
         weekdayBasis: hours.method.weekdayBasis,
@@ -911,7 +955,8 @@ export function getPanchanga(options: PanchangaOptions): PanchangaResult {
         utcOffsetMinutes: hours.method.utcOffsetMinutes,
         tithi: "floor((Moon - Sun) / 12 deg) + 1",
         nakshatra: "floor(Moon sidereal / 13deg20') + 1",
-        yoga: "floor((Sun + Moon) sidereal / 13deg20') + 1",
+        yoga: "floor(((Sun + Moon) mod 360) / 13deg20') + 1",
+        yogaLordOffsetDegrees: NAKSHATRA_IDS.indexOf("Pushya") * NAKSHATRA_WIDTH_DEGREES,
         karana:
           "floor((Moon - Sun) / 6 deg); 0 Kimstughna, 1..56 movable cycle from Bava, 57 Shakuni, 58 Chatushpada, 59 Naga",
         sarvarthaSiddhi: SARVARTHA_SIDDHI_SOURCE,

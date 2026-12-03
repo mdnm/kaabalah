@@ -73,6 +73,8 @@ export enum HouseSystem {
   ALCABITIUS = "B",
 }
 
+export const DEFAULT_HOUSE_SYSTEM = HouseSystem.PORPHYRIUS;
+
 // Calculation flag constants
 export enum CalcFlag {
   JPL_EPH = 1,
@@ -510,7 +512,7 @@ export class SwissEph {
     julday: number,
     latitude: number,
     longitude: number,
-    hsys: HouseSystem = HouseSystem.PLACIDUS
+    hsys: HouseSystem = DEFAULT_HOUSE_SYSTEM
   ): Houses {
     this.checkInitialized();
     if (!this.swe_houses || !this.module) {

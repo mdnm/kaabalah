@@ -1,16 +1,19 @@
 import { readFileSync, statSync } from "node:fs";
 
-import { cliText } from "../runtime/language";
+import { cliText, currentCliLanguage } from "../runtime/language";
 import { cliValue } from "../runtime/content";
 import { isJsonMode } from "../runtime/args";
 import { exitWithError } from "../runtime/errors";
 import type { ExecutionContext } from "../runtime/execution";
 import {
   ANGLE_CONVENTION_NAMES,
+  DEFAULT_HOUSE_SYSTEM_NAME,
+  DEFAULT_PANCHANGA_FRAME,
   MIDPOINT_CONVENTION_NAMES,
   NAKSHATRA_FRAME_NAMES,
   NODE_CONVENTION_NAMES,
   PAIR_MODE_NAMES,
+  PANCHANGA_FRAME_NAMES,
   RETURN_PASS_KIND_NAMES,
   RULERSHIP_NAMES,
   VARGA_DIVISIONS,
@@ -527,11 +530,51 @@ export async function cmdAstrologyYogakarakas(args: string[], flags: Flags, payl
 
 const SUNRISE_NAMES = ["hindu", "almanac"] as const;
 
+function printCurrentElectionalTiming(result: ReturnType<AstrologyModule["getCurrentElectionalTiming"]>, timeZone: string) {
+  const language = currentCliLanguage()?.startsWith("pt") ? "pt" : "en";
+  const format = (date: Date) => date.toLocaleString("sv-SE", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  const period = (label: string, value: string, end: Date | null) => {
+    console.log(`  ${label}  ${end ? cliText("{0} until {1}", [value, format(end)]) : value}`);
+  };
+  const describe = (description: { en: string; pt: string } | null) => {
+    if (description) console.log(`    ${description[language]}`);
+  };
+  console.log(cliText("Active periods at {0} ({1})", [format(result.date), timeZone]));
+  const { planetaryHour, panchanga, hora, nadika, tithyamsa } = result;
+  if (planetaryHour.available) {
+    period(cliText("Local planetary hour"), String(cliValue(planetaryHour.ruler)), planetaryHour.end);
+    describe(planetaryHour.description);
+  } else console.log(`  ${cliText("Local planetary hour")}  ${cliValue(planetaryHour.message)}`);
+  period(cliText("Hora at Yamakoti"), `#${hora.number} ${cliValue(hora.ruler)}`, hora.end);
+  describe(hora.description);
+  period(cliText("Nadika at Yamakoti"), `#${nadika.number} ${nadika.name} (${cliValue(nadika.ruler)})`, nadika.end);
+  if (nadika.varaEffect || nadika.description) describe(nadika.varaEffect ?? nadika.description);
+  else if (nadika.nakshatraDescription) {
+    console.log(`    ${cliText("Associated nakshatra {0}", [nadika.name])}`);
+    describe(nadika.nakshatraDescription);
+  }
+  period("Tithyamsa", `#${tithyamsa.number} ${tithyamsa.name} · ${tithyamsa.theme[language]}`, tithyamsa.end);
+  describe(tithyamsa.description);
+  if (panchanga.available) {
+    period("Vara", panchanga.vara.name, panchanga.vara.nextSunrise);
+    period("Tithi", panchanga.tithi.value.name, panchanga.tithi.end);
+    period("Nakshatra", panchanga.nakshatra.value.name, panchanga.nakshatra.end);
+    period(`Yoga (${panchanga.yoga.frame})`, panchanga.yoga.value.name, panchanga.yoga.end);
+    period("Karana", panchanga.karana.value.name, panchanga.karana.end);
+    if (panchanga.muhurta) period("Muhurta", panchanga.muhurta.vedicName, panchanga.muhurta.end);
+    if (panchanga.choghadiya) period("Choghadiya", panchanga.choghadiya.name, panchanga.choghadiya.end);
+  } else console.log(cliText("No panchanga: {0}", [panchanga.message]));
+}
+
 export async function cmdAstrologyPanchanga(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   if (args[0] === undefined && payload?.date === undefined) {
     exitWithError("MISSING_ARGUMENT", cliText("Usage: kaabalah astrology:panchanga <YYYY-MM-DD> [HH:MM] --lat=<N> --lon=<N>"), flags);
   }
   const place = await parseSingleChartRequest(args, flags, payload, ctx);
+  const current = booleanOption(flags, payload, "current", "current");
+  const frame = enumValue(stringOption(flags, payload, "frame", "frame"), PANCHANGA_FRAME_NAMES, "frame", flags) ?? DEFAULT_PANCHANGA_FRAME;
   const sunrise = enumValue(stringOption(flags, payload, "sunrise", "sunrise"), SUNRISE_NAMES, "sunrise", flags) ?? "hindu";
   await withSwissEph(flags, ctx, async (astro) => {
     const { toUtcDate } = await import("../../astrology/swisseph");
@@ -542,14 +585,14 @@ export async function cmdAstrologyPanchanga(args: string[], flags: Flags, payloa
       timeZone = lookup(place.latitude, place.longitude);
     }
     const date = await toUtcDate(place.birthDate, place.latitude, place.longitude, { timeZone });
-    const result = astro.getPanchanga({
+    const options = {
       date,
       latitude: place.latitude,
       longitude: place.longitude,
       timeZoneSettings: { timeZone },
+      frame,
       sunriseDefinition: sunrise === "hindu" ? "disc-centre-without-refraction" : "upper-limb-with-refraction",
-    });
-    ctx.throwIfInterrupted();
+    } satisfies Parameters<typeof astro.getPanchanga>[0];
     const input = {
       date: place.dateStr,
       time: place.timeStr,
@@ -557,9 +600,19 @@ export async function cmdAstrologyPanchanga(args: string[], flags: Flags, payloa
       lon: place.longitude,
       timeZone,
       sunrise,
+      frame,
       instantUtc: date.toISOString(),
       ...(place.resolvedLocation ? { resolvedLocation: place.resolvedLocation } : {}),
     };
+    if (current) {
+      const active = astro.getCurrentElectionalTiming(options);
+      ctx.throwIfInterrupted();
+      if (isJsonMode(flags)) outputJson({ ...active, input }, flags);
+      else printCurrentElectionalTiming(active, timeZone);
+      return;
+    }
+    const result = astro.getPanchanga(options);
+    ctx.throwIfInterrupted();
     if (isJsonMode(flags)) {
       outputJson({ ...result, input }, flags);
       return;
@@ -576,7 +629,7 @@ export async function cmdAstrologyPanchanga(args: string[], flags: Flags, payloa
     console.log(cliText("  Vara: {0} ({1}), sunrise {2}", [result.vara.name, result.vara.lord, time(result.vara.sunrise)]));
     console.log(cliText("  Tithi: {0}", [spans(result.tithi.spans.map((s) => ({ ...s, value: { name: `${s.value.paksha === "shukla" ? "Shukla" : "Krishna"} ${s.value.name}` } })))]));
     console.log(cliText("  Nakshatra: {0}", [spans(result.nakshatra.spans)]));
-    console.log(cliText("  Yoga: {0}", [spans(result.yoga.spans)]));
+    console.log(cliText("  Yoga ({0}): {1}", [result.method.yogaFrame, spans(result.yoga.spans)]));
     console.log(cliText("  Karana: {0}", [spans(result.karana.spans)]));
     const windows = result.specialYogas.sarvarthaSiddhi.windows;
     console.log(
@@ -640,7 +693,7 @@ function buildManifest(raw: Json, flags: Flags, astro: AstrologyModule, pairMode
   if (!Array.isArray(raw.people)) {
     exitWithError("INVALID_ARGUMENT", cliText("The manifest must be an object with a \"people\" array."), flags);
   }
-  const defaultHouse = typeof raw.houseSystem === "string" ? raw.houseSystem : "placidus";
+  const defaultHouse = typeof raw.houseSystem === "string" ? raw.houseSystem : DEFAULT_HOUSE_SYSTEM_NAME;
   const people = (raw.people as unknown[]).map((entry, index) => {
     const item = (entry ?? {}) as Json;
     const label = `people[${index}]`;

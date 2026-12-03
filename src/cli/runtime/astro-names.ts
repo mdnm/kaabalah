@@ -3,6 +3,10 @@
  * imported. `astro-names.test.ts` pins every list to the library export so they cannot drift.
  */
 
+export const DEFAULT_HOUSE_SYSTEM_NAME = "porphyrius";
+export const PANCHANGA_FRAME_NAMES = ["tropical", "lahiri", "dhruva"] as const;
+export const DEFAULT_PANCHANGA_FRAME = "dhruva";
+
 export const ASPECT_NAMES = [
   "conjunction",
   "duodecile",

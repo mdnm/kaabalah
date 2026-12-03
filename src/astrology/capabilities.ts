@@ -16,6 +16,7 @@ import { COLLECTION_HARD_LIMITS, COLLECTION_METHOD_VERSION } from "./collection"
 import { CACHE_KEY_VERSION, PACKAGE_VERSION } from "./cache-key";
 import { DHRUVA_CONSTANTS, JYOTISH_METHODS } from "./jyotish";
 import {
+  DEFAULT_HOUSE_SYSTEM,
   HouseSystem,
   PLANET_AND_NODE_NAMES,
   Planet,
@@ -204,7 +205,7 @@ export function getCapabilities(): Capabilities {
       ],
       nodeConventions: ["mean", "true"],
       defaults: {
-        houseSystem: HouseSystem.PLACIDUS,
+        houseSystem: DEFAULT_HOUSE_SYSTEM,
         nodeConvention: "mean",
         nakshatraFrame: "dhruva",
         yearLengthDays: {

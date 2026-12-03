@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeSwissEph, getSwissEph } from "../swisseph";
+import { calculateDhruvaChart } from "./dhruva";
 import { findLunations } from "../lunations";
 import {
   dayPartOfPlanet,
@@ -97,10 +98,40 @@ describe("getPanchanga", () => {
     closeSwissEph();
   });
 
+  it("uses Dhruva nakPos for nitya yoga by default and tropical longitude when selected", () => {
+    const input = { date: ist("2026-11-25 12:00"), ...UJJAIN };
+    const chart = calculateDhruvaChart(input);
+    const sun = chart.points.sun!;
+    const moon = chart.points.moon!;
+    const dhruva = available(input);
+    const tropical = available({ ...input, frame: "tropical" });
+    const lahiri = available({ ...input, frame: "lahiri" });
+
+    expect(dhruva.method.yogaFrame).toBe("dhruva");
+    const dhruvaYoga = nityaYogaFromSum(sun.nakPos + moon.nakPos);
+    const tropicalYoga = nityaYogaFromSum(sun.longitude + moon.longitude);
+    expect(dhruva.yoga.atDate.index).toBe(dhruvaYoga.index);
+    expect(dhruva.yoga.atDate.elapsedFraction).toBeCloseTo(dhruvaYoga.elapsedFraction, 12);
+    expect(tropical.yoga.atDate.index).toBe(tropicalYoga.index);
+    expect(tropical.yoga.atDate.elapsedFraction).toBeCloseTo(tropicalYoga.elapsedFraction, 12);
+    expect(new Set([dhruva, tropical, lahiri].map((p) => p.yoga.atDate.elapsedFraction)).size).toBe(3);
+    expect(dhruva.nakshatra).toEqual(lahiri.nakshatra);
+    expect(dhruva.tithi).toEqual(lahiri.tithi);
+    expect(dhruva.masa).toEqual(lahiri.masa);
+
+    const span = dhruva.yoga.spans[0];
+    const yogaAt = (date: Date) => {
+      const { points } = calculateDhruvaChart({ ...input, date });
+      return nityaYogaFromSum(points.sun!.nakPos + points.moon!.nakPos).index;
+    };
+    expect(yogaAt(new Date(span.end.getTime() - 1000))).toBe(span.value.index);
+    expect(yogaAt(new Date(span.end.getTime() + 1000))).toBe((span.value.index + 1) % 27);
+  });
+
   // Reference: Prokerala day panchang, Ujjain, Wednesday 25 November 2026 (Lahiri ayanamsa),
   // https://www.prokerala.com/astrology/panchang/2026-november-25.html, times IST truncated to the minute.
   describe("Ujjain, 25 November 2026", () => {
-    const p = () => available({ date: ist("2026-11-25 12:00"), ...UJJAIN });
+    const p = () => available({ date: ist("2026-11-25 12:00"), ...UJJAIN, frame: "lahiri" });
 
     it("is a Wednesday from the printed sunrise to the next", () => {
       const r = p();

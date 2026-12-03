@@ -38,11 +38,13 @@ describe("two-chart functions accept already-computed charts", () => {
   });
   afterAll(() => closeSwissEph());
 
-  it("getBirthChart records the house system (default Placidus)", async () => {
+  it("getBirthChart records the house system (default Porphyry)", async () => {
     expect(chartA.houseSystem).toBe(HouseSystem.PLACIDUS);
     expect(chartB.houseSystem).toBe(HouseSystem.WHOLE_SIGN);
     const dflt = await getBirthChart({ ...optA, houseSystem: undefined });
-    expect(dflt.houseSystem).toBe(HouseSystem.PLACIDUS);
+    expect(dflt.houseSystem).toBe(HouseSystem.PORPHYRIUS);
+    const explicit = await getBirthChart({ ...optA, houseSystem: HouseSystem.PORPHYRIUS });
+    expect(dflt.houses).toEqual(explicit.houses);
   });
 
   it("synastry: option-based and fromCharts results are deep-equal", async () => {

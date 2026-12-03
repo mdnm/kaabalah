@@ -1,4 +1,5 @@
 import packageJson from "../../package.json";
+import { DEFAULT_HOUSE_SYSTEM_NAME, DEFAULT_PANCHANGA_FRAME } from "./runtime/astro-names";
 
 export const VERSION = packageJson.version;
 
@@ -81,7 +82,7 @@ const NATAL_FLAGS: CommandFlag[] = [
   { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
   { name: "lon", type: "number", description: "Natal longitude (-180 to 180)" },
   { name: "location", type: "string", description: LOCATION_DESCRIPTION },
-  { name: "house-system", type: "string", default: "placidus", description: "House system for the natal chart" },
+  { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system for the natal chart" },
   { name: "timezone", type: "string", description: "Natal IANA timezone (auto-resolved if omitted)" },
 ];
 
@@ -610,7 +611,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "lat", type: "number", description: "Latitude (-90 to 90)" },
       { name: "lon", type: "number", description: "Longitude (-180 to 180)" },
       { name: "location", type: "string", description: LOCATION_DESCRIPTION },
-      { name: "house-system", type: "string", default: "placidus", description: "House system: placidus, koch, porphyrius, regiomontanus, campanus, equal, whole-sign, meridian, morinus, krusinski, alcabitius" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system: placidus, koch, porphyrius, regiomontanus, campanus, equal, whole-sign, meridian, morinus, krusinski, alcabitius" },
       { name: "timezone", type: "string", description: "IANA timezone string (e.g. America/New_York). Auto-resolved from coordinates if omitted" },
       { name: "max-orb", type: "number", description: "Post-filter: drop already-generated default aspects with an orb above this value (it cannot add contacts the default orbs omitted; use --orb-profile for that)" },
       { name: "aspect-types", type: "string", description: "Comma-separated aspect names, or 'major' for conjunction,sextile,square,trine,opposition (unknown names are INVALID_ARGUMENT)" },
@@ -645,7 +646,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "lat", type: "number", description: "Latitude (-90 to 90)" },
       { name: "lon", type: "number", description: "Longitude (-180 to 180)" },
       { name: "location", type: "string", description: LOCATION_DESCRIPTION },
-      { name: "house-system", type: "string", default: "placidus", description: "House system: placidus, koch, porphyrius, regiomontanus, campanus, equal, whole-sign, meridian, morinus, krusinski, alcabitius" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system: placidus, koch, porphyrius, regiomontanus, campanus, equal, whole-sign, meridian, morinus, krusinski, alcabitius" },
       { name: "timezone", type: "string", description: "IANA timezone string (e.g. America/New_York). Auto-resolved from coordinates if omitted" },
       { name: "max-orb", type: "number", description: "Maximum orb in degrees to include in rendered aspect lines" },
       { name: "aspect-types", type: "string", description: "Comma-separated aspect names, or 'major' for conjunction,sextile,square,trine,opposition" },
@@ -680,7 +681,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Calculate synastry (cross-chart aspects) between two birth charts",
     args: [],
     flags: [
-      { name: "house-system", type: "string", default: "placidus", description: "House system for both charts" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system for both charts" },
       { name: "timezone", type: "string", description: "Default timezone for both charts when omitted in chartA/chartB" },
       { name: "max-orb", type: "number", description: "Maximum orb in degrees to include in the returned aspect arrays" },
       { name: "aspect-types", type: "string", description: "Comma-separated aspect names, or 'major' for conjunction,sextile,square,trine,opposition" },
@@ -697,7 +698,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Calculate midpoint composite chart from two birth charts",
     args: [],
     flags: [
-      { name: "house-system", type: "string", default: "placidus", description: "House system for both charts" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system for both charts" },
       { name: "timezone", type: "string", description: "Default timezone for both charts when omitted in chartA/chartB" },
       { name: "max-orb", type: "number", description: "Maximum orb in degrees to include in the returned aspect arrays" },
       { name: "aspect-types", type: "string", description: "Comma-separated aspect names, or 'major' for conjunction,sextile,square,trine,opposition" },
@@ -720,7 +721,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
       { name: "lon", type: "number", description: "Natal longitude (-180 to 180)" },
       { name: "location", type: "string", description: "Natal location for geocoding (requires GOOGLE_MAPS_API_KEY or KAABALAH_GOOGLE_MAPS_API_KEY)" },
-      { name: "house-system", type: "string", default: "placidus", description: "House system" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system" },
       { name: "timezone", type: "string", description: "Natal IANA timezone (auto-resolved if omitted)" },
       { name: "transit-date", type: "string", description: "Transit date YYYY-MM-DD (default: today)" },
       { name: "transit-time", type: "string", description: "Transit time HH:MM (default: 12:00)" },
@@ -760,7 +761,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
       { name: "lon", type: "number", description: "Natal longitude (-180 to 180)" },
       { name: "location", type: "string", description: "Natal location for geocoding (requires GOOGLE_MAPS_API_KEY or KAABALAH_GOOGLE_MAPS_API_KEY)" },
-      { name: "house-system", type: "string", default: "placidus", description: "House system for natal chart" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system for natal chart" },
       { name: "timezone", type: "string", description: "Natal IANA timezone (auto-resolved if omitted)" },
       { name: "year", type: "number", description: "Solar return year (default: current year)" },
       { name: "sr-lat", type: "number", description: "Solar return location latitude (default: natal lat)" },
@@ -897,7 +898,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "timezone", type: "string", description: "Natal IANA timezone (auto-resolved if omitted)" },
       { name: "latitude-step", type: "number", description: "Degrees between latitude samples for AC/DC lines (default: 1)" },
       { name: "latitude-range", type: "number", description: "Maximum latitude to sweep (default: 66.5)" },
-      { name: "house-system", type: "string", description: "House system (default: placidus)" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system" },
       { name: "wasm-path", type: "string", description: "Override the Swiss Ephemeris WASM runtime path" },
       { name: "ephe-path", type: "string", description: "Override the ephemeris data directory path" },
       STRICT_EPHEMERIS_FLAG,
@@ -923,7 +924,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "query-lon", type: "number", description: "Query longitude (-180 to 180)" },
       { name: "orb", type: "number", description: "Maximum distance in degrees to consider a line active (default: 2)" },
       { name: "paran-orb", type: "number", description: "Paran crossing orb in degrees (default: 1)" },
-      { name: "house-system", type: "string", description: "House system (default: placidus)" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system" },
       { name: "wasm-path", type: "string", description: "Override the Swiss Ephemeris WASM runtime path" },
       { name: "ephe-path", type: "string", description: "Override the ephemeris data directory path" },
       STRICT_EPHEMERIS_FLAG,
@@ -938,7 +939,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Davison chart: a real chart cast for the UTC time midpoint and geographic midpoint of two births",
     args: [],
     flags: [
-      { name: "house-system", type: "string", default: "placidus", description: "House system for both charts and the Davison chart" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system for both charts and the Davison chart" },
       { name: "timezone", type: "string", description: "Default timezone for both charts when omitted in chartA/chartB" },
       { name: "midpoint-convention", type: "string", default: "arithmetic-shorter-arc", description: "Geographic midpoint: arithmetic-shorter-arc or great-circle" },
       ...RUNTIME_FLAGS,
@@ -950,7 +951,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "House overlays in both directions: A's points in B's houses and B's points in A's houses",
     args: [],
     flags: [
-      { name: "house-system", type: "string", default: "placidus", description: "House system for both charts" },
+      { name: "house-system", type: "string", default: DEFAULT_HOUSE_SYSTEM_NAME, description: "House system for both charts" },
       { name: "timezone", type: "string", description: "Default timezone for both charts when omitted in chartA/chartB" },
       { name: "points", type: "string", description: "Comma-separated sending points (sun, moon, ..., ascendant, mc, descendant, ic); unknown names are INVALID_ARGUMENT" },
       { name: "no-angles", type: "boolean", default: false, description: "Do not place the sending chart's ascendant/mc/descendant/ic" },
@@ -1106,7 +1107,7 @@ export const COMMANDS: CommandSchema[] = [
   },
   {
     name: "astrology:panchanga",
-    description: "Panchanga of a day at a place (Lahiri): vara, tithi, nakshatra, yoga and karana with exact start and end times, masa, samvatsara, Rahu Kala, muhurtas and the Sarvartha Siddhi windows",
+    description: "Panchanga of a day at a place: vara, tithi, nakshatra, yoga and karana with exact start and end times, masa, samvatsara, Rahu Kala, muhurtas and the Sarvartha Siddhi windows",
     args: [
       { name: "date", type: "date", required: true, description: "Local civil date in YYYY-MM-DD format" },
       { name: "time", type: "string", required: false, description: "Local time in HH:MM (default: 12:00); before sunrise it belongs to the previous vara" },
@@ -1116,12 +1117,66 @@ export const COMMANDS: CommandSchema[] = [
       { name: "lon", type: "number", description: "Longitude (-180 to 180)" },
       { name: "location", type: "string", description: LOCATION_DESCRIPTION },
       { name: "timezone", type: "string", description: "IANA timezone of the place (auto-resolved if omitted)" },
+      { name: "frame", type: "string", default: DEFAULT_PANCHANGA_FRAME, description: "Nitya yoga frame (tropical, lahiri or dhruva)" },
       { name: "sunrise", type: "string", default: "hindu", description: "Sunrise: hindu (disc centre, no refraction) or almanac (upper limb with refraction)" },
+      { name: "current", type: "boolean", default: false, description: "Show only active Panchanga periods, the local planetary hour, Hora, Nadika and Tithyamsa" },
       ...RUNTIME_FLAGS,
     ],
     examples: [
       "kaabalah astrology:panchanga 2026-11-25 --lat=23.1765 --lon=75.7885 --json --compact --fields=vara,tithi.atSunrise,nakshatra.atSunrise,specialYogas",
-      "kaabalah astrology:panchanga 2026-11-25 18:00 --lat=28.6139 --lon=77.209 --timezone=Asia/Kolkata --json --compact --fields=tithi.atDate",
+      "kaabalah astrology:panchanga 2026-11-25 18:00 --lat=28.6139 --lon=77.209 --timezone=Asia/Kolkata --frame=dhruva --json --compact --fields=yoga.atDate",
+      "kaabalah astrology:panchanga 2026-11-28 12:00 --lat=23.1765 --lon=75.7885 --timezone=Asia/Kolkata --current --no-json",
+    ],
+  },
+  {
+    name: "astrology:hora",
+    description: "Classical Muhurta Hora at Yamakoti with 24 equal periods, ruler descriptions and a weekly ruler table",
+    args: [
+      { name: "date", type: "date", required: false, description: "UTC date in YYYY-MM-DD format (required unless --reference is used)" },
+      { name: "time", type: "string", required: false, description: "UTC time in HH:MM (default 12:00)" },
+    ],
+    flags: [
+      { name: "reference", type: "boolean", default: false, description: "Show the seven Vara columns and Hora ruler descriptions without a date" },
+      { name: "format", type: "string", description: "Hora output format (json or markdown)" },
+      ...EPHEMERIS_PATH_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:hora 2026-11-25 06:30 --json --compact --fields=current,description",
+      "kaabalah astrology:hora --reference --format=markdown",
+    ],
+  },
+  {
+    name: "astrology:nadika",
+    description: "Nadika schedule and reference table for the Yamakoti Vara",
+    args: [
+      { name: "date", type: "date", required: false, description: "UTC date in YYYY-MM-DD format (required unless --reference is used)" },
+      { name: "time", type: "string", required: false, description: "UTC time in HH:MM (default 12:00)" },
+    ],
+    flags: [
+      { name: "reference", type: "boolean", default: false, description: "Show the reference table without an ephemeris" },
+      { name: "format", type: "string", description: "Electional output format (json or markdown)" },
+      ...EPHEMERIS_PATH_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:nadika 2026-11-28 06:30 --json --compact --fields=current",
+      "kaabalah astrology:nadika --reference --format=markdown",
+    ],
+  },
+  {
+    name: "astrology:tithyamsa",
+    description: "Tithyamsa schedule and reference table for the thirty divisions of a tithi",
+    args: [
+      { name: "date", type: "date", required: false, description: "UTC date in YYYY-MM-DD format (required unless --reference is used)" },
+      { name: "time", type: "string", required: false, description: "UTC time in HH:MM (default 12:00)" },
+    ],
+    flags: [
+      { name: "reference", type: "boolean", default: false, description: "Show the reference table without an ephemeris" },
+      { name: "format", type: "string", description: "Electional output format (json or markdown)" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:tithyamsa 2026-11-25 06:30 --json --compact --fields=tithi,current",
+      "kaabalah astrology:tithyamsa --reference --format=markdown",
     ],
   },
   {

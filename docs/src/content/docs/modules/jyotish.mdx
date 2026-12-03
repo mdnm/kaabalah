@@ -14,6 +14,8 @@ Jyotish calculations are part of `kaabalah/astrology`. They return **calculation
 
 Tropical rasis, tropical longitudes and tropical houses are reported on every point and are never changed by the selected nakshatra frame.
 
+For electional timing, the page also covers the [Panchanga](#panchanga) and the [periods active at one moment](#electional-timing-at-one-moment): the local planetary hour, Hora and Nadika at Yamakoti, and Tithyamsa.
+
 ```typescript
 import { getJyotishChart, findActiveDasha, JYOTISH_METHODS } from 'kaabalah/astrology';
 ```
@@ -159,19 +161,154 @@ d9.placements.sun.vargottama;   // false
 - **Half-open intervals**: `[start, end)`; a boundary instant belongs to the period that starts there. By default antars of the first maha that ended on or before birth are omitted (`includePreBirthAntars` keeps them).
 - Generation is bounded by `through` (default one full cycle after birth) and `maxMahaPeriods` (default 200; `truncated` reports a stop).
 
+## Electional timing at one moment
+
+To see what is running at one exact local date and minute, use the CLI's combined view:
+
+```bash
+kaabalah astrology:panchanga 2026-11-28 12:00 --lat=23.1765 --lon=75.7885 --timezone=Asia/Kolkata --current --no-json
+```
+
+It prints, for that instant at that place (Ujjain, a Saturday), the local planetary hour (Mercury), the Hora (12, Venus), the Nadika (30, Maitri) and the Tithyamsa (8, Abhijit / Vidhi), then the running vara, tithi, nakshatra, yoga, karana, muhurta and Choghadiya, each with the local time it ends and the available description. The [CLI reference](/getting-started/cli/#astrologypanchanga) shows the full output, `--fields` selections and Portuguese output.
+
+The same data comes from `getCurrentElectionalTiming`. It takes the options of `getPanchanga` (`date`, `latitude`, `longitude`, `timeZoneSettings`, `frame`, `sunriseDefinition`, `ephemeris`, `strictEphemeris`) and needs the Swiss Ephemeris:
+
+```ts
+import { getCurrentElectionalTiming } from 'kaabalah/astrology';
+
+// After await getSwissEph(...)
+const now = getCurrentElectionalTiming({
+  date: new Date('2026-11-28T06:30:00Z'), // 12:00 in Ujjain
+  latitude: 23.1765,
+  longitude: 75.7885,
+  timeZoneSettings: { timeZone: 'Asia/Kolkata' },
+});
+
+now.hora;        // { number: 12, ruler: "Venus", start, end, varaRuler: "Saturn", place: "Yamakoti", description }
+now.nadika;      // { number: 30, name: "Maitri", ruler: "Moon", varaEffect, description, nakshatraDescription, ... }
+now.tithyamsa;   // { number: 8, name: "Abhijit / Vidhi", theme, unfavorableForBeneficialActivities, description, tithiNumber, ... }
+if (now.planetaryHour.available) now.planetaryHour.ruler; // "Mercury"
+if (now.panchanga.available) {
+  now.panchanga.nakshatra;        // { value, start, end, description }: the span running at `date`
+  now.panchanga.yoga.frame;       // "dhruva"
+  now.panchanga.activeWindows;    // rahuKala, yamaganda, gulika, abhijit, brahma: a period or null;
+                                  // durMuhurtas, varjyam, amritKaal, sarvarthaSiddhi: running ones only
+}
+```
+
+| Part | Day and division | Depends on the place |
+|---|---|---|
+| `planetaryHour` | Observer's sunrise, upper limb with refraction; 12 day and 12 night hours (`getPlanetaryHours`) | Yes |
+| `panchanga` | Vara from the sunrise in `sunriseDefinition` (default Hindu rising); running limbs, muhurta, Choghadiya and windows (`getPanchanga`) | Yes |
+| `hora` | Yamakoti sunrise to sunrise, 24 equal parts | No |
+| `nadika` | Yamakoti sunrise to sunrise, 60 equal parts | No |
+| `tithyamsa` | The running tithi, 30 parts of 24′ elongation | No |
+
+The local planetary hour keeps its own sunrise convention. `sunriseDefinition` only moves the Panchanga's vara, so the two can disagree for a few minutes around sunrise. Each part echoes its convention in `sunriseDefinition`, `place` or `frame`.
+
+**Polar day and night.** Where the Sun does not rise or does not set around the date, `planetaryHour` and `panchanga` are `{ available: false, reason: "polar-day" | "polar-night", message, ... }` instead of throwing. `hora`, `nadika` and `tithyamsa` are reckoned at Yamakoti or from the elongation, so they are still returned.
+
+**Text.** Every description is `{ en, pt }`: the Hora lord's meaning, Nadika Vara effects and special Nadika guidance, Tithyamsa themes and special guidance, the interpretation notes, and the vara, nakshatra and planetary-hour readings from the shared description catalogue. Where a slot has no text of its own, the field is `null`.
+
+### Hora at Yamakoti
+
+Wilhelm’s *Classical Muhurta* defines Hora on the equator at **Yamakoti (165°46′ E)**. The entire interval from sunrise to the next sunrise is divided into 24 equal parts for the same absolute instant worldwide. Kaabalah computes those sunrises directly with Swiss Ephemeris at the Sun’s disc centre, with no refraction. It reads the opening weekday in Yamakoti’s local mean time. [Vara chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=51) · [Hora chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=105)
+
+| API | Start of day | Division |
+|---|---|---|
+| `getHora({ date })` | Yamakoti sunrise | 24 equal parts to the next sunrise |
+| `getPlanetaryHours({ date, latitude, longitude })` | Observer’s sunrise | 12 equal parts to sunset, then 12 equal parts to the next sunrise |
+
+Both use Saturn, Jupiter, Mars, Sun, Venus, Mercury and Moon in the same repeating order, starting with the opening weekday’s ruler.
+
+```ts
+import { getHora, getHoraRulerTable } from 'kaabalah/astrology';
+
+// After await getSwissEph(...)
+const result = getHora({ date: new Date('2026-11-25T06:30:00Z') });
+result.current;       // Hora number (1–24), ruler, inclusive start, exclusive end
+result.description;   // { en, pt } for the active lord in Classical Muhurta
+result.horas;         // all 24 intervals in the Vara
+
+const table = getHoraRulerTable(); // 24 rows and seven Vara columns, no ephemeris needed
+table[0].rulers.Sun;              // "Sun", first Hora of Sunday’s Vara
+```
+
+`HORA_LORD_DESCRIPTIONS` contains all seven electional meanings, and `HORA_INTERPRETATION` explains how the Hora and Vara interact. The generic planetary-hour readings are available through `getPlanetaryHourRulerDescriptionEntry(current.ruler)`. In the Hora chapter, the ruler’s strength and afflictions matter to the electional reading. [Hora chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=107)
+
+### Nadika at Yamakoti
+
+`getNadika({ date })` cuts the same Yamakoti Vara as `getHora` into **60 equal Nadikas** (`nadikaMinutes`, about 24 minutes). Nadika 1 is named Vishakha and the names follow the nakshatras to Swati (27), then Jyotsna (28), Sandhya (29) and Maitri (30); Nadikas 31–60 repeat the sequence. The first Nadika is ruled by the Vara's lord and the lords then run in reverse Chaldean order (Sun, Mars, Jupiter, Saturn, Moon, Mercury, Venus, …). [Nadika chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=109)
+
+Each slot has `number`, `name`, `nakshatraId` (`null` for the three special Nadikas), `ruler`, `start`, `end`, `description` and `varaEffect`:
+
+- **Vara effects exist only for Saturn's Vara.** When Saturn rules the Yamakoti Vara, `varaEffect` is that slot's effect (`{ en, pt }`); on every other Vara it is `null`. The library does not fill the other six Varas.
+- **Special Nadikas.** Jyotsna, Sandhya and Maitri carry their own `description` on every Vara.
+- **Nakshatra-named slots.** `getCurrentElectionalTiming` adds `nakshatraDescription`, the description of the nakshatra the Nadika is named after, as the guidance the chapter points to.
+
+`NADIKA_INTERPRETATION` explains how to read a Nadika (the outcome of an undertaking, its namesake nakshatra, the Vara effect and the ruler's condition), and `NADIKA_METHOD` records the convention.
+
+```ts
+import { getNadika } from 'kaabalah/astrology';
+
+// After await getSwissEph(...)
+const n = getNadika({ date: new Date('2026-11-28T06:30:00Z') });
+n.varaRuler;          // "Saturn"
+n.current.name;       // "Maitri"
+n.current.varaEffect; // { en: "Favors excavating wells and water storage.", pt: "…" }
+```
+
+### Tithyamsa
+
+`getTithyamsa({ date, ephemeris?, strictEphemeris? })` divides the tithi that contains `date` into **30 Tithyamsas of 24 arcminutes** of Moon–Sun elongation each (geocentric apparent ecliptic longitudes of date, so no ayanamsa is involved). Every boundary is solved with the shared root solver, so the parts are equal in angle, not in time. The result has `tithi` (with its `start` and `end`), the 30 `tithyamsas`, `current`, `interpretation` (`TITHYAMSA_INTERPRETATION`), `method` and `ephemerisUsage`. `tithyamsaFromElongation(elongation)` classifies an elongation you already have without the ephemeris. [Tithyamsa chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=119)
+
+Each part has `number`, `name` (the deity, with its alternative name where there is one), `nakshatraId` (the nakshatra of that deity, or `"Abhijit"`), `lord`, `theme` (`{ en, pt }`) and two qualifications:
+
+- `unfavorableForBeneficialActivities` is `true` for parts 1, 2, 4, 10, 11, 12, 15, 16, 17, 21 and 22.
+- `description` holds special guidance for two parts and is `null` for the others. **Abhijit / Vidhi (8)** is the middle of the first karana and is given special weight when choosing a time, even amid difficult factors; Wilhelm excludes Mercury's Vara when Abhijit is used as a fallback. **Vidhatri (23)** is the middle of the second karana, which some astrologers rate like Abhijit.
+
+In `getCurrentElectionalTiming`, `tithyamsa` also has `tithiNumber` and `nakshatraDescription` for its corresponding nakshatra (`null` for Abhijit).
+
+```ts
+import { getTithyamsa } from 'kaabalah/astrology';
+
+// After await getSwissEph(...)
+const t = getTithyamsa({ date: new Date('2026-11-25T06:30:00Z') });
+t.tithi.number;     // 16 (Krishna Pratipada)
+t.current.number;   // 23
+t.current.name;     // "Vidhatri"
+t.current.unfavorableForBeneficialActivities; // false
+```
+
+### Standalone commands and reference tables
+
+Each schedule has its own CLI command for one **UTC** instant, and an optional static reference table that needs no date or ephemeris:
+
+| Schedule | CLI | Reference table (API) | Reference table (CLI) |
+|---|---|---|---|
+| Hora | `astrology:hora <date> [time]` | `getHoraRulerTable()` | `astrology:hora --reference` |
+| Nadika | `astrology:nadika <date> [time]` | `getNadikaReferenceTable()`: names, lords for the seven Varas and `saturnVaraEffect` | `astrology:nadika --reference` |
+| Tithyamsa | `astrology:tithyamsa <date> [time]` | `getTithyamsaReferenceTable()`: names, nakshatras, lords, themes and qualifications | `astrology:tithyamsa --reference` |
+
+Add `--format=markdown` for a table and `--language pt-BR` for Portuguese text. See the [CLI reference](/getting-started/cli/#astrologyhora-astrologynadika-astrologytithyamsa).
+
 ## Panchanga
 
-`getPanchanga({ date, latitude, longitude, timeZoneSettings? })` returns the five limbs of the almanac day that contains `date`. The day is the **vara**, from one sunrise to the next at the place; before sunrise `date` still belongs to the previous vara. Longitudes are Lahiri sidereal (Swiss mode 1, true ayanamsa), geocentric apparent of date. The result holds calculation data only, with no interpretation text.
+`getPanchanga({ date, latitude, longitude, timeZoneSettings?, frame? })` returns the five limbs of the almanac day that contains `date`. The day is the **vara**, from one sunrise to the next at the place; before sunrise `date` still belongs to the previous vara. Nitya yoga defaults to the Dhruva frame. The Moon’s nakshatra and the lunar calendar use geocentric apparent Lahiri sidereal longitudes (Swiss mode 1, true ayanamsa). The result holds calculation data only, with no interpretation text.
 
 | Limb | Rule |
 |---|---|
 | Vara | Weekday of the sunrise in the given zone (`Ravivara` … `Shanivara`), with its planet |
 | Tithi | `floor((Moon − Sun) / 12°) + 1`: 1–15 shukla paksha (ends at Purnima), 16–30 krishna paksha (ends at Amavasya) |
 | Nakshatra | Moon's sidereal longitude in 27 sectors of 13°20′ |
-| Yoga | `(Sun + Moon)` sidereal in 27 sectors (Vishkambha … Vaidhriti) |
+| Yoga | Sum of the Sun’s and Moon’s positions in the chosen frame, reduced modulo 360° and divided into 27 sectors (Vishkambha … Vaidhriti) |
 | Karana | Half tithi, `floor((Moon − Sun) / 6°)`: Kimstughna, Bava … Vishti eight times, then Shakuni, Chatushpada, Naga |
 
 Each limb comes as `{ atSunrise, atDate, spans }`. `atSunrise` is the limb that names the day, as almanacs print it. `spans` lists every limb running during the vara, with exact `start` and `end` times from the shared root solver, so the first span can start before sunrise and the last can end after the next sunrise.
+
+**Nitya yoga frame.** Set `frame: "dhruva"` to sum the two equatorial `nakPos` values, `"lahiri"` for sidereal ecliptic longitudes, or `"tropical"` for tropical ecliptic longitudes. Each yoga value includes the `nakshatraId` and its `lord`, using the nakshatra of the sum plus 93°20′. That offset starts the sequence at Pushya, as described in the Yoga chapter of Ernst Wilhelm’s *Classical Muhurta*. The chapter leaves the input frame unspecified. [Classical Muhurta, Yoga chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=79)
+
+**Migrating from the Lahiri yoga.** Earlier releases summed Lahiri sidereal longitudes for the yoga. The default is now `"dhruva"`, so the yoga name and its spans can differ from a Lahiri almanac. Pass `frame: "lahiri"` (CLI `--frame=lahiri`) to keep the earlier results; `method.yogaFrame` echoes the frame used. Only the yoga changes: tithi, nakshatra, karana, the calendar and the day periods are the same in every frame. Kala parity of the Dhruva yoga is not confirmed.
 
 **Sunrise.** By default the sunrise is the Hindu rising, which is how Indian panchangs print it: the centre of the disc on the geometric horizon with no refraction (Swiss `SE_BIT_HINDU_RISING`). `sunriseDefinition: 'upper-limb-with-refraction'` selects the almanac sunrise of `getPlanetaryHours` instead, about four minutes earlier in India. The sunrise only decides the vara and which limb is "at sunrise"; the limb boundaries do not depend on it.
 
@@ -197,6 +334,7 @@ const p = getPanchanga({
   latitude: 23.1765,
   longitude: 75.7885,
   timeZoneSettings: { timeZone: 'Asia/Kolkata' },
+  frame: 'lahiri',
 });
 if (p.available) {
   p.vara.name;                                    // "Budhavara"
@@ -207,7 +345,7 @@ if (p.available) {
 }
 ```
 
-**Validation.** For Ujjain on 25 November 2026, every tithi, nakshatra, yoga and karana boundary and both Sarvartha Siddhi windows fall inside the minute printed by Prokerala's panchang (Lahiri). That page truncates times to the minute. The sunrise agrees within one minute; the city's exact coordinates are not printed. The test suite also checks that Shukla Pratipada starts at the solved new moon.
+**Validation.** With `frame: "lahiri"` for Ujjain on 25 November 2026, every tithi, nakshatra, yoga and karana boundary and both Sarvartha Siddhi windows fall inside the minute printed by Prokerala's panchang (Lahiri). That page truncates times to the minute. The sunrise agrees within one minute; the city's exact coordinates are not printed. The test suite also checks that Shukla Pratipada starts at the solved new moon.
 
 ### Month, year, day periods and muhurtas
 

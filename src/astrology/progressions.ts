@@ -37,6 +37,7 @@ import {
   calculateBodyAtJulianDay,
   calculateHousesAtJulianDay,
   CalcFlag,
+  DEFAULT_HOUSE_SYSTEM,
   HouseSystem,
   normalizeAngle,
   Planet,
@@ -135,7 +136,7 @@ export function getChartAtJulianDay(options: ChartAtJulianDayOptions): ComputedB
   if (![jd, latitude, longitude].every(Number.isFinite)) {
     throw new DerivedChartError("INVALID_INPUT", "julianDayUt, latitude and longitude must be finite numbers");
   }
-  const requestedHouseSystem = options.houseSystem || HouseSystem.PLACIDUS;
+  const requestedHouseSystem = options.houseSystem || DEFAULT_HOUSE_SYSTEM;
   let houseSystem = requestedHouseSystem;
   let houseSystemSubstitution: HouseSystemSubstitution | undefined;
   const dateUtc = julianDayToDate(jd);
@@ -323,7 +324,7 @@ export interface ProgressionOptions {
   target: Date;
   /** Year-length convention of the time key (default "julian" = 365.25 days, the reference). */
   yearLength?: YearLengthSpec;
-  /** House system of the quotidian progressed chart (default: the natal chart's recorded system, else Placidus). */
+  /** House system of the quotidian progressed chart (default: the natal chart's recorded system, else Porphyry). */
   houseSystem?: HouseSystem;
 }
 
@@ -434,7 +435,7 @@ export function getSecondaryProgressions(
   const natalSun = natalChart.planets.sun?.longitude;
   if (natalSun === undefined) throw new DerivedChartError("INVALID_INPUT", "natal chart has no Sun");
   const timeKey = resolveTimeKey(natalJd, targetJd, options.yearLength, natalSun);
-  const houseSystem = options.houseSystem ?? natalChart.houseSystem ?? HouseSystem.PLACIDUS;
+  const houseSystem = options.houseSystem ?? natalChart.houseSystem ?? DEFAULT_HOUSE_SYSTEM;
 
   const chart = getChartAtJulianDay({
     julianDayUt: timeKey.progressedJd,

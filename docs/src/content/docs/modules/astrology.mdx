@@ -886,14 +886,14 @@ const chart = await getBirthChart({
   date: { year: 1990, month: 6, day: 15, hour: 14, minute: 30 },
   latitude: 48.856,
   longitude: 2.352,
-  houseSystem: HouseSystem.PLACIDUS,           // optional, defaults to PLACIDUS
+  houseSystem: HouseSystem.PORPHYRIUS,         // optional, defaults to Porphyry
   timeZoneSettings: { autoTimeZone: true },    // default — or { timeZone: 'America/Paris' }
 });
 
 chart.planets.sun.zodiacPosition.sign         // "Gemini"
-chart.planets.sun.zodiacPosition.house        // 10
-chart.houses.ascendant.sign                   // "Virgo"
-chart.houses.mc.sign                          // "Gemini"
+chart.planets.sun.zodiacPosition.house        // 9 (Porphyry)
+chart.houses.ascendant.sign                   // "Libra"
+chart.houses.mc.sign                          // "Cancer"
 chart.nodes.parsFortunae.zodiacPosition.sign  // Part of Fortune
 chart.aspects                                 // AspectEdge[]
 chart.sect                                    // "diurnal" | "nocturnal" (Sun above the horizon)
@@ -907,7 +907,7 @@ chart.dateUtc                                 // Date (UTC)
 | `date` | `Date \| LocalDateTimeParts` | Local civil date-time. Use `LocalDateTimeParts` (`{ year, month, day, hour?, minute?, second? }`) to avoid timezone ambiguity. |
 | `latitude` | `number` | −90 to 90 |
 | `longitude` | `number` | −180 to 180 |
-| `houseSystem` | `HouseSystem` | Optional. Defaults to `PLACIDUS`. Placidus and Koch are undefined beyond the polar circle (`\|latitude\| >= ~66.56`): `getBirthChart` then throws a `SwissEphError` with code `SWISSEPH_HOUSES_UNAVAILABLE`. |
+| `houseSystem` | `HouseSystem` | Optional. Defaults to Porphyry (`PORPHYRIUS`). Explicitly selected Placidus and Koch are undefined beyond the polar circle (`\|latitude\| >= ~66.56`): `getBirthChart` then throws a `SwissEphError` with code `SWISSEPH_HOUSES_UNAVAILABLE`. |
 | `houseSystemFallback` | `"whole-sign" \| "equal" \| "porphyry"` | Optional, **opt-in**, off by default. Substitutes that system only when the requested one is unavailable at the latitude. A substitution is never silent: `chart.houseSystem` is the system actually used and `chart.houseSystemSubstitution` records the request, reason and a notice. |
 | `timeZoneSettings` | `TimeZoneOptions` | Optional. Defaults to `{ autoTimeZone: true }`. |
 
@@ -943,17 +943,19 @@ chart.dateUtc                                 // Date (UTC)
 
 | Constant | Description |
 |---|---|
-| `HouseSystem.PLACIDUS` | Default, most widely used |
+| `HouseSystem.PLACIDUS` | Placidus |
 | `HouseSystem.WHOLE_SIGN` | Required for profections and firdaria |
 | `HouseSystem.KOCH` | Koch |
 | `HouseSystem.EQUAL` | Equal from Ascendant |
 | `HouseSystem.REGIOMONTANUS` | Regiomontanus |
 | `HouseSystem.CAMPANUS` | Campanus |
-| `HouseSystem.PORPHYRIUS` | Porphyry |
+| `HouseSystem.PORPHYRIUS` | Porphyry (default) |
 | `HouseSystem.MORINUS` | Morinus |
 | `HouseSystem.MERIDIAN` | Meridian |
 | `HouseSystem.KRUSINSKI` | Krusinski |
 | `HouseSystem.ALCABITIUS` | Alcabitius |
+
+**Migrating from the Placidus default.** Earlier releases used Placidus when `houseSystem` was omitted. Porphyry (`DEFAULT_HOUSE_SYSTEM`, exported) is now the default for `getBirthChart`, `getChartAtJulianDay`, `getDavisonChart` and the quotidian chart of `getSecondaryProgressions` when the natal chart records no system. Cusps and the houses of planets near them can change; signs, aspects and `sect` do not. To keep the earlier results, pass `houseSystem: HouseSystem.PLACIDUS` (CLI: `--house-system=placidus`, or `houseSystem` in the CLI config). Porphyry works beyond the polar circles, so a default chart there no longer throws; an explicit Placidus or Koch still throws `SWISSEPH_HOUSES_UNAVAILABLE` unless you set `houseSystemFallback`. Hand-built charts passed to `getCompositeFromCharts` without a `houseSystem` are still assumed to be Placidus and reported as `"assumed-default"`.
 
 ### Minimal natal example
 
@@ -1671,6 +1673,8 @@ getSect(3);  // "nocturnal"
 | `SIGNS` | `readonly string[]` | `["Aries", ..., "Pisces"]` — 12 sign names in order. |
 
 ### Planetary hours
+
+For the global, equal-hour convention in Wilhelm’s *Classical Muhurta*, see [Hora at Yamakoti](/modules/jyotish/#hora-at-yamakoti). To read the local planetary hour together with the Panchanga, Hora, Nadika and Tithyamsa active at one instant, use [`getCurrentElectionalTiming`](/modules/jyotish/#electional-timing-at-one-moment); it keeps this function’s own sunrise convention.
 
 > Requires the Swiss Ephemeris (`await getSwissEph(...)`); the call itself is synchronous.
 
