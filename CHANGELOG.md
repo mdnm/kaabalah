@@ -1,5 +1,20 @@
 # Changelog
 
+## 8.4.0 - 2026-12-03
+
+- Default to Porphyry houses (`HouseSystem.PORPHYRIUS`, CLI `porphyrius`). Pass
+  `HouseSystem.PLACIDUS` or `--house-system=placidus` to keep using Placidus.
+- Default Panchanga nitya yoga to Dhruva equatorial positions. The library
+  `frame` option and CLI `--frame` also accept `lahiri` and `tropical`.
+  Yoga placements include the associated nakshatra and planetary lord.
+- Add the Yamakoti Hora calculation from *Classical Muhurta*, with a CLI schedule,
+  weekly ruler table, and bilingual electional descriptions.
+- Add Nadika schedules for all seven Varas, bilingual Saturn Vara effects, and
+  Tithyamsa schedules with solved boundaries and deity and ruler references.
+- Add `astrology:panchanga --current` and `getCurrentElectionalTiming` to show
+  active Panchanga periods, the local planetary hour, Hora, Nadika, and Tithyamsa
+  at one instant with their available descriptions.
+
 ## 8.3.0 - 2026-11-26
 
 - Add `kaabalah/maya` and CLI commands for the Calendar Board, Haab, day-sign references, natal

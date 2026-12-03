@@ -12,6 +12,7 @@ import {
   closeSwissEph,
   getSwissEph,
   resolveSwissEphRuntimeAssets,
+  DEFAULT_HOUSE_SYSTEM,
   HouseSystem,
   normalizeAngle,
   Planet,
@@ -36,6 +37,7 @@ export {
   type ResolveSwissEphRuntimeAssetsOptions,
   type SwissEphRuntimeAssetPaths,
   resolveSwissEphRuntimeAssets,
+  DEFAULT_HOUSE_SYSTEM,
   HouseSystem,
   normalizeAngle,
   Planet,
@@ -369,7 +371,7 @@ export async function getBirthChart(
     }
 
     // Calculate houses (explicit, recorded fallback only when the caller opted in)
-    const requestedHouseSystem = options.houseSystem || HouseSystem.PLACIDUS;
+    const requestedHouseSystem = options.houseSystem || DEFAULT_HOUSE_SYSTEM;
     let usedHouseSystem = requestedHouseSystem;
     let houseSystemSubstitution: HouseSystemSubstitution | undefined;
     let housesPositions;
@@ -776,7 +778,7 @@ export function getCompositeFromCharts(
 /**
  * Midpoint composite of two already-computed charts. Each chart's house system is
  * taken from `BirthChart.houseSystem`; for hand-built charts without it, from
- * `options.houseSystemA/B`, else non-whole-sign (Placidus-like) is assumed and
+ * `options.houseSystemA/B`, else legacy charts are assumed to use Placidus, which is
  * reported in `houseSystems[..].source === "assumed-default"`.
  * `getCompositeChart` delegates here.
  */

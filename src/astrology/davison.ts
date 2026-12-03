@@ -23,7 +23,7 @@
  *   arithmetic convention is used instead and a notice is added.
  */
 
-import { HouseSystem, toUtcDate } from "./swisseph";
+import { DEFAULT_HOUSE_SYSTEM, HouseSystem, toUtcDate } from "./swisseph";
 import type { BirthChartOptions, ComputedBirthChart } from "./index";
 import { dateToJd } from "./root-solver";
 import { DerivedChartError, getChartAtJulianDay } from "./progressions";
@@ -157,7 +157,7 @@ export function getDavisonChart(options: DavisonOptions): DavisonResult {
     throw new DerivedChartError("INVALID_INPUT", "birth instants must be valid dates");
   }
   const convention = options.geographicMidpoint ?? "arithmetic-shorter-arc";
-  const houseSystem = options.houseSystem ?? HouseSystem.PLACIDUS;
+  const houseSystem = options.houseSystem ?? DEFAULT_HOUSE_SYSTEM;
   const place = geographicMidpoint(a, b, convention);
   const midpointJd = (jdA + jdB) / 2;
   const chart = getChartAtJulianDay({

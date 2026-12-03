@@ -69,7 +69,7 @@ describe("Davison chart", () => {
     // sun position equals a direct ephemeris call at the exact midpoint JD
     const sun = calculateBodyAtJulianDay(d.midpointJd, Planet.SUN, CalcFlag.SWISS_EPH | CalcFlag.SPEED);
     expect(d.chart.planets.sun.longitude).toBeCloseTo(sun.longitude, 9);
-    expect(d.chart.houseSystem).toBe(HouseSystem.PLACIDUS);
+    expect(d.chart.houseSystem).toBe(HouseSystem.PORPHYRIUS);
     expect(d.method.name).toBe("davison");
     expect(d.method.geographicMidpoint).toBe("arithmetic-shorter-arc");
     expect(d.method.distinctFromComposite).toMatch(/different methods/);

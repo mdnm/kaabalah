@@ -1038,10 +1038,6 @@
     "en": "Maximum latitude to sweep (default: 66.5)",
     "pt": "Latitude máxima da busca, 66.5 por padrão"
   },
-  "House system (default: placidus)": {
-    "en": "House system (default: placidus)",
-    "pt": "Sistema de casas, placidus por padrão"
-  },
   "Query a location for nearby astrocartography planetary lines and parans": {
     "en": "Query a location for nearby astrocartography planetary lines and parans",
     "pt": "Busque linhas planetárias de astrocartografia e parans próximos de um local"
@@ -3590,6 +3586,10 @@
     "en": "IANA timezone of the place (auto-resolved if omitted)",
     "pt": "Fuso horário IANA do lugar, inferido se omitido"
   },
+  "Nitya yoga frame (tropical, lahiri or dhruva)": {
+    "en": "Nitya yoga frame (tropical, lahiri or dhruva)",
+    "pt": "Referencial do nitya yoga (tropical, lahiri ou dhruva)"
+  },
   "Sunrise: hindu (disc centre, no refraction) or almanac (upper limb with refraction)": {
     "en": "Sunrise: hindu (disc centre, no refraction) or almanac (upper limb with refraction)",
     "pt": "Nascer do Sol: hindu (centro do disco, sem refração) ou almanac (borda superior com refração)"
@@ -3622,9 +3622,9 @@
     "en": "  Nakshatra: {0}",
     "pt": "  Nakshatra: {0}"
   },
-  "  Yoga: {0}": {
-    "en": "  Yoga: {0}",
-    "pt": "  Yoga: {0}"
+  "  Yoga ({0}): {1}": {
+    "en": "  Yoga ({0}): {1}",
+    "pt": "  Yoga ({0}): {1}"
   },
   "  Karana: {0}": {
     "en": "  Karana: {0}",
@@ -3650,9 +3650,9 @@
     "en": "  Abhijit {0}, Brahma muhurta {1}",
     "pt": "  Abhijit {0}, Brahma muhurta {1}"
   },
-  "Panchanga of a day at a place (Lahiri): vara, tithi, nakshatra, yoga and karana with exact start and end times, masa, samvatsara, Rahu Kala, muhurtas and the Sarvartha Siddhi windows": {
-    "en": "Panchanga of a day at a place (Lahiri): vara, tithi, nakshatra, yoga and karana with exact start and end times, masa, samvatsara, Rahu Kala, muhurtas and the Sarvartha Siddhi windows",
-    "pt": "Panchanga de um dia num lugar (Lahiri): vara, tithi, nakshatra, yoga e karana com horários exatos de início e fim, masa, samvatsara, Rahu Kala, muhurtas e as janelas de Sarvartha Siddhi"
+  "Panchanga of a day at a place: vara, tithi, nakshatra, yoga and karana with exact start and end times, masa, samvatsara, Rahu Kala, muhurtas and the Sarvartha Siddhi windows": {
+    "en": "Panchanga of a day at a place: vara, tithi, nakshatra, yoga and karana with exact start and end times, masa, samvatsara, Rahu Kala, muhurtas and the Sarvartha Siddhi windows",
+    "pt": "Panchanga de um dia num lugar: vara, tithi, nakshatra, yoga e karana com horários exatos de início e fim, masa, samvatsara, Rahu Kala, muhurtas e as janelas de Sarvartha Siddhi"
   },
   "  Dur Muhurta: {0}": {
     "en": "  Dur Muhurta: {0}",
@@ -3789,5 +3789,129 @@
   "  Letter: {0}": {
     "en": "  Letter: {0}",
     "pt": "  Letra: {0}"
+  },
+  "Classical Muhurta Hora at Yamakoti with 24 equal periods, ruler descriptions and a weekly ruler table": {
+    "en": "Classical Muhurta Hora at Yamakoti with 24 equal periods, ruler descriptions and a weekly ruler table",
+    "pt": "Hora de Classical Muhurta em Yamakoti com 24 períodos iguais, descrições dos regentes e tabela semanal"
+  },
+  "UTC date in YYYY-MM-DD format (required unless --reference is used)": {
+    "en": "UTC date in YYYY-MM-DD format (required unless --reference is used)",
+    "pt": "Data UTC no formato YYYY-MM-DD, obrigatória sem --reference"
+  },
+  "UTC time in HH:MM (default 12:00)": {
+    "en": "UTC time in HH:MM (default 12:00)",
+    "pt": "Horário UTC no formato HH:MM, 12:00 por padrão"
+  },
+  "Show the seven Vara columns and Hora ruler descriptions without a date": {
+    "en": "Show the seven Vara columns and Hora ruler descriptions without a date",
+    "pt": "Mostra as sete colunas de Vara e as descrições dos regentes da Hora sem precisar de data"
+  },
+  "Hora output format (json or markdown)": {
+    "en": "Hora output format (json or markdown)",
+    "pt": "Formato de saída da Hora (json ou markdown)"
+  },
+  "Usage: kaabalah astrology:hora <YYYY-MM-DD> [HH:MM] or --reference.": {
+    "en": "Usage: kaabalah astrology:hora <YYYY-MM-DD> [HH:MM] or --reference.",
+    "pt": "Uso: kaabalah astrology:hora <YYYY-MM-DD> [HH:MM] ou --reference."
+  },
+  "Hora ruler": {
+    "en": "Hora ruler",
+    "pt": "Regente da Hora"
+  },
+  "Hora meaning": {
+    "en": "Hora meaning",
+    "pt": "Significado da Hora"
+  },
+  "Start (UTC)": {
+    "en": "Start (UTC)",
+    "pt": "Início (UTC)"
+  },
+  "End (UTC)": {
+    "en": "End (UTC)",
+    "pt": "Fim (UTC)"
+  },
+  "Current Hora {0} ({1})": {
+    "en": "Current Hora {0} ({1})",
+    "pt": "Hora atual {0} ({1})"
+  },
+  "Nadika schedule and reference table for the Yamakoti Vara": {
+    "en": "Nadika schedule and reference table for the Yamakoti Vara",
+    "pt": "Horários e tabela de referência das Nadikas do Vara de Yamakoti"
+  },
+  "Tithyamsa schedule and reference table for the thirty divisions of a tithi": {
+    "en": "Tithyamsa schedule and reference table for the thirty divisions of a tithi",
+    "pt": "Horários e tabela de referência das trinta divisões de um tithi"
+  },
+  "Show the reference table without an ephemeris": {
+    "en": "Show the reference table without an ephemeris",
+    "pt": "Mostra a tabela de referência sem efemérides"
+  },
+  "Electional output format (json or markdown)": {
+    "en": "Electional output format (json or markdown)",
+    "pt": "Formato de saída para astrologia eletiva (json ou markdown)"
+  },
+  "Usage: kaabalah {0} <YYYY-MM-DD> [HH:MM] or --reference.": {
+    "en": "Usage: kaabalah {0} <YYYY-MM-DD> [HH:MM] or --reference.",
+    "pt": "Uso: kaabalah {0} <YYYY-MM-DD> [HH:MM] ou --reference."
+  },
+  "Name": {
+    "en": "Name",
+    "pt": "Nome"
+  },
+  "Ruler": {
+    "en": "Ruler",
+    "pt": "Regente"
+  },
+  "Meaning": {
+    "en": "Meaning",
+    "pt": "Significado"
+  },
+  "Saturn Vara effect": {
+    "en": "Saturn Vara effect",
+    "pt": "Efeito no Vara de Saturno"
+  },
+  "Unfavorable for beneficial activities": {
+    "en": "Unfavorable for beneficial activities",
+    "pt": "Desfavorável para atividades benéficas"
+  },
+  "Special guidance": {
+    "en": "Special guidance",
+    "pt": "Orientação especial"
+  },
+  "Show only active Panchanga periods, the local planetary hour, Hora, Nadika and Tithyamsa": {
+    "en": "Show only active Panchanga periods, the local planetary hour, Hora, Nadika and Tithyamsa",
+    "pt": "Mostra apenas os períodos ativos do Panchanga, a hora planetária local, a Hora, a Nadika e a Tithyamsa"
+  },
+  "Active periods at {0} ({1})": {
+    "en": "Active periods at {0} ({1})",
+    "pt": "Períodos ativos em {0} ({1})"
+  },
+  "Local planetary hour": {
+    "en": "Local planetary hour",
+    "pt": "Hora planetária local"
+  },
+  "Hora at Yamakoti": {
+    "en": "Hora at Yamakoti",
+    "pt": "Hora em Yamakoti"
+  },
+  "Nadika at Yamakoti": {
+    "en": "Nadika at Yamakoti",
+    "pt": "Nadika em Yamakoti"
+  },
+  "No panchanga: {0}": {
+    "en": "No panchanga: {0}",
+    "pt": "Panchanga indisponível: {0}"
+  },
+  "The Sun does not set at this place around this date, so the day cannot be divided into planetary hours.": {
+    "en": "The Sun does not set at this place around this date, so the day cannot be divided into planetary hours.",
+    "pt": "O Sol não se põe neste local perto desta data, então não é possível dividir o dia em horas planetárias."
+  },
+  "The Sun does not rise at this place around this date, so the day cannot be divided into planetary hours.": {
+    "en": "The Sun does not rise at this place around this date, so the day cannot be divided into planetary hours.",
+    "pt": "O Sol não nasce neste local perto desta data, então não é possível dividir o dia em horas planetárias."
+  },
+  "Associated nakshatra {0}": {
+    "en": "Associated nakshatra {0}",
+    "pt": "Nakshatra associado {0}"
   }
 }

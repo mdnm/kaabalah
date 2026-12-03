@@ -5,6 +5,9 @@ const HOUR_MS = 3_600_000;
 const MINUTE_MS = 60_000;
 const SUNRISE_LOOKBACK_HOURS = [30, 24, 18, 12, 6, 1];
 
+/** Swiss SE_BIT_HINDU_RISING: disc centre, no refraction, geocentric without ecliptic latitude. */
+export const HINDU_RISING_FLAGS = RiseTransitFlag.DISC_CENTER | RiseTransitFlag.NO_REFRACTION | 128;
+
 /** Next local solar station. Swiss Ephemeris reports no rise or set for circumpolar dates. */
 export function nextSunEvent(from: Date, latitude: number, longitude: number, event: RiseTransitFlag, extraFlags = 0): Date | null {
   try {

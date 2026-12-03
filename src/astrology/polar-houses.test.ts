@@ -47,8 +47,8 @@ describe('house systems beyond the polar circle', () => {
   });
 
   it('the fallback is not recorded when the requested system works', async () => {
-    const chart = await getBirthChart({ ...polar({ houseSystemFallback: 'equal' }), latitude: 45 });
-    expect(chart.houseSystem).toBe(HouseSystem.PLACIDUS);
+    const chart = await getBirthChart(polar({ houseSystemFallback: 'equal' }));
+    expect(chart.houseSystem).toBe(HouseSystem.PORPHYRIUS);
     expect(chart.houseSystemSubstitution).toBeUndefined();
   });
 

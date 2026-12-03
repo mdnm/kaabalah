@@ -8,7 +8,7 @@ import { getGoogleMapsApiKey } from "../runtime/config";
 import { debugLog } from "../runtime/debug";
 import { exitWithError, exitWithLibraryError } from "../runtime/errors";
 import { isAbortError, type ExecutionContext } from "../runtime/execution";
-import { ASPECT_NAMES, MAJOR_ASPECT_NAMES, ORB_PROFILE_NAMES, POINT_ID_NAMES } from "../runtime/astro-names";
+import { ASPECT_NAMES, DEFAULT_HOUSE_SYSTEM_NAME, MAJOR_ASPECT_NAMES, ORB_PROFILE_NAMES, POINT_ID_NAMES } from "../runtime/astro-names";
 import { booleanOption } from "../runtime/options";
 import { hasPolicy, parseAnalysisOptions, resolveOrbPolicy, shapePolicyResult } from "./astrology-analysis";
 import { outputJson } from "../runtime/output";
@@ -601,7 +601,7 @@ export async function parseSingleChartRequest(
   const { latitude, longitude, resolvedLocation } = await resolveChartLocation(flags, inputPayload, executionContext);
 
   const { houseSystem, houseSystemCode } = parseHouseSystem(
-    (inputPayload?.houseSystem as string) ?? getFlagString(flags, "house-system") ?? "placidus",
+    (inputPayload?.houseSystem as string) ?? getFlagString(flags, "house-system") ?? DEFAULT_HOUSE_SYSTEM_NAME,
     flags,
     (value, valid) => cliText("Unknown house system: \"{0}\". Valid: {1}", [value, valid.join(", ")])
   );

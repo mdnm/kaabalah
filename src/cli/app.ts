@@ -30,6 +30,7 @@ import {
 import { MAX_MANIFEST_BYTES } from "./runtime/stdin";
 import { cmdAstrologyAstrocartography, cmdAstrologyAstrocartographyQuery, cmdAstrologyComposite, cmdAstrologyDecans, cmdAstrologyDodecatemoria, cmdAstrologyFirdaria, cmdAstrologyProfections, cmdAstrologyProfectionsMonthly, cmdAstrologySolarReturn, cmdAstrologySynastry, cmdAstrologyTransits, cmdAstrologyWheel } from "./commands/astrology";
 import { cmdAstrologyDescribe } from "./commands/astrology-describe";
+import { cmdAstrologyHora, cmdAstrologyNadika, cmdAstrologyTithyamsa } from "./commands/astrology-hora";
 import { cmdGematria, cmdReverseGematria } from "./commands/gematria";
 import { cmdHelp } from "./commands/help";
 import { cmdIChing } from "./commands/iching";
@@ -407,6 +408,15 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
         return;
       case "astrology:panchanga":
         await cmdAstrologyPanchanga(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:hora":
+        await cmdAstrologyHora(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:nadika":
+        await cmdAstrologyNadika(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:tithyamsa":
+        await cmdAstrologyTithyamsa(args.slice(1), flags, inputPayload, execution);
         return;
       case "astrology:collection":
         await cmdAstrologyCollection(flags, inputPayload, execution);
