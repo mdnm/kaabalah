@@ -6,7 +6,7 @@ export const HORA_METHOD = Object.freeze({
   ...YAMAKOTI,
   division: "24 equal parts from sunrise to next sunrise",
   rulerOrder: "chaldean",
-  source: "Ernst Wilhelm, Classical Muhurta (2003), Vara pp. 43–47 and Hora pp. 97–100",
+  source: "Classical Muhurta (2003), Vara pp. 43–47 and Hora pp. 97–100",
 } as const);
 
 /** Electional meanings paraphrased from the Hora chapter, pp. 99–100. */

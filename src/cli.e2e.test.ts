@@ -175,7 +175,15 @@ describe("CLI contract", () => {
       "astrology:rulers",
       "astrology:varga",
       "astrology:yogakarakas",
+      "astrology:shadbala",
+      "astrology:drishti",
+      "astrology:avasthas",
+      "astrology:tara",
+      "astrology:ashtakavarga",
+      "astrology:gochara",
+      "astrology:compatibility",
       "astrology:panchanga",
+      "astrology:muhurta-checks",
       "astrology:hora",
       "astrology:nadika",
       "astrology:tithyamsa",
@@ -2482,6 +2490,89 @@ describe("chart facts commands", () => {
     expect(fromChart.yogakarakas).toEqual([{ planet: "saturn", houses: [4, 5] }]);
     cliError(["astrology:yogakarakas", "--ascendant=Ophiuchus"], "INVALID_ARGUMENT");
     cliError(["astrology:yogakarakas"], "MISSING_ARGUMENT");
+  });
+
+  it("astrology:varga --frame ranks the Karakamsha's Atmakaraka on the same frame", () => {
+    const jyotish = cli(["astrology:jyotish", ...BR, "--fields=atmakarakaByFrame"]);
+    for (const frame of ["tropical", "lahiri", "dhruva"]) {
+      const d9 = cli(["astrology:varga", ...BR, `--frame=${frame}`, "--fields=frame,karakamsha.atmakaraka"]);
+      expect(d9).toEqual({ frame, karakamsha: { atmakaraka: jyotish.atmakarakaByFrame[frame] } });
+    }
+    cliError(["astrology:varga", ...BR, "--frame=fagan"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:shadbala, astrology:drishti and astrology:avasthas share one chart", () => {
+    const sb = cli(["astrology:shadbala", ...BR, "--fields=planets.sun,input.frame"]);
+    expect(sb.input.frame).toBe("tropical");
+    expect(sb.planets.sun).toMatchObject({ planet: "sun", required: 390 });
+    expect(sb.planets.sun.rupas).toBeCloseTo(sb.planets.sun.total / 60, 9);
+    const drishti = cli(["astrology:drishti", ...BR, "--fields=matrix,specialAspects"]);
+    expect(drishti.specialAspects).toBe("curve");
+    expect(Object.keys(drishti.matrix)).toEqual(["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"]);
+    const withNodes = cli(["astrology:drishti", ...BR, "--node-aspects", "--base-only", "--fields=matrix.rahu,specialAspects"]);
+    expect(withNodes.specialAspects).toBe("none");
+    const additive = cli(["astrology:drishti", ...BR, "--special-aspects=additive", "--fields=specialAspects"]);
+    expect(additive.specialAspects).toBe("additive");
+    cliError(["astrology:drishti", ...BR, "--special-aspects=full"], "INVALID_ARGUMENT");
+    expect(withNodes.matrix.rahu).toEqual(expect.any(Object));
+    const avasthas = cli(["astrology:avasthas", ...BR, "--fields=lajjitadi.mode,lajjitadi.relationships,lajjitadi.planets.sun.shadBala,shadBala.sun.total,other.sun.baladi"]);
+    expect(avasthas.lajjitadi).toMatchObject({ mode: "weighted", relationships: "natural" });
+    expect(avasthas.lajjitadi.planets.sun.shadBala).toBe(avasthas.shadBala.sun.total);
+    expect(avasthas.shadBala.sun.total).toBeCloseTo(sb.planets.sun.total, 9);
+    expect(avasthas.other.sun.baladi.state).toEqual(expect.any(String));
+    const bphs = cli(["astrology:avasthas", ...BR, "--mode=bphs", "--friendships=compound", "--fields=lajjitadi.aspects,lajjitadi.relationships"]);
+    expect(bphs).toEqual({ lajjitadi: { aspects: "sign", relationships: "compound" } });
+    cliError(["astrology:avasthas", ...BR, "--mode=parashara"], "INVALID_ARGUMENT");
+    const named = cli(["astrology:avasthas", ...BR, "--name=Tom", "--fields=nameGuess.value,shayanadi.nameValue"]);
+    expect(named).toEqual({ nameGuess: { value: 4 }, shayanadi: { nameValue: 4 } });
+    const sub = cli(["astrology:avasthas", ...BR, "--name-value=2", "--fields=shayanadi.planets.sun.subState"]);
+    expect(["drishti", "cheshta", "vicheshta"]).toContain(sub.shayanadi.planets.sun.subState);
+    cliError(["astrology:avasthas", ...BR, "--name-value=6"], "INVALID_ARGUMENT");
+    const withReadings = cli(["astrology:avasthas", ...BR, "--readings", "--fields=readings.sun.deeptadi.state,other.sun.deeptadi.state"]);
+    expect(withReadings.readings.sun.deeptadi.state).toBe(withReadings.other.sun.deeptadi.state);
+    expect(cli(["astrology:avasthas", ...BR, "--fields=readings"])).toEqual({});
+    cliError(["astrology:avasthas", ...BR, "--friendships=temporal"], "INVALID_ARGUMENT");
+    cliError(["astrology:shadbala", ...BR, "--frame=dhruva"], "INVALID_ARGUMENT");
+    cliError(["astrology:shadbala"], "MISSING_ARGUMENT");
+  });
+
+  it("astrology:compatibility (alias kuta) reads two charts and only uses roles when given", () => {
+    const pair = JSON.stringify({
+      chartA: { date: "1990-05-17", time: "14:30", lat: -23.5505, lon: -46.6333 },
+      chartB: { date: "1992-11-03", time: "06:15", lat: -23.5505, lon: -46.6333 },
+    });
+    const withRoles = cli(["astrology:compatibility", `--input-json=${pair}`, "--roles=A=male,B=female", "--fields=frame,tables,moon.max,venus.max,mars.vargas,verdict.policy,sources"]);
+    expect(withRoles).toMatchObject({ frame: "lahiri", tables: "modern", moon: { max: 36 }, venus: { max: 36 }, mars: { vargas: ["D1", "D9", "D30"] }, verdict: { policy: "strict" } });
+    expect(withRoles.sources.length).toBeGreaterThan(0);
+    const alias = cli(["kuta", `--input-json=${pair}`, "--roles=A=male,B=female", "--fields=moon.total"]);
+    const full = cli(["astrology:compatibility", `--input-json=${pair}`, "--roles=A=male,B=female", "--fields=moon.total"]);
+    expect(alias).toEqual(full);
+    const none = cli(["kuta", `--input-json=${pair}`, "--planet=moon", "--frame=tropical-dhruva", "--fields=roles,venus,experimental,moon.mahendra"]);
+    expect(none).toEqual({ roles: null, venus: null, experimental: true, moon: { mahendra: null } });
+    const named = cli(["kuta", `--input-json=${pair}`, "--names=A=Diego,B=Ana", "--fields=nameGuess.A.group,nameVarna.dosha,measurements.obstacles,mars.d30"]);
+    expect(named).toMatchObject({ nameGuess: { A: { group: "snake" } }, nameVarna: { dosha: true }, measurements: { obstacles: "acceptable" } });
+    expect(named.mars.d30).toContain("Equal 30-fold");
+    expect(cli(["kuta", `--input-json=${pair}`, "--name-groups=A=lion,B=eagle", "--fields=nameVarna"])).toEqual({ nameVarna: { A: "lion", B: "eagle", dosha: false } });
+    cliError(["kuta", `--input-json=${pair}`, "--name-groups=A=bird,B=ram"], "INVALID_ARGUMENT");
+    // The same two charts as flags.
+    const byFlags = cli(["kuta", "--a-date=1990-05-17", "--a-time=14:30", "--a-lat=-23.5505", "--a-lon=-46.6333", "--b-date=1992-11-03", "--b-time=06:15", "--b-lat=-23.5505", "--b-lon=-46.6333", "--roles=A=male,B=female", "--fields=moon.total"]);
+    expect(byFlags).toEqual(full);
+    cliError(["kuta", "--a-date=1990-05-17", "--a-time=14:30", "--a-lat=-23.5505", "--a-lon=-46.6333"], "MISSING_ARGUMENT");
+    cliError(["kuta", `--input-json=${pair}`, "--roles=A=male,B=male"], "INVALID_ARGUMENT");
+    cliError(["kuta", `--input-json=${pair}`, "--frame=tropical"], "INVALID_ARGUMENT");
+    cliError(["kuta"], "MISSING_ARGUMENT");
+  });
+
+  it("astrology:tara counts the Moon of the target moment from the natal Moon", () => {
+    const birth = cli(["astrology:tara", ...BR, "--target-date=1990-05-17", "--target-time=17:30", "--fields=tara.count,tara.janma,input.target"]);
+    expect(birth).toEqual({ tara: { count: 1, janma: "janma" }, input: { target: "1990-05-17T17:30:00.000Z" } });
+    const read = cli(["astrology:tara", ...BR, "--target-date=2026-12-06", "--readings", "--fields=readings.tara.title,readings.chandraAvastha.summary"]);
+    expect(read.readings.tara.title.pt).toBeTruthy();
+    expect(read.readings.chandraAvastha.summary.en).toBeTruthy();
+    const later = cli(["astrology:tara", ...BR, "--target-date=2026-12-06", "--chandra-avastha-rule=example", "--fields=chandraAvastha.rule,nakshatraFrame,rasiFrame"]);
+    expect(later).toEqual({ chandraAvastha: { rule: "example" }, nakshatraFrame: "dhruva", rasiFrame: "tropical" });
+    cliError(["astrology:tara", ...BR, "--rasi-frame=dhruva"], "INVALID_ARGUMENT");
+    cliError(["astrology:tara", ...BR, "--target-date=2026-02-30"], "INVALID_DATE");
   });
 
   it("astrology:panchanga reads the local date, time, zone, sunrise and yoga frame", () => {

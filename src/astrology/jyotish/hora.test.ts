@@ -20,7 +20,7 @@ describe("Yamakoti Hora", () => {
   });
   afterAll(() => closeSwissEph());
 
-  it("agrees with the Vara change in Wilhelm's Los Angeles example to within a minute", () => {
+  it("agrees with the Vara change in the book's Los Angeles example to within a minute", () => {
     const sunday = getHora({ date: new Date("2000-03-19T10:00:00-08:00") });
     const monday = getHora({ date: new Date("2000-03-19T11:06:00-08:00") });
     const bookBoundary = Date.parse("2000-03-19T11:04:31-08:00");

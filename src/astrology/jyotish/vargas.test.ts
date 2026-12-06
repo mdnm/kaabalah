@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SUPPORTED_VARGAS, getVarga, getVargaChart, isVargottama } from "./vargas";
+import { SUPPORTED_VARGAS, getVarga, getVargaChart, isVargottama, type VargaOptions } from "./vargas";
 
 // [division, Aries first, Aries last, Taurus first, Taurus last] as sign indices (0 = Aries).
 // Aries is an odd sign, Taurus an even sign. Expectations are counted by hand from the BPHS rules.
@@ -192,5 +192,107 @@ describe("getVargaChart: vargottama flag", () => {
     for (const division of SUPPORTED_VARGAS.filter((d) => d !== 9)) {
       expect(getVargaChart(points, division).placements.mars).not.toHaveProperty("vargottama");
     }
+  });
+});
+
+describe("varga variants", () => {
+  const SIGN = (name: string) =>
+    ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"].indexOf(name);
+  // Middle of part k (1-based) of a sign of width 30/n.
+  const partMiddle = (sign: string, n: number, part: number) => SIGN(sign) * 30 + (part - 0.5) * (30 / n);
+
+  it("D10: the 4th dasamsa of Aries is Cancer in every variant", () => {
+    for (const d10 of ["standard", "reverse-even", "parivritti"] as const) {
+      expect(getVarga(partMiddle("Aries", 10, 4), 10, { d10 }).sign).toBe("Cancer");
+    }
+  });
+
+  it("D10: the 4th dasamsa of Capricorn is Sagittarius (standard) and Gemini (reverse-even)", () => {
+    expect(getVarga(partMiddle("Capricorn", 10, 4), 10).sign).toBe("Sagittarius");
+    expect(getVarga(partMiddle("Capricorn", 10, 4), 10, { d10: "standard" }).sign).toBe("Sagittarius");
+    expect(getVarga(partMiddle("Capricorn", 10, 4), 10, { d10: "reverse-even" }).sign).toBe("Gemini");
+  });
+
+  it("D10 reverse-even: Taurus runs Capricorn, Sagittarius ... Aries", () => {
+    const signs = Array.from({ length: 10 }, (_, k) => getVarga(partMiddle("Taurus", 10, k + 1), 10, { d10: "reverse-even" }).sign);
+    expect(signs).toEqual(["Capricorn", "Sagittarius", "Scorpio", "Libra", "Virgo", "Leo", "Cancer", "Gemini", "Taurus", "Aries"]);
+  });
+
+  it("D10 reverse-even leaves odd signs as in the standard rule", () => {
+    for (const sign of ["Aries", "Gemini", "Leo", "Libra", "Sagittarius", "Aquarius"]) {
+      for (let k = 1; k <= 10; k++) {
+        const lon = partMiddle(sign, 10, k);
+        expect(getVarga(lon, 10, { d10: "reverse-even" }).signIndex).toBe(getVarga(lon, 10).signIndex);
+      }
+    }
+  });
+
+  it("D10 parivritti: continuous from Aries (Aries from Aries, Taurus from Aquarius)", () => {
+    expect(getVarga(partMiddle("Aries", 10, 1), 10, { d10: "parivritti" }).sign).toBe("Aries");
+    expect(getVarga(partMiddle("Aries", 10, 10), 10, { d10: "parivritti" }).sign).toBe("Capricorn");
+    expect(getVarga(partMiddle("Taurus", 10, 1), 10, { d10: "parivritti" }).sign).toBe("Aquarius");
+    expect(getVarga(partMiddle("Taurus", 10, 3), 10, { d10: "parivritti" }).sign).toBe("Aries");
+    // 120 parts cycle the zodiac exactly ten times: Pisces ends in Pisces.
+    expect(getVarga(partMiddle("Pisces", 10, 10), 10, { d10: "parivritti" }).sign).toBe("Pisces");
+    for (let i = 0; i < 120; i++) {
+      expect(getVarga((i + 0.5) * 3, 10, { d10: "parivritti" }).signIndex).toBe(i % 12);
+    }
+  });
+
+  it("D24 reverse-even: the 2nd part of Cancer is Gemini instead of Leo", () => {
+    expect(getVarga(partMiddle("Cancer", 24, 2), 24).sign).toBe("Leo");
+    expect(getVarga(partMiddle("Cancer", 24, 2), 24, { d24: "reverse-even" }).sign).toBe("Gemini");
+    expect(getVarga(partMiddle("Cancer", 24, 1), 24, { d24: "reverse-even" }).sign).toBe("Cancer");
+    expect(getVarga(partMiddle("Taurus", 24, 24), 24, { d24: "reverse-even" }).sign).toBe("Leo");
+    // Odd signs unchanged.
+    expect(getVarga(partMiddle("Aries", 24, 2), 24, { d24: "reverse-even" }).sign).toBe("Virgo");
+  });
+
+  it("D30 equal: one sign per degree from Aries, any sign possible", () => {
+    expect(getVarga(0.5, 30, { d30: "equal" }).sign).toBe("Aries");
+    expect(getVarga(1.5, 30, { d30: "equal" }).sign).toBe("Taurus");
+    expect(getVarga(30.5, 30, { d30: "equal" }).sign).toBe("Libra"); // 30 mod 12 = 6
+    for (let degree = 0; degree < 360; degree++) {
+      expect(getVarga(degree + 0.25, 30, { d30: "equal" }).signIndex).toBe(degree % 12);
+    }
+    const signs = new Set(Array.from({ length: 30 }, (_, k) => getVarga(120 + k + 0.5, 30, { d30: "equal" }).signIndex));
+    expect(signs.size).toBe(12); // Leo reaches Cancer and Leo, which the Parasari trimsamsa never does
+    expect(getVarga(7.5, 30, { d30: "equal" }).degree).toBeCloseTo(15, 6);
+  });
+
+  it("D30 parasari is the default", () => {
+    for (const lon of [2, 7, 12, 20, 27, 32, 38, 45, 52, 58]) {
+      expect(getVarga(lon, 30, { d30: "parasari" })).toEqual(getVarga(lon, 30));
+    }
+  });
+
+  it("options do not change the other divisions, and empty options keep every default", () => {
+    const all: VargaOptions = { d10: "reverse-even", d24: "reverse-even", d30: "equal" };
+    for (const division of SUPPORTED_VARGAS.filter((d) => d !== 10 && d !== 24 && d !== 30)) {
+      for (const lon of [3.3, 47.1, 101.9, 199.99, 333.3]) {
+        expect(getVarga(lon, division, all)).toEqual(getVarga(lon, division));
+      }
+    }
+    for (const division of SUPPORTED_VARGAS) {
+      for (const lon of [3.3, 47.1, 101.9, 199.99, 333.3]) expect(getVarga(lon, division, {})).toEqual(getVarga(lon, division));
+    }
+  });
+
+  it("getVargaChart and isVargottama pass the variants through", () => {
+    const points = { lagna: partMiddle("Aries", 10, 1), mars: partMiddle("Capricorn", 10, 4) };
+    expect(getVargaChart(points, 10).placements.mars.sign).toBe("Sagittarius");
+    const reverse = getVargaChart(points, 10, { d10: "reverse-even" });
+    expect(reverse.placements.mars.sign).toBe("Gemini");
+    expect(reverse.placements.mars.house).toBe(3); // Aries -> Gemini
+    expect(isVargottama(4.5, 30)).toBe(true); // Parasari: Mars's first 5 degrees of Aries fall in Aries
+    expect(isVargottama(4.5, 30, { d30: "equal" })).toBe(false); // equal: the 5th degree is Leo
+    expect(isVargottama(0.5, 30, { d30: "equal" })).toBe(true);
+    expect(isVargottama(1.5, 30, { d30: "equal" })).toBe(false);
+  });
+
+  it("rejects unknown variants", () => {
+    expect(() => getVarga(10, 10, { d10: "tajika" as never })).toThrow();
+    expect(() => getVarga(10, 24, { d24: "parivritti" as never })).toThrow();
+    expect(() => getVarga(10, 30, { d30: "unequal" as never })).toThrow();
   });
 });

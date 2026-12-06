@@ -1,0 +1,1458 @@
+{
+  "lajjitadi": {
+    "lajjita": {
+      "title": {
+        "en": "Ashamed state",
+        "pt": "Estado envergonhado"
+      },
+      "summary": {
+        "en": "When a 5th-house planet has a node, the Sun, Saturn or Mars in its sign, that house carries embarrassment.",
+        "pt": "Quando um planeta da casa 5 tem um nodo, o Sol, Saturno ou Marte em seu signo, essa casa carrega constrangimento."
+      },
+      "text": {
+        "en": "Lajjita arises when a 5th-house planet has Rahu or Ketu, or else the Sun, Saturn or Mars, in its sign. The nodes make it stronger than the other malefics, and it is harshest when one of those three malefics sits with a node there. The house carries a note of shame: concerns and disappointments around children, a dulled intellect, little appetite for spiritual or worthy pursuits, idle talk and aimless drifting. When the same condition touches the 10th house, career and public standing become a source of hardship. The state is debated, so it is best read with caution and alongside other factors.",
+        "pt": "Lajjita surge quando um planeta da casa 5 tem Rahu ou Ketu, ou então Sol, Saturno ou Marte, em seu signo. Os nodos a tornam mais forte que os demais maléficos, e ela é mais dura quando um desses três maléficos está com um nodo ali. A casa ganha um tom de vergonha: preocupações e decepções ligadas aos filhos, intelecto embotado, pouco interesse por buscas espirituais ou dignas, conversa fútil e deriva sem rumo. Quando a mesma condição toca a casa 10, carreira e posição pública viram fonte de dificuldade. O estado é discutido, por isso convém lê-lo com cautela e junto de outros fatores."
+      }
+    },
+    "garvita": {
+      "title": {
+        "en": "Proud state",
+        "pt": "Estado orgulhoso"
+      },
+      "summary": {
+        "en": "A planet in exaltation or in its moolatrikona sign strengthens the house it occupies and gives reason for pride.",
+        "pt": "Um planeta em exaltação ou em seu signo moolatrikona fortalece a casa que ocupa e dá motivo de orgulho."
+      },
+      "text": {
+        "en": "Garvita arises when a planet stands in exaltation or in its moolatrikona sign. The house it occupies becomes strong and able to deliver its results fully. Typical themes are new homes and pleasant grounds, positions of authority, skill in the arts, steady financial gain and growth in business, along with a genuine reason to feel proud. A malefic in this state tends to show an especially proud character. Garvita confirms the broader rule that a dignified planet lifts the house where it sits.",
+        "pt": "Garvita surge quando um planeta está em exaltação ou em seu signo moolatrikona. A casa ocupada fica forte e capaz de entregar plenamente seus resultados. Os temas típicos são casas novas e terrenos agradáveis, posições de autoridade, habilidade nas artes, ganho financeiro constante e crescimento nos negócios, com um motivo real de orgulho. Um maléfico nesse estado tende a mostrar um caráter especialmente orgulhoso. Garvita confirma a regra mais ampla de que um planeta dignificado eleva a casa onde está."
+      }
+    },
+    "kshudhita": {
+      "title": {
+        "en": "Hungry state",
+        "pt": "Estado faminto"
+      },
+      "summary": {
+        "en": "A planet in an enemy's sign, with and aspected by enemies and touched by Saturn, starves the house it occupies.",
+        "pt": "Um planeta em signo inimigo, junto e aspectado por inimigos e tocado por Saturno, deixa faminta a casa que ocupa."
+      },
+      "text": {
+        "en": "Kshudhita forms when a planet sits in an enemy's sign, is joined and aspected by a hostile planet, and is also joined or aspected by Saturn. Jupiter never counts as the enemy here. The house it occupies is badly undermined: setbacks, grief and inner torment, desires that go unanswered, friction with relatives, trouble from opponents, money worries and a drain on energy and vitality. When only some of the conditions are met, the house still struggles but is not ruined. Relationships are judged by natural friendship.",
+        "pt": "Kshudhita se forma quando um planeta está em signo inimigo, junto e aspectado por um planeta hostil, e também junto ou aspectado por Saturno. Júpiter nunca conta como inimigo aqui. A casa ocupada fica muito enfraquecida: reveses, tristeza e tormento interior, desejos sem resposta, atrito com parentes, problemas com adversários, preocupações com dinheiro e perda de energia e vitalidade. Quando só parte das condições se cumpre, a casa ainda luta, mas não se arruína. As relações são julgadas pela amizade natural."
+      }
+    },
+    "trishita": {
+      "title": {
+        "en": "Thirsty state",
+        "pt": "Estado sedento"
+      },
+      "summary": {
+        "en": "A planet in a water sign aspected by an enemy and by no benefic leaves the needs of its house unmet.",
+        "pt": "Um planeta em signo de água aspectado por um inimigo e por nenhum benéfico deixa sem atender as necessidades de sua casa."
+      },
+      "text": {
+        "en": "Trishita forms when a planet occupies a water sign, receives an enemy's aspect and has no benefic aspect. Some read the aspect as coming from any malefic instead of an enemy. The house suffers noticeably without being destroyed: the native keeps reaching for what that area of life should provide and does not quite receive it. Associated tendencies include strain linked to intimate relationships, a pull toward poor choices, losses caused by one's own circle, low vigor, harm from harsh people and damage to reputation.",
+        "pt": "Trishita se forma quando um planeta ocupa um signo de água, recebe aspecto de um inimigo e nenhum aspecto benéfico. Alguns leem o aspecto como vindo de qualquer maléfico em vez de um inimigo. A casa sofre de modo visível sem ser destruída: o nativo continua buscando o que essa área da vida deveria dar e não chega a receber. As tendências associadas incluem desgaste ligado a relações íntimas, inclinação a más escolhas, perdas causadas pelo próprio círculo, pouco vigor, dano vindo de pessoas duras e prejuízo à reputação."
+      }
+    },
+    "mudita": {
+      "title": {
+        "en": "Delighted state",
+        "pt": "Estado deleitado"
+      },
+      "summary": {
+        "en": "A planet in a friend's sign, with and aspected by friends and touched by Jupiter, makes its house strong and fruitful.",
+        "pt": "Um planeta em signo amigo, junto e aspectado por amigos e tocado por Júpiter, torna sua casa forte e fértil."
+      },
+      "text": {
+        "en": "Mudita needs four things: the planet occupies a friendly sign, shares it with a friend, receives a friend's aspect, and has Jupiter's conjunction or aspect. Saturn never counts as the friend here. It is the mirror image of Kshudhita: the house is strong and can give its full results. Typical themes are property, clothing and adornments, harmony with partner and family, refined surroundings, the defeat of opponents and growth in knowledge and wisdom. If only part of the conditions is met, the house still benefits to a degree.",
+        "pt": "Mudita exige quatro coisas: o planeta ocupa um signo amigo, divide-o com um amigo, recebe aspecto de um amigo e tem conjunção ou aspecto de Júpiter. Saturno nunca conta como amigo aqui. É a imagem oposta de Kshudhita: a casa é forte e pode dar seus resultados plenos. Os temas típicos são imóveis, roupas e adornos, harmonia com parceiro e família, ambientes refinados, vitória sobre adversários e crescimento em conhecimento e sabedoria. Se só parte das condições se cumpre, a casa ainda se beneficia em certa medida."
+      }
+    },
+    "kshobhita": {
+      "title": {
+        "en": "Agitated state",
+        "pt": "Estado agitado"
+      },
+      "summary": {
+        "en": "A planet conjunct the Sun that receives every malefic's aspect plus an enemy's unsettles and can ruin its house.",
+        "pt": "Um planeta em conjunção com o Sol que recebe aspecto de todos os maléficos e de um inimigo perturba e pode arruinar sua casa."
+      },
+      "text": {
+        "en": "Kshobhita forms when a planet is joined by the Sun and aspected by every malefic as well as by an enemy. It is among the harshest of this group and can ruin the house it occupies. Associated tendencies are scarcity, a troubled disposition, unhappiness, financial pressure, strain on the feet and lost income through the displeasure of those in power. When only some malefics aspect the planet, the state is partial: the house suffers but survives. In the 7th or 10th house it points to strain on partnership or career respectively.",
+        "pt": "Kshobhita se forma quando um planeta está junto do Sol e aspectado por todos os maléficos e também por um inimigo. Está entre os mais duros deste grupo e pode arruinar a casa ocupada. As tendências associadas são escassez, disposição perturbada, infelicidade, pressão financeira, desgaste nos pés e perda de renda pelo desagrado de quem tem poder. Quando só alguns maléficos aspectam o planeta, o estado é parcial: a casa sofre, mas resiste. Na casa 7 ou 10 indica desgaste na parceria ou na carreira, respectivamente."
+      }
+    }
+  },
+  "deeptadi": {
+    "deepta": {
+      "title": {
+        "en": "Radiant",
+        "pt": "Radiante"
+      },
+      "summary": {
+        "en": "An exalted planet is radiant: the native feels bright, capable and at ease with everything it signifies.",
+        "pt": "Um planeta exaltado está radiante: o nativo se sente luminoso, capaz e à vontade com tudo o que ele significa."
+      },
+      "text": {
+        "en": "Deepta belongs to the exalted planet. The Deeptadi states describe how the native feels and experiences a planet rather than what happens: its natural significations, the houses it rules and the house it occupies. In Deepta that experience is luminous and vigorous. Body and mind meet the planet's themes with confidence and enthusiasm, and the periods it rules tend to be lived with a sense of brilliance. The state colours the feeling only; the actual events are judged from yogas and other factors.",
+        "pt": "Deepta pertence ao planeta exaltado. Os estados Deeptadi descrevem como o nativo sente e vive um planeta, e não o que acontece: seus significados naturais, as casas que rege e a casa que ocupa. Em Deepta essa vivência é luminosa e vigorosa. Corpo e mente encontram os temas do planeta com confiança e entusiasmo, e os períodos que ele rege tendem a ser vividos com sensação de brilho. O estado colore apenas o sentimento; os acontecimentos em si são julgados por yogas e outros fatores."
+      }
+    },
+    "svastha": {
+      "title": {
+        "en": "Confident",
+        "pt": "Confiante"
+      },
+      "summary": {
+        "en": "In its own sign the planet is confident: the native handles its matters with self-assurance and composure.",
+        "pt": "Em seu próprio signo o planeta está confiante: o nativo lida com seus assuntos com segurança e serenidade."
+      },
+      "text": {
+        "en": "Svastha belongs to the planet in its own sign. The planet is at home and the native relates to its significations, to the houses it rules and to the house it occupies with self-reliance and steadiness. There is a sense of being in charge of these matters, of knowing how to manage them without outside help. In the dasa or bhukti of such a planet the native tends to feel settled and sure of footing, whatever the outer events turn out to be.",
+        "pt": "Svastha pertence ao planeta em seu próprio signo. O planeta está em casa e o nativo se relaciona com seus significados, com as casas que ele rege e com a casa que ocupa com autonomia e firmeza. Há a sensação de comandar esses assuntos, de saber conduzi-los sem ajuda de fora. Na dasa ou bhukti de tal planeta o nativo tende a se sentir assentado e seguro do terreno, sejam quais forem os acontecimentos externos."
+      }
+    },
+    "mudita": {
+      "title": {
+        "en": "Rejoicing",
+        "pt": "Jubiloso"
+      },
+      "summary": {
+        "en": "A planet in a great friend's sign rejoices: its matters are met with gladness and warm support.",
+        "pt": "Um planeta em signo de grande amigo se alegra: seus assuntos são vividos com contentamento e apoio caloroso."
+      },
+      "text": {
+        "en": "Mudita belongs to the planet placed in the sign of a great friend. Like a guest in a close friend's home, it feels welcomed and cheerful. The native tends to approach the planet's significations, the houses it governs and the house it occupies with joy and good humour, finding support around these matters. During its periods the dominant mood is one of gladness. The state speaks of attitude and emotional tone, not of the size of the gains, which must be judged separately.",
+        "pt": "Mudita pertence ao planeta no signo de um grande amigo. Como um hóspede na casa de um amigo próximo, sente-se acolhido e alegre. O nativo tende a encarar os significados do planeta, as casas que ele governa e a casa que ocupa com alegria e bom humor, encontrando apoio nesses assuntos. Durante seus períodos o humor dominante é de contentamento. O estado fala de atitude e tom emocional, não do tamanho dos ganhos, que deve ser julgado à parte."
+      }
+    },
+    "shanta": {
+      "title": {
+        "en": "Quiescent",
+        "pt": "Sereno"
+      },
+      "summary": {
+        "en": "A planet in a friend's sign is serene: its matters are experienced calmly and without much strain.",
+        "pt": "Um planeta em signo amigo está sereno: seus assuntos são vividos com calma e sem grande tensão."
+      },
+      "text": {
+        "en": "Shanta belongs to the planet in a friend's sign. Its tone is peaceful rather than exuberant. The native meets the planet's significations, the houses it rules and the house it occupies with a quiet contentment, able to stay composed in those areas. Periods of such a planet tend to feel tranquil and manageable. Even when events are demanding, the inner response stays fairly even, because the Deeptadi state reflects the feeling that accompanies an activity rather than the activity itself.",
+        "pt": "Shanta pertence ao planeta em signo amigo. Seu tom é tranquilo, mais do que exuberante. O nativo encontra os significados do planeta, as casas que ele rege e a casa que ocupa com um contentamento discreto, conseguindo manter a compostura nessas áreas. Os períodos de tal planeta tendem a parecer calmos e administráveis. Mesmo quando os fatos exigem muito, a resposta interior fica razoavelmente estável, porque o estado Deeptadi reflete o sentimento que acompanha uma atividade, não a atividade em si."
+      }
+    },
+    "dina": {
+      "title": {
+        "en": "Scarce",
+        "pt": "Escasso"
+      },
+      "summary": {
+        "en": "A planet in a neutral's sign is scarce: its matters feel thin, lacking and somewhat meagre.",
+        "pt": "Um planeta em signo neutro está escasso: seus assuntos parecem ralos, carentes e um tanto magros."
+      },
+      "text": {
+        "en": "Dina belongs to the planet in the sign of a neutral. Without a friend to support it or an enemy to fight, it feels poor and wanting. The native tends to experience the planet's significations, the houses it rules and the house it occupies with a sense of insufficiency, as if there were never quite enough. In its periods a low, modest mood is common. The impression of lack is subjective and does not by itself measure how much the native actually receives.",
+        "pt": "Dina pertence ao planeta no signo de um neutro. Sem amigo que o apoie nem inimigo a enfrentar, sente-se pobre e carente. O nativo tende a viver os significados do planeta, as casas que ele rege e a casa que ocupa com uma sensação de insuficiência, como se nunca bastasse. Em seus períodos é comum um humor baixo e modesto. A impressão de falta é subjetiva e por si só não mede quanto o nativo de fato recebe."
+      }
+    },
+    "dukhita": {
+      "title": {
+        "en": "Miserable",
+        "pt": "Aflito"
+      },
+      "summary": {
+        "en": "A planet in an enemy's sign is miserable: its matters are lived with discomfort and unhappiness.",
+        "pt": "Um planeta em signo inimigo está aflito: seus assuntos são vividos com desconforto e infelicidade."
+      },
+      "text": {
+        "en": "Dukhita belongs to the planet in an enemy's sign. Placed among hostile surroundings, it suffers, and the native tends to feel distress around its significations, the houses it rules and the house it occupies. Its dasa or bhukti often carries a sense of sorrow or dissatisfaction. It remains possible to accomplish something worthwhile while feeling this way, since the state describes the emotional weather and the stresses that accompany an activity, not the outcome of the activity.",
+        "pt": "Dukhita pertence ao planeta em signo inimigo. Cercado por um ambiente hostil, ele sofre, e o nativo tende a sentir aflição em torno de seus significados, das casas que rege e da casa que ocupa. Sua dasa ou bhukti costuma trazer sensação de tristeza ou insatisfação. Ainda é possível realizar algo valioso sentindo-se assim, pois o estado descreve o clima emocional e as tensões que acompanham uma atividade, não o resultado dela."
+      }
+    },
+    "khala": {
+      "title": {
+        "en": "Cruelly treated",
+        "pt": "Maltratado"
+      },
+      "summary": {
+        "en": "A planet in a great enemy's sign suffers harshness: its matters feel hostile, bitter and hard to bear.",
+        "pt": "Um planeta em signo de grande inimigo sofre dureza: seus assuntos parecem hostis, amargos e difíceis de suportar."
+      },
+      "text": {
+        "en": "Khala belongs to the planet in the sign of a great enemy. It is treated harshly, and the native tends to experience its significations, the houses it rules and the house it occupies as areas of cruelty, either receiving rough treatment or meeting these matters with a hardened attitude. Periods of such a planet can feel bitter and combative. As with every Deeptadi state, it shows how the native feels and the strain carried, while the concrete events are read elsewhere.",
+        "pt": "Khala pertence ao planeta no signo de um grande inimigo. Ele é tratado com dureza, e o nativo tende a viver seus significados, as casas que rege e a casa que ocupa como áreas de crueldade, seja recebendo tratamento áspero, seja encarando esses assuntos com atitude endurecida. Os períodos de tal planeta podem parecer amargos e combativos. Como todo estado Deeptadi, mostra como o nativo se sente e a tensão que carrega, enquanto os fatos concretos são lidos em outro lugar."
+      }
+    },
+    "bhita": {
+      "title": {
+        "en": "Alarmed",
+        "pt": "Alarmado"
+      },
+      "summary": {
+        "en": "A debilitated planet is alarmed: its matters reach a low point that demands attention.",
+        "pt": "Um planeta debilitado está alarmado: seus assuntos chegam a um ponto baixo que exige atenção."
+      },
+      "text": {
+        "en": "Bhita belongs to the debilitated planet. Having reached its lowest point, it creates enough trouble that its issues can no longer be ignored, which is why it is felt as alarm. Debilitation also carries the sense of lowness and pettiness, so the native may encounter meanness around the planet's significations, the houses it rules and the house it occupies, either acting it out or receiving it from others. Its periods tend to be lived with anxiety and a pressing need to deal with what has been neglected.",
+        "pt": "Bhita pertence ao planeta debilitado. Tendo chegado ao ponto mais baixo, ele causa problemas suficientes para que seus temas não possam mais ser ignorados, e por isso é sentido como alarme. A debilitação também traz a ideia de baixeza e mesquinhez, de modo que o nativo pode encontrar mesquinharia em torno dos significados do planeta, das casas que rege e da casa que ocupa, seja praticando-a, seja recebendo-a. Seus períodos tendem a ser vividos com ansiedade e urgência de tratar do que foi negligenciado."
+      }
+    }
+  },
+  "deeptadiFlags": {
+    "vikala": {
+      "title": {
+        "en": "Mutilated",
+        "pt": "Mutilado"
+      },
+      "summary": {
+        "en": "A planet in the same sign as a malefic is mutilated: its significations are damaged by that company.",
+        "pt": "Um planeta no mesmo signo de um maléfico está mutilado: seus significados ficam danificados por essa companhia."
+      },
+      "text": {
+        "en": "Vikala applies when a planet shares its sign with a malefic: the Sun, Mars, Saturn, Rahu or Ketu. The malefic companion wounds the planet, so the things it signifies, and the houses it rules and occupies, tend to be impaired or spoiled. The native may feel that these areas never come out whole, that something always cuts into them. Vikala is a flag added to the dignity state: a planet can be, for instance, both confident in its own sign and mutilated by a malefic beside it.",
+        "pt": "Vikala se aplica quando um planeta divide o signo com um maléfico: Sol, Marte, Saturno, Rahu ou Ketu. O companheiro maléfico fere o planeta, de modo que aquilo que ele significa, e as casas que rege e ocupa, tendem a ficar prejudicados ou estragados. O nativo pode sentir que essas áreas nunca saem inteiras, que algo sempre as corta. Vikala é uma marca somada ao estado de dignidade: um planeta pode estar, por exemplo, confiante em seu signo e mutilado por um maléfico ao lado."
+      }
+    },
+    "nipeedita": {
+      "title": {
+        "en": "Oppressed in war",
+        "pt": "Oprimido na guerra"
+      },
+      "summary": {
+        "en": "A planet defeated in planetary war is oppressed: its strength passes to the victor and its matters lose emphasis.",
+        "pt": "Um planeta derrotado na guerra planetária está oprimido: sua força passa ao vencedor e seus assuntos perdem ênfase."
+      },
+      "text": {
+        "en": "Nipeedita applies to a star planet (Mars, Mercury, Jupiter, Venus or Saturn) that loses a planetary war, being within a degree of another and further south. The winner takes its strength. The loser's traits and the houses it rules recede, while the victor's come forward. A malefic beaten by a benefic loses much of its harm, which the benefic turns to good; a benefic beaten by a malefic loses most of its good, which the malefic turns to harm. Between two malefics the winner grows harsher; between two benefics the winner grows kinder. The defeated planet's bodily areas also become more sensitive.",
+        "pt": "Nipeedita se aplica a um planeta estelar (Marte, Mercúrio, Júpiter, Vênus ou Saturno) que perde uma guerra planetária, estando a menos de um grau de outro e mais ao sul. O vencedor toma sua força. Os traços do perdedor e as casas que rege recuam, enquanto os do vencedor avançam. Um maléfico vencido por um benéfico perde boa parte do mal, que o benéfico converte em bem; um benéfico vencido por um maléfico perde quase todo o bem, que o maléfico converte em mal. Entre dois maléficos o vencedor fica mais duro; entre dois benéficos, mais generoso. As áreas do corpo ligadas ao derrotado também ficam mais sensíveis."
+      }
+    },
+    "shakta": {
+      "title": {
+        "en": "Powerful",
+        "pt": "Poderoso"
+      },
+      "summary": {
+        "en": "A retrograde planet is powerful: closest to the Earth, it acts with force and under the native's conscious direction.",
+        "pt": "Um planeta retrógrado é poderoso: mais perto da Terra, age com força e sob a direção consciente do nativo."
+      },
+      "text": {
+        "en": "Shakta applies to a retrograde star planet. Retrogradation happens when the planet is nearest the Earth and brightest, so it acts strongly in its own nature. Whatever good its placement and yogas promise comes in greater measure, and whatever harm they promise is softened. Shakti is the power of consciousness, so the native tends to make deliberate choices about the planet's affairs and during its periods. Retrograde planets also individualize the native, bring unexpected turns, revive old interests and past themes, are less supportive of physical vitality, and can slow progress in partnership when tied to the 7th house.",
+        "pt": "Shakta se aplica a um planeta estelar retrógrado. A retrogradação ocorre quando o planeta está mais perto da Terra e mais brilhante, por isso ele age com força em sua própria natureza. O bem que sua posição e seus yogas prometem vem em maior medida, e o mal prometido se atenua. Shakti é o poder da consciência, então o nativo tende a fazer escolhas deliberadas sobre os assuntos do planeta e durante seus períodos. Planetas retrógrados também individualizam o nativo, trazem viradas inesperadas, revivem interesses antigos e temas do passado, apoiam menos a vitalidade física e podem atrasar o avanço da parceria quando ligados à casa 7."
+      }
+    },
+    "kopa": {
+      "title": {
+        "en": "Angry",
+        "pt": "Irado"
+      },
+      "summary": {
+        "en": "A combust planet is angry: hidden by the Sun, its functions turn into sources of frustration and insecurity.",
+        "pt": "Um planeta combusto está irado: oculto pelo Sol, suas funções viram fonte de frustração e insegurança."
+      },
+      "text": {
+        "en": "Kopa applies to a planet combust by the Sun: within 12 degrees for the Moon, 17 for Mars, 14 for Mercury (12 retrograde), 11 for Jupiter, 10 for Venus (8 retrograde) and 15 for Saturn. The closer to the Sun, the stronger the effect. The planet has spent its power, feels unable to do its job and reacts with frustration. Psychologically the self is so attached to that planet's function that it can only use it awkwardly, which breeds vulnerability. Malefics hide this by overdoing their traits, benefics by seeming indifferent. Anger and setbacks extend to the houses it rules and occupies; consciously treating the planet as a tool rather than as oneself eases the strain.",
+        "pt": "Kopa se aplica a um planeta combusto pelo Sol: a até 12 graus para a Lua, 17 para Marte, 14 para Mercúrio (12 retrógrado), 11 para Júpiter, 10 para Vênus (8 retrógrado) e 15 para Saturno. Quanto mais perto do Sol, mais forte o efeito. O planeta gastou seu poder, sente-se incapaz de cumprir sua função e reage com frustração. Psicologicamente o eu está tão apegado à função desse planeta que só consegue usá-la de modo desajeitado, o que gera vulnerabilidade. Maléficos disfarçam isso exagerando seus traços, benéficos parecendo indiferentes. Raiva e reveses se estendem às casas que ele rege e ocupa; tratar conscientemente o planeta como ferramenta, e não como si mesmo, alivia a tensão."
+      }
+    }
+  },
+  "baladi": {
+    "bala": {
+      "title": {
+        "en": "Infant state",
+        "pt": "Estado infantil"
+      },
+      "summary": {
+        "en": "A planet in the infant band gives about one fourth of its results, like a child not yet grown.",
+        "pt": "Um planeta na faixa infantil dá cerca de um quarto de seus resultados, como uma criança ainda não crescida."
+      },
+      "text": {
+        "en": "The Baladi states divide each sign into five bands of six degrees, counted forward in odd signs and backward in even signs. Bala is the first band of an odd sign (0 to 6 degrees) and the last band of an even sign (24 to 30 degrees). Like an infant, the planet has potential but little capacity to act yet, so it delivers roughly a quarter of what it promises.",
+        "pt": "Os estados Baladi dividem cada signo em cinco faixas de seis graus, contadas para a frente nos signos ímpares e para trás nos pares. Bala é a primeira faixa de um signo ímpar (0 a 6 graus) e a última de um signo par (24 a 30 graus). Como um bebê, o planeta tem potencial, mas ainda pouca capacidade de agir, por isso entrega cerca de um quarto do que promete."
+      }
+    },
+    "kumara": {
+      "title": {
+        "en": "Youthful state",
+        "pt": "Estado juvenil"
+      },
+      "summary": {
+        "en": "A planet in the youthful band gives about half of its results and supports the house it rules.",
+        "pt": "Um planeta na faixa juvenil dá cerca de metade de seus resultados e sustenta a casa que rege."
+      },
+      "text": {
+        "en": "Kumara is the second band: 6 to 12 degrees of an odd sign, or 18 to 24 degrees of an even sign. The planet is growing in ability and yields about half of its results. A house whose ruler stands in Kumara is counted among those that prosper, because a ruler in a growing, capable state looks after its affairs.",
+        "pt": "Kumara é a segunda faixa: 6 a 12 graus de um signo ímpar, ou 18 a 24 graus de um signo par. O planeta está crescendo em capacidade e rende cerca de metade de seus resultados. Quando o regente de uma casa está em Kumara, essa casa é contada entre as que prosperam, porque um regente em estado capaz e em crescimento cuida de seus assuntos."
+      }
+    },
+    "yuva": {
+      "title": {
+        "en": "Adult state",
+        "pt": "Estado adulto"
+      },
+      "summary": {
+        "en": "A planet in the prime-of-life band gives its full results and makes the house it rules flourish.",
+        "pt": "Um planeta na faixa do auge da vida dá seus resultados plenos e faz florescer a casa que rege."
+      },
+      "text": {
+        "en": "Yuva is the middle band, 12 to 18 degrees, in both odd and even signs. The planet is in its prime and delivers its results in full. A house whose lord is in Yuva is expected to prosper. Of the five Baladi states this is the strongest, the one in which the planet can act on everything it signifies.",
+        "pt": "Yuva é a faixa do meio, 12 a 18 graus, tanto em signos ímpares quanto pares. O planeta está no auge e entrega seus resultados por inteiro. Espera-se que prospere a casa cujo regente esteja em Yuva. Dos cinco estados Baladi este é o mais forte, aquele em que o planeta pode agir sobre tudo o que significa."
+      }
+    },
+    "vriddha": {
+      "title": {
+        "en": "Old state",
+        "pt": "Estado idoso"
+      },
+      "summary": {
+        "en": "A planet in the old band gives negligible results and leaves the house it rules ineffective.",
+        "pt": "Um planeta na faixa idosa dá resultados desprezíveis e deixa ineficaz a casa que rege."
+      },
+      "text": {
+        "en": "Vriddha is the fourth band: 18 to 24 degrees of an odd sign, or 6 to 12 degrees of an even sign. Like an aged person whose strength has waned, the planet produces only negligible results. A house whose lord is in Vriddha becomes ineffective in delivering good results, so its matters tend to stall or yield little.",
+        "pt": "Vriddha é a quarta faixa: 18 a 24 graus de um signo ímpar, ou 6 a 12 graus de um signo par. Como uma pessoa idosa cuja força diminuiu, o planeta produz apenas resultados desprezíveis. A casa cujo regente está em Vriddha fica ineficaz para dar bons resultados, e seus assuntos tendem a travar ou render pouco."
+      }
+    },
+    "mrita": {
+      "title": {
+        "en": "Dead state",
+        "pt": "Estado morto"
+      },
+      "summary": {
+        "en": "A planet in the dead band gives nil results and severely weakens the house it rules.",
+        "pt": "Um planeta na faixa morta dá resultados nulos e enfraquece gravemente a casa que rege."
+      },
+      "text": {
+        "en": "Mrita is the last band of an odd sign (24 to 30 degrees) and the first band of an even sign (0 to 6 degrees). The planet is spent and its results are nil. A house whose lord is in Mrita is counted among those that fail to flourish: its matters tend to be blocked or lost unless other factors come to its support.",
+        "pt": "Mrita é a última faixa de um signo ímpar (24 a 30 graus) e a primeira de um signo par (0 a 6 graus). O planeta está esgotado e seus resultados são nulos. A casa cujo regente está em Mrita é contada entre as que não florescem: seus assuntos tendem a ficar bloqueados ou perdidos, a menos que outros fatores venham em seu apoio."
+      }
+    }
+  },
+  "jagradadi": {
+    "jagrat": {
+      "title": {
+        "en": "Awake state",
+        "pt": "Estado desperto"
+      },
+      "summary": {
+        "en": "A planet in its own sign or exaltation is awake and gives its full results.",
+        "pt": "Um planeta em seu próprio signo ou em exaltação está desperto e dá seus resultados plenos."
+      },
+      "text": {
+        "en": "Jagrat, also called the alert state, belongs to a planet placed in exaltation or in a sign it owns. Fully awake, it gives its results in full measure. The houses it rules flourish: a planet placed in one of its own signs works chiefly for the house it occupies, yet also strengthens the other sign it owns.",
+        "pt": "Jagrat, também chamado estado alerta, pertence a um planeta em seu próprio signo ou em exaltação. Totalmente desperto, dá seus resultados por inteiro. As casas que rege florescem: um planeta em um de seus signos trabalha sobretudo pela casa que ocupa, mas também fortalece o outro signo que possui."
+      }
+    },
+    "svapna": {
+      "title": {
+        "en": "Dreaming state",
+        "pt": "Estado de sonho"
+      },
+      "summary": {
+        "en": "A planet in a friend's or a neutral's sign is dreaming and gives medium results.",
+        "pt": "Um planeta em signo amigo ou neutro está sonhando e dá resultados medianos."
+      },
+      "text": {
+        "en": "Svapna belongs to a planet placed in a friendly or a neutral sign. Neither fully awake nor asleep, it acts as if in a dream: present and partly effective, but not with full command. Its results are of medium measure, so the matters it signifies and rules are delivered in part.",
+        "pt": "Svapna pertence a um planeta colocado em signo amigo ou neutro. Nem totalmente desperto nem adormecido, age como em sonho: presente e em parte eficaz, mas sem pleno comando. Seus resultados são de medida mediana, de modo que os assuntos que significa e rege se cumprem em parte."
+      }
+    },
+    "sushupti": {
+      "title": {
+        "en": "Sleeping state",
+        "pt": "Estado de sono"
+      },
+      "summary": {
+        "en": "A planet in an enemy's sign or debilitation is asleep and gives nil results.",
+        "pt": "Um planeta em signo inimigo ou em debilitação está adormecido e dá resultados nulos."
+      },
+      "text": {
+        "en": "Sushupti, the state of deep sleep, belongs to a planet in an enemy's sign or in debilitation. Asleep, it does not act on its significations, and its results are nil. The effect of the house it owns tends to be neutralized: that house lacks a ruler able to look after it, so its promise depends on other supports.",
+        "pt": "Sushupti, o estado de sono profundo, pertence a um planeta em signo inimigo ou em debilitação. Adormecido, ele não age sobre seus significados, e seus resultados são nulos. O efeito da casa que possui tende a ficar neutralizado: essa casa não tem um regente capaz de cuidar dela, e sua promessa depende de outros apoios."
+      }
+    }
+  },
+  "shayanadi": {
+    "shayana": {
+      "title": {
+        "en": "Lying down",
+        "pt": "Deitado"
+      },
+      "summary": {
+        "en": "The planet is awake but inactive, with goals it cannot carry out; benefics here still favour their house.",
+        "pt": "O planeta está acordado, mas inativo, com metas que não consegue cumprir; benéficos aqui ainda favorecem sua casa."
+      },
+      "text": {
+        "en": "In Shayana the planet lies down: conscious, with aims and wishes, but lacking initiative and follow-through. It cannot offer its usual active help, and the gap between desire and action brings dissatisfaction, so the state is mostly unfavourable for the planet itself. A benefic in Shayana nevertheless supports the house it occupies at all times, and Rahu or Ketu in certain signs do well here. Like all Shayanadi states, it describes the condition through which yogas act rather than replacing their results; its strength depends on the Drishti, Cheshta or Vicheshta sub-state. A malefic in Shayana in the 5th is held to favour that house, while one in the 8th or 10th marks those houses as areas of strain.",
+        "pt": "Em Shayana o planeta está deitado: consciente, com metas e desejos, mas sem iniciativa nem continuidade. Não consegue oferecer sua ajuda ativa habitual, e a distância entre desejo e ação gera insatisfação, por isso o estado é em geral desfavorável para o próprio planeta. Um benéfico em Shayana, porém, apoia sempre a casa que ocupa, e Rahu ou Ketu em certos signos vão bem aqui. Como todos os estados Shayanadi, descreve a condição pela qual os yogas agem, sem substituir seus resultados; sua força depende do subestado Drishti, Cheshta ou Vicheshta. Um maléfico em Shayana na casa 5 é tido como favorável a essa casa, enquanto um na 8 ou na 10 marca essas casas como áreas de tensão."
+      },
+      "planets": {
+        "sun": {
+          "en": "Tendency toward sluggish digestion and heat-related complaints, with the heart, the lower body and the private parts as sensitive areas.",
+          "pt": "Tendência a digestão lenta e queixas ligadas ao calor, com o coração, a parte inferior do corpo e as partes íntimas como áreas sensíveis."
+        },
+        "moon": {
+          "en": "The native is respected but slow and restless in constitution, with strong appetites; finances can be drained by habits and indulgence.",
+          "pt": "O nativo é respeitado, mas lento e de constituição inquieta, com apetites fortes; as finanças podem ser drenadas por hábitos e excessos."
+        },
+        "mars": {
+          "en": "Proneness to cuts and skin irritation. In the 5th or 7th it strains children or partnership; in the 6th it brings quarrels with injury; in the ascendant the eyes and body are vulnerable.",
+          "pt": "Propensão a cortes e irritações de pele. Na casa 5 ou 7 desgasta filhos ou parceria; na 6 traz brigas com ferimentos; no ascendente olhos e corpo ficam vulneráveis."
+        },
+        "mercury": {
+          "en": "In the ascendant it points to physical vulnerability in gait and eyes; in other houses to greed, deceit and a taste for indulgence.",
+          "pt": "No ascendente indica vulnerabilidade física no andar e nos olhos; em outras casas, ganância, engano e gosto por excessos."
+        },
+        "jupiter": {
+          "en": "The native is strong yet soft-spoken, with distinctive features, and tends to worry about opponents.",
+          "pt": "O nativo é forte, mas fala baixo, tem traços marcantes e tende a se preocupar com adversários."
+        },
+        "venus": {
+          "en": "Despite physical strength, the teeth are a sensitive area; the temper is quick, money is short and pleasure is pursued freely.",
+          "pt": "Apesar da força física, os dentes são área sensível; o temperamento é explosivo, o dinheiro é curto e o prazer é buscado à vontade."
+        },
+        "saturn": {
+          "en": "An early life of want, hard labour and childhood health strain, followed by prosperity later on.",
+          "pt": "Um início de vida com carência, trabalho pesado e desgaste de saúde na infância, seguido de prosperidade mais tarde."
+        },
+        "rahu": {
+          "en": "Much trouble and ill health in general, but wealth in Aries, Taurus, Gemini or Virgo and good results in its own, exaltation or a benefic's sign; in the 2nd, 11th or 12th, wandering without means.",
+          "pt": "Muitos problemas e saúde frágil em geral, mas riqueza em Áries, Touro, Gêmeos ou Virgem e bons resultados em seu signo, exaltação ou signo benéfico; na 2, 11 ou 12, andanças sem recursos."
+        },
+        "ketu": {
+          "en": "In Aries, Taurus, Gemini or Virgo it brings plenty of wealth; in other signs it inclines to health troubles.",
+          "pt": "Em Áries, Touro, Gêmeos ou Virgem traz bastante riqueza; nos demais signos inclina a problemas de saúde."
+        }
+      }
+    },
+    "upaveshana": {
+      "title": {
+        "en": "Sitting",
+        "pt": "Sentado"
+      },
+      "summary": {
+        "en": "The planet waits in a receptive posture; only Venus, and Mercury when well supported, truly benefit.",
+        "pt": "O planeta espera em postura receptiva; só Vênus, e Mercúrio quando bem apoiado, se beneficiam de fato."
+      },
+      "text": {
+        "en": "In Upaveshana the planet sits and waits, open to receive rather than to initiate. The masculine, initiating planets are poor at receiving, so even the male benefics do badly. The Moon, though feminine and benefic, lacks discernment in this posture and also gives weak results. Venus is the one planet that fares clearly well here. Mercury, neutral and benefic, does well when aided by benefics or placed in good dignity, and poorly under malefic influence. The house occupied takes on this passive, expectant quality, with the intensity set by the sub-state.",
+        "pt": "Em Upaveshana o planeta se senta e espera, aberto a receber em vez de iniciar. Os planetas masculinos, iniciadores, recebem mal, então até os benéficos masculinos vão mal. A Lua, embora feminina e benéfica, perde o discernimento nessa postura e também dá resultados fracos. Vênus é o único planeta que vai claramente bem aqui. Mercúrio, neutro e benéfico, vai bem quando apoiado por benéficos ou em boa dignidade, e mal sob influência maléfica. A casa ocupada assume essa qualidade passiva e expectante, com a intensidade definida pelo subestado."
+      },
+      "planets": {
+        "sun": {
+          "en": "Hardship and heavy burdens to carry, involvement in disputes, a hardened heart and undertakings that tend to fail.",
+          "pt": "Dificuldades e fardos pesados a carregar, envolvimento em disputas, coração endurecido e empreendimentos que tendem a fracassar."
+        },
+        "moon": {
+          "en": "Slow wits, hardness, unworthy acts and recurring illness; the native may take from others yet keep little wealth.",
+          "pt": "Raciocínio lento, dureza, atos indignos e doenças recorrentes; o nativo pode tomar dos outros e ainda assim reter pouca riqueza."
+        },
+        "mars": {
+          "en": "The native is strong, prominent and wealthy, but inclined to untruth and lacking in wisdom and virtue.",
+          "pt": "O nativo é forte, proeminente e rico, mas inclinado à mentira e carente de sabedoria e de virtude."
+        },
+        "mercury": {
+          "en": "In the ascendant it gives good qualities. Malefic contact leads to scarcity; benefic contact, or a friendly or exaltation sign, brings financial comfort.",
+          "pt": "No ascendente dá boas qualidades. Contato maléfico leva à escassez; contato benéfico, ou signo amigo ou de exaltação, traz conforto financeiro."
+        },
+        "jupiter": {
+          "en": "Talkative and proud, with trouble from authorities and opponents; the limbs and face are prone to injury.",
+          "pt": "Falante e orgulhoso, com problemas vindos de autoridades e adversários; membros e rosto ficam propensos a ferimentos."
+        },
+        "venus": {
+          "en": "Fine jewellery and gold, lasting happiness, victory over opponents and high honours from those in power.",
+          "pt": "Joias finas e ouro, felicidade duradoura, vitória sobre adversários e altas honras vindas de quem tem poder."
+        },
+        "saturn": {
+          "en": "Trouble from opponents, exposure to danger, skin complaints, pride and self-absorption, and penalties from authority.",
+          "pt": "Problemas com adversários, exposição a perigos, queixas de pele, orgulho e egocentrismo, e penalidades vindas da autoridade."
+        },
+        "rahu": {
+          "en": "Skin complaints and weak finances, yet the native keeps a respected standing and links with people in power.",
+          "pt": "Queixas de pele e finanças fracas, mas o nativo mantém posição respeitada e ligações com pessoas poderosas."
+        },
+        "ketu": {
+          "en": "Skin complaints and those of the wind type, along with trouble coming from opponents, thieves and snakes.",
+          "pt": "Queixas de pele e do tipo vento, junto com problemas vindos de adversários, ladrões e cobras."
+        }
+      }
+    },
+    "netrapani": {
+      "title": {
+        "en": "Eye and hand",
+        "pt": "Olho e mão"
+      },
+      "summary": {
+        "en": "The planet needs will, focus and effort to bear fruit, so the Sun, Mars and Saturn fare best.",
+        "pt": "O planeta precisa de vontade, foco e esforço para dar frutos, por isso Sol, Marte e Saturno se saem melhor."
+      },
+      "text": {
+        "en": "Netrapani joins the eye that aims with the hand that acts. The state rewards concentration, direction and sustained effort, which suits the forceful malefics that have bodies, namely the Sun, Mars and Saturn; these are the planets that profit from it. Venus, which also carries a martial side, can do well in some placements. The softer planets tend to struggle, since the state asks for a deliberate, effortful approach to the affairs of the house occupied. Its weight depends on the sub-state that accompanies it.",
+        "pt": "Netrapani une o olho que mira à mão que age. O estado recompensa concentração, direção e esforço contínuo, o que convém aos maléficos vigorosos que têm corpo, ou seja, Sol, Marte e Saturno; são esses os planetas que se beneficiam dele. Vênus, que também tem um lado marcial, pode ir bem em algumas posições. Os planetas mais suaves tendem a ter dificuldade, pois o estado pede uma abordagem deliberada e esforçada dos assuntos da casa ocupada. Seu peso depende do subestado que o acompanha."
+      },
+      "planets": {
+        "sun": {
+          "en": "Lasting happiness, helpfulness, favour from those in power, courage, wealth and wisdom; placed in the 5th, 7th, 9th or 10th, wishes tend to be fulfilled.",
+          "pt": "Felicidade duradoura, prestatividade, favor de quem tem poder, coragem, riqueza e sabedoria; colocado na casa 5, 7, 9 ou 10, os desejos tendem a se realizar."
+        },
+        "moon": {
+          "en": "Long-standing ailments, talkativeness, deceit and poor conduct, with the eyes and the legs as sensitive areas.",
+          "pt": "Males prolongados, falatório, engano e má conduta, com os olhos e as pernas como áreas sensíveis do corpo."
+        },
+        "mars": {
+          "en": "In the ascendant: scarcity, injuries in conflicts, and risks from fire, water and snakes, with strain on the partner. In other houses it can grant authority over a town.",
+          "pt": "No ascendente: escassez, ferimentos em conflitos e riscos de fogo, água e cobras, com desgaste para o parceiro. Em outras casas pode dar autoridade sobre uma cidade."
+        },
+        "mercury": {
+          "en": "Pride without learning, supportive friends or contentment; in the 5th, fewer joys from family life, more daughters, and wealth through patrons.",
+          "pt": "Orgulho sem estudo, sem amigos que apoiem e sem contentamento; na casa 5, menos alegrias da vida familiar, mais filhas e riqueza por meio de patronos."
+        },
+        "jupiter": {
+          "en": "Health strain and little wealth, a love of music and dance, strong desires and close ties outside one's own circle.",
+          "pt": "Desgaste de saúde e pouca riqueza, gosto por música e dança, desejos fortes e laços próximos fora do próprio círculo."
+        },
+        "venus": {
+          "en": "In the 1st, 7th or 10th it tends toward loss of money and strained eyesight, though one reading gives a strong body with sensitive teeth; elsewhere, large homes.",
+          "pt": "Na 1, 7 ou 10 tende a perda de dinheiro e visão desgastada, embora uma leitura dê corpo forte com dentes sensíveis; nas demais casas, casas amplas."
+        },
+        "saturn": {
+          "en": "A charming partner, wealth, favour from authority and friends, skill in many arts and eloquent speech.",
+          "pt": "Um parceiro encantador, riqueza, favor da autoridade e de amigos, habilidade em muitas artes e fala eloquente."
+        },
+        "rahu": {
+          "en": "Eye complaints, fear of wrongdoers, thieves and snakes, and a gradual decline in the native's finances.",
+          "pt": "Queixas nos olhos, medo de malfeitores, ladrões e cobras, e um declínio gradual das finanças do nativo."
+        },
+        "ketu": {
+          "en": "Eye complaints, loss of money, an unsteady mind, and trouble from wrongdoers, enemies and powerful families.",
+          "pt": "Queixas nos olhos, perda de dinheiro, mente instável e problemas com malfeitores, inimigos e famílias poderosas."
+        }
+      }
+    },
+    "prakasha": {
+      "title": {
+        "en": "Illuminating",
+        "pt": "Iluminando"
+      },
+      "summary": {
+        "en": "The planet shines with its best qualities from within, bringing happiness and turning ideas into concrete results.",
+        "pt": "O planeta brilha com suas melhores qualidades a partir de dentro, trazendo felicidade e transformando ideias em resultados concretos."
+      },
+      "text": {
+        "en": "Prakasha is a favourable state for every planet. The planet lights up the native with its finest qualities, and because the light comes from within, the state is associated with contentment. Planets here are especially able to bring what is held in the mind into tangible form. The house occupied tends to be illuminated by the planet's virtues. Some placements still carry caveats, notably the Sun or Mars in the 5th or 7th, where strain on children or partnership is mentioned. The sub-state shows how much of this light reaches the native.",
+        "pt": "Prakasha é um estado favorável para todos os planetas. O planeta ilumina o nativo com suas melhores qualidades, e como a luz vem de dentro, o estado se associa ao contentamento. Planetas aqui são especialmente capazes de dar forma concreta ao que está na mente. A casa ocupada tende a ser iluminada pelas virtudes do planeta. Algumas posições ainda trazem ressalvas, sobretudo Sol ou Marte na casa 5 ou 7, onde se menciona desgaste com filhos ou parceria. O subestado mostra quanto dessa luz chega ao nativo."
+      },
+      "planets": {
+        "sun": {
+          "en": "Generosity, a weighty voice in assemblies, wealth, merit, strength and beauty; in the 5th, 7th, 10th or 12th, strain on children or spouse.",
+          "pt": "Generosidade, voz de peso em assembleias, riqueza, mérito, força e beleza; na casa 5, 7, 10 ou 12, desgaste com filhos ou cônjuge."
+        },
+        "moon": {
+          "en": "Fame, virtues recognised through patronage, comfort and finery, and journeys to sacred places; in the 10th it forms a Raja Yoga.",
+          "pt": "Fama, virtudes reconhecidas por meio de patrocínio, conforto e luxo, e viagens a lugares sagrados; na casa 10 forma um Raja Yoga."
+        },
+        "mars": {
+          "en": "Shines through virtue, is honoured and may live abroad; in the 5th or 7th it strains children or partnership, and with Rahu in the 5th a sharp fall in position.",
+          "pt": "Brilha pela virtude, é honrado e pode viver no exterior; na casa 5 ou 7 desgasta filhos ou parceria, e com Rahu na 5 indica queda brusca de posição."
+        },
+        "mercury": {
+          "en": "Charitable and compassionate, with mastery of many fields of study, sharp discernment and the ability to humble the arrogant.",
+          "pt": "Caridoso e compassivo, com domínio de muitos campos de estudo, discernimento afiado e capacidade de humilhar os arrogantes."
+        },
+        "jupiter": {
+          "en": "Virtue, happiness and radiance, with pilgrimage and devotion; exalted, it raises the native to eminence and great wealth.",
+          "pt": "Virtude, felicidade e brilho, com peregrinação e devoção; exaltado, eleva o nativo à eminência e a grande riqueza."
+        },
+        "venus": {
+          "en": "In its own, exaltation or a friendly sign: stature and prosperity comparable to royalty, with skill in poetry and music.",
+          "pt": "Em seu signo, exaltação ou signo amigo: estatura e prosperidade comparáveis à realeza, com talento em poesia e música."
+        },
+        "saturn": {
+          "en": "The native is virtuous, wealthy, intelligent, witty and playful, radiant and kind, with a devotional bent.",
+          "pt": "O nativo é virtuoso, rico, inteligente, espirituoso e brincalhão, radiante e bondoso, com uma inclinação devocional."
+        },
+        "rahu": {
+          "en": "High position, fame, growing finances, good deeds and charm, prominence in influential circles and prosperity abroad.",
+          "pt": "Posição elevada, fama, finanças em alta, boas ações e charme, destaque em círculos influentes e prosperidade no exterior."
+        },
+        "ketu": {
+          "en": "Wealth, righteousness, fame, enthusiasm and sincerity, with a happy life abroad in the service of leaders.",
+          "pt": "Riqueza, retidão, fama, entusiasmo e sinceridade, com vida feliz no exterior a serviço de líderes."
+        }
+      }
+    },
+    "gamana": {
+      "title": {
+        "en": "Departing",
+        "pt": "Partindo"
+      },
+      "summary": {
+        "en": "The planet sets out toward its goals, inspired for some planets and painful for those that hate to leave.",
+        "pt": "O planeta parte rumo a suas metas, com inspiração para alguns planetas e dor para os que detestam partir."
+      },
+      "text": {
+        "en": "In Gamana the planet starts moving toward tangible aims. This can feel either like inspiration to act or like grief at leaving something dear. Mercury, Jupiter, Saturn, Rahu and Ketu tend to be energised by the movement and give good results. The Sun, Moon and Mars find new situations hard and dwell on what is left behind, so they do poorly, and Venus also struggles with the changes the journey demands. A benefic in the 10th in Gamana is linked with sorrow over work.",
+        "pt": "Em Gamana o planeta começa a se mover rumo a metas concretas. Isso pode parecer inspiração para agir ou tristeza por deixar algo querido. Mercúrio, Júpiter, Saturno, Rahu e Ketu tendem a ganhar energia com o movimento e dão bons resultados. Sol, Lua e Marte acham difíceis as situações novas e se prendem ao que ficou para trás, por isso vão mal, e Vênus também tem dificuldade com as mudanças que a jornada exige. Um benéfico na casa 10 em Gamana se associa a tristeza ligada ao trabalho."
+      },
+      "planets": {
+        "sun": {
+          "en": "Life away from home, unhappiness, a quick temper, idleness, little wealth or insight, and anxiety.",
+          "pt": "Vida longe de casa, infelicidade, temperamento explosivo, preguiça, pouca riqueza ou discernimento, e muita ansiedade."
+        },
+        "moon": {
+          "en": "Waning, it inclines to harshness and strain on the eyes; waxing, it brings distress born of fear.",
+          "pt": "Minguante, inclina à dureza e a desgaste nos olhos; crescente, traz aflição nascida do medo."
+        },
+        "mars": {
+          "en": "Constant roaming, skin complaints, friction with women and a financial decline brought on by opponents.",
+          "pt": "Andanças constantes, queixas de pele, atrito com mulheres e um declínio financeiro provocado por adversários."
+        },
+        "mercury": {
+          "en": "Frequent access to people in power, a well-appointed home, land, and prosperity that settles in the household.",
+          "pt": "Acesso frequente a pessoas poderosas, casa bem arrumada, terras e prosperidade que se instala no lar."
+        },
+        "jupiter": {
+          "en": "An adventurous spirit, happiness through friends, learning in traditional knowledge and wealth of many kinds.",
+          "pt": "Espírito aventureiro, felicidade por meio dos amigos, estudo do saber tradicional e riqueza de vários tipos."
+        },
+        "venus": {
+          "en": "Concern for the mother's wellbeing, sorrow at separation from loved ones and worry about opponents.",
+          "pt": "Preocupação com o bem-estar da mãe, tristeza pela separação de entes queridos e inquietação com adversários."
+        },
+        "saturn": {
+          "en": "Wealth, children, a learned place in high circles and gains over the ground held by rivals.",
+          "pt": "Riqueza, filhos, um lugar culto em círculos elevados e ganhos sobre o terreno dos rivais."
+        },
+        "rahu": {
+          "en": "Many children, learning, wealth and a generous hand, together with honour granted by those in power.",
+          "pt": "Muitos filhos, saber, riqueza e mão generosa, junto com as honras concedidas por quem tem poder."
+        },
+        "ketu": {
+          "en": "Many children, abundant wealth, learning, virtue and generosity; the native stands out among his peers.",
+          "pt": "Muitos filhos, riqueza abundante, saber, virtude e generosidade; o nativo se destaca entre os pares."
+        }
+      }
+    },
+    "agamana": {
+      "title": {
+        "en": "Arriving",
+        "pt": "Chegando"
+      },
+      "summary": {
+        "en": "The planet is arriving at its tangible goals; planets able to enjoy concrete results thrive, the others gain little.",
+        "pt": "O planeta está chegando a suas metas concretas; os planetas capazes de desfrutar resultados tangíveis prosperam, os demais ganham pouco."
+      },
+      "text": {
+        "en": "In Agamana the planet reaches what it was moving toward. Mercury, Jupiter and Venus, which produce tangible benefits, are very favourable, and Mars, who finds joy in completing an objective, does very well too. Saturn, Rahu and Ketu, which rarely find satisfaction in anything, are unfavourable. The Sun and Moon, lights of soul and mind, are limited here: whatever material gains they bring fall short of the happiness they could otherwise give. The house occupied reflects how well the planet handles arrival.",
+        "pt": "Em Agamana o planeta alcança aquilo para que se movia. Mercúrio, Júpiter e Vênus, que produzem benefícios concretos, são muito favoráveis, e Marte, que se alegra ao concluir um objetivo, também vai muito bem. Saturno, Rahu e Ketu, que raramente encontram satisfação em algo, são desfavoráveis. Sol e Lua, luzes da alma e da mente, ficam limitados aqui: os ganhos materiais que trazem ficam aquém da felicidade que poderiam dar. A casa ocupada reflete como o planeta lida com a chegada."
+      },
+      "planets": {
+        "sun": {
+          "en": "Attraction to others' partners, distance from one's own people, love of travel, harshness, stinginess and gossip.",
+          "pt": "Atração por parceiros alheios, distância dos próprios, gosto por viagens, dureza, mesquinhez e tendência à fofoca."
+        },
+        "moon": {
+          "en": "Respected and proud, yet the feet are a sensitive area, faults are kept hidden, and wealth and contentment are scarce.",
+          "pt": "Respeitado e orgulhoso, mas os pés são área sensível, as faltas ficam escondidas e riqueza e contentamento são escassos."
+        },
+        "mars": {
+          "en": "Virtue, precious stones and a martial bearing; the native defeats opponents and relieves the troubles of his people.",
+          "pt": "Virtude, pedras preciosas e porte marcial; o nativo vence adversários e alivia os problemas de sua gente."
+        },
+        "mercury": {
+          "en": "The same as in Gamana: frequent access to people in power and lasting prosperity at home.",
+          "pt": "O mesmo que em Gamana: acesso frequente a pessoas poderosas e prosperidade duradoura no lar."
+        },
+        "jupiter": {
+          "en": "Helpers and attendants, fine companions and a prosperity that never leaves the house where the native lives.",
+          "pt": "Ajudantes e servidores, boas companhias e uma prosperidade que nunca deixa o lar do nativo."
+        },
+        "venus": {
+          "en": "Great wealth, pilgrimages and constant enthusiasm, with the hands and the feet as sensitive areas.",
+          "pt": "Grande riqueza, peregrinações e entusiasmo constante, com as mãos e os pés como áreas sensíveis do corpo."
+        },
+        "saturn": {
+          "en": "Toil without recognition, little joy from spouse and children, lonely wandering and feet that are sensitive.",
+          "pt": "Labuta sem reconhecimento, pouca alegria com cônjuge e filhos, andanças solitárias e pés que ficam sensíveis."
+        },
+        "rahu": {
+          "en": "The native tends to be irritable, short of insight and money, crooked, stingy and driven by strong desire.",
+          "pt": "O nativo tende a ser irritável, carente de discernimento e de dinheiro, desonesto, mesquinho e movido por desejo intenso."
+        },
+        "ketu": {
+          "en": "Recurring health troubles, loss of money, a malicious and lustful mind, poor judgment, gossip and blaming others.",
+          "pt": "Problemas de saúde recorrentes, perda de dinheiro, mente maliciosa e lasciva, mau julgamento, fofoca e culpa nos outros."
+        }
+      }
+    },
+    "sabha": {
+      "title": {
+        "en": "In the council",
+        "pt": "No conselho"
+      },
+      "summary": {
+        "en": "The planet sits in council with dignity and good judgment; every planet except Ketu gives favourable results.",
+        "pt": "O planeta se senta em conselho com dignidade e bom juízo; todos os planetas, exceto Ketu, dão resultados favoráveis."
+      },
+      "text": {
+        "en": "In Sabha the planet is worthy of a seat in an assembly, marked by dignity, excellence and service beyond self-interest. It is able to make the soundest decisions available to it and to make the most of its own nature and duties. Every planet can achieve something good here, and the benefits are pronounced. Only Ketu is counted as unfavourable. The house occupied gains from this capacity for wise, measured action, scaled by the sub-state.",
+        "pt": "Em Sabha o planeta é digno de um assento em assembleia, marcado por dignidade, excelência e serviço além do interesse próprio. É capaz de tomar as decisões mais acertadas a seu alcance e de tirar o melhor de sua natureza e de seus deveres. Todos os planetas podem alcançar algo bom aqui, e os benefícios são marcantes. Só Ketu é contado como desfavorável. A casa ocupada ganha com essa capacidade de ação sábia e medida, na escala dada pelo subestado."
+      },
+      "planets": {
+        "sun": {
+          "en": "Helpful, with steady wealth, land, new homes and clothes; strong, virtuous, loyal to friends, studious in many fields, eloquent and with striking eyes.",
+          "pt": "Prestativo, com riqueza constante, terras, casas novas e roupas; forte, virtuoso, leal aos amigos, estudioso de muitas áreas, eloquente e de olhar marcante."
+        },
+        "moon": {
+          "en": "Virtue, eminence and honour from the highest authorities, along with beauty and charm in love.",
+          "pt": "Virtude, eminência e honras das mais altas autoridades, junto com beleza e encanto no amor."
+        },
+        "mars": {
+          "en": "Exalted: skill in conflict, a champion of justice, wealth. In the 5th or 9th, learning suffers; in the 12th, partner, children and friends are scarce; elsewhere, learned, wealthy, honoured and generous.",
+          "pt": "Exaltado: habilidade em conflitos, defensor da justiça, riqueza. Na 5 ou 9 o estudo sofre; na 12 faltam parceiro, filhos e amigos; nas demais, culto, rico, honrado e generoso."
+        },
+        "mercury": {
+          "en": "Exalted, it brings lasting affluence, merit, high office, purity of character and spiritual realization; in the 5th or 7th, more daughters than sons.",
+          "pt": "Exaltado, traz riqueza duradoura, mérito, alto cargo, pureza de caráter e realização espiritual; na casa 5 ou 7, mais filhas do que filhos."
+        },
+        "jupiter": {
+          "en": "Outstanding eloquence and deep learning in many fields, with precious stones, vehicles and abundant wealth.",
+          "pt": "Eloquência notável e saber profundo em muitos campos, com pedras preciosas, veículos e riqueza abundante."
+        },
+        "venus": {
+          "en": "Eminence in circles of power, virtue, skilled oratory, generosity, victory over opponents and great wealth.",
+          "pt": "Eminência em círculos de poder, virtude, oratória hábil, generosidade, vitória sobre adversários e grande riqueza."
+        },
+        "saturn": {
+          "en": "Abundant gems and gold, a brilliant mind and a strong grasp of law, justice and politics.",
+          "pt": "Pedras preciosas e ouro em abundância, mente brilhante e sólido domínio de leis, justiça e política."
+        },
+        "rahu": {
+          "en": "Learning and thrift that borders on stinginess, along with good qualities, money and several joys in life.",
+          "pt": "Saber e uma economia que beira a mesquinhez, junto com boas qualidades, dinheiro e várias alegrias na vida."
+        },
+        "ketu": {
+          "en": "The native is talkative, proud, stingy and indulgent, with skill in deception and questionable kinds of knowledge.",
+          "pt": "O nativo é falante, orgulhoso, mesquinho e dado a excessos, com habilidade para enganar e saberes duvidosos."
+        }
+      }
+    },
+    "agama": {
+      "title": {
+        "en": "Returning",
+        "pt": "Retornando"
+      },
+      "summary": {
+        "en": "The planet is balancing the accounts of material life, bringing crises, breaks and needed lessons.",
+        "pt": "O planeta está acertando as contas da vida material, trazendo crises, rupturas e lições necessárias."
+      },
+      "text": {
+        "en": "In Agama the planet comes back to settle what material life has set in motion. It tends to pass through crises and interruptions that carry lessons the native needs. Planets under heavier malefic influence are especially difficult here. Most planets give poor results in this state. The exceptions are Jupiter and a benefic Moon, the two pure benefics, while Mercury also shows some good, since it can appreciate things without judging them. The house occupied may go through cycles of disruption and adjustment.",
+        "pt": "Em Agama o planeta volta para acertar o que a vida material pôs em movimento. Tende a passar por crises e interrupções que trazem lições de que o nativo precisa. Planetas sob influência maléfica mais pesada são especialmente difíceis aqui. A maioria dos planetas dá resultados fracos neste estado. As exceções são Júpiter e uma Lua benéfica, os dois benéficos puros, enquanto Mercúrio também mostra algo de bom, pois sabe apreciar as coisas sem julgá-las. A casa ocupada pode passar por ciclos de ruptura e ajuste."
+      },
+      "planets": {
+        "sun": {
+          "en": "Distress from opponents, fickleness and ill intent, a thin frame, few good deeds and inflated pride.",
+          "pt": "Aflição por adversários, inconstância e má intenção, corpo magro, poucas boas ações e orgulho inflado."
+        },
+        "moon": {
+          "en": "Talkative and virtuous; when the Moon is waning, more than one marriage, health strain, stubbornness and aggression.",
+          "pt": "Falante e virtuoso; quando minguante, mais de um casamento, desgaste de saúde, teimosia e agressividade."
+        },
+        "mars": {
+          "en": "Timidity, poor company and few virtues or good deeds, with recurring ill health and the ears and joints as sensitive areas.",
+          "pt": "Timidez, más companhias e poucas virtudes ou boas ações, com saúde frágil recorrente e ouvidos e articulações como áreas sensíveis."
+        },
+        "mercury": {
+          "en": "Earnings through serving people of low standing; two sons and a gifted daughter who brings renown.",
+          "pt": "Ganhos servindo pessoas de pouca estatura; dois filhos e uma filha talentosa que traz renome."
+        },
+        "jupiter": {
+          "en": "Vehicles, honours and a retinue, good children, spouse and friends, broad learning, nobility and a love of literature.",
+          "pt": "Veículos, honras e séquito, bons filhos, cônjuge e amigos, saber amplo, nobreza e amor pela literatura."
+        },
+        "venus": {
+          "en": "No gain of wealth, trouble from opponents, separation from children and relatives, health strain and little marital joy.",
+          "pt": "Nenhum ganho de riqueza, problemas com adversários, separação de filhos e parentes, desgaste de saúde e pouca alegria conjugal."
+        },
+        "saturn": {
+          "en": "Recurring health troubles and difficulty in winning the support and patronage of those in charge.",
+          "pt": "Problemas de saúde recorrentes e dificuldade em conquistar o apoio e o patrocínio de quem está no comando."
+        },
+        "rahu": {
+          "en": "Mental distress, cunning and a thin frame, worry over rivals and lawsuits, distance from family and financial collapse.",
+          "pt": "Aflição mental, astúcia e corpo magro, preocupação com rivais e processos, distância da família e colapso financeiro."
+        },
+        "ketu": {
+          "en": "A reputation for wrongdoing, recurring illness, trouble from enemies and legal disputes with the native's own relatives.",
+          "pt": "Fama de malfeitor, doenças recorrentes, problemas com inimigos e disputas judiciais com os próprios parentes."
+        }
+      }
+    },
+    "bhojana": {
+      "title": {
+        "en": "Eating",
+        "pt": "Comendo"
+      },
+      "summary": {
+        "en": "The planet consumes without lasting inner satisfaction; malefics here devour the house they occupy.",
+        "pt": "O planeta consome sem satisfação interior duradoura; maléficos aqui devoram a casa que ocupam."
+      },
+      "text": {
+        "en": "In Bhojana the planet eats but finds no lasting inner fulfilment, so the state is generally unfavourable and tends to mark areas of emotional hunger. Natives with many planets here, other than Jupiter and a benefic Moon, are seldom content. Those two, the planets most inclined to contentment, are the only ones that fare well. A malefic in Bhojana is especially hard on the house it occupies, which it can consume entirely, and a malefic in the 10th points to hardship arising from one's own actions.",
+        "pt": "Em Bhojana o planeta come, mas não encontra satisfação interior duradoura, por isso o estado é em geral desfavorável e tende a marcar áreas de fome emocional. Nativos com muitos planetas aqui, além de Júpiter e de uma Lua benéfica, raramente ficam satisfeitos. Esses dois, os planetas mais inclinados ao contentamento, são os únicos que vão bem. Um maléfico em Bhojana é especialmente duro com a casa que ocupa, que pode consumir por inteiro, e um maléfico na casa 10 indica dificuldades geradas pelas próprias ações."
+      },
+      "planets": {
+        "sun": {
+          "en": "Joints, head and ears are sensitive, strength wanes, money is lost through affairs and diet or digestion is poor; in the 9th, obstacles to charity and moral resolve.",
+          "pt": "Articulações, cabeça e ouvidos ficam sensíveis, a força diminui, perde-se dinheiro com casos e a dieta ou a digestão é fraca; na casa 9, obstáculos à caridade e à firmeza moral."
+        },
+        "moon": {
+          "en": "Waxing, it brings honour, vehicles, helpers, social standing, a spouse and daughters; waning, these blessings do not materialise.",
+          "pt": "Crescente, traz honras, veículos, ajudantes, posição social, cônjuge e filhas; minguante, essas bênçãos não se concretizam."
+        },
+        "mars": {
+          "en": "Strong, it gives fine and sweet food; weak, it inclines the native to base acts and loss of honour.",
+          "pt": "Forte, dá comida boa e saborosa; fraco, inclina o nativo a atos baixos e à perda da honra."
+        },
+        "mercury": {
+          "en": "Losses through litigation, decline under pressure from authority, a fickle mind, and little wealth or marital happiness.",
+          "pt": "Perdas em litígios, declínio sob pressão da autoridade, mente inconstante e pouca riqueza ou felicidade conjugal."
+        },
+        "jupiter": {
+          "en": "Excellent food, vehicles and lasting prosperity. In the ascendant, skill in archery; in the 5th or 9th alongside a malefic, little wealth; joined by malefics, strain around children.",
+          "pt": "Comida excelente, veículos e prosperidade duradoura. No ascendente, habilidade com o arco; na 5 ou 9 ao lado de um maléfico, pouca riqueza; junto de maléficos, desgaste em torno dos filhos."
+        },
+        "venus": {
+          "en": "Distress from hunger, illness and opponents; placed in Virgo, however, it brings wealth and honour among scholars.",
+          "pt": "Aflição por fome, doença e adversários; colocado em Virgem, porém, traz riqueza e honra entre os estudiosos."
+        },
+        "saturn": {
+          "en": "Tasty food, but weak eyesight and a fickle mind clouded by confusion and lack of knowledge.",
+          "pt": "Comida saborosa, mas visão fraca e mente inconstante, turvada por confusão e falta de conhecimento."
+        },
+        "rahu": {
+          "en": "Distress and scarcity of food, slow wits, timid action, and little joy from spouse or children.",
+          "pt": "Aflição e falta de comida, raciocínio lento, ação tímida e pouca alegria com cônjuge ou filhos."
+        },
+        "ketu": {
+          "en": "Restless roaming from place to place, with hunger, poverty and recurring illness as constant companions.",
+          "pt": "Andanças inquietas de um lugar a outro, com fome, pobreza e doenças recorrentes como companhia constante."
+        }
+      }
+    },
+    "nrityalipsa": {
+      "title": {
+        "en": "Longing to dance",
+        "pt": "Desejo de dançar"
+      },
+      "summary": {
+        "en": "The most active state: the planet joins the dance of creation and produces its results with energy.",
+        "pt": "O estado mais ativo: o planeta entra na dança da criação e produz seus resultados com energia."
+      },
+      "text": {
+        "en": "Nrityalipsa is the most active of the twelve states. The planet takes part in the dance of creation, manifesting its significations in beneficial ways and receiving power and energy to do so. It produces not to satisfy a craving for happiness but because producing is its function. The state is favourable in general. Rahu and Ketu are usually not counted as favourable, though Rahu is sometimes given good results here. The house occupied tends to be lively and productive.",
+        "pt": "Nrityalipsa é o mais ativo dos doze estados. O planeta participa da dança da criação, manifestando seus significados de forma benéfica e recebendo poder e energia para isso. Produz não para saciar um desejo de felicidade, mas porque produzir é sua função. O estado é favorável em geral. Rahu e Ketu normalmente não são contados como favoráveis, embora às vezes Rahu receba bons resultados aqui. A casa ocupada tende a ser viva e produtiva."
+      },
+      "planets": {
+        "sun": {
+          "en": "A scholar honoured by the learned and the powerful, versed in stories and poetry, attractive, wealthy and virtuous, with some tendency to abdominal discomfort.",
+          "pt": "Um estudioso honrado pelos cultos e pelos poderosos, versado em histórias e poesia, atraente, rico e virtuoso, com alguma tendência a desconforto abdominal."
+        },
+        "moon": {
+          "en": "Strong and waxing, it gives vigour, knowledge of music and a fine eye for beauty; waning, it inclines to wrongdoing.",
+          "pt": "Forte e crescente, dá vigor, conhecimento de música e olhar apurado para a beleza; minguante, inclina a más ações."
+        },
+        "mars": {
+          "en": "Wealth earned through people in power, a sense of greatness, and gold and precious stones kept at home.",
+          "pt": "Riqueza obtida por meio de pessoas poderosas, senso de grandeza, e ouro e pedras preciosas guardados em casa."
+        },
+        "mercury": {
+          "en": "Power, honour, vehicles, children, friends and recognition for scholarship; in a malefic's sign, a pull toward indulgence.",
+          "pt": "Poder, honras, veículos, filhos, amigos e reconhecimento pelo saber; em signo de maléfico, inclinação a excessos."
+        },
+        "jupiter": {
+          "en": "Foremost among the learned, with honours, wealth, quick wit, knowledge of dharma and ritual, and mastery of language.",
+          "pt": "O primeiro entre os cultos, com honras, riqueza, raciocínio rápido, conhecimento do dharma e dos rituais e domínio da linguagem."
+        },
+        "venus": {
+          "en": "Intelligence, literary skill, a talent for playing musical instruments, merit and wealth that keeps growing over time.",
+          "pt": "Inteligência, talento literário, dom para tocar instrumentos musicais, mérito e uma riqueza que cresce com o tempo."
+        },
+        "saturn": {
+          "en": "The native is righteous, saintly, prosperous and brave, valiant in conflict and honoured by those in power.",
+          "pt": "O nativo é justo, santo, próspero e corajoso, valente nos conflitos e honrado por quem tem poder."
+        },
+        "rahu": {
+          "en": "Stubborn health troubles, eye strain, worry about opponents and declining finances and virtue; another reading gives great wealth, happiness and a large family outside the ascendant.",
+          "pt": "Problemas de saúde persistentes, desgaste nos olhos, preocupação com adversários e declínio das finanças e da virtude; outra leitura dá grande riqueza, felicidade e família numerosa fora do ascendente."
+        },
+        "ketu": {
+          "en": "Illness, unsteady eyesight, an impertinent manner and a marked tendency toward malicious scheming against other people.",
+          "pt": "Doença, visão instável, modos impertinentes e uma tendência marcada a tramas maliciosas contra outras pessoas."
+        }
+      }
+    },
+    "kautuka": {
+      "title": {
+        "en": "Eagerness",
+        "pt": "Ansiedade alegre"
+      },
+      "summary": {
+        "en": "The planet is eager for the fruit of its good significations, giving the greatest gains, quickly and surely.",
+        "pt": "O planeta está ávido pelos frutos de seus bons significados, dando os maiores ganhos, de forma rápida e segura."
+      },
+      "text": {
+        "en": "In Kautuka the planet is keen to bring its beneficial significations to fruition. It is the grand finale among the states, the one associated with the greatest possible gains, and planets here tend to deliver their good results quickly and reliably. The state is favourable in general, although Rahu and Ketu are usually held to be unfavourable in it. The house occupied tends to receive the planet's best results, adjusted by the sub-state.",
+        "pt": "Em Kautuka o planeta está ávido por fazer frutificar seus significados benéficos. É o grande final entre os estados, aquele associado aos maiores ganhos possíveis, e os planetas aqui tendem a entregar seus bons resultados de forma rápida e confiável. O estado é favorável em geral, embora Rahu e Ketu costumem ser tidos como desfavoráveis nele. A casa ocupada tende a receber os melhores resultados do planeta, ajustados pelo subestado."
+      },
+      "planets": {
+        "sun": {
+          "en": "Happiness, charm, a place among the powerful, courage before opponents and learning; in the 6th it overcomes enemies; in the 5th or 7th it strains spouse and children.",
+          "pt": "Felicidade, charme, lugar entre os poderosos, coragem diante de adversários e saber; na casa 6 vence inimigos; na 5 ou 7 desgasta cônjuge e filhos."
+        },
+        "moon": {
+          "en": "Authority, command of wealth and skill in romance; in the 10th it forms a Raja Yoga.",
+          "pt": "Autoridade, domínio sobre a riqueza e habilidade no romance; na casa 10 forma um Raja Yoga."
+        },
+        "mars": {
+          "en": "A curious nature, friends and children, and a love of games and sport; exalted, virtue and honour from the powerful and the good.",
+          "pt": "Natureza curiosa, amigos e filhos, e gosto por jogos e esportes; exaltado, virtude e honra vindas dos poderosos e dos bons."
+        },
+        "mercury": {
+          "en": "In the ascendant, musical skill; in the 7th or 8th, a pull toward indulgence; in the 9th, merit and a favourable spiritual destiny.",
+          "pt": "No ascendente, talento musical; na 7 ou 8, inclinação a excessos; na 9, mérito e um destino espiritual favorável."
+        },
+        "jupiter": {
+          "en": "Curious and rich, radiant in one's circle, learned, kind, strong and happy, honoured, with children, wealth and a sense of justice.",
+          "pt": "Curioso e rico, radiante em seu meio, culto, bondoso, forte e feliz, honrado, com filhos, riqueza e senso de justiça."
+        },
+        "venus": {
+          "en": "Very high stature, eminence in assemblies, broad learning and a prosperity that stays in the home.",
+          "pt": "Estatura muito elevada, eminência em assembleias, saber amplo e uma prosperidade que permanece no lar."
+        },
+        "saturn": {
+          "en": "Land and wealth, happiness and pleasure in company, and learning in poetry and the arts.",
+          "pt": "Terras e riqueza, felicidade e prazer na companhia de outros, e conhecimento de poesia e das artes."
+        },
+        "rahu": {
+          "en": "No settled place or position, with eyes on others' partners and wealth; another reading gives virtue and wealth with heat-related complaints.",
+          "pt": "Sem lugar ou posição fixa, de olho em parceiros e bens alheios; outra leitura dá virtude e riqueza com queixas ligadas ao calor."
+        },
+        "ketu": {
+          "en": "Pursuit of pleasure, wrong paths and aimless wandering, with the loss of position and money.",
+          "pt": "Busca de prazer, caminhos errados e andanças sem rumo, com a perda de posição e de dinheiro."
+        }
+      }
+    },
+    "nidra": {
+      "title": {
+        "en": "Slumber",
+        "pt": "Sono"
+      },
+      "summary": {
+        "en": "The planet slumbers and cannot give its full effects; this quiets malefics and mutes benefics.",
+        "pt": "O planeta dorme e não consegue dar todos os seus efeitos; isso acalma os maléficos e silencia os benéficos."
+      },
+      "text": {
+        "en": "In Nidra the planet is asleep and unable to express itself fully. Benefics are not fortunate here, since their good is held back, while Saturn, Rahu and Ketu are favourable, since in sleep they cannot cause their customary trouble. The Sun and Mars, active and fiery, suffer from being subdued. The state carries a note of completion: malefics have finished their harm and benefics their good. Planets here tend to act vaguely and without focus. A malefic in Nidra in the 5th or 7th, free of other malefic aspects, is held to favour that house, while a benefic in the 10th points to unhappiness at work.",
+        "pt": "Em Nidra o planeta está adormecido e não consegue se expressar plenamente. Benéficos não são afortunados aqui, pois seu bem fica retido, enquanto Saturno, Rahu e Ketu são favoráveis, pois dormindo não causam suas dificuldades habituais. Sol e Marte, ativos e ígneos, sofrem por ficarem contidos. O estado traz uma nota de conclusão: os maléficos encerraram seu mal e os benéficos seu bem. Planetas aqui tendem a agir de forma vaga e sem foco. Um maléfico em Nidra na casa 5 ou 7, livre de outros aspectos maléficos, é tido como favorável a essa casa, enquanto um benéfico na casa 10 indica infelicidade no trabalho."
+      },
+      "planets": {
+        "sun": {
+          "en": "Drowsiness and tired eyes, life away from home, strain on the spouse and financial setbacks.",
+          "pt": "Sonolência e olhos cansados, vida longe de casa, desgaste para o cônjuge e reveses financeiros."
+        },
+        "moon": {
+          "en": "Waxing and with Jupiter, eminence; without Jupiter, losses through relationships, scarcity and pain; in the 5th or 7th, many good effects unless Rahu is present.",
+          "pt": "Crescente e com Júpiter, eminência; sem Júpiter, perdas por relacionamentos, escassez e dor; na casa 5 ou 7, muitos bons efeitos, a menos que Rahu esteja presente."
+        },
+        "mars": {
+          "en": "A quick temper, wrongdoing and loss of virtue, recurring illness, and little insight or wealth.",
+          "pt": "Temperamento explosivo, más ações e perda de virtude, doenças recorrentes e pouco discernimento ou riqueza."
+        },
+        "mercury": {
+          "en": "Poor sleep, the neck as a sensitive area, strained ties with siblings, many troubles, disputes with one's own people and loss of wealth and honour.",
+          "pt": "Sono ruim, o pescoço como área sensível, laços tensos com irmãos, muitos problemas, disputas com os próprios e perda de riqueza e honra."
+        },
+        "jupiter": {
+          "en": "Unwise actions in every sphere, deep and lasting scarcity, and few good deeds to the native's name.",
+          "pt": "Ações insensatas em todas as áreas, escassez profunda e duradoura, e poucas boas ações em nome do nativo."
+        },
+        "venus": {
+          "en": "Serving others, criticising and speaking ill of people, boldness, talkativeness and wandering far and wide.",
+          "pt": "Servir aos outros, criticar e falar mal das pessoas, ousadia, falatório e andanças por toda parte."
+        },
+        "saturn": {
+          "en": "Wealth, valour, charm and virtue; the native overcomes the strongest opponents and seeks pleasure freely.",
+          "pt": "Riqueza, bravura, charme e virtude; o nativo vence os adversários mais fortes e busca prazer livremente."
+        },
+        "rahu": {
+          "en": "Many virtues, boldness, pride and affluence with a good spouse and children; in the 9th or 7th, a residence at a pilgrimage site; afflicted in the 5th or 8th, strain on children or exposure to violence.",
+          "pt": "Muitas virtudes, ousadia, orgulho e fartura, com bom cônjuge e filhos; na 9 ou 7, residência num local de peregrinação; aflito na 5 ou 8, desgaste com filhos ou exposição à violência."
+        },
+        "ketu": {
+          "en": "Wealth and grain, virtue, and time spent in lively recreation, entertainment and useful, pleasant conversation.",
+          "pt": "Riqueza e grãos, virtude, e tempo dedicado a recreação animada, entretenimento e conversa proveitosa e agradável."
+        }
+      }
+    }
+  },
+  "shayanadiSubState": {
+    "drishti": {
+      "title": {
+        "en": "Visible",
+        "pt": "Visível"
+      },
+      "summary": {
+        "en": "In the Drishti sub-state the Shayanadi state shows itself plainly and works at a medium strength.",
+        "pt": "No subestado Drishti o estado Shayanadi se mostra com clareza e atua com força mediana."
+      },
+      "text": {
+        "en": "Each Shayanadi state is refined by a second count that combines the state's number, a value taken from the first sound of the native's name and an additive for the planet, leaving one of three sub-states. Drishti means seen or apparent. The state is visible and its influence on the planet and on the house the planet occupies is of medium strength: neither fully active nor dormant, its themes are noticeable without dominating.",
+        "pt": "Cada estado Shayanadi é refinado por uma segunda contagem que combina o número do estado, um valor tirado do primeiro som do nome do nativo e um acréscimo próprio do planeta, resultando em um de três subestados. Drishti significa visto ou aparente. O estado fica visível e sua influência sobre o planeta e sobre a casa que ele ocupa tem força mediana: nem plenamente ativo nem adormecido, seus temas são perceptíveis sem dominar."
+      }
+    },
+    "cheshta": {
+      "title": {
+        "en": "Active",
+        "pt": "Ativo"
+      },
+      "summary": {
+        "en": "In the Cheshta sub-state the Shayanadi state is in motion and its effects are felt in full force.",
+        "pt": "No subestado Cheshta o estado Shayanadi está em movimento e seus efeitos são sentidos com toda a força."
+      },
+      "text": {
+        "en": "Cheshta means movement or action. When the secondary count lands here, the Shayanadi state is fully at work, and its influence on the planet and on the house it occupies is great. Whatever the main state promises, favourable or difficult, comes through strongly. This is the sub-state in which the descriptions of the twelve states should be given the most weight.",
+        "pt": "Cheshta significa movimento ou ação. Quando a contagem secundária cai aqui, o estado Shayanadi está plenamente em ação, e sua influência sobre o planeta e sobre a casa que ele ocupa é grande. O que o estado principal promete, favorável ou difícil, se manifesta com força. É o subestado em que as descrições dos doze estados devem receber mais peso."
+      }
+    },
+    "vicheshta": {
+      "title": {
+        "en": "Motionless",
+        "pt": "Imóvel"
+      },
+      "summary": {
+        "en": "In the Vicheshta sub-state the Shayanadi state is motionless and its effects are very slight.",
+        "pt": "No subestado Vicheshta o estado Shayanadi está imóvel e seus efeitos são muito leves."
+      },
+      "text": {
+        "en": "Vicheshta means without movement. When the secondary count lands here, the Shayanadi state is still, and its influence on the planet and on the house it occupies is very small. Both the promises and the warnings of the main state are largely muted, so the planet's other conditions, such as dignity, aspects and yogas, carry the reading instead.",
+        "pt": "Vicheshta significa sem movimento. Quando a contagem secundária cai aqui, o estado Shayanadi fica parado, e sua influência sobre o planeta e sobre a casa que ele ocupa é muito pequena. Tanto as promessas quanto os alertas do estado principal ficam em grande parte silenciados, e as outras condições do planeta, como dignidade, aspectos e yogas, conduzem a leitura."
+      }
+    }
+  },
+  "tara": {
+    "janma": {
+      "title": {
+        "en": "Birth star",
+        "pt": "Estrela do nascimento"
+      },
+      "summary": {
+        "en": "The transiting Moon in the natal nakshatra or its repeats: ideas come, but the actions needed for success lag.",
+        "pt": "A Lua em trânsito na nakshatra natal ou em suas repetições: as ideias vêm, mas faltam as ações necessárias ao sucesso."
+      },
+      "text": {
+        "en": "Tara counts the nakshatras from the natal Moon to the Moon at the chosen moment in three cycles of nine. Janma is the first of each cycle. It is unfavourable: the performer has ideas but does not follow through with what success requires. In the first cycle it is associated with setbacks to health and business; in the second its harm is halved, and in the third halved again. Its ill effect is said not to operate after midday, and a few activities are expressly suited to it.",
+        "pt": "A Tara conta as nakshatras da Lua natal até a Lua no momento escolhido, em três ciclos de nove. Janma é a primeira de cada ciclo. É desfavorável: quem realiza tem ideias, mas não leva adiante o que o sucesso exige. No primeiro ciclo associa-se a reveses de saúde e de negócios; no segundo seu dano cai pela metade, e no terceiro cai pela metade de novo. Diz-se que seu efeito negativo não age depois do meio-dia, e algumas atividades são expressamente adequadas a ela."
+      }
+    },
+    "sampat": {
+      "title": {
+        "en": "Prosperity",
+        "pt": "Prosperidade"
+      },
+      "summary": {
+        "en": "A favourable Tara: the performer is receptive and able to enjoy what is available, and fortune is granted.",
+        "pt": "Uma Tara favorável: quem realiza está receptivo e capaz de desfrutar o que há, e a fortuna é concedida."
+      },
+      "text": {
+        "en": "Sampat, the second Tara, carries meanings of wealth, success, harmony, enjoyment and beauty. It is favourable. The performer relates to the event with receptivity and an ability to enjoy whatever is at hand, which supports success. In the first cycle it is associated with good fortune. With a favourable Tara the event's aims unfold more smoothly and the performer stays firmer in purpose, provided the Moon itself is in good condition.",
+        "pt": "Sampat, a segunda Tara, carrega sentidos de riqueza, sucesso, harmonia, prazer e beleza. É favorável. Quem realiza se relaciona com o evento com receptividade e capacidade de desfrutar o que está à mão, o que apoia o sucesso. No primeiro ciclo associa-se à boa sorte. Com uma Tara favorável os objetivos do evento se desdobram com mais fluidez e quem realiza se mantém mais firme no propósito, desde que a própria Lua esteja em boa condição."
+      }
+    },
+    "vipat": {
+      "title": {
+        "en": "Danger",
+        "pt": "Perigo"
+      },
+      "summary": {
+        "en": "An unfavourable Tara: frustration when things do not take the expected shape, and trouble resolving conflict.",
+        "pt": "Uma Tara desfavorável: frustração quando as coisas não tomam a forma esperada, e dificuldade em resolver conflitos."
+      },
+      "text": {
+        "en": "Vipat, the third Tara, means obstruction and failure. It is unfavourable. The performer feels frustrated that things are not turning out as expected and struggles to settle disagreements. In the first cycle it signals danger. In the second cycle its harm is halved and only its first quarter (pada) must strictly be avoided; in the third cycle its ill effect becomes negligible. Even so, for important or lasting undertakings it is best avoided.",
+        "pt": "Vipat, a terceira Tara, significa obstrução e fracasso. É desfavorável. Quem realiza se frustra porque as coisas não saem como esperado e tem dificuldade para resolver desacordos. No primeiro ciclo sinaliza perigo. No segundo ciclo seu dano cai pela metade e só seu primeiro quarto (pada) precisa ser evitado com rigor; no terceiro ciclo seu efeito negativo se torna desprezível. Ainda assim, para empreendimentos importantes ou duradouros é melhor evitá-la."
+      }
+    },
+    "kshema": {
+      "title": {
+        "en": "Well-being",
+        "pt": "Bem-estar"
+      },
+      "summary": {
+        "en": "A favourable Tara: a sense of security and well-being lets the performer act at their best.",
+        "pt": "Uma Tara favorável: uma sensação de segurança e bem-estar permite que quem realiza atue no seu melhor."
+      },
+      "text": {
+        "en": "Kshema, the fourth Tara, means a safe, prosperous and habitable place. It is favourable. The performer feels secure and well, and from that footing can operate at their finest. In the first cycle it is associated with health and welfare. One exception applies: the 22nd nakshatra from the natal Moon, though a Kshema star, is the destructive Vainasika and is treated separately.",
+        "pt": "Kshema, a quarta Tara, significa um lugar seguro, próspero e habitável. É favorável. Quem realiza se sente seguro e bem, e a partir dessa base pode atuar no seu melhor. No primeiro ciclo associa-se à saúde e ao bem-estar. Há uma exceção: a 22ª nakshatra a partir da Lua natal, embora seja uma estrela Kshema, é a destrutiva Vainasika e é tratada à parte."
+      }
+    },
+    "pratyak": {
+      "title": {
+        "en": "Obstacle",
+        "pt": "Obstáculo"
+      },
+      "summary": {
+        "en": "An unfavourable Tara: a feeling of lack and limited fulfilment pushes the performer to seek something more.",
+        "pt": "Uma Tara desfavorável: uma sensação de falta e realização limitada empurra quem realiza a buscar algo mais."
+      },
+      "text": {
+        "en": "Pratyak, the fifth Tara, carries the sense of turning back or moving against the current. It is unfavourable. The performer experiences lack and only partial fulfilment, which creates a restless need to move toward something else. In the first cycle it creates obstacles. In the second cycle its harm is halved and only its fourth quarter must strictly be avoided; in the third its ill effect is negligible. Like Janma, its harm is said to fade after midday.",
+        "pt": "Pratyak, a quinta Tara, traz o sentido de voltar atrás ou ir contra a corrente. É desfavorável. Quem realiza vive falta e apenas realização parcial, o que cria uma necessidade inquieta de ir em direção a outra coisa. No primeiro ciclo cria obstáculos. No segundo ciclo seu dano cai pela metade e só seu quarto pada precisa ser evitado com rigor; no terceiro seu efeito negativo é desprezível. Como Janma, diz-se que seu dano se desfaz depois do meio-dia."
+      }
+    },
+    "sadhaka": {
+      "title": {
+        "en": "Achievement",
+        "pt": "Realização"
+      },
+      "summary": {
+        "en": "A favourable Tara: the performer sees the worth of the activity, works productively and wants to perfect it.",
+        "pt": "Uma Tara favorável: quem realiza enxerga o valor da atividade, trabalha de forma produtiva e quer aperfeiçoá-la."
+      },
+      "text": {
+        "en": "Sadhaka, the sixth Tara, means effective, productive and fulfilling. It is favourable. The performer recognises the value of what is being done, which drives productivity and a wish to bring the event to perfection. In the first cycle it helps the goal to be reached even when circumstances are difficult. It is one of the most practical Taras for starting work that requires sustained effort.",
+        "pt": "Sadhaka, a sexta Tara, significa eficaz, produtiva e realizadora. É favorável. Quem realiza reconhece o valor do que está fazendo, o que impulsiona a produtividade e o desejo de levar o evento à perfeição. No primeiro ciclo ajuda a alcançar a meta mesmo quando as circunstâncias são difíceis. É uma das Taras mais práticas para iniciar um trabalho que exige esforço contínuo."
+      }
+    },
+    "vadha": {
+      "title": {
+        "en": "Destruction",
+        "pt": "Destruição"
+      },
+      "summary": {
+        "en": "An unfavourable Tara: a sense of separation and loss keeps the performer from welcoming any fulfilment.",
+        "pt": "Uma Tara desfavorável: uma sensação de separação e perda impede quem realiza de acolher qualquer realização."
+      },
+      "text": {
+        "en": "Vadha, the seventh Tara, also called Naidhana, carries meanings of destruction and ending. It is the most severe of the unfavourable Taras. The performer cannot welcome happiness or fulfilment because the mind is absorbed in separation and loss. In the first cycle it indicates ruin of the undertaking. In the second cycle its harm is halved and only its third quarter must strictly be avoided; in the third cycle its ill effect becomes negligible.",
+        "pt": "Vadha, a sétima Tara, também chamada Naidhana, traz sentidos de destruição e término. É a mais severa das Taras desfavoráveis. Quem realiza não consegue acolher felicidade ou realização porque a mente está tomada por separação e perda. No primeiro ciclo indica ruína do empreendimento. No segundo ciclo seu dano cai pela metade e só seu terceiro pada precisa ser evitado com rigor; no terceiro ciclo seu efeito negativo se torna desprezível."
+      }
+    },
+    "maitra": {
+      "title": {
+        "en": "Friend",
+        "pt": "Amigo"
+      },
+      "summary": {
+        "en": "A favourable Tara: benevolence and kindness bring proper care for the activity and a feeling of joy.",
+        "pt": "Uma Tara favorável: benevolência e gentileza trazem o devido cuidado com a atividade e uma sensação de alegria."
+      },
+      "text": {
+        "en": "Maitra, the eighth Tara, means friendly, kind and affectionate. It is favourable. The performer feels goodwill toward the activity and so tends it with care, and the experience brings joy. In the first cycle it is associated with happiness that comes like the support of a true friend. It suits events that depend on cooperation and goodwill.",
+        "pt": "Maitra, a oitava Tara, significa amigável, gentil e afetuosa. É favorável. Quem realiza sente boa vontade pela atividade e por isso cuida dela com atenção, e a experiência traz alegria. No primeiro ciclo associa-se a uma felicidade que chega como o apoio de um amigo verdadeiro. Convém a eventos que dependem de cooperação e boa vontade."
+      }
+    },
+    "paramaMaitra": {
+      "title": {
+        "en": "Best friend",
+        "pt": "Grande amigo"
+      },
+      "summary": {
+        "en": "A favourable Tara: like Maitra but stronger, with the mind united with the event and wholly at peace.",
+        "pt": "Uma Tara favorável: como Maitra, porém mais forte, com a mente unida ao evento e inteiramente em paz."
+      },
+      "text": {
+        "en": "Parama Maitra, the ninth Tara, is the highest degree of friendship. It is favourable, resembling Maitra in a fuller measure: the mind merges with the event and rests in it. In the first cycle it is associated with an easy victory. One exception applies: the 27th nakshatra from the natal Moon, though a Parama Maitra star, is unfavourable for most events and is treated separately.",
+        "pt": "Parama Maitra, a nona Tara, é o grau mais alto de amizade. É favorável e se parece com Maitra em medida mais plena: a mente fica unida ao evento e em paz com ele. No primeiro ciclo associa-se a uma vitória fácil. Há uma exceção: a 27ª nakshatra a partir da Lua natal, embora seja uma estrela Parama Maitra, é desfavorável para a maioria dos eventos e é tratada à parte."
+      }
+    }
+  },
+  "taraSpecial": {
+    "anujanma": {
+      "title": {
+        "en": "Second birth star",
+        "pt": "Segunda estrela natal"
+      },
+      "summary": {
+        "en": "The 10th nakshatra from the natal Moon repeats the birth star and is generally avoided for beginnings.",
+        "pt": "A 10ª nakshatra a partir da Lua natal repete a estrela natal e em geral é evitada para inícios."
+      },
+      "text": {
+        "en": "Anujanma, the secondary birth star, is the 10th nakshatra counted from the natal Moon and opens the second cycle of nine. It belongs to the Janma group and shares its character: ideas outrun the actions needed to realise them. The Moon here is generally not favourable for starting an event, although certain activities are expressly suited to the Janma stars. Its harm is lighter than in the first cycle and is said not to apply after midday.",
+        "pt": "Anujanma, a estrela natal secundária, é a 10ª nakshatra contada a partir da Lua natal e abre o segundo ciclo de nove. Pertence ao grupo Janma e compartilha seu caráter: as ideias correm à frente das ações necessárias para realizá-las. A Lua aqui em geral não é favorável para iniciar um evento, embora certas atividades sejam expressamente adequadas às estrelas Janma. Seu dano é mais leve que no primeiro ciclo e diz-se que não vale depois do meio-dia."
+      }
+    },
+    "trijanma": {
+      "title": {
+        "en": "Third birth star",
+        "pt": "Terceira estrela natal"
+      },
+      "summary": {
+        "en": "The 19th nakshatra from the natal Moon repeats the birth star a third time and is usually avoided.",
+        "pt": "A 19ª nakshatra a partir da Lua natal repete a estrela natal pela terceira vez e costuma ser evitada."
+      },
+      "text": {
+        "en": "Trijanma, the tertiary birth star, is the 19th nakshatra from the natal Moon and opens the third cycle of nine. As part of the Janma group, it is generally unfavourable for beginnings, though less harmful than the first and second occurrences, and some specific activities do well under it. Its ill effect is said not to operate after midday.",
+        "pt": "Trijanma, a estrela natal terciária, é a 19ª nakshatra a partir da Lua natal e abre o terceiro ciclo de nove. Como parte do grupo Janma, é em geral desfavorável para inícios, embora menos danosa que a primeira e a segunda ocorrências, e algumas atividades específicas vão bem sob ela. Diz-se que seu efeito negativo não age depois do meio-dia."
+      }
+    },
+    "twentySeventh": {
+      "title": {
+        "en": "The 27th nakshatra",
+        "pt": "A 27ª nakshatra"
+      },
+      "summary": {
+        "en": "Though a Parama Maitra star, the 27th from the natal Moon is unfavourable for most events, especially marriage and travel.",
+        "pt": "Embora seja estrela Parama Maitra, a 27ª a partir da Lua natal é desfavorável para a maioria dos eventos, sobretudo casamento e viagem."
+      },
+      "text": {
+        "en": "The 27th nakshatra from the natal Moon closes the third cycle and would normally count as Parama Maitra, yet it is unfavourable for most undertakings, above all marriage, travel and shaving. A set of activities may still be done under it: adornment, riding, harvesting and storing grain, installing a sacred image, medical treatment, festive meals and gatherings, certain prenatal rites, worship, entering new land, beginning farm work, sowing and ritual bathing. Its second half is worse, and its last quarter should be avoided for everything.",
+        "pt": "A 27ª nakshatra a partir da Lua natal fecha o terceiro ciclo e normalmente contaria como Parama Maitra, mas é desfavorável para a maioria dos empreendimentos, sobretudo casamento, viagem e raspar o cabelo. Um conjunto de atividades ainda pode ser feito sob ela: adornar-se, montar, colher e guardar grãos, instalar uma imagem sagrada, tratamento médico, refeições e encontros festivos, certos ritos pré-natais, culto, entrar em terra nova, começar o trabalho agrícola, semear e banhos rituais. Sua segunda metade é pior, e seu último pada deve ser evitado para tudo."
+      }
+    },
+    "vainasika": {
+      "title": {
+        "en": "The destructive star",
+        "pt": "A estrela destrutiva"
+      },
+      "summary": {
+        "en": "The 22nd nakshatra from the natal Moon, though a Kshema star, signals ruin unless the birth star is exempt.",
+        "pt": "A 22ª nakshatra a partir da Lua natal, embora seja estrela Kshema, sinaliza ruína, a menos que a estrela natal esteja isenta."
+      },
+      "text": {
+        "en": "Vainasika is the 22nd nakshatra from the natal Moon, the fourth star of the third cycle. Although it falls on a Kshema position, which is normally favourable, it is known as destructive and indicates ruin, so it is generally avoided. It is not a problem when the natal nakshatra is Rohini, Pushya, Magha, Uttara Phalguni, Hasta, Chitra, Anuradha, Purva Bhadrapada, Uttara Bhadrapada or Revati.",
+        "pt": "Vainasika é a 22ª nakshatra a partir da Lua natal, a quarta estrela do terceiro ciclo. Embora caia numa posição Kshema, normalmente favorável, é conhecida como destrutiva e indica ruína, por isso em geral é evitada. Não é problema quando a nakshatra natal é Rohini, Pushya, Magha, Uttara Phalguni, Hasta, Chitra, Anuradha, Purva Bhadrapada, Uttara Bhadrapada ou Revati."
+      }
+    },
+    "pada88": {
+      "title": {
+        "en": "The 88th pada",
+        "pt": "O 88º pada"
+      },
+      "summary": {
+        "en": "The 88th nakshatra quarter from the natal Moon's quarter is especially unfavourable, whatever the birth star.",
+        "pt": "O 88º quarto de nakshatra a partir do quarto da Lua natal é especialmente desfavorável, seja qual for a estrela natal."
+      },
+      "text": {
+        "en": "Counting nakshatra quarters (padas) from the one occupied by the natal Moon, the 88th is particularly unfavourable and is to be avoided for any beginning, regardless of the natal nakshatra. Its adverse effect is said to disappear when the rulers of the rising sign and the 10th house at the chosen moment are friends.",
+        "pt": "Contando os quartos de nakshatra (padas) a partir daquele ocupado pela Lua natal, o 88º é particularmente desfavorável e deve ser evitado para qualquer início, independentemente da nakshatra natal. Diz-se que seu efeito adverso desaparece quando os regentes do signo ascendente e da casa 10 no momento escolhido são amigos."
+      }
+    }
+  },
+  "chandraAshtama": {
+    "general": {
+      "title": {
+        "en": "Eighth-house Moon",
+        "pt": "Lua na oitava"
+      },
+      "summary": {
+        "en": "The transiting Moon in the 8th sign from the natal Moon is a poor time to start anything important.",
+        "pt": "A Lua em trânsito no 8º signo a partir da Lua natal é um mau momento para iniciar algo importante."
+      },
+      "text": {
+        "en": "Each transiting planet has one sign, reckoned from the natal Moon, in which it is especially troublesome; for the Moon it is the 8th, called Chandra Ashtama. Nothing beneficial or important should begin then, since it brings stress during the event. Its six types show that when a favourable Tara is present, Chandra Ashtama does little harm and the stress is temporary. It also loses its sting when the lords of the natal Moon's sign and of the 8th from it are friends, or when the Moon is waxing in a benefic sign and navamsa. Without a favourable Tara it is best avoided even with an exception.",
+        "pt": "Todo planeta em trânsito tem um signo, contado a partir da Lua natal, em que é especialmente problemático; para a Lua é o 8º, chamado Chandra Ashtama. Nada benéfico ou importante deve começar então, pois traz tensão durante o evento. Seus seis tipos mostram que, quando há uma Tara favorável, Chandra Ashtama faz pouco mal e a tensão é passageira. Também perde a força quando os regentes do signo da Lua natal e do 8º a partir dele são amigos, ou quando a Lua está crescente em signo e navamsa benéficos. Sem Tara favorável é melhor evitá-la, mesmo havendo exceção."
+      }
+    },
+    "types": {
+      "suddha": {
+        "en": "Suddha, the unmitigated type: the Moon on the 14th star counted from the natal one (5th of the second cycle). It points to trouble and destruction.",
+        "pt": "Suddha, o tipo sem atenuação: a Lua na 14ª estrela contada a partir da natal (5ª do segundo ciclo). Indica problemas e destruição."
+      },
+      "sobhana": {
+        "en": "Sobhana, the splendid type: the Moon on the 15th star counted from the natal one (6th of the second cycle). It is beneficial.",
+        "pt": "Sobhana, o tipo esplêndido: a Lua na 15ª estrela contada a partir da natal (6ª do segundo ciclo). É benéfico."
+      },
+      "kaivarta": {
+        "en": "Kaivarta, the fisherman type: the Moon on the 16th star counted from the natal one (7th of the second cycle). It is unfavourable.",
+        "pt": "Kaivarta, o tipo pescador: a Lua na 16ª estrela contada a partir da natal (7ª do segundo ciclo). É desfavorável."
+      },
+      "amala": {
+        "en": "Amala, the stainless type: the Moon on the 17th star counted from the natal one (8th of the second cycle). It washes away the blemish of the 8th-house Moon.",
+        "pt": "Amala, o tipo imaculado: a Lua na 17ª estrela contada a partir da natal (8ª do segundo ciclo). Lava a mancha da Lua na oitava."
+      },
+      "siddha": {
+        "en": "Siddha, the perfected type: the Moon on the 18th star counted from the natal one (9th of the second cycle). It indicates success.",
+        "pt": "Siddha, o tipo aperfeiçoado: a Lua na 18ª estrela contada a partir da natal (9ª do segundo ciclo). Indica sucesso."
+      },
+      "kshaya": {
+        "en": "Kshaya, the type of loss: the Moon on the 19th to 27th star from the natal one (the third cycle). It points to trouble and destruction.",
+        "pt": "Kshaya, o tipo da perda: a Lua entre a 19ª e a 27ª estrela a partir da natal (o terceiro ciclo). Indica problemas e destruição."
+      }
+    }
+  },
+  "chandraAvastha": {
+    "pravasa": {
+      "title": {
+        "en": "Away from home",
+        "pt": "Longe de casa"
+      },
+      "summary": {
+        "en": "The Moon's state of absence: the performer feels somewhat displaced and not at home in the event.",
+        "pt": "O estado de ausência da Lua: quem realiza se sente um tanto deslocado e pouco à vontade no evento."
+      },
+      "text": {
+        "en": "The twelve Chandra Avasthas are counted from the natal Moon's sign and show the performer's personal relationship to an event and the happiness they can find in it. They weigh less than Tara. Pravasa means being away from home. Read from the name, it suggests a sense of distance or displacement: the performer takes part without feeling settled or at ease. How much this matters depends on the Moon's own condition at the time.",
+        "pt": "As doze Chandra Avasthas são contadas a partir do signo da Lua natal e mostram a relação pessoal de quem realiza com um evento e a felicidade que pode encontrar nele. Pesam menos que a Tara. Pravasa significa estar longe de casa. Lido pelo nome, sugere uma sensação de distância ou deslocamento: quem realiza participa sem se sentir assentado ou à vontade. O quanto isso pesa depende da condição da própria Lua no momento."
+      }
+    },
+    "nasa": {
+      "title": {
+        "en": "Loss",
+        "pt": "Perda"
+      },
+      "summary": {
+        "en": "The Moon's state of loss: the performer tends to feel that the event takes more than it gives.",
+        "pt": "O estado de perda da Lua: quem realiza tende a sentir que o evento tira mais do que dá."
+      },
+      "text": {
+        "en": "Nasa means loss. As a Chandra Avastha it colours the performer's relationship to the event with a feeling of depletion, as if something slips away in the process, which reduces the enjoyment found in it. Like all twelve states, it affects personal satisfaction rather than the outcome, and its effect is stronger when the Moon is afflicted and reduced to mild discomfort when the Moon is well placed.",
+        "pt": "Nasa significa perda. Como Chandra Avastha, colore a relação de quem realiza com o evento com uma sensação de desgaste, como se algo escapasse no processo, o que reduz o prazer encontrado nele. Como os doze estados, afeta a satisfação pessoal mais do que o resultado, e seu efeito é mais forte quando a Lua está aflita e se reduz a um leve desconforto quando a Lua está bem colocada."
+      }
+    },
+    "marana": {
+      "title": {
+        "en": "Dying",
+        "pt": "Definhando"
+      },
+      "summary": {
+        "en": "The Moon's state of dying: the performer's enthusiasm for the event is at its lowest ebb.",
+        "pt": "O estado de definhamento da Lua: o entusiasmo de quem realiza pelo evento está no ponto mais baixo."
+      },
+      "text": {
+        "en": "Marana literally means dying. Taken as a state of the Moon, it describes the weakest emotional connection to an event: interest and vitality fade, and the performer finds little happiness in what is being done. It is read as a strongly unfavourable state for personal enjoyment, not as a prediction about the person's life, and a well-placed Moon softens it considerably.",
+        "pt": "Marana significa literalmente estar à beira do fim. Tomado como estado da Lua, descreve a ligação emocional mais fraca com um evento: interesse e vitalidade se apagam, e quem realiza encontra pouca felicidade no que faz. É lido como um estado fortemente desfavorável para o prazer pessoal, não como previsão sobre a vida da pessoa, e uma Lua bem colocada o suaviza bastante."
+      }
+    },
+    "jaya": {
+      "title": {
+        "en": "Victory",
+        "pt": "Vitória"
+      },
+      "summary": {
+        "en": "The Moon's state of victory: the performer feels triumphant and engaged in the event.",
+        "pt": "O estado de vitória da Lua: quem realiza se sente vitorioso e envolvido no evento."
+      },
+      "text": {
+        "en": "Jaya means victory. As a Chandra Avastha it suggests that the performer meets the event with a winning spirit, feeling capable of prevailing and satisfied with what is achieved. It is a favourable state for the personal experience of an undertaking. Its benefit grows with the Moon's well-being and shrinks when the Moon is afflicted.",
+        "pt": "Jaya significa vitória. Como Chandra Avastha, sugere que quem realiza encara o evento com espírito vencedor, sentindo-se capaz de prevalecer e satisfeito com o que alcança. É um estado favorável para a experiência pessoal de um empreendimento. Seu benefício cresce com o bem-estar da Lua e diminui quando a Lua está aflita."
+      }
+    },
+    "hasya": {
+      "title": {
+        "en": "Laughter",
+        "pt": "Riso"
+      },
+      "summary": {
+        "en": "The Moon's state of laughter: lightness and humour, with a risk of not being taken seriously.",
+        "pt": "O estado de riso da Lua: leveza e humor, com risco de não ser levado a sério."
+      },
+      "text": {
+        "en": "Hasya means laughter, but also what is comical or ridiculous. As a state of the Moon it can bring lightness and good humour to the performer's experience of an event, while also hinting that the event or the performer may seem less serious than intended. Its meaning is drawn from the name, so it is best weighed together with the Tara and the Moon's condition.",
+        "pt": "Hasya significa riso, mas também o que é cômico ou ridículo. Como estado da Lua, pode trazer leveza e bom humor à experiência de quem realiza um evento, ao mesmo tempo que sugere que o evento ou quem realiza pode parecer menos sério do que pretendia. Seu sentido é tirado do nome, por isso convém pesá-lo junto com a Tara e a condição da Lua."
+      }
+    },
+    "rati": {
+      "title": {
+        "en": "Pleasure",
+        "pt": "Prazer"
+      },
+      "summary": {
+        "en": "The Moon's state of pleasure: the performer delights in the event and finds it enjoyable.",
+        "pt": "O estado de prazer da Lua: quem realiza se deleita com o evento e o acha agradável."
+      },
+      "text": {
+        "en": "Rati means pleasure and delight. As a Chandra Avastha it points to a warm, enjoyable relationship with the event: the performer takes pleasure in the activity and is likely to come away content. It is one of the favourable states for personal satisfaction, most fully realised when the Moon itself is strong and unafflicted.",
+        "pt": "Rati significa prazer e deleite. Como Chandra Avastha, indica uma relação calorosa e agradável com o evento: quem realiza sente prazer na atividade e tende a sair satisfeito. É um dos estados favoráveis para a satisfação pessoal, realizado de modo mais pleno quando a própria Lua está forte e livre de aflições."
+      }
+    },
+    "kriidita": {
+      "title": {
+        "en": "At play",
+        "pt": "Brincando"
+      },
+      "summary": {
+        "en": "The Moon's state of play: the performer approaches the event with a playful, relaxed spirit.",
+        "pt": "O estado de brincadeira da Lua: quem realiza encara o evento com espírito leve e descontraído."
+      },
+      "text": {
+        "en": "Kriidita means having played. As a state of the Moon it suggests that the performer engages with the event in a playful, easygoing way, finding amusement and ease in it. This generally supports enjoyment, though the light touch may not suit very solemn undertakings. As with every Chandra Avastha, the Moon's condition decides how much of this is felt.",
+        "pt": "Kriidita significa ter brincado. Como estado da Lua, sugere que quem realiza se envolve com o evento de modo lúdico e tranquilo, encontrando diversão e leveza nele. Isso em geral favorece o prazer, embora o toque leve possa não convir a empreendimentos muito solenes. Como em toda Chandra Avastha, a condição da Lua decide quanto disso é sentido."
+      }
+    },
+    "supta": {
+      "title": {
+        "en": "Asleep",
+        "pt": "Adormecido"
+      },
+      "summary": {
+        "en": "The Moon's state of sleep: the performer is only half present and little engaged in the event.",
+        "pt": "O estado de sono da Lua: quem realiza está só meio presente e pouco envolvido no evento."
+      },
+      "text": {
+        "en": "Supta means sleeping. As a Chandra Avastha it describes a dormant relationship with the event: the performer is passive or inattentive, and the activity brings little felt happiness. It is not a sign of harm in itself, rather of low engagement. A strong Moon can rouse some interest, while an afflicted one deepens the indifference.",
+        "pt": "Supta significa dormindo. Como Chandra Avastha, descreve uma relação adormecida com o evento: quem realiza fica passivo ou desatento, e a atividade traz pouca felicidade sentida. Não é em si sinal de dano, e sim de pouco envolvimento. Uma Lua forte pode despertar algum interesse, enquanto uma Lua aflita aprofunda a indiferença."
+      }
+    },
+    "bhukta": {
+      "title": {
+        "en": "Enjoyed",
+        "pt": "Desfrutado"
+      },
+      "summary": {
+        "en": "The Moon's state of having enjoyed: the performer savours the event and finds real satisfaction in it.",
+        "pt": "O estado de ter desfrutado da Lua: quem realiza saboreia o evento e encontra satisfação real nele."
+      },
+      "text": {
+        "en": "Bhukta means enjoyed or eaten. As a state of the Moon it indicates that the performer tastes the event fully and is nourished by it, enjoying it much more than someone in an unfavourable state would. It is among the most favourable Chandra Avasthas for the happiness found in an activity, provided the Moon is in good condition.",
+        "pt": "Bhukta significa desfrutado ou comido. Como estado da Lua, indica que quem realiza saboreia plenamente o evento e se nutre dele, desfrutando-o muito mais do que alguém em estado desfavorável. Está entre as Chandra Avasthas mais favoráveis para a felicidade encontrada numa atividade, desde que a Lua esteja em boa condição."
+      }
+    },
+    "jvara": {
+      "title": {
+        "en": "Fever",
+        "pt": "Febre"
+      },
+      "summary": {
+        "en": "The Moon's state of fever: the performer feels heated, agitated and uncomfortable during the event.",
+        "pt": "O estado de febre da Lua: quem realiza se sente acalorado, agitado e desconfortável durante o evento."
+      },
+      "text": {
+        "en": "Jvara means fever. Taken as a state of the Moon, it describes an overheated, restless relationship with the event: irritation and unease make it hard to enjoy what is being done. It is an unfavourable state for personal satisfaction and should be read as emotional discomfort, not as a health prediction. A well-placed Moon reduces it to a passing annoyance.",
+        "pt": "Jvara significa febre. Tomado como estado da Lua, descreve uma relação acalorada e inquieta com o evento: irritação e mal-estar dificultam desfrutar o que se faz. É um estado desfavorável para a satisfação pessoal e deve ser lido como desconforto emocional, não como previsão de saúde. Uma Lua bem colocada o reduz a um incômodo passageiro."
+      }
+    },
+    "kampa": {
+      "title": {
+        "en": "Trembling",
+        "pt": "Tremor"
+      },
+      "summary": {
+        "en": "The Moon's state of trembling: nervousness and insecurity unsettle the performer's experience of the event.",
+        "pt": "O estado de tremor da Lua: nervosismo e insegurança abalam a experiência de quem realiza o evento."
+      },
+      "text": {
+        "en": "Kampa means trembling. As a Chandra Avastha it suggests that the performer approaches the event with nervousness or a shaky sense of footing, which makes it harder to feel at ease and to enjoy it. It is unfavourable for personal satisfaction. The steadier and stronger the Moon, the less this unease is felt.",
+        "pt": "Kampa significa tremor. Como Chandra Avastha, sugere que quem realiza encara o evento com nervosismo ou sensação de terreno instável, o que dificulta ficar à vontade e desfrutá-lo. É desfavorável para a satisfação pessoal. Quanto mais estável e forte a Lua, menos esse mal-estar é sentido."
+      }
+    },
+    "sthirata": {
+      "title": {
+        "en": "Stability",
+        "pt": "Estabilidade"
+      },
+      "summary": {
+        "en": "The Moon's state of stability: the performer feels steady, grounded and secure in the event.",
+        "pt": "O estado de estabilidade da Lua: quem realiza se sente firme, centrado e seguro no evento."
+      },
+      "text": {
+        "en": "Sthirata means stability. As a state of the Moon it points to a calm, grounded relationship with the event: the performer feels secure and composed, able to stay with the activity and find quiet satisfaction in it. It is favourable for personal experience, most of all when the Moon itself is well disposed.",
+        "pt": "Sthirata significa estabilidade. Como estado da Lua, indica uma relação calma e centrada com o evento: quem realiza se sente seguro e sereno, capaz de permanecer na atividade e encontrar nela uma satisfação tranquila. É favorável para a experiência pessoal, sobretudo quando a própria Lua está bem disposta."
+      }
+    }
+  }
+}

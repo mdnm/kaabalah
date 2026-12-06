@@ -88,6 +88,66 @@ export const VARA_NAMES = [
 export type VaraName = (typeof VARA_NAMES)[number];
 
 // ---------------------------------------------------------------------------
+// Limb lords
+// ---------------------------------------------------------------------------
+
+export type PanchangaLordPlanet = "sun" | "moon" | "mars" | "mercury" | "jupiter" | "venus" | "saturn";
+
+/** The five tithi groups, repeating every five tithis of a paksha: 1, 6, 11 Nanda ... 5, 10, 15 Purna. */
+export const TITHI_GROUPS = ["Nanda", "Bhadra", "Jaya", "Rikta", "Purna"] as const;
+export type TithiGroup = (typeof TITHI_GROUPS)[number];
+
+/**
+ * Tithi lords by group: Nanda Venus, Bhadra Mercury, Jaya Mars, Rikta Saturn, Purna Jupiter.
+ * Purnima and Amavasya (the 15th of each paksha) are Purna, so Jupiter.
+ */
+export const TITHI_GROUP_LORDS: Readonly<Record<TithiGroup, PanchangaLordPlanet>> = Object.freeze({
+  Nanda: "venus",
+  Bhadra: "mercury",
+  Jaya: "mars",
+  Rikta: "saturn",
+  Purna: "jupiter",
+});
+
+/** Lords of the seven movable karanas, Bava to Vishti: the weekday lords Sun to Saturn in order. Fixed karanas have none. */
+export const MOVABLE_KARANA_LORDS: Readonly<Record<(typeof MOVABLE_KARANA_NAMES)[number], PanchangaLordPlanet>> = Object.freeze({
+  Bava: "sun",
+  Balava: "moon",
+  Kaulava: "mars",
+  Taitila: "mercury",
+  Gara: "jupiter",
+  Vanija: "venus",
+  Vishti: "saturn",
+});
+
+export const PANCHANGA_LORDS_METHOD = Object.freeze({
+  vara: "The weekday lord (Sunday Sun ... Saturday Saturn).",
+  tithi:
+    "By tithi group: Nanda (1, 6, 11) Venus, Bhadra (2, 7, 12) Mercury, Jaya (3, 8, 13) Mars, Rikta (4, 9, 14) Saturn, Purna (5, 10, 15, both Purnima and Amavasya) Jupiter, the same in both pakshas. Source: Classical Muhurta (2003), pp. 23-26, 'Lords of the tithis'. It matches Muhurta Chintamani 1.4, where each group is siddha (successful) on its lord's weekday: Nanda Friday, Bhadra Wednesday, Jaya Tuesday, Rikta Saturday, Purna Thursday. Muhurta Chintamani 1.3 gives deities, not planets, as tithi lords.",
+  nakshatra: "The Vimshottari lord of the nakshatra (Ashwini Ketu, Bharani Venus ...).",
+  yoga:
+    "The Vimshottari lord of the nakshatra counted from Pushya: yoga n takes the nakshatra Pushya + n - 1 (Classical Muhurta).",
+  karana:
+    "Movable karanas Bava to Vishti take the weekday lords Sun to Saturn in order; the four fixed karanas (Kimstughna, Shakuni, Chatushpada, Naga) have no planetary lord, and their condition is read from the Sun and the Moon. Source: Classical Muhurta (2003), pp. 36-37, the karana table and 'Lords of the karanas'.",
+});
+
+/** Group of a tithi number 1..30 (a paksha number 1..15 gives the same group). */
+export function tithiGroupOf(tithiNumber: number): TithiGroup {
+  if (!Number.isInteger(tithiNumber) || tithiNumber < 1 || tithiNumber > 30) throw new Error("tithiNumber must be an integer 1..30");
+  return TITHI_GROUPS[(tithiNumber - 1) % 5];
+}
+
+/** Lord of a tithi (1..30): see `PANCHANGA_LORDS_METHOD.tithi`. */
+export function tithiLordOf(tithiNumber: number): PanchangaLordPlanet {
+  return TITHI_GROUP_LORDS[tithiGroupOf(tithiNumber)];
+}
+
+/** Lord of a karana by name, or null for the four fixed karanas. */
+export function karanaLordOf(name: KaranaName): PanchangaLordPlanet | null {
+  return (MOVABLE_KARANA_LORDS as Record<string, PanchangaLordPlanet>)[name] ?? null;
+}
+
+// ---------------------------------------------------------------------------
 // Pure classification
 // ---------------------------------------------------------------------------
 
@@ -100,6 +160,10 @@ export interface TithiPlacement {
   /** 1..15 within the paksha. */
   pakshaNumber: number;
   name: TithiName;
+  /** Nanda, Bhadra, Jaya, Rikta or Purna. */
+  group: TithiGroup;
+  /** Tithi lord by group (`PANCHANGA_LORDS_METHOD.tithi`). */
+  lord: PanchangaLordPlanet;
   /** Fraction of the tithi elapsed, [0, 1). */
   elapsedFraction: number;
 }
@@ -113,7 +177,8 @@ export function tithiFromElongation(elongation: number): TithiPlacement {
   const pakshaNumber = (index % 15) + 1;
   const name: TithiName =
     pakshaNumber === 15 ? (paksha === "shukla" ? "Purnima" : "Amavasya") : TITHI_NAMES[pakshaNumber - 1];
-  return { index, number: index + 1, paksha, pakshaNumber, name, elapsedFraction: q - index };
+  const group = tithiGroupOf(index + 1);
+  return { index, number: index + 1, paksha, pakshaNumber, name, group, lord: TITHI_GROUP_LORDS[group], elapsedFraction: q - index };
 }
 
 export interface KaranaPlacement {
@@ -123,6 +188,8 @@ export interface KaranaPlacement {
   number: number;
   name: KaranaName;
   kind: "fixed" | "movable";
+  /** Weekday lord of a movable karana; null for the fixed karanas (`PANCHANGA_LORDS_METHOD.karana`). */
+  lord: PanchangaLordPlanet | null;
   elapsedFraction: number;
 }
 
@@ -137,11 +204,13 @@ export function karanaFromElongation(elongation: number): KaranaPlacement {
   const e = normalizeDegrees(elongation);
   const q = e / KARANA_WIDTH_DEGREES;
   const index = Math.min(59, Math.floor(q));
+  const name = karanaName(index);
   return {
     index,
     number: index + 1,
-    name: karanaName(index),
+    name,
     kind: index === 0 || index >= 57 ? "fixed" : "movable",
+    lord: karanaLordOf(name),
     elapsedFraction: q - index,
   };
 }
@@ -458,6 +527,8 @@ export interface NakshatraValue {
   number: number;
   id: NakshatraId;
   name: string;
+  /** Vimshottari lord of the nakshatra. */
+  lord: VimshottariLord;
 }
 
 export interface Vara {
@@ -500,6 +571,8 @@ export interface PanchangaMethod {
   yogaLordOffsetDegrees: number;
   karana: "floor((Moon - Sun) / 6 deg); 0 Kimstughna, 1..56 movable cycle from Bava, 57 Shakuni, 58 Chatushpada, 59 Naga";
   sarvarthaSiddhi: typeof SARVARTHA_SIDDHI_SOURCE;
+  /** Sources of the vara, tithi, nakshatra, yoga and karana lords. */
+  lords: typeof PANCHANGA_LORDS_METHOD;
   masa: string;
   year: string;
   dayPeriods: string;
@@ -658,7 +731,7 @@ const SEARCH_REACH_DAYS = 1.6;
 
 const nakshatraValue = (index: number): NakshatraValue => {
   const id = NAKSHATRA_IDS[index];
-  return { index, number: index + 1, id, name: id.replace(/_/g, " ") };
+  return { index, number: index + 1, id, name: id.replace(/_/g, " "), lord: VIMSHOTTARI_LORDS[index % VIMSHOTTARI_LORDS.length] };
 };
 
 interface Quantity<T> {
@@ -960,6 +1033,7 @@ export function getPanchanga(options: PanchangaOptions): PanchangaResult {
         karana:
           "floor((Moon - Sun) / 6 deg); 0 Kimstughna, 1..56 movable cycle from Bava, 57 Shakuni, 58 Chatushpada, 59 Naga",
         sarvarthaSiddhi: SARVARTHA_SIDDHI_SOURCE,
+        lords: PANCHANGA_LORDS_METHOD,
         masa:
           "amanta month between the new moons around the sunrise, named by the Sun's Lahiri sign at its opening new moon " +
           "plus one (Mina -> Chaitra); adhika when the Sun changes no sign before the closing new moon; purnimanta " +

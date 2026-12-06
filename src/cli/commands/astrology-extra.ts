@@ -437,6 +437,12 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
   const schemeRaw = stringOption(flags, payload, "karaka-scheme", "karakaScheme") ?? (typeof payloadValue(payload, "karakaScheme") === "number" ? String(payloadValue(payload, "karakaScheme")) : undefined);
   const scheme = enumValue(schemeRaw, ["7", "8"] as const, "karaka-scheme", flags);
+  const frame = enumValue(stringOption(flags, payload, "frame", "frame"), PANCHANGA_FRAME_NAMES, "frame", flags) ?? "tropical";
+  const variants = {
+    d10: enumValue(stringOption(flags, payload, "d10", "d10"), ["standard", "reverse-even", "parivritti"] as const, "d10", flags),
+    d24: enumValue(stringOption(flags, payload, "d24", "d24"), ["standard", "reverse-even"] as const, "d24", flags),
+    d30: enumValue(stringOption(flags, payload, "d30", "d30"), ["parasari", "equal"] as const, "d30", flags),
+  };
   const natal = await readNatal(args, flags, payload, ctx);
   await withSwissEph(flags, ctx, async (astro) => {
     const { toUtcDate } = await import("../../astrology/swisseph");
@@ -450,36 +456,34 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
       karakaScheme: scheme ? (Number(scheme) as 7 | 8) : undefined,
     });
     ctx.throwIfInterrupted();
-    const longitudes: Record<string, number> = {};
-    for (const body of VARGA_BODIES) {
-      const point = chart.dhruva.points[body];
-      if (point) longitudes[body] = point.longitude;
-    }
+    const all = astro.getFrameLongitudes(chart, frame);
+    const longitudes = Object.fromEntries(VARGA_BODIES.filter((body) => all[body] !== undefined).map((body) => [body, all[body]]));
     const vargas = divisions.map((division) => {
-      const varga = astro.getVargaChart(longitudes, division);
+      const varga = astro.getVargaChart(longitudes, division, variants);
       return { division: varga.division, name: astro.VARGA_NAMES[varga.division], lagnaKey: varga.lagnaKey, placements: varga.placements };
     });
     let karakamsha: Record<string, unknown> | undefined;
     if (divisions.includes(9) && chart.karakas) {
-      const found = astro.getKarakamsha(chart.karakas, longitudes);
+      // The Atmakaraka is ranked on the same frame as the vargas.
+      const found = astro.getKarakamsha(astro.getKarakasInFrame(chart, frame, chart.karakas.scheme), longitudes);
       karakamsha = { ...found, houses: astro.housesFromKarakamsha(found, longitudes) };
     }
     if (isJsonMode(flags)) {
       outputJson(
         {
-          frame: "tropical",
+          frame,
           node: chart.node,
           karakaScheme: chart.karakas?.scheme,
           vargas,
           ...(karakamsha ? { karakamsha } : {}),
-          input: { natal: natalEcho(natal), birthUtc: date.toISOString(), divisions },
+          input: { natal: natalEcho(natal), birthUtc: date.toISOString(), divisions, d10: variants.d10 ?? "standard", d24: variants.d24 ?? "standard", d30: variants.d30 ?? "parasari" },
         },
         flags
       );
       return;
     }
     for (const varga of vargas) {
-      console.log(cliText("\nD{0} {1} (tropical longitudes)\n", [varga.division, varga.name]));
+      console.log(cliText("\nD{0} {1} ({2} longitudes)\n", [varga.division, varga.name, frame]));
       for (const [body, placement] of Object.entries(varga.placements)) {
         console.log(cliText("  {0} {1} House {2}", [body.padEnd(10), cliValue(placement.sign.padEnd(12)), placement.house ?? "-"]));
       }

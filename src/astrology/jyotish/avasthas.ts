@@ -1,0 +1,655 @@
+/**
+ * Planetary avasthas (BPHS ch. 45): the Lajjitaadi set, as presence-only BPHS rules or as rules
+ * weighted by Shad Bala, and the Baladi, Jagradadi and Deeptadi sets. Each set stands on its own;
+ * nothing here combines them. Pure arithmetic on D1 longitudes in whatever frame the caller chose
+ * (tropical by default). Conjunction means the same rasi (or the same varga sign with the
+ * Lajjitaadi `varga` option).
+ */
+
+import { getSputaDrishti, hasGrahaDrishti, type DrishtiBody, type SpecialAspectModel } from "./drishti";
+import { normalizeDegrees } from "./frames";
+import {
+  GRAHAS,
+  KRURA_GRAHAS,
+  SIGN_LORDS,
+  getCompoundRelationship,
+  getRelationship,
+  isDebilitationSign,
+  isExaltationSign,
+  isInMulatrikona,
+  isNaturalBenefic,
+  isOwnSign,
+  type CompoundRelationship,
+  type Graha,
+  type NaturalRelationship,
+  type RelationshipMode,
+} from "./relationships";
+import { SHAD_BALA_REQUIRED } from "./shadbala";
+import { getVarga, isSupportedVarga, type VargaDivision } from "./vargas";
+
+const signOf = (longitude: number) => Math.min(11, Math.floor(normalizeDegrees(longitude) / 30));
+const WATER_SIGNS = [3, 7, 11];
+
+export interface AvasthaChartInput {
+  /** Sun..Saturn, Rahu and Ketu longitudes (D1), one frame. */
+  longitudes: Readonly<Record<Graha | "rahu" | "ketu", number>>;
+  /** Lagna longitude in the same frame (needed for the 5th-house rule of Lajjita). */
+  ascendant: number;
+  /** Daily motion in degrees per day, for combustion (Kopa). Optional; missing means direct. */
+  speeds?: Readonly<Partial<Record<Graha, number>>>;
+  /** Declinations, degrees north positive, for planetary war (Nipeedita). Optional; missing means no war is judged. */
+  declinations?: Readonly<Partial<Record<Graha, number>>>;
+}
+
+// ---------------------------------------------------------------------------
+// Lajjitaadi
+// ---------------------------------------------------------------------------
+
+export type LajjitadiMode = "bphs" | "weighted";
+export type LajjitadiAvastha = "lajjita" | "garvita" | "kshudhita" | "trishita" | "mudita" | "kshobhita";
+export type LajjitadiSource =
+  | "sign"
+  | "conjunction"
+  | "same-lord"
+  | "aspect"
+  | "fifth-house"
+  | "node-conjunction"
+  | "exaltation"
+  | "mulatrikona";
+export type AvasthaSeverity = "none" | "below-required" | "devastating";
+
+export interface LajjitadiOptions {
+  /** Default "bphs". */
+  mode?: LajjitadiMode;
+  /** Relationship table. Default "natural" (the Lajjitaadi read natural relationships). */
+  relationships?: RelationshipMode;
+  /** Aspect model. Default "sputa" in weighted mode, "sign" in bphs mode. */
+  aspects?: "sign" | "sputa";
+  /** Special aspects: "curve" (default, also true), "additive", or false for none. */
+  specialAspects?: boolean | SpecialAspectModel;
+  /** Let Rahu and Ketu cast aspects. Default false. */
+  nodeAspects?: boolean;
+  /**
+   * Shad Bala total of each planet in virupas. Required in weighted mode; ignored in bphs mode.
+   */
+  shadBala?: Readonly<Record<Graha, number>>;
+  /**
+   * Divisional chart for the signs, conjunctions and aspects. Default 1 (the rasi). In any other
+   * varga aspects are by sign ("sputa" is refused) and Garvita is the exaltation sign only.
+   */
+  varga?: VargaDivision;
+}
+
+export interface LajjitadiContribution {
+  /** The planet (or node) that causes this part of the avastha; the planet itself for Garvita. */
+  planet: Graha | "rahu" | "ketu";
+  source: LajjitadiSource;
+  /** Relationship of the affected planet toward `planet`, when one decided the rule. */
+  relationship?: NaturalRelationship | CompoundRelationship;
+  /** Aspect strength in virupas (sputa) or 60 (sign aspect). */
+  aspect?: number;
+  /** Weighted mode: Shad Bala gained (+) or lost (-), virupas. */
+  shadBalaDelta?: number;
+  /** Weighted mode, negative avasthas: what this single planet leaves of the affected planet's Shad Bala (Garvita included). */
+  severity?: AvasthaSeverity;
+}
+
+export interface LajjitadiEntry {
+  avastha: LajjitadiAvastha;
+  contributions: LajjitadiContribution[];
+  /** Weighted mode: sum of the contributions' deltas (Trishita: the thirst figure instead). */
+  shadBalaDelta?: number;
+  /** Weighted mode, Trishita only: Shad Bala (with Garvita) minus enemy aspects plus non-enemy benefic aspects. */
+  thirst?: number;
+  severity?: AvasthaSeverity;
+}
+
+export interface PlanetLajjitadi {
+  planet: Graha;
+  avasthas: LajjitadiEntry[];
+  /** Weighted mode only. */
+  shadBala?: number;
+  required?: number;
+  /**
+   * Weighted mode: Shad Bala + Garvita + Mudita - each distinct loss once (a planet's conjunction
+   * or aspect counts once even when it makes both Kshudhita and Kshobhita or Lajjita; Trishita is
+   * left out because it re-reads the same aspects).
+   */
+  net?: { value: number; severity: AvasthaSeverity };
+}
+
+export interface LajjitadiResult {
+  mode: LajjitadiMode;
+  relationships: RelationshipMode;
+  aspects: "sign" | "sputa";
+  /** The divisional chart the signs, conjunctions and aspects were read in (1 = rasi). */
+  varga: VargaDivision;
+  planets: Record<Graha, PlanetLajjitadi>;
+  method: typeof LAJJITADI_METHOD;
+}
+
+export const LAJJITADI_METHOD = Object.freeze({
+  conjunction: "Same sign. By default the rasi (D1): conjunctions, sign placements and aspects are read in the D1.",
+  varga:
+    "Option varga (default 1, the rasi): read the signs, conjunctions, same-lord pairs, the 5th sign from the lagna, water signs and aspects in that divisional chart (signs from getVarga, lagna included). Aspects are by sign there, since degrees inside a varga sign are not positions on the ecliptic; Garvita is the exaltation sign only (the mulatrikona range is a D1 degree range). Shad Bala weights, temporal relationships (compound mode) and benefic status stay those of the D1. Some practice computes the Lajjitaadi for each varga; the default keeps the rasi.",
+  relationships: "Read from the affected planet's row. Natural by default; compound uses temporal relationships from D1 signs.",
+  bphs: {
+    lajjita: "In the 5th rasi from the lagna and joined with Rahu, Ketu, the Sun, Saturn or Mars.",
+    garvita: "In the exaltation sign or the mulatrikona range.",
+    kshudhita: "In an enemy's sign, joined or aspected by an enemy, or joined with Saturn.",
+    trishita: "In a water sign (Cancer, Scorpio, Pisces), aspected by a malefic and by no benefic.",
+    mudita: "In a friend's sign, joined or aspected by a friend, or joined with Jupiter.",
+    kshobhita: "Joined with the Sun and aspected by a malefic or an enemy.",
+  },
+  weighted: {
+    lajjita: "Joined with the Sun, Saturn or Mars, and either in the 5th rasi from the lagna or joined with Rahu or Ketu. Loses the shaming planet's Shad Bala.",
+    garvita: "Exaltation sign or mulatrikona; it withstands losses up to its own Shad Bala, so it gains its own Shad Bala.",
+    kshudhita: "Enemy's sign (loses the sign lord's Shad Bala), enemy or Saturn joining (the joining planet's), enemy aspect of any strength (aspecting planet's Shad Bala x aspect / 60).",
+    trishita: "Water sign and aspected by an enemy. Thirst = Shad Bala (with Garvita) - enemy aspects + aspects of benefics that are not enemies, each as Shad Bala x aspect / 60.",
+    mudita: "Friend's sign, friend joining, friend aspect, or Jupiter joining; gains as for Kshudhita. The Sun and Saturn joining never give Mudita.",
+    kshobhita: "Joined by the Sun (loses the Sun's Shad Bala), or aspected by all three krura planets (Sun, Mars, Saturn) and at least one enemy (each enemy's Shad Bala x aspect / 60).",
+    sameLord: "Two planets in different rasis with the same lord count as joined (Kshudhita, Mudita, Kshobhita), with the same weight; source 'same-lord'.",
+    severity: "Per planet causing a loss: below the required minimum is 'below-required' (significant disappointment), zero or less is 'devastating'.",
+    benefics: "Jupiter, Venus, the waxing Moon, and Mercury unless it shares a sign with the Sun, Mars, Saturn, Rahu or Ketu.",
+  },
+});
+
+interface Ctx {
+  input: AvasthaChartInput;
+  mode: LajjitadiMode;
+  relationships: RelationshipMode;
+  aspects: "sign" | "sputa";
+  specialAspects: boolean | SpecialAspectModel;
+  nodeAspects: boolean;
+  /** Signs in the chosen varga (the D1 by default). */
+  signs: Record<Graha | "rahu" | "ketu", number>;
+  /** Lagna sign in the chosen varga. */
+  lagnaSign: number;
+  varga: VargaDivision;
+  d1: Record<Graha, number>;
+}
+
+function relationOf(ctx: Ctx, of: Graha, toward: Graha): NaturalRelationship {
+  return getRelationship(of, toward, ctx.relationships, ctx.d1);
+}
+
+function relationLabel(ctx: Ctx, of: Graha, toward: Graha): NaturalRelationship | CompoundRelationship {
+  return ctx.relationships === "compound" ? getCompoundRelationship(of, toward, ctx.d1) : relationOf(ctx, of, toward);
+}
+
+/** Aspect cast by `from` on `to`, virupas (0 if none). */
+function aspectOn(ctx: Ctx, from: DrishtiBody, to: Graha): number {
+  if ((from === "rahu" || from === "ketu") && !ctx.nodeAspects) return 0;
+  if (ctx.aspects === "sign") return hasGrahaDrishti(from, ctx.signs[from], ctx.signs[to]) ? 60 : 0;
+  return getSputaDrishti(ctx.input.longitudes[from], ctx.input.longitudes[to], from, {
+    special: ctx.specialAspects,
+    nodes: ctx.nodeAspects,
+  }).value;
+}
+
+const joined = (ctx: Ctx, a: Graha | "rahu" | "ketu", b: Graha | "rahu" | "ketu") => a !== b && ctx.signs[a] === ctx.signs[b];
+/** Different rasis ruled by the same planet (counted as joining in the weighted rules). */
+const sameLord = (ctx: Ctx, a: Graha, b: Graha) =>
+  a !== b && ctx.signs[a] !== ctx.signs[b] && SIGN_LORDS[ctx.signs[a]] === SIGN_LORDS[ctx.signs[b]];
+
+function benefic(ctx: Ctx, body: Graha | "rahu" | "ketu"): boolean {
+  return isNaturalBenefic(body, { longitudes: ctx.input.longitudes });
+}
+
+function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, number>>): PlanetLajjitadi {
+  const weighted = ctx.mode === "weighted";
+  const sb = (g: Graha) => (shadBala ? shadBala[g] : 0);
+  const others = GRAHAS.filter((g) => g !== p);
+  const lon = ctx.input.longitudes[p];
+  const sign = ctx.signs[p];
+  const fifth = ((sign - ctx.lagnaSign + 12) % 12) + 1 === 5;
+  const entries: LajjitadiEntry[] = [];
+  const push = (avastha: LajjitadiAvastha, contributions: LajjitadiContribution[]) => {
+    if (contributions.length) entries.push({ avastha, contributions });
+  };
+  /** Joined, or (weighted rules) in a different rasi of the same lord. */
+  const joinSource = (q: Graha): "conjunction" | "same-lord" | null =>
+    joined(ctx, p, q) ? "conjunction" : weighted && sameLord(ctx, p, q) ? "same-lord" : null;
+
+  // Lajjita
+  const lajjita: LajjitadiContribution[] = [];
+  if (weighted) {
+    const nodes = (["rahu", "ketu"] as const).filter((n) => joined(ctx, p, n));
+    if (fifth || nodes.length) {
+      for (const s of (["sun", "saturn", "mars"] as const).filter((s) => joined(ctx, p, s))) {
+        lajjita.push({ planet: s, source: "conjunction", shadBalaDelta: -sb(s) });
+      }
+      if (lajjita.length) {
+        if (fifth) lajjita.push({ planet: p, source: "fifth-house" });
+        for (const n of nodes) lajjita.push({ planet: n, source: "node-conjunction" });
+      }
+    }
+  } else if (fifth) {
+    for (const s of (["rahu", "ketu", "sun", "saturn", "mars"] as const).filter((s) => joined(ctx, p, s))) {
+      lajjita.push({ planet: s, source: s === "rahu" || s === "ketu" ? "node-conjunction" : "conjunction" });
+    }
+  }
+  push("lajjita", lajjita);
+
+  // Garvita
+  const garvita: LajjitadiContribution[] = [];
+  if (isExaltationSign(p, sign)) garvita.push({ planet: p, source: "exaltation" });
+  else if (ctx.varga === 1 && isInMulatrikona(p, lon)) garvita.push({ planet: p, source: "mulatrikona" });
+  if (weighted && garvita.length) garvita[0].shadBalaDelta = sb(p);
+  push("garvita", garvita);
+  const garvitaGain = weighted && garvita.length ? sb(p) : 0;
+
+  // Kshudhita
+  const kshudhita: LajjitadiContribution[] = [];
+  const lord = SIGN_LORDS[sign];
+  if (lord !== p && relationOf(ctx, p, lord) === "enemy") {
+    kshudhita.push({ planet: lord, source: "sign", relationship: relationLabel(ctx, p, lord), shadBalaDelta: -sb(lord) });
+  }
+  for (const q of others) {
+    const src = joinSource(q);
+    if (!src) continue;
+    const enemy = relationOf(ctx, p, q) === "enemy";
+    if (enemy || q === "saturn") {
+      kshudhita.push({ planet: q, source: src, relationship: relationLabel(ctx, p, q), shadBalaDelta: -sb(q) });
+    }
+  }
+  const enemyAspects: LajjitadiContribution[] = [];
+  for (const q of others) {
+    const v = aspectOn(ctx, q, p);
+    if (v > 0 && relationOf(ctx, p, q) === "enemy") {
+      enemyAspects.push({ planet: q, source: "aspect", relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: (-sb(q) * v) / 60 });
+    }
+  }
+  kshudhita.push(...enemyAspects);
+  push("kshudhita", kshudhita);
+
+  // Trishita
+  if (WATER_SIGNS.includes(sign)) {
+    const aspecting = [...others, ...(ctx.nodeAspects ? (["rahu", "ketu"] as const) : [])];
+    const withAspect = aspecting.map((q) => ({ q, v: aspectOn(ctx, q, p) })).filter((x) => x.v > 0);
+    if (weighted) {
+      if (enemyAspects.length) {
+        const helpers = withAspect.filter(
+          (x): x is { q: Graha; v: number } => x.q !== "rahu" && x.q !== "ketu" && benefic(ctx, x.q) && relationOf(ctx, p, x.q) !== "enemy"
+        );
+        const contributions: LajjitadiContribution[] = [
+          ...enemyAspects.map((c) => ({ ...c })),
+          ...helpers.map(({ q, v }) => ({
+            planet: q, source: "aspect" as const, relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: (sb(q) * v) / 60,
+          })),
+        ];
+        entries.push({ avastha: "trishita", contributions });
+      }
+    } else {
+      const malefic = withAspect.filter((x) => !benefic(ctx, x.q));
+      const anyBenefic = withAspect.some((x) => benefic(ctx, x.q));
+      if (malefic.length && !anyBenefic) {
+        push("trishita", malefic.map(({ q, v }) => ({ planet: q, source: "aspect" as const, aspect: v })));
+      }
+    }
+  }
+
+  // Mudita
+  const mudita: LajjitadiContribution[] = [];
+  if (lord !== p && relationOf(ctx, p, lord) === "friend") {
+    mudita.push({ planet: lord, source: "sign", relationship: relationLabel(ctx, p, lord), shadBalaDelta: sb(lord) });
+  }
+  for (const q of others) {
+    const src = joinSource(q);
+    if (!src) continue;
+    if (weighted && (q === "sun" || q === "saturn")) continue;
+    if (q === "jupiter" || relationOf(ctx, p, q) === "friend") {
+      mudita.push({ planet: q, source: src, relationship: relationLabel(ctx, p, q), shadBalaDelta: sb(q) });
+    }
+  }
+  for (const q of others) {
+    const v = aspectOn(ctx, q, p);
+    if (v > 0 && relationOf(ctx, p, q) === "friend") {
+      mudita.push({ planet: q, source: "aspect", relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: (sb(q) * v) / 60 });
+    }
+  }
+  push("mudita", mudita);
+
+  // Kshobhita
+  const kshobhita: LajjitadiContribution[] = [];
+  if (p !== "sun") {
+    const sunJoin = joinSource("sun");
+    if (weighted) {
+      if (sunJoin) kshobhita.push({ planet: "sun", source: sunJoin, relationship: relationLabel(ctx, p, "sun"), shadBalaDelta: -sb("sun") });
+      const allKrura = KRURA_GRAHAS.every((k) => k !== p && aspectOn(ctx, k, p) > 0);
+      if (allKrura) kshobhita.push(...enemyAspects.map((c) => ({ ...c })));
+    } else if (joined(ctx, p, "sun")) {
+      const aspectors = others.filter((q) => aspectOn(ctx, q, p) > 0 && (!benefic(ctx, q) || relationOf(ctx, p, q) === "enemy"));
+      if (aspectors.length) {
+        kshobhita.push({ planet: "sun", source: "conjunction" });
+        for (const q of aspectors) kshobhita.push({ planet: q, source: "aspect", aspect: aspectOn(ctx, q, p), relationship: relationLabel(ctx, p, q) });
+      }
+    }
+  }
+  push("kshobhita", kshobhita);
+
+  const result: PlanetLajjitadi = { planet: p, avasthas: entries };
+  if (!weighted || !shadBala) {
+    // BPHS mode reports presence only.
+    for (const entry of entries) for (const c of entry.contributions) delete c.shadBalaDelta;
+    return result;
+  }
+
+  const required = SHAD_BALA_REQUIRED[p];
+  const base = sb(p) + garvitaGain;
+  const grade = (value: number): AvasthaSeverity => (value <= 0 ? "devastating" : value < required ? "below-required" : "none");
+  const losses = new Map<string, number>();
+  for (const entry of entries) {
+    if (entry.avastha === "trishita") {
+      const thirst = base + entry.contributions.reduce((a, c) => a + (c.shadBalaDelta ?? 0), 0);
+      entry.thirst = thirst;
+      entry.shadBalaDelta = thirst - base;
+      entry.severity = grade(thirst);
+      continue;
+    }
+    entry.shadBalaDelta = entry.contributions.reduce((a, c) => a + (c.shadBalaDelta ?? 0), 0);
+    if (entry.avastha === "garvita" || entry.avastha === "mudita") continue;
+    for (const c of entry.contributions) {
+      if (c.shadBalaDelta === undefined) continue;
+      c.severity = grade(base + c.shadBalaDelta);
+      const key = `${c.planet}:${c.source}`;
+      losses.set(key, Math.min(losses.get(key) ?? 0, c.shadBalaDelta));
+    }
+    const worst = entry.contributions.reduce<AvasthaSeverity>(
+      (w, c) => (c.severity === "devastating" || w === "devastating" ? "devastating" : c.severity === "below-required" || w === "below-required" ? "below-required" : "none"),
+      "none"
+    );
+    entry.severity = worst;
+  }
+  const gains = entries.filter((e) => e.avastha === "mudita").reduce((a, e) => a + (e.shadBalaDelta ?? 0), 0);
+  const value = base + gains + [...losses.values()].reduce((a, b) => a + b, 0);
+  return { ...result, shadBala: sb(p), required, net: { value, severity: grade(value) } };
+}
+
+/**
+ * Lajjitaadi avasthas of the seven planets.
+ *
+ * ```ts
+ * const r = getLajjitadiAvasthas(chart, { mode: "weighted", shadBala });
+ * r.planets.sun.avasthas.map((a) => a.avastha); // e.g. ["kshudhita", "mudita"]
+ * ```
+ */
+export function getLajjitadiAvasthas(input: AvasthaChartInput, options: LajjitadiOptions = {}): LajjitadiResult {
+  const mode = options.mode ?? "bphs";
+  if (mode !== "bphs" && mode !== "weighted") throw new Error('mode must be "bphs" or "weighted"');
+  const relationships = options.relationships ?? "natural";
+  if (relationships !== "natural" && relationships !== "compound") throw new Error('relationships must be "natural" or "compound"');
+  const varga = options.varga ?? 1;
+  if (!isSupportedVarga(varga)) throw new Error(`Unsupported varga D${varga}`);
+  if (varga !== 1 && options.aspects === "sputa") throw new Error("aspects in a varga are by sign; sputa aspects need the rasi (varga 1)");
+  const aspects = varga !== 1 ? "sign" : options.aspects ?? (mode === "weighted" ? "sputa" : "sign");
+  if (aspects !== "sign" && aspects !== "sputa") throw new Error('aspects must be "sign" or "sputa"');
+  if (mode === "weighted" && !options.shadBala) throw new Error("weighted mode needs the planets' Shad Bala");
+  const bodies = [...GRAHAS, "rahu", "ketu"] as const;
+  for (const b of bodies) if (!Number.isFinite(input.longitudes[b])) throw new Error(`Missing longitude for ${b}`);
+  if (!Number.isFinite(input.ascendant)) throw new Error("Missing ascendant");
+  const vargaSign = (lon: number) => (varga === 1 ? signOf(lon) : getVarga(lon, varga).signIndex);
+  const signs = Object.fromEntries(bodies.map((b) => [b, vargaSign(input.longitudes[b])])) as Ctx["signs"];
+  const ctx: Ctx = {
+    input,
+    mode,
+    relationships,
+    aspects,
+    specialAspects: options.specialAspects ?? true,
+    nodeAspects: options.nodeAspects === true,
+    signs,
+    lagnaSign: vargaSign(input.ascendant),
+    varga,
+    d1: Object.fromEntries(GRAHAS.map((g) => [g, signOf(input.longitudes[g])])) as Record<Graha, number>,
+  };
+  const planets = Object.fromEntries(GRAHAS.map((g) => [g, evaluatePlanet(ctx, g, options.shadBala)])) as Record<Graha, PlanetLajjitadi>;
+  return { mode, relationships, aspects, varga, planets, method: LAJJITADI_METHOD };
+}
+
+// ---------------------------------------------------------------------------
+// Baladi, Jagradadi, Deeptadi
+// ---------------------------------------------------------------------------
+
+export const BALADI_STATES = ["bala", "kumara", "yuva", "vriddha", "mrita"] as const;
+export type BaladiState = (typeof BALADI_STATES)[number];
+/** Results given (BPHS 45.4): one fourth, half, full, negligible, nil. */
+export const BALADI_RESULTS: Readonly<Record<BaladiState, "quarter" | "half" | "full" | "negligible" | "nil">> = Object.freeze({
+  bala: "quarter", kumara: "half", yuva: "full", vriddha: "negligible", mrita: "nil",
+});
+
+/** Baladi (age) avastha: 6-degree bands Bala..Mrita in odd signs, reversed in even signs. */
+export function getBaladiAvastha(longitude: number): { state: BaladiState; band: number; results: (typeof BALADI_RESULTS)[BaladiState] } {
+  const lon = normalizeDegrees(longitude);
+  const s = signOf(lon);
+  const band = Math.min(4, Math.floor((lon - s * 30) / 6));
+  const state = BALADI_STATES[s % 2 === 0 ? band : 4 - band];
+  return { state, band: band + 1, results: BALADI_RESULTS[state] };
+}
+
+export type JagradadiState = "jagrat" | "svapna" | "sushupti";
+
+/**
+ * Jagradadi (alertness): own sign or exaltation = Jagrat; friend's or neutral sign = Svapna;
+ * enemy's sign or debilitation = Sushupti. Natural relationships by default.
+ */
+export function getJagradadiAvastha(
+  planet: Graha,
+  longitude: number,
+  options: { relationships?: RelationshipMode; signIndices?: Readonly<Partial<Record<Graha, number>>> } = {}
+): JagradadiState {
+  const s = signOf(longitude);
+  if (isDebilitationSign(planet, s)) return "sushupti";
+  if (isOwnSign(planet, s) || isExaltationSign(planet, s)) return "jagrat";
+  const rel = getRelationship(planet, SIGN_LORDS[s], options.relationships ?? "natural", { ...options.signIndices, [planet]: s });
+  return rel === "enemy" ? "sushupti" : "svapna";
+}
+
+export type DeeptadiState = "deepta" | "svastha" | "mudita" | "shanta" | "dina" | "dukhita" | "khala" | "bhita";
+
+/** Combustion orbs (degrees) for Kopa; Mercury and Venus have smaller orbs when retrograde. */
+export const COMBUSTION_ORBS: Readonly<Record<Exclude<Graha, "sun">, { direct: number; retrograde: number }>> = Object.freeze({
+  moon: { direct: 12, retrograde: 12 },
+  mars: { direct: 17, retrograde: 17 },
+  mercury: { direct: 14, retrograde: 12 },
+  jupiter: { direct: 11, retrograde: 11 },
+  venus: { direct: 10, retrograde: 8 },
+  saturn: { direct: 15, retrograde: 15 },
+});
+
+export const DEEPTADI_METHOD = Object.freeze({
+  states:
+    "Twelve: eight by dignity and four flags that can hold together with them (a planet may be in more than one Deeptadi state).",
+  dignity:
+    "Exaltation sign Deepta, own sign Svastha, great friend's sign Mudita, friend's Shanta, neutral's Dina, enemy's Dukhita, great enemy's Khala, debilitation Bhita. Compound relationships by default.",
+  vikala: "Flag: joined (same rasi) with a malefic (Sun, Mars, Saturn, Rahu, Ketu).",
+  nipeedita: "Flag: overcome in planetary war: Mars to Saturn within 1 degree of longitude, the more southern declination loses. Judged only when declinations are given.",
+  shakta: "Flag: retrograde (Mars to Saturn).",
+  kopa: "Flag: combust, within the orb of the Sun (Moon 12, Mars 17, Mercury 14 or 12 retrograde, Jupiter 11, Venus 10 or 8 retrograde, Saturn 15).",
+});
+
+export interface DeeptadiResult {
+  /** The dignity state. */
+  state: DeeptadiState;
+  vikala: boolean;
+  /** Overcome in planetary war; null when no declinations were given to judge one. */
+  nipeedita: boolean | null;
+  shakta: boolean;
+  kopa: boolean;
+}
+
+const STAR_PLANETS: readonly Graha[] = ["mars", "mercury", "jupiter", "venus", "saturn"];
+
+/** Deeptadi avastha: the dignity state with the Vikala, Nipeedita, Shakta and Kopa flags. */
+export function getDeeptadiAvastha(
+  planet: Graha,
+  input: AvasthaChartInput,
+  options: { relationships?: RelationshipMode } = {}
+): DeeptadiResult {
+  const signs = Object.fromEntries(GRAHAS.map((g) => [g, signOf(input.longitudes[g])])) as Record<Graha, number>;
+  const s = signs[planet];
+  let state: DeeptadiState;
+  if (isDebilitationSign(planet, s)) state = "bhita";
+  else if (isExaltationSign(planet, s)) state = "deepta";
+  else if (isOwnSign(planet, s)) state = "svastha";
+  else {
+    const lord = SIGN_LORDS[s];
+    const rel: CompoundRelationship | NaturalRelationship =
+      (options.relationships ?? "compound") === "compound"
+        ? getCompoundRelationship(planet, lord, signs)
+        : getRelationship(planet, lord, "natural");
+    state = ({ "great-friend": "mudita", friend: "shanta", neutral: "dina", enemy: "dukhita", "great-enemy": "khala" } as const)[rel];
+  }
+  const vikala = (["sun", "mars", "saturn", "rahu", "ketu"] as const).some(
+    (m) => m !== planet && signOf(input.longitudes[m]) === s
+  );
+  let kopa = false;
+  if (planet !== "sun") {
+    const orb = COMBUSTION_ORBS[planet];
+    const retro = (input.speeds?.[planet] ?? 1) < 0;
+    const distance = Math.abs(((input.longitudes[planet] - input.longitudes.sun + 540) % 360) - 180);
+    kopa = distance <= (retro ? orb.retrograde : orb.direct);
+  }
+  const star = STAR_PLANETS.includes(planet);
+  const shakta = star && (input.speeds?.[planet] ?? 0) < 0;
+  let nipeedita: boolean | null = star ? null : false;
+  const dec = input.declinations;
+  if (star && dec && dec[planet] !== undefined) {
+    nipeedita = STAR_PLANETS.some((o) => {
+      if (o === planet || dec[o] === undefined) return false;
+      const gap = Math.abs(((input.longitudes[planet] - input.longitudes[o] + 540) % 360) - 180);
+      return gap < 1 && (dec[o] as number) > (dec[planet] as number);
+    });
+  }
+  return { state, vikala, nipeedita, shakta, kopa };
+}
+
+export const SHAYANADI_STATES = [
+  "shayana", "upaveshana", "netrapani", "prakasha", "gamana", "agamana", "sabha", "agama", "bhojana", "nrityalipsa", "kautuka", "nidra",
+] as const;
+export type ShayanadiState = (typeof SHAYANADI_STATES)[number];
+/** Planet numbers for Shayanadi, in weekday order (Sun 1, Moon 2, ... Saturn 7, Rahu 8, Ketu 9). */
+export const SHAYANADI_PLANET_NUMBER: Readonly<Record<Graha | "rahu" | "ketu", number>> = Object.freeze({
+  sun: 1, moon: 2, mars: 3, mercury: 4, jupiter: 5, venus: 6, saturn: 7, rahu: 8, ketu: 9,
+});
+
+export const SHAYANADI_METHOD = Object.freeze({
+  formula:
+    "(s x p x n + a + g + r) mod 12, remainder 1 = Shayana ... 11 = Kautuka, 0 = Nidra (BPHS 45.30-37 with the translator's note and worked example).",
+  terms:
+    "s: the planet's nakshatra number from Ashwini; p: the planet's number (Sun 1, Moon 2, Mars 3, Mercury 4, Jupiter 5, Venus 6, Saturn 7, Rahu 8, Ketu 9); n: the amsa; a: the Moon's nakshatra number; g: the ghati of birth counted from sunrise, the running one (20 ghatis 2 vighatis is 21); r: the ascendant's sign number from Aries.",
+  amsa:
+    "The verse's 'amsa' is read two ways: 'pada' (default), the nakshatra quarter 1 to 4, which gives every nakshatra the full range of factors; or 'navamsa', the navamsa within the sign 1 to 9 (the translator's note to BPHS 45.30-37).",
+  subState:
+    "Drishti, Cheshta or Vicheshta: ((avastha number squared + the name's first-sound value) mod 12 + the planet's kshepaka) mod 3, remainder 1 Drishti (medium effect), 2 Cheshta (full effect), 0 Vicheshta (little effect). Kshepaka: Sun 5, Moon 2, Mars 2, Mercury 3, Jupiter 5, Venus 3, Saturn 3, Rahu 4, Ketu 4. The name value runs 1 to 5 through the alphabet, nasals skipped (NAME_SYLLABLE_VALUE).",
+});
+
+/** Kshepaka (additive) per body for the Shayanadi sub-state. */
+export const SHAYANADI_KSHEPAKA: Readonly<Record<Graha | "rahu" | "ketu", number>> = Object.freeze({
+  sun: 5, moon: 2, mars: 2, mercury: 3, jupiter: 5, venus: 3, saturn: 3, rahu: 4, ketu: 4,
+});
+
+/**
+ * Value (1 to 5) of the first sound of a name, by Sanskrit sound (IAST-like keys): the vowels
+ * a i u e o give 1 to 5, then the consonants run 1 to 5 in alphabet order with the nasals skipped
+ * (k kh g gh c, ch j jh ṭ ṭh, ḍ ḍh t th d, dh n p ph b, bh m y r l, v ś ṣ s h): c is the plain palatal
+ * (English "ch"), ch its aspirate, retroflexes carry a dot, ś is the palatal and ṣ the retroflex sibilant.
+ */
+export const NAME_SYLLABLE_VALUE: Readonly<Record<string, number>> = Object.freeze({
+  a: 1, i: 2, u: 3, e: 4, o: 5,
+  k: 1, kh: 2, g: 3, gh: 4, c: 5,
+  ch: 1, j: 2, jh: 3, "ṭ": 4, "ṭh": 5,
+  "ḍ": 1, "ḍh": 2, t: 3, th: 4, d: 5,
+  dh: 1, n: 2, p: 3, ph: 4, b: 5,
+  bh: 1, m: 2, y: 3, r: 4, l: 5,
+  v: 1, "ś": 2, "ṣ": 3, s: 4, h: 5,
+});
+
+/**
+ * Approximate first-sound value of a name written in the Latin alphabet. English "ch" (Charles) is
+ * the Sanskrit c (5), English "sh" the palatal ś (2), w counts as v, f as ph; t, d and their aspirates
+ * are dental before i or e and retroflex otherwise (Tom 4, Tiffany 3, Doug 1, Denise 5). A guess to
+ * confirm by sound.
+ */
+export function approximateNameSyllableValue(name: string): { value: number; sound: string; ambiguous: boolean } {
+  const w = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+  if (!w) throw new Error("name must contain a letter");
+  const vowelAfter = (from: number) => w.slice(from).match(/[aeiouy]/)?.[0] ?? "";
+  const pick = (sound: string, ambiguous = false) => ({ value: NAME_SYLLABLE_VALUE[sound], sound, ambiguous });
+  const c0 = w[0];
+  const two = w.slice(0, 2);
+  if ("aeiou".includes(c0)) return pick(c0);
+  if (two === "ch") return pick("rl".includes(w[2] ?? "") ? "k" : "c", true);
+  if (two === "sh") return pick("ś");
+  if (two === "ph") return pick("ph");
+  if (two === "kh" || two === "gh" || two === "jh" || two === "bh") return pick(two);
+  if (c0 === "t" || c0 === "d") {
+    const aspirate = w[1] === "h";
+    const dental = ["i", "e"].includes(vowelAfter(1));
+    const base = c0 === "t" ? (dental ? "t" : "ṭ") : dental ? "d" : "ḍ";
+    return pick(aspirate ? base + "h" : base, true);
+  }
+  if (c0 === "c") return "eiy".includes(w[1] ?? "") ? pick("s") : pick("k");
+  if (c0 === "q" || c0 === "x") return pick("k", true);
+  if (c0 === "f") return pick("ph");
+  if (c0 === "w") return pick("v");
+  if (c0 === "z") return pick("j", true);
+  return pick(c0);
+}
+
+export type ShayanadiSubState = "drishti" | "cheshta" | "vicheshta";
+
+/** Drishti, Cheshta or Vicheshta of a Shayanadi avastha, from its number (1..12) and the name's value (1..5). */
+export function getShayanadiSubState(avasthaNumber: number, body: Graha | "rahu" | "ketu", nameValue: number): ShayanadiSubState {
+  if (!Number.isInteger(avasthaNumber) || avasthaNumber < 1 || avasthaNumber > 12) throw new Error("avasthaNumber must be 1..12");
+  if (!Number.isInteger(nameValue) || nameValue < 1 || nameValue > 5) throw new Error("nameValue must be 1..5");
+  const r = (((avasthaNumber * avasthaNumber + nameValue) % 12) + SHAYANADI_KSHEPAKA[body]) % 3;
+  return r === 1 ? "drishti" : r === 2 ? "cheshta" : "vicheshta";
+}
+
+export interface ShayanadiInput {
+  /** 1..27 from Ashwini. */
+  nakshatraNumber: number;
+  /** 1..9 (see SHAYANADI_PLANET_NUMBER). */
+  planetNumber: number;
+  /** The amsa: nakshatra pada 1..4, or navamsa within the sign 1..9 (see SHAYANADI_METHOD.amsa). */
+  amsa: number;
+  /** The Moon's nakshatra number, 1..27. */
+  janmaNakshatra: number;
+  /** Running ghati of birth from sunrise, 1..60 (or more on a long day). */
+  ghati: number;
+  /** Ascendant sign number, 1 = Aries ... 12 = Pisces. */
+  ascendantSign: number;
+}
+
+/** Shayanadi avastha of one planet (BPHS 45.30-37). */
+export function getShayanadiAvastha(input: ShayanadiInput): { state: ShayanadiState; number: number; value: number } {
+  const { nakshatraNumber: s, planetNumber: p, amsa: n, janmaNakshatra: a, ghati: g, ascendantSign: r } = input;
+  for (const [k, v] of Object.entries(input)) if (!Number.isInteger(v) || v < 1) throw new Error(`${k} must be a positive integer`);
+  const value = s * p * n + a + g + r;
+  const number = ((value - 1) % 12) + 1;
+  return { state: SHAYANADI_STATES[number - 1], number, value };
+}
+
+export interface OtherAvasthas {
+  baladi: ReturnType<typeof getBaladiAvastha>;
+  jagradadi: JagradadiState;
+  deeptadi: ReturnType<typeof getDeeptadiAvastha>;
+}
+
+/** Baladi, Jagradadi and Deeptadi of the seven planets, each reported on its own. */
+export function getOtherAvasthas(
+  input: AvasthaChartInput,
+  options: { jagradadiRelationships?: RelationshipMode; deeptadiRelationships?: RelationshipMode } = {}
+): Record<Graha, OtherAvasthas> {
+  const signIndices = Object.fromEntries(GRAHAS.map((g) => [g, signOf(input.longitudes[g])])) as Record<Graha, number>;
+  return Object.fromEntries(
+    GRAHAS.map((g) => [
+      g,
+      {
+        baladi: getBaladiAvastha(input.longitudes[g]),
+        jagradadi: getJagradadiAvastha(g, input.longitudes[g], { relationships: options.jagradadiRelationships, signIndices }),
+        deeptadi: getDeeptadiAvastha(g, input, { relationships: options.deeptadiRelationships }),
+      },
+    ])
+  ) as Record<Graha, OtherAvasthas>;
+}

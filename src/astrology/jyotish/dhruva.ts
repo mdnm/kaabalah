@@ -1,5 +1,5 @@
 /**
- * Ernst Wilhelm / Kala "Dhruva" equatorial nakshatras.
+ * "Dhruva" equatorial nakshatras.
  *
  * The calculation uses the following method:
  *

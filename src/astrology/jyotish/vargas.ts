@@ -76,8 +76,64 @@ const AKSHAVEDAMSA_START_BY_MODALITY = [0, 4, 8] as const;
 const TRIMSAMSA_ODD: ReadonlyArray<readonly [number, number]> = [[5, 0], [10, 10], [18, 8], [25, 2], [30, 6]];
 const TRIMSAMSA_EVEN: ReadonlyArray<readonly [number, number]> = [[5, 1], [12, 5], [20, 11], [25, 9], [30, 7]];
 
+/** D10 variants. `standard` is the BPHS count and the default. */
+export const D10_VARIANTS = ["standard", "reverse-even", "parivritti"] as const;
+export type D10Variant = (typeof D10_VARIANTS)[number];
+/** D24 variants. `standard` is the BPHS count and the default. */
+export const D24_VARIANTS = ["standard", "reverse-even"] as const;
+export type D24Variant = (typeof D24_VARIANTS)[number];
+/** D30 variants. `parasari` (the unequal trimsamsa) is the default. */
+export const D30_VARIANTS = ["parasari", "equal"] as const;
+export type D30Variant = (typeof D30_VARIANTS)[number];
+
+/** Variant rules for the divisions where texts or traditions differ. Every field defaults to the BPHS rule. */
+export interface VargaOptions {
+  /** Default "standard". */
+  d10?: D10Variant;
+  /** Default "standard". */
+  d24?: D24Variant;
+  /** Default "parasari". */
+  d30?: D30Variant;
+}
+
+/** The rule behind each variant, with its source. */
+export const VARGA_VARIANT_METHOD = Object.freeze({
+  d10: Object.freeze({
+    standard:
+      "BPHS 6.13-14 (Santhanam): odd signs count ten signs forward from the sign itself, even signs ten signs forward from its 9th. The verse reverses only the order of the presiding deities in even signs.",
+    "reverse-even":
+      "Odd signs as in the standard rule; even signs start from the 9th sign and count backwards (Capricorn: Virgo, Leo, Cancer, Gemini ...). This reads the closing reversal of BPHS 6.13-14 as applying to the signs as well as to the deities.",
+    parivritti:
+      "Tajika parivritti (cyclic) division: the 120 dasamsas of the zodiac run continuously through the signs from Aries, so part k of sign s falls in sign (10s + k) mod 12 (Aries from Aries, Taurus from Aquarius). No Tajika text was on disk to check it against.",
+  }),
+  d24: Object.freeze({
+    standard:
+      "BPHS 6.22-23 (Santhanam): odd signs count forward from Leo, even signs forward from Cancer; only the deities are reversed in even signs. Saravali 3 (Santhanam's notes) counts the same way.",
+    "reverse-even":
+      "Odd signs as in the standard rule; even signs start from Cancer and count backwards (Cancer, Gemini, Taurus ...), reading the reversal of the deities as applying to the signs.",
+  }),
+  d30: Object.freeze({
+    parasari:
+      "BPHS 6.27-28 and Saravali 3.15: unequal portions; odd signs Mars 5, Saturn 5, Jupiter 8, Mercury 7, Venus 5 degrees (signs Aries, Aquarius, Sagittarius, Gemini, Libra), even signs reversed (Taurus, Virgo, Pisces, Capricorn, Scorpio).",
+    equal:
+      "Equal 30-fold division counted continuously from Aries, one sign per degree: sign = floor(longitude) mod 12, so any sign can occur. Saravali 3.15 (Santhanam) gives only the unequal Parasari table, so no classical verse on disk supports this variant; it is offered as an option and is the same rule as the modern Kuja D30 in the compatibility module.",
+  }),
+});
+
+function assertVariant<T extends string>(value: T | undefined, allowed: readonly T[], name: string): void {
+  if (value !== undefined && !allowed.includes(value)) {
+    throw new Error(`${name} must be one of ${allowed.join(", ")}`);
+  }
+}
+
+function assertVargaOptions(options: VargaOptions): void {
+  assertVariant(options.d10, D10_VARIANTS, "d10");
+  assertVariant(options.d24, D24_VARIANTS, "d24");
+  assertVariant(options.d30, D30_VARIANTS, "d30");
+}
+
 /** Resulting sign index for equal-division varga `n` at part `k` (0-based) of sign `s`. */
-function equalVargaSign(division: VargaDivision, s: number, k: number): number {
+function equalVargaSign(division: VargaDivision, s: number, k: number, options: VargaOptions = {}): number {
   switch (division) {
     case 1:
       return s; // D1: the sign itself.
@@ -93,6 +149,8 @@ function equalVargaSign(division: VargaDivision, s: number, k: number): number {
     case 9:
       return NAVAMSA_START_BY_ELEMENT[element(s)] + k; // D9: see NAVAMSA_START_BY_ELEMENT.
     case 10:
+      if (options.d10 === "parivritti") return 10 * s + k; // continuous from Aries
+      if (options.d10 === "reverse-even" && !isOddSign(s)) return s + 8 - k; // even: from its 9th, backwards
       return (isOddSign(s) ? s : s + 8) + k; // D10: odd signs from the sign itself, even from its 9th.
     case 12:
       return s + k; // D12: from the sign itself.
@@ -101,7 +159,10 @@ function equalVargaSign(division: VargaDivision, s: number, k: number): number {
     case 20:
       return VIMSAMSA_START_BY_MODALITY[modality(s)] + k;
     case 24:
+      if (options.d24 === "reverse-even" && !isOddSign(s)) return 3 - k; // even: from Cancer, backwards
       return (isOddSign(s) ? 4 : 3) + k; // D24: odd signs from Leo, even from Cancer.
+    case 30:
+      return 6 * s + k; // equal D30 only: 30 parts per sign continue from Aries, so floor(longitude) mod 12.
     case 27:
       return BHAMSA_START_BY_ELEMENT[element(s)] + k;
     case 40:
@@ -119,17 +180,22 @@ export function isSupportedVarga(division: number): division is VargaDivision {
   return (SUPPORTED_VARGAS as readonly number[]).includes(division);
 }
 
-/** Varga placement of an ecliptic longitude (degrees, any frame, any real number). */
-export function getVarga(longitude: number, division: number): VargaPlacement {
+/**
+ * Varga placement of an ecliptic longitude (degrees, any frame, any real number). `options`
+ * selects the D10, D24 and D30 variants (see `VARGA_VARIANT_METHOD`); without it every division
+ * follows BPHS.
+ */
+export function getVarga(longitude: number, division: number, options: VargaOptions = {}): VargaPlacement {
   if (!Number.isFinite(longitude)) throw new Error("longitude must be finite");
   if (!isSupportedVarga(division)) throw new Error(`Unsupported varga D${division}`);
+  assertVargaOptions(options);
   const lon = normalizeDegrees(longitude);
   const s = Math.min(11, Math.floor(lon / 30));
   const d = Math.min(lon - s * 30, 30 - 1e-12);
 
   let signIndex: number;
   let degree: number;
-  if (division === 30) {
+  if (division === 30 && options.d30 !== "equal") {
     const table = isOddSign(s) ? TRIMSAMSA_ODD : TRIMSAMSA_EVEN;
     let lower = 0;
     let row = table[table.length - 1];
@@ -146,7 +212,7 @@ export function getVarga(longitude: number, division: number): VargaPlacement {
     const width = 30 / (division === 2 ? 2 : division);
     const parts = division === 2 ? 2 : division;
     const k = Math.min(parts - 1, Math.floor(d / width + EPS));
-    signIndex = mod12(equalVargaSign(division, s, k));
+    signIndex = mod12(equalVargaSign(division, s, k, options));
     degree = ((d - k * width) / width) * 30;
   }
   degree = Math.min(Math.max(degree, 0), 30 - 1e-12);
@@ -163,8 +229,8 @@ export function getVarga(longitude: number, division: number): VargaPlacement {
  * longitude in the caller's frame (tropical throughout this library unless the caller
  * converts first); a sidereal longitude gives the sidereal answer.
  */
-export function isVargottama(longitude: number, division: number = 9): boolean {
-  return getVarga(longitude, 1).signIndex === getVarga(longitude, division).signIndex;
+export function isVargottama(longitude: number, division: number = 9, options: VargaOptions = {}): boolean {
+  return getVarga(longitude, 1).signIndex === getVarga(longitude, division, options).signIndex;
 }
 
 export interface VargaChart<K extends string = string> {
@@ -174,7 +240,7 @@ export interface VargaChart<K extends string = string> {
   placements: Record<K, VargaHousePlacement>;
 }
 
-export interface VargaChartOptions {
+export interface VargaChartOptions extends VargaOptions {
   /** Key of the lagna in `points`. Default "lagna". */
   lagnaKey?: string;
 }
@@ -189,12 +255,13 @@ export function getVargaChart<K extends string>(
   division: number,
   options: VargaChartOptions = {}
 ): VargaChart<K> {
-  const lagnaKey = options.lagnaKey ?? "lagna";
+  const { lagnaKey: lagnaKeyOption, ...variants } = options;
+  const lagnaKey = lagnaKeyOption ?? "lagna";
   const hasLagna = Object.prototype.hasOwnProperty.call(points, lagnaKey);
-  const lagnaSign = hasLagna ? getVarga(points[lagnaKey as K], division).signIndex : undefined;
+  const lagnaSign = hasLagna ? getVarga(points[lagnaKey as K], division, variants).signIndex : undefined;
   const placements = {} as Record<K, VargaHousePlacement>;
   for (const key of Object.keys(points) as K[]) {
-    const v = getVarga(points[key], division);
+    const v = getVarga(points[key], division, variants);
     placements[key] = {
       ...v,
       ...(lagnaSign === undefined ? {} : { house: mod12(v.signIndex - lagnaSign) + 1 }),

@@ -1,6 +1,6 @@
 ---
 title: Jyotish
-description: Dhruva (equatorial, Ernst Wilhelm / Kala) and Lahiri (sidereal) nakshatras, chara karakas, Vimshottari and Yogini dashas, with explicit method metadata
+description: Dhruva (equatorial) and Lahiri (sidereal) nakshatras, chara karakas, Vimshottari and Yogini dashas, with explicit method metadata
 sidebar:
   order: 3.5
 ---
@@ -9,7 +9,7 @@ import { LinkCard } from '@astrojs/starlight/components';
 
 Jyotish calculations are part of `kaabalah/astrology`. They return **calculation data and method metadata only**. Separate description getters provide the bilingual text described below. Two nakshatra frames are provided and kept independent of the tropical zodiac:
 
-- **Dhruva**: the Ernst Wilhelm / Kala Dhruva method, which measures nakshatras on the **celestial equator** from a Galactic Center anchor.
+- **Dhruva**: the Dhruva method, which measures nakshatras on the **celestial equator** from a Galactic Center anchor.
 - **Lahiri**: the conventional Chitrapaksha sidereal comparison, which measures nakshatras on the **ecliptic**.
 
 Tropical rasis, tropical longitudes and tropical houses are reported on every point and are never changed by the selected nakshatra frame.
@@ -129,7 +129,7 @@ A Dhruva point (`DhruvaPoint`) carries `nakPos`, `nakshatraIndex`, `nakshatraNum
 
 ## Chara karakas
 
-`calculateCharaKarakas(inputs, { scheme, degreeFrame, node })` (also `jyotish.karakas`) ranks the bodies by degree within the sign, descending: the highest degree is the Atmakaraka. The `7` scheme excludes Rahu; the `8` scheme adds Rahu with ranking value `30 - degreeInSign` (it moves retrograde), and the node used (`mean` or `true`) is echoed in `rahuConvention`. The frame of the degree is an explicit input and echoed (`tropical` or `sidereal`): by default `getJyotishChart` ranks **tropical** degrees for the Dhruva frame (what the reference dataset did) and **sidereal** degrees for the Lahiri frame (the traditional practice). Ties within `tieToleranceDegrees` (default `1e-9`) are ordered by a fixed canonical order, flagged `tied: true` and listed in `tieGroups`, so you can apply your own tradition.
+`calculateCharaKarakas(inputs, { scheme, degreeFrame, node })` (also `jyotish.karakas`) ranks the bodies by degree within the sign, descending: the highest degree is the Atmakaraka. The `7` scheme excludes Rahu; the `8` scheme adds Rahu with ranking value `30 - degreeInSign` (it moves retrograde), and the node used (`mean` or `true`) is echoed in `rahuConvention`. The frame of the degree is an explicit input and echoed (`tropical` or `sidereal`): by default `getJyotishChart` ranks **tropical** degrees for the Dhruva frame (what the reference dataset did) and **sidereal** degrees for the Lahiri frame (the traditional practice). Ties within `tieToleranceDegrees` (default `1e-9`) are ordered by a fixed canonical order, flagged `tied: true` and listed in `tieGroups`, so you can apply your own tradition. Tropical and Lahiri degrees often rank a different Atmakaraka, so timed charts also carry `atmakarakaByFrame` (`tropical`, `lahiri`, `dhruva`); `getKarakasInFrame(chart, frame, scheme)` returns the full ranking for one frame (the `dhruva` frame ranks the degree on the Dhruva nakshatra circle and echoes `degreeFrame: "dhruva"`).
 
 ## Vargas and vargottama
 
@@ -148,7 +148,7 @@ d9.placements.venus.vargottama; // true
 d9.placements.sun.vargottama;   // false
 ```
 
-**Frame.** The D1 sign is the sign of the longitude you pass. With the library's own points that is the **tropical** rasi (`jyotish.dhruva.points[body].longitude`, the tropical longitude of date, which is what `kaabalah astrology:varga` uses), so "same sign" means the same tropical sign in the rasi and the navamsa. Pass sidereal longitudes (`jyotish.lahiri`) to get the sidereal answer; the two differ for most charts.
+**Frame.** The D1 sign is the sign of the longitude you pass. With the library's own points that is the **tropical** rasi (`jyotish.dhruva.points[body].longitude`, the tropical longitude of date, which is what `kaabalah astrology:varga` uses), so "same sign" means the same tropical sign in the rasi and the navamsa. Pass sidereal longitudes (`jyotish.lahiri`) to get the sidereal answer; the two differ for most charts. `getFrameLongitudes(chart, frame)` returns the chart's points in the `tropical`, `lahiri` or `dhruva` frame, and `kaabalah astrology:varga --frame` uses it.
 
 ## Dashas
 
@@ -212,15 +212,17 @@ The local planetary hour keeps its own sunrise convention. `sunriseDefinition` o
 
 ### Muhurta yoga matches
 
-`getCurrentElectionalTiming` includes `muhurtaYogas`. Its `vara` option defaults to `"both"` and can select `"local"` or `"yamakoti"`. Local Vara follows the Panchanga sunrise convention. Yamakoti Vara starts at the same instant worldwide. Each selected Vara gives its ruler, boundaries and Chapter 9 matches. In polar day or night, the local result and Dina Yoga are `null`. The Yamakoti combinations and the solar nakshatra counts are still available. Each match has a stable rule ID, factor family, electional category and bilingual description. Two rules can share a name, as with the two Vara–nakshatra Siddha rules. Sarvartha Siddhi carries marriage, travel and entering-a-new-home exclusions where applicable. [Vara, chapter 6](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=51) · [Combinations, chapter 9](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=83)
+`getCurrentElectionalTiming` includes `muhurtaYogas`. Its `vara` option defaults to `"both"` and can select `"local"` or `"yamakoti"`. Local Vara follows the Panchanga sunrise convention. Yamakoti Vara starts at the same instant worldwide. Each selected Vara gives its ruler, boundaries and Chapter 9 matches. In polar day or night, the local result and Dina Yoga are `null`. The Yamakoti combinations and the solar nakshatra counts are still available. Each match has a stable rule ID, factor family, electional category and bilingual description. Two rules can share a name, as with the two Vara–nakshatra Siddha rules. Sarvartha Siddhi carries marriage, travel and entering-a-new-home exclusions where applicable. *Classical Muhurta*: Vara, chapter 6 · Combinations, chapter 9
 
-Set `nakshatraFrame: "dhruva"` (default) or `"lahiri"` for the Sun and Moon used by the Muhurta rules. The separately selected `frame` supplies Dina Yoga, whose result reports the lord, elapsed fraction and any particularly unfavorable opening interval. `nakshatraRules` includes the inclusive Moon-from-Sun count, the solar nakshatra matches, the daytime-gated Dina Mrityu and Dina Roga matches and the blind-pada count. `tithi` records both the fivefold class (such as Nanda) and the set of five within the paksha. [Tithi classes, chapter 4](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=33) · [Nakshatra rules, chapter 7](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=72) · [Dina Yoga, chapter 8](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=79)
+Set `nakshatraFrame: "dhruva"` (default) or `"lahiri"` for the Sun and Moon used by the Muhurta rules. The separately selected `frame` supplies Dina Yoga, whose result reports the lord, elapsed fraction and any particularly unfavorable opening interval. `nakshatraRules` includes the inclusive Moon-from-Sun count, the solar nakshatra matches, the daytime-gated Dina Mrityu and Dina Roga matches and the blind-pada count. `tithi` records both the fivefold class (such as Nanda) and the set of five within the paksha. *Classical Muhurta*: Tithi classes, chapter 4 · Nakshatra rules, chapter 7 · Dina Yoga, chapter 8
 
-For computed inputs, `evaluateMuhurtaCombinations({ varaRuler, tithiNumber, moonNakshatra })` is a pure lookup. Use a tithi number from 1 to 30. The method metadata identifies the prose rules used when the Chapter 9 summary tables differ and the Chapter 4 definition of Rikta. Wilhelm considers the activity, Tara and the disposition of the relevant lords when weighing mixed matches.
+`nakshatraRules` also counts the Moon's nakshatra from the other planets (pp. 63-65), all in the same nakshatra frame: `planetNakshatraRules` lists Jvalita and Parigha from Mars, the unfavorable counts from Mercury and Rahu, Dhvajadanda from Jupiter and Samahata from Jupiter, Venus and Saturn, each with its count. `sthula`, `kantaka` and `kantakaSthula` give the nakshatra the count to and from Mula arrives at, and `asiivisha` counts from the Moon's nakshatra at the last new Moon. Exceptions that need aspects, dignity or vargas are listed in `planetNakshatraRulesMethod` and left to the reader.
+
+For computed inputs, `evaluateMuhurtaCombinations({ varaRuler, tithiNumber, moonNakshatra })` is a pure lookup. Use a tithi number from 1 to 30. The method metadata identifies the prose rules used when the Chapter 9 summary tables differ and the Chapter 4 definition of Rikta. Weighing mixed matches also depends on the activity, Tara and the disposition of the relevant lords.
 
 ### Hora at Yamakoti
 
-Wilhelm’s *Classical Muhurta* defines Hora on the equator at **Yamakoti (165°46′ E)**. The entire interval from sunrise to the next sunrise is divided into 24 equal parts for the same absolute instant worldwide. Kaabalah computes those sunrises directly with Swiss Ephemeris at the Sun’s disc centre, with no refraction. It reads the opening weekday in Yamakoti’s local mean time. [Vara chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=51) · [Hora chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=105)
+*Classical Muhurta* defines Hora on the equator at **Yamakoti (165°46′ E)**. The entire interval from sunrise to the next sunrise is divided into 24 equal parts for the same absolute instant worldwide. Kaabalah computes those sunrises directly with Swiss Ephemeris at the Sun’s disc centre, with no refraction. It reads the opening weekday in Yamakoti’s local mean time. *Classical Muhurta*: Vara chapter · Hora chapter
 
 | API | Start of day | Division |
 |---|---|---|
@@ -242,11 +244,11 @@ const table = getHoraRulerTable(); // 24 rows and seven Vara columns, no ephemer
 table[0].rulers.Sun;              // "Sun", first Hora of Sunday’s Vara
 ```
 
-`HORA_LORD_DESCRIPTIONS` contains all seven electional meanings, and `HORA_INTERPRETATION` explains how the Hora and Vara interact. The generic planetary-hour readings are available through `getPlanetaryHourRulerDescriptionEntry(current.ruler)`. In the Hora chapter, the ruler’s strength and afflictions matter to the electional reading. [Hora chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=107)
+`HORA_LORD_DESCRIPTIONS` contains all seven electional meanings, and `HORA_INTERPRETATION` explains how the Hora and Vara interact. The generic planetary-hour readings are available through `getPlanetaryHourRulerDescriptionEntry(current.ruler)`. In the Hora chapter, the ruler’s strength and afflictions matter to the electional reading. *Classical Muhurta*: Hora chapter
 
 ### Nadika at Yamakoti
 
-`getNadika({ date })` cuts the same Yamakoti Vara as `getHora` into **60 equal Nadikas** (`nadikaMinutes`, about 24 minutes). Nadika 1 is named Vishakha and the names follow the nakshatras to Swati (27), then Jyotsna (28), Sandhya (29) and Maitri (30); Nadikas 31–60 repeat the sequence. The first Nadika is ruled by the Vara's lord and the lords then run in reverse Chaldean order (Sun, Mars, Jupiter, Saturn, Moon, Mercury, Venus, …). [Nadika chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=109)
+`getNadika({ date })` cuts the same Yamakoti Vara as `getHora` into **60 equal Nadikas** (`nadikaMinutes`, about 24 minutes). Nadika 1 is named Vishakha and the names follow the nakshatras to Swati (27), then Jyotsna (28), Sandhya (29) and Maitri (30); Nadikas 31–60 repeat the sequence. The first Nadika is ruled by the Vara's lord and the lords then run in reverse Chaldean order (Sun, Mars, Jupiter, Saturn, Moon, Mercury, Venus, …). *Classical Muhurta*: Nadika chapter
 
 Each slot has `number`, `name`, `nakshatraId` (`null` for the three special Nadikas), `ruler`, `start`, `end`, `description` and `varaEffect`:
 
@@ -268,12 +270,12 @@ n.current.varaEffect; // { en: "Favors excavating wells and water storage.", pt:
 
 ### Tithyamsa
 
-`getTithyamsa({ date, ephemeris?, strictEphemeris? })` divides the tithi that contains `date` into **30 Tithyamsas of 24 arcminutes** of Moon–Sun elongation each (geocentric apparent ecliptic longitudes of date, so no ayanamsa is involved). Every boundary is solved with the shared root solver, so the parts are equal in angle, not in time. The result has `tithi` (with its `start` and `end`), the 30 `tithyamsas`, `current`, `interpretation` (`TITHYAMSA_INTERPRETATION`), `method` and `ephemerisUsage`. `tithyamsaFromElongation(elongation)` classifies an elongation you already have without the ephemeris. [Tithyamsa chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=119)
+`getTithyamsa({ date, ephemeris?, strictEphemeris? })` divides the tithi that contains `date` into **30 Tithyamsas of 24 arcminutes** of Moon–Sun elongation each (geocentric apparent ecliptic longitudes of date, so no ayanamsa is involved). Every boundary is solved with the shared root solver, so the parts are equal in angle, not in time. The result has `tithi` (with its `start` and `end`), the 30 `tithyamsas`, `current`, `interpretation` (`TITHYAMSA_INTERPRETATION`), `method` and `ephemerisUsage`. `tithyamsaFromElongation(elongation)` classifies an elongation you already have without the ephemeris. *Classical Muhurta*: Tithyamsa chapter
 
 Each part has `number`, `name` (the deity, with its alternative name where there is one), `nakshatraId` (the nakshatra of that deity, or `"Abhijit"`), `lord`, `theme` (`{ en, pt }`) and two qualifications:
 
 - `unfavorableForBeneficialActivities` is `true` for parts 1, 2, 4, 10, 11, 12, 15, 16, 17, 21 and 22.
-- `description` holds special guidance for two parts and is `null` for the others. **Abhijit / Vidhi (8)** is the middle of the first karana and is given special weight when choosing a time, even amid difficult factors; Wilhelm excludes Mercury's Vara when Abhijit is used as a fallback. **Vidhatri (23)** is the middle of the second karana, which some astrologers rate like Abhijit.
+- `description` holds special guidance for two parts and is `null` for the others. **Abhijit / Vidhi (8)** is the middle of the first karana and is given special weight when choosing a time, even amid difficult factors; Mercury's Vara is excluded when Abhijit is used as a fallback. **Vidhatri (23)** is the middle of the second karana, which some astrologers rate like Abhijit.
 
 In `getCurrentElectionalTiming`, `tithyamsa` also has `tithiNumber` and `nakshatraDescription` for its corresponding nakshatra (`null` for Abhijit).
 
@@ -314,7 +316,7 @@ Add `--format=markdown` for a table and `--language pt-BR` for Portuguese text. 
 
 Each limb comes as `{ atSunrise, atDate, spans }`. `atSunrise` is the limb that names the day, as almanacs print it. `spans` lists every limb running during the vara, with exact `start` and `end` times from the shared root solver, so the first span can start before sunrise and the last can end after the next sunrise.
 
-**Nitya yoga frame.** Set `frame: "dhruva"` to sum the two equatorial `nakPos` values, `"lahiri"` for sidereal ecliptic longitudes, or `"tropical"` for tropical ecliptic longitudes. Each yoga value includes the `nakshatraId` and its `lord`, using the nakshatra of the sum plus 93°20′. That offset starts the sequence at Pushya, as described in the Yoga chapter of Ernst Wilhelm’s *Classical Muhurta*. The chapter leaves the input frame unspecified. [Classical Muhurta, Yoga chapter](https://storage.yandexcloud.net/j108/library/o28vzqko/Ernst_Wilhelm_-_Classical_Muhurta.pdf#page=79)
+**Nitya yoga frame.** Set `frame: "dhruva"` to sum the two equatorial `nakPos` values, `"lahiri"` for sidereal ecliptic longitudes, or `"tropical"` for tropical ecliptic longitudes. Each yoga value includes the `nakshatraId` and its `lord`, using the nakshatra of the sum plus 93°20′. That offset starts the sequence at Pushya, as described in the Yoga chapter of *Classical Muhurta*. The chapter leaves the input frame unspecified. Classical Muhurta, Yoga chapter
 
 **Migrating from the Lahiri yoga.** Earlier releases summed Lahiri sidereal longitudes for the yoga. The default is now `"dhruva"`, so the yoga name and its spans can differ from a Lahiri almanac. Pass `frame: "lahiri"` (CLI `--frame=lahiri`) to keep the earlier results; `method.yogaFrame` echoes the frame used. Only the yoga changes: tithi, nakshatra, karana, the calendar and the day periods are the same in every frame. Kala parity of the Dhruva yoga is not confirmed.
 
@@ -394,9 +396,113 @@ Varjyam and Amrit Kaal windows are listed when they overlap the vara, and they a
 - Dur Muhurta 11:52–12:35
 - Choghadiya starting with Labh 06:51–08:11, and Thursday's full day and night sequences
 
-Variants not followed: a Kerala Varjyam table (Raman's notes to Prashna Marga) gives Ardra 11, Hasta 22 and Mula 20. A "Madhaveeya" Amrit Kaal table gives different values, for example Rohini 35.
+Variants not followed: a Kerala Varjyam table (in the notes to a Prashna Marga translation) gives Ardra 11, Hasta 22 and Mula 20. A "Madhaveeya" Amrit Kaal table gives different values, for example Rohini 35.
 
 Where the Sun does not rise or set, the result is `{ available: false, reason }`.
+
+## Relationships, sputa drishti and Shad Bala
+
+These are pure functions of D1 longitudes in one frame (tropical by default), except `getShadBala`, which reads the chart from the Swiss Ephemeris.
+
+- **Relationships** (BPHS ch. 3): `getNaturalRelationship(of, toward)`, `getTemporalRelationship(ofSign, towardSign)`, `combineRelationships` and `getRelationshipTable(longitudes)`. A relationship is read from the row of the planet asking: `getNaturalRelationship("venus", "moon")` is `"enemy"`, so the Moon starves Venus, though the Moon regards Venus as neutral.
+- **Sputa drishti** (BPHS ch. 26): `getSputaDrishti(fromLongitude, toLongitude, planet)` returns `{ angle, base, special, value }` in virupas, and `getSputaDrishtiMatrix(longitudes)` every pair. Mars, Jupiter and Saturn follow the special curves of verses 10-12 by default (`special: "curve"`): continuous, never above 60, full at the 4th and 8th for Mars, the 5th and 9th for Jupiter, the 3rd and 10th for Saturn. The verse for Jupiter's 8th sign, as transmitted, ends his aspect at 270 degrees; it is read so that it ends at 300 like every other aspect. `special: "additive"` adds 15, 30 and 45 over one sign each instead (the translator's summary; values reach 90), and `special: false` leaves the special aspects out. Rahu and Ketu cast no planetary aspect unless `{ nodes: true }`.
+- **Shad Bala** (BPHS ch. 27): `getShadBala({ date, latitude, longitude, frame })` returns every component per planet in virupas, the total in rupas, the required minimum (Sun 390, Moon 360, Mars 300, Mercury 420, Jupiter 390, Venus 330, Saturn 300) and the lords that got abda, masa, vara and hora bala. `calculateShadBala(facts)` does the same from chart facts without an ephemeris. Drik bala adds a quarter of each benefic aspect and subtracts a quarter of each malefic one, but adds Mercury's and Jupiter's aspects in full. In a planetary war (Mars to Saturn within a degree) the more northern declination wins and takes the difference of the two totals; `wars` lists them. Year and month lords are counted from Creation, as in the BPHS 27.13 worked example. `SHAD_BALA_METHOD` states each convention; the values are not matched against Kala or Jagannatha Hora.
+
+```ts
+import { getShadBala, getSputaDrishti } from 'kaabalah/astrology';
+
+// After await getSwissEph(...)
+const sb = getShadBala({ date: new Date('1990-05-17T17:30:00Z'), latitude: -23.5505, longitude: -46.6333 });
+sb.planets.saturn.total;         // virupas
+sb.planets.saturn.meetsRequired; // total >= 300
+getSputaDrishti(0, 60, 'saturn').value; // 60: Saturn's full 3rd-sign aspect
+```
+
+## Avasthas
+
+`getAvasthas({ date, latitude, longitude })` computes the chart, its Shad Bala, the relationships, the sputa drishti and every avastha set. Each set is reported on its own; none is combined with another.
+
+**Lajjitaadi** (`getLajjitadiAvasthas(chart, options)`, BPHS ch. 45). `mode: "weighted"` (the `getAvasthas` default) weights each effect by Shad Bala; `mode: "bphs"` reports the classic rules as present or absent.
+
+- Lajjita: joined with the Sun, Saturn or Mars, and either in the 5th rasi from the lagna or joined with Rahu or Ketu. Loses the shaming planet's Shad Bala.
+- Garvita: exaltation sign or mulatrikona. The planet can weather up to its own Shad Bala, so it gains it.
+- Kshudhita: an enemy's sign (loses the sign lord's Shad Bala), an enemy or Saturn joining (the joining planet's), an enemy's aspect of any strength (its Shad Bala x aspect / 60).
+- Trishita: a water sign aspected by an enemy. `thirst` is the Shad Bala (with Garvita) minus the enemy aspects plus the aspects of benefics that are not enemies.
+- Mudita: a friend's sign, a friend joining, a friend's aspect, or Jupiter joining. The Sun and Saturn joining never give Mudita.
+- Kshobhita: joined by the Sun, or aspected by all three krura planets (Sun, Mars, Saturn) and at least one enemy.
+- Two planets in different rasis of the same lord count as joined (`source: "same-lord"`).
+
+Each contribution names the planet, the source, the aspect, the Shad Bala delta and, for a loss, the severity it leaves on its own: `below-required` or `devastating` (zero or less). `net` adds Garvita and Mudita and subtracts each distinct loss once. Options: `relationships` (`natural` by default; `compound` re-reads every relationship), `aspects` (`sputa` or `sign`), `specialAspects`, `nodeAspects`. Conjunctions, relationships and aspects are read in the D1 only.
+
+**Baladi, Jagradadi, Deeptadi** (`getOtherAvasthas`): Baladi by 6-degree bands (reversed in even signs), Jagradadi with natural relationships, Deeptadi in twelve states: eight by dignity read with compound relationships (Deepta exalted, Svastha own sign, Mudita great friend's, Shanta friend's, Dina neutral's, Dukhita enemy's, Khala great enemy's, Bhita debilitated) and four flags that can hold at the same time, `vikala` (joined with a malefic), `nipeedita` (overcome in planetary war, judged when declinations are given), `shakta` (retrograde) and `kopa` (combust). **Shayanadi** (`getShayanadiAvastha`, and `shayanadi` in `getAvasthas`): (s x p x n + a + g + r) mod 12 with the planet's nakshatra number, its number in weekday order (Sun 1 ... Saturn 7, Rahu 8, Ketu 9), the amsa, the Moon's nakshatra number, the running ghati from sunrise and the ascendant's sign number (BPHS 45.30-37 with the translator's worked example). The amsa is read as the nakshatra pada, 1 to 4 (`shayanadiAmsa: "pada"`, default), or as the navamsa within the sign, 1 to 9 (`"navamsa"`). The Drishti, Cheshta and Vicheshta sub-states need the first syllable of the native's name and are not computed.
+
+## Tara and Chandra Avastha
+
+`getPersonalMoonCondition({ natalDate, date })` (*Classical Muhurta* ch. 10) counts the Moon of a moment from the natal Moon: the Tara and its paryaya, Janma, Anujanma and Trijanma, the 27th, Vainasika (with its exempt Janma nakshatras), the 88th pada, Chandra Ashtama with its type, and Chandra Avastha. Nakshatras use Dhruva and rasis tropical by default (`nakshatraFrame`, `rasiFrame`). The book's Chandra Avastha text (the remainder of the count) and its worked example (the quotient) disagree; `chandraAvasthaRule: "text"` is the default and `"example"` reproduces the example. The pure parts are `getTara`, `getChandraAshtama` and `getChandraAvastha`.
+
+## Relationship compatibility
+
+`getCompatibility({ A, B, frame, tables, roles, planet, policy })` runs the eight kutas on each person's Moon and on their Venus, checks Kuja dosha for Mars and reports navamsa links between Mars, Venus and the other's 7th. The pure parts are `evaluateKutas(a, b, { tables, roles })`, `evaluateKuja` and `sexualLinks`; every table is data in `compatibility-tables.ts`.
+
+| Factor | `modern` tables (a published compatibility report) | `classical` tables |
+|---|---|---|
+| Tara | The man's nakshatra from the woman's; remainders 0, 1, 2, 4, 6, 8 give 3 | Both directions, 1.5 each unless Vipat, Pratyak or Vadha |
+| Gana | Woman's row: Deva-Manushya 3, Deva-Rakshasa 1, Manushya-Deva 5, Manushya-Rakshasa 3, Rakshasa with Deva or Manushya 0 | Groom Deva and bride Manushya 5, groom Manushya and bride Deva 6, groom Deva and bride Rakshasa 1, the rest across ganas 0 |
+| Graha Maitri | Natural relationships each way (5 to 0); Moons 7th from each other count 5 | Natural relationships each way |
+| Vashya | Same group 2; one group vashya to the other 1 (quadruped, human and water to Leo; quadruped, water and insect to the human signs); 1/2 when the vashya group is also the other's food (water for the human signs, quadruped for Leo) | Group matrix, bride row and groom column |
+| Yoni | Its own matrix (differs from the classical one for buffalo-tiger, cat-mongoose, deer-horse and lion-rat) | The shared symmetric matrix |
+| Bhakoot, Nadi, Gana | No cancellation | Cancelled when the sign lords are the same or mutual friends; Nadi and Gana also by the same nakshatra in different signs or the same sign with different nakshatras, Nadi also by the same nakshatra in different padas (Muhurta Chintamani 6.33, 6.36) |
+| Rajju | Cancelled when Stri Dirgha, full Graha Maitri, Tara and Mahendra are all present, partly with some | Ignored when Graha Maitri, Bhakoot, Tara and Mahendra all agree |
+| Vedha | Twelve pairs plus Mrigashira, Chitra and Dhanishta with each other | The twelve pairs plus Mrigashira with Dhanishta |
+| Stri Dirgha | The man's nakshatra 14 or more from the woman's; 9 to 13 reduced; in the same nakshatra, good when the man's placement is behind the woman's | Beyond the 9th |
+| Same nakshatra | Its group (good, okay, not recommended) carries the shared Nadi and Rajju fully, partly or not at all | Nadi and Gana exceptions above |
+| Kuja dosha | Houses 2, 4, 7, 8, 12 from lagna, Moon, Venus in D1, D9, D30; counts within one | Houses 1, 2, 4, 7, 8, 12 in the D1; cancelled when both have it |
+
+Varna (the man's caste the same or higher) and Mahendra (4th, 7th, ... 25th from the woman's nakshatra) are the same in both; the sex of the yoni only adds a note. Three factors decide whether the relationship flows at all and come before the points: Vedha (obstacles that keep the two from coming fully together), Rajju (roped to misfortune: things go wrong whenever they act together) and Stri Dirgha (whether each naturally treats the other in a way that builds the bond). `flow` reports them, with `intact` when there is no Vedha, Rajju is absent or cancelled and Stri Dirgha is good. The points are read on their own in `pointsBand`: `ideal` 20 or more of 36, `average` 16 to 19, `poor` 15 or less (15 or less weighs as much as a missing Stri Dirgha). A run is `good` when the flow is intact and the points are above 15; Mahendra makes up for low points (never for a dosha), so an intact flow with Mahendra is `good` at any score, and so is a shared nakshatra of the good group. It is `acceptable` with no Vedha, Rajju at most partly cancelled and more than 15 points, otherwise `poor`. `mainIssue` names the kuta scoring 0 with the largest maximum, and Rajju's `cancelledFraction` weighs a partial cancellation in quarters, one per canceller met. When both Moons share a nakshatra its group decides Rajju and Nadi instead of the cancellers (several are met by construction): good cancels them, okay cancels them partly, not recommended leaves them. When roles are missing the total is rescaled to 36 over the kutas that could be scored and Stri Dirgha is not judged.
+
+Beside the kutas, each run reports:
+
+- `nakshatraSex`: the sex of both nakshatras as wholes (nine male, three neuter, fifteen female) and the result for the man's and the woman's (`excellent` to `inauspicious`). Its `effect` (`enhances`, `neutral`, `worsens`) strengthens or amplifies what the male-female factors (Stri Dirgha, Tara, Varna) already show; on its own it decides nothing.
+- `upaskaras`: supplements that add to a relationship without making or breaking it. `magneticVashya` says whose Moon sign is drawn to the other's (the man's drawn to the woman's binds him more strongly); `dearness` is set when both nakshatras fall in the same third (Revati to Mrigashira, Ardra to Anuradha, Jyeshtha to Uttara Bhadrapada).
+- `sameNakshatra`: when both Moons share a nakshatra, its group and whether the padas match.
+
+For the modern tables the Kuja D30 is the equal 30-fold division counted from Aries, one sign per degree (`floor(longitude) mod 12`, `KUJA_D30_METHOD`); the classical tables use the Parasari trimsamsa. A Rakshasa woman's Gana dosha is cancelled when both lagnas are in Rakshasa nakshatras (pass `lagnaNakshatras` to `evaluateKutas`; `getCompatibility` does it). `evaluateKuja` also returns `balance` (`equal`, `one-apart`, `imbalanced`) and who has more (`heavier`, and `heavierRole` when roles are given): the one with fewer Mars placements takes the pressure. `planet: "all"` compares the Sun, Mars, Mercury, Jupiter, Saturn and the lagna the same way in `others`, and `bestShared` names the body with an intact flow and the most points. The Moon comes first, then the lagna, then the body of the kind of relationship (Venus for romance, Jupiter for marriage and children); the strict verdict needs the Moon and Kuja, and reports Venus without requiring it.
+
+`measurements` reduces the result to five measurements, each `favourable`, `acceptable` or `troublesome`: `respect` (Stri Dirgha good, or weak but carried by more than 15 points), `affinity` (the points: 20+, above 15, 15 or less), `obstacles` (Vedha; a name Varna dosha lowers it to acceptable), `misfortune` (Rajju absent or cancelled, partly cancelled, present; `misfortuneQuarters` counts the clear quarters) and `assertivePressure` (Kuja equal, one apart, two or more apart). `foundation` is true when none is troublesome, and the conclusion reading follows it.
+
+The name Varna dosha is optional. Pass `nameGroups: { A, B }`, each one of `NAME_SOUND_GROUPS` (`eagle` vowels, `tomcat` gutturals, `lion` palatals, `dog` retroflexes, `snake` dentals, `mouse` labials, `deer` y r l v, `ram` sibilants and h), for the first name each person goes by. Two groups five apart obstruct (`evaluateNameVarna`). It rejects nothing alone; with any Moon defect (Vedha, Rajju, a weak Stri Dirgha, 15 points or less) it lowers `verdict.assessment` one step. The rule goes by sound, so `approximateNameSoundGroup(name)` is only a guess from Latin spelling, with `ambiguous` set for t, d, n, ch, g and x.
+
+`capacity.A` and `capacity.B` (and `getRelationshipCapacity(chart, role)`, `evaluateRelationshipCapacity(longitudes, role)`) read each person's own capacity for relationship before the comparison. The feminine half reads the lagna and Moon (even signs), the gentle and cruel influence on them in virupas and the planets in the 4th from them. The masculine half reads the Sun and lagna (odd signs), the influence on them, the 10th from them (a dignified Sun there does not count) and the planets with the Sun. It also gives Mahabhagya and its reverse (day or night from the Sun's place relative to the lagna), passion from Venus and Mars in the rasi and navamsa, the yogas that colour married life, and the sexual-nature indicators (with Gulika, the ascendant at the start of Saturn's part of the day or night, `getGulikaLongitude`). `sexualMatch` compares the two people's passion. `getCapacityReadings(capacity)` gives the texts. The capacity also carries the Jataka Tattva relationship rules, each with its verse: `fidelity` (K 12-27, 46-54), `partner` (the partner's nature, K 88-118), `marriages` (number, a second marriage while the first lives, early or distant marriage, and the partner counts of K 64 and K 98) and, for a feminine chart, `striJataka` (S 6-46): the character from the trimsamsa of the stronger of lagna and Moon, the husband's nature from the lords of the 7th sign and navamsa, husband indicators and traits. The text is written for male charts; following S 1, the male rules are read for whoever the chart is. Conventions are in `RELATIONSHIP_CAPACITY_METHOD`. `roles` stands for the masculine and feminine role, not for sex.
+
+Readings of the states, in `{ en, pt }`: `getAvasthaReadings(getAvasthas(...))` gives each body its Lajjitaadi, Deeptadi (and flags), Baladi, Jagradadi and Shayanadi texts (with the body's own Shayanadi line and the sub-state when a name value was given); `getMoonConditionReadings(getPersonalMoonCondition(...))` gives Tara, its special counts, Chandra Ashtama and Chandra Avastha. Single lookups: `getLajjitadiReading`, `getDeeptadiReading`, `getDeeptadiFlagReading`, `getBaladiReading`, `getJagradadiReading`, `getShayanadiReading`, `getShayanadiSubStateReading`, `getTaraReading`, `getTaraSpecialReading`, `getChandraAshtamaReading`, `getChandraAvasthaReading`.
+
+Shad Bala results include `ishta` and `kashta` per planet: BPHS 28.6 averages uchcha and cheshta bala (Kashta is 60 minus Ishta); the square-root form is `ishtaKashta: "geometric"`, and the Sun's and Moon's cheshta for it follow BPHS 28.3-4 unless `ishtaKashtaSunMoon: "shad-bala"`. `varaBasis: "yamakoti"` takes the vara and hora lords (and the abda/masa day) from the single Yamakoti sunrise that `getHora` uses; the default stays the local sunrise. Lajjitaadi can be read in any varga with `varga` (signs from that varga, aspects by sign, Shad Bala weights from the rasi); the rasi stays the default.
+
+Varga variants: `getVarga(longitude, n, { d10, d24, d30 })` (and `getVargaChart`, `isVargottama`) take `d10: "standard" | "reverse-even" | "parivritti"`, `d24: "standard" | "reverse-even"` and `d30: "parasari" | "equal"`; the defaults are the BPHS rules (6.13-14, 6.22-23, 6.27-28). Reverse-even counts the even signs backwards; parivritti runs continuously from Aries; the equal D30 gives one sign per degree from Aries (no classical verse for it was found among the texts checked; the Kuja comparison of the modern compatibility tables uses it). See `VARGA_VARIANT_METHOD`.
+
+Panchanga lords: each tithi carries its group and lord (Nanda Venus, Bhadra Mercury, Jaya Mars, Rikta Saturn, Purna Jupiter), each movable karana its lord (Bava to Vishti, Sun to Saturn; the four fixed karanas have none), and each nakshatra its Vimshottari lord (`PANCHANGA_LORDS_METHOD`).
+
+Muhurta checks (`getMuhurtaChecks`, `astrology:muhurta-checks`): fatal degrees (the Moon's from Phaladeepika 13.10, a second list from 13.11 as `moonTable`, the other planets and the lagna from the table in the notes to Jataka Parijata 1.57; within `orb`, default 1 degree), Bandhana yoga (Jataka Tattva Q 35-42 and Prasna Marga 106-114: equal non-zero counts of planets in 2/12, 5/9, 6/12, 3/11 or 4/10 from the lagna, the nodes counted by default and 6/8 added with `pairs: "with-6-8"`; also malefics in each of the 12th, 2nd, 5th and 9th with the kind of bond by the rising sign, the lords of the 1st and 6th with Saturn in a kendra or trikona, and Saturn in the 4th, 5th, 7th, 8th or 9th in a malefic's sign aspected by a malefic, the term by the modality of Saturn's sign), blemish removers (Muhurta Chintamani 6.87-89 and 11.43: Moon or lagna vargottama, Moon or Sun in the 11th, benefics in kendras or trikonas, the lagna or navamsa lord in a kendra or the 11th) and the dignity of the panchanga lords in rasi and navamsa.
+
+Ashtakavarga (`getAshtakavarga`, `calculateAshtakavarga`) counts the benefic points (bindus) each planet receives from the seven planets and the lagna, by the BPHS ch. 66 tables; the Brihat Jataka and Phaladeepika tables differ in two cells and are variants. It adds the sarvashtakavarga, the kakshas (eighths of a sign, Phaladeepika 23.19) and the trikona and ekadhipatya reductions (BPHS ch. 67-68). Gochara (`getGochara`) counts transits by sign from the natal Moon (tropical rasis by default, as `getPersonalMoonCondition`): a favourable transit is obstructed when a planet sits in its Vedha house (Phaladeepika 26.3-8), Sun-Saturn and Moon-Mercury never obstruct each other, each transit is graded by its own bindus (4 average, 5 to 8 good), and three or more planets transiting the same house from their own natal places, one of them Mars, Jupiter or Saturn, mark that house as triggered.
+
+Shayanadi sub-states: give `nameValue` (1 to 5, the value of the first sound of the name in `NAME_SYLLABLE_VALUE`, or a guess from `approximateNameSyllableValue(name)`) to `getAvasthas`, and each body gets `subState`: ((avastha number squared + name value) mod 12 + the body's kshepaka) mod 3, giving Drishti (medium effect), Cheshta (full) or Vicheshta (little). `getShayanadiSubState` is the pure function.
+
+`readings` (and `getCompatibilityReadings(match, { kuja, roles })`) give the interpretation of each factor of the Moon comparison in `{ en, pt }`, picked by the factor's state and by the point band (15 or less, 16 to 19, 20 or more). `getYoniAnimalReading`, `getGanaReading`, `getNadiReading` and `getCompatibilityBodyTheme` give the shorter texts per animal, gana, nadi and body.
+
+## Not implemented yet
+
+Known techniques the module does not cover yet, recorded so the gaps are explicit:
+
+- **Transit triggers:** a search for the days a transit activates a natal point in the D1, D60, D40 and the varga of the matter at hand together (within a day either side), including transit-to-transit contacts.
+- **Yoga strength:** grading a yoga by the Ishta and Kashta phala and the Shubha (benefic) strength of the planets that form it (BPHS).
+- **Combustion by visibility:** combustion judged by whether the planet is visible near the Sun (heliacal setting), as an option next to the degree orbs of `COMBUSTION_ORBS`.
+- **Local muhurtas as 30 equal parts of sunrise to sunrise:** the panchanga divides day and night into 15 parts each.
+- **A galactic-plane ayanamsa** for sidereal signs (a value close to Lahiri plus about 27 arcminutes); only Lahiri is available for sidereal signs.
+- **Gochara of Rahu and Ketu** (the sources disagree on their favourable houses), the Moon's extra favourable houses in the bright fortnight, and Vedha counted from the planet's own sign.
+- **Ashtakavarga:** pinda sadhana and the lagna's own Ashtakavarga.
+- **Bandhana by drekkana:** a lagna in a Sarpa, Nigala or Pasa drekkana aspected by malefics.
+- **Shashtyamsa (D60) deities**, which some relationship rules depend on.
 
 ## Validation statement
 

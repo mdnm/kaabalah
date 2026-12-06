@@ -33,6 +33,7 @@ import {
   generateVimshottariDasha,
   generateYoginiDasha,
   getDhruvaOrigin,
+  getFrameLongitudes,
   getJyotishChart,
   icrsToFk5OfDate,
   nakshatraFromPosition,
@@ -355,6 +356,21 @@ describe("ephemeris-backed Jyotish", () => {
     await calculatePlanetaryPositions(date);
     const l2 = calculateLahiriChart({ date, latitude: lat, longitude: lon });
     expect(l2).toEqual(l1);
+  });
+
+  it("ranks the Atmakaraka in each frame, where tropical and Lahiri can disagree", () => {
+    const moment = { date: new Date("1990-06-15T12:30:00Z"), latitude: 48.856, longitude: 2.352 };
+    const chart = getJyotishChart(moment);
+    expect(chart.atmakarakaByFrame).toMatchObject({ tropical: "sun", lahiri: "venus" });
+    expect(chart.karakas!.entries[0].body).toBe("sun");
+    const lahiri = getJyotishChart({ ...moment, nakshatraFrame: "lahiri" });
+    expect(lahiri.karakas!.entries[0].body).toBe("venus");
+    expect(lahiri.karakas!.degreeFrame).toBe("sidereal");
+    expect(getFrameLongitudes(chart, "lahiri").sun).toBeCloseTo(chart.lahiri.points.sun!.longitude, 12);
+    expect(getFrameLongitudes(chart, "lahiri").lagna).toBeCloseTo(chart.lahiri.ascendant!.longitude, 12);
+    const dhruvaSun = chart.dhruva.points.sun!;
+    expect(getFrameLongitudes(chart, "dhruva").sun).toBeCloseTo((dhruvaSun.nakshatraIndex + dhruvaSun.elapsedFraction) * (40 / 3), 9);
+    expect(getFrameLongitudes(chart, "tropical").lagna).toBe(chart.dhruva.points.lagna!.longitude);
   });
 
   it("withSiderealMode restores state even when the callback throws or another mode was used", () => {

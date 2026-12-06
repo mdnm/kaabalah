@@ -4,7 +4,7 @@ import { NAKSHATRA_IDS, type NakshatraId } from "./nakshatra";
 import { isSarvarthaSiddhi } from "./panchanga";
 
 export const MUHURTA_RULES_METHOD = Object.freeze({
-  source: "Ernst Wilhelm, Classical Muhurta (2003), chapters 4 and 7–9",
+  source: "Classical Muhurta (2003), chapters 4 and 7–9",
   combinationRules: "Chapter 9 prose, pp. 75–82. Where the summary tables disagree, the prose controls.",
   rikta: "Tithis 4, 9 and 14 of each paksha, from chapter 4 p. 25. The parenthesis on p. 78 lists 15 in place of 14.",
   interpretation: "Electional matches. Resolving competing factors requires the activity, Tara and the condition of the relevant lords.",
@@ -112,8 +112,8 @@ const RULES = [
   ),
   rule(
     "poor-luck-ten-months", "Poor Luck in Ten Months", "inauspicious", "tithi-nakshatra",
-    "Wilhelm associates this combination with delayed adverse effects about ten months after a start.",
-    "Wilhelm associa esta combinação a efeitos adversos tardios, cerca de dez meses após o início.",
+    "This combination is associated with delayed adverse effects about ten months after a start.",
+    "Esta combinação está associada a efeitos adversos tardios, cerca de dez meses após o início.",
     tithiNakshatra({2:[17],3:[12,21,26],5:[10,13],8:[4],13:[14,15]}),
   ),
   rule(

@@ -19,8 +19,13 @@
 # private editorial provenance for src/astrology/descriptions.json (never published)
 provenance/
 
+# tests on real people's charts (never published)
+*.private.test.ts
+
 .astro
 docs/dist
 docs/node_modules
 docs/.astro
 docs/internal
+# private research scripts (restricted classical yogas, never published)
+research/

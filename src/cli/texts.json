@@ -3941,5 +3941,529 @@
   "No chapter 9 matches": {
     "en": "No chapter 9 matches",
     "pt": "Nenhuma combinação do capítulo 9"
+  },
+  "\nShad Bala ({0} frame), virupas\n": {
+    "en": "\nShad Bala ({0} frame), virupas\n",
+    "pt": "\nShad Bala (referencial {0}), virupas\n"
+  },
+  "  {0} {1} ({2} rupas), required {3}{4}": {
+    "en": "  {0} {1} ({2} rupas), required {3}{4}",
+    "pt": "  {0} {1} ({2} rupas), mínimo {3}{4}"
+  },
+  " (below the minimum)": {
+    "en": " (below the minimum)",
+    "pt": " (abaixo do mínimo)"
+  },
+  "\nSputa drishti ({0} frame), virupas; rows aspect columns\n": {
+    "en": "\nSputa drishti ({0} frame), virupas; rows aspect columns\n",
+    "pt": "\nSputa drishti (referencial {0}), virupas; as linhas aspectam as colunas\n"
+  },
+  "\nLajjitaadi avasthas ({0} rules, {1} relationships, {2} aspects)\n": {
+    "en": "\nLajjitaadi avasthas ({0} rules, {1} relationships, {2} aspects)\n",
+    "pt": "\nAvasthas Lajjitaadi (regras {0}, relações {1}, aspectos {2})\n"
+  },
+  "           net {0} of {1} required ({2})": {
+    "en": "           net {0} of {1} required ({2})",
+    "pt": "           saldo {0} de {1} exigidos ({2})"
+  },
+  "\nBaladi / Jagradadi / Deeptadi\n": {
+    "en": "\nBaladi / Jagradadi / Deeptadi\n",
+    "pt": "\nBaladi / Jagradadi / Deeptadi\n"
+  },
+  "  {0} {1} / {2} / {3}{4}": {
+    "en": "  {0} {1} / {2} / {3}{4}",
+    "pt": "  {0} {1} / {2} / {3}{4}"
+  },
+  "\nTara for {0} UTC ({1} nakshatras, {2} rasis)\n": {
+    "en": "\nTara for {0} UTC ({1} nakshatras, {2} rasis)\n",
+    "pt": "\nTara para {0} UTC (nakshatras {1}, rasis {2})\n"
+  },
+  "  Tara: {0} {1} (count {2}, paryaya {3}), {4}": {
+    "en": "  Tara: {0} {1} (count {2}, paryaya {3}), {4}",
+    "pt": "  Tara: {0} {1} (contagem {2}, paryaya {3}), {4}"
+  },
+  "favorable": {
+    "en": "favorable",
+    "pt": "favorável"
+  },
+  "unfavorable": {
+    "en": "unfavorable",
+    "pt": "desfavorável"
+  },
+  "  Chandra Ashtama: {0}": {
+    "en": "  Chandra Ashtama: {0}",
+    "pt": "  Chandra Ashtama: {0}"
+  },
+  "  Chandra Avastha: {0} ({1})": {
+    "en": "  Chandra Avastha: {0} ({1})",
+    "pt": "  Chandra Avastha: {0} ({1})"
+  },
+  "\nD{0} {1} ({2} longitudes)\n": {
+    "en": "\nD{0} {1} ({2} longitudes)\n",
+    "pt": "\nD{0} {1} (longitudes {2})\n"
+  },
+  "Jyotish divisional charts (vargas) with the lagna, tropical by default; for D9 also the Karakamsha and the houses counted from it": {
+    "en": "Jyotish divisional charts (vargas) with the lagna, tropical by default; for D9 also the Karakamsha and the houses counted from it",
+    "pt": "Mapas divisionais jyotish (vargas) com o lagna, tropicais por padrão; no D9 também o Karakamsha e as casas contadas a partir dele"
+  },
+  "Longitude frame for the vargas and the Atmakaraka: tropical, lahiri or dhruva": {
+    "en": "Longitude frame for the vargas and the Atmakaraka: tropical, lahiri or dhruva",
+    "pt": "Referencial das longitudes dos vargas e do Atmakaraka: tropical, lahiri ou dhruva"
+  },
+  "Shad Bala (BPHS six-fold strength) of the seven planets in virupas and rupas, with each component and the required minimum": {
+    "en": "Shad Bala (BPHS six-fold strength) of the seven planets in virupas and rupas, with each component and the required minimum",
+    "pt": "Shad Bala (força séxtupla do BPHS) dos sete planetas em virupas e rupas, com cada componente e o mínimo exigido"
+  },
+  "Frame for signs, vargas and houses: tropical or lahiri": {
+    "en": "Frame for signs, vargas and houses: tropical or lahiri",
+    "pt": "Referencial de signos, vargas e casas: tropical ou lahiri"
+  },
+  "Sputa drishti: degree-graded planetary aspects in virupas (0-60, special aspects of Mars, Jupiter and Saturn added) among the planets, nodes and lagna": {
+    "en": "Sputa drishti: degree-graded planetary aspects in virupas (0-60, special aspects of Mars, Jupiter and Saturn added) among the planets, nodes and lagna",
+    "pt": "Sputa drishti: aspectos planetários graduados por grau em virupas (0-60, somados os aspectos especiais de Marte, Júpiter e Saturno) entre os planetas, os nodos e o lagna"
+  },
+  "Leave out the special aspects of Mars, Jupiter and Saturn": {
+    "en": "Leave out the special aspects of Mars, Jupiter and Saturn",
+    "pt": "Omite os aspectos especiais de Marte, Júpiter e Saturno"
+  },
+  "Let Rahu and Ketu cast aspects (base curve only)": {
+    "en": "Let Rahu and Ketu cast aspects (base curve only)",
+    "pt": "Faz Rahu e Ketu lançarem aspectos (só a curva básica)"
+  },
+  "Planetary avasthas: Lajjitaadi (rules weighted by Shad Bala, or the BPHS rules), Baladi, Jagradadi and Deeptadi, each reported on its own, with the planetary relationships": {
+    "en": "Planetary avasthas: Lajjitaadi (rules weighted by Shad Bala, or the BPHS rules), Baladi, Jagradadi and Deeptadi, each reported on its own, with the planetary relationships",
+    "pt": "Avasthas planetárias: Lajjitaadi (regras ponderadas pelo Shad Bala, ou as regras do BPHS), Baladi, Jagradadi e Deeptadi, cada uma em separado, com as relações planetárias"
+  },
+  "Lajjitaadi rules: weighted (by Shad Bala) or bphs (present or absent)": {
+    "en": "Lajjitaadi rules: weighted (by Shad Bala) or bphs (present or absent)",
+    "pt": "Regras Lajjitaadi: weighted (ponderadas pelo Shad Bala) ou bphs (presente ou ausente)"
+  },
+  "Planetary relationships for every set: natural or compound (default: natural for Lajjitaadi and Jagradadi, compound for Deeptadi)": {
+    "en": "Planetary relationships for every set: natural or compound (default: natural for Lajjitaadi and Jagradadi, compound for Deeptadi)",
+    "pt": "Relações planetárias de todos os conjuntos: natural ou compound (padrão: natural para Lajjitaadi e Jagradadi, compound para Deeptadi)"
+  },
+  "Aspect model for Lajjitaadi: sputa or sign (default: sputa for weighted, sign for bphs)": {
+    "en": "Aspect model for Lajjitaadi: sputa or sign (default: sputa for weighted, sign for bphs)",
+    "pt": "Modelo de aspecto do Lajjitaadi: sputa ou sign (padrão: sputa para weighted, sign para bphs)"
+  },
+  "Tara, Chandra Ashtama and Chandra Avastha of a moment for one native, counted from the natal Moon (Classical Muhurta ch. 10)": {
+    "en": "Tara, Chandra Ashtama and Chandra Avastha of a moment for one native, counted from the natal Moon (Classical Muhurta ch. 10)",
+    "pt": "Tara, Chandra Ashtama e Chandra Avastha de um momento para uma pessoa, contados a partir da Lua natal (Classical Muhurta, cap. 10)"
+  },
+  "Moment asked about, YYYY-MM-DD (UTC; default today)": {
+    "en": "Moment asked about, YYYY-MM-DD (UTC; default today)",
+    "pt": "Momento consultado, AAAA-MM-DD (UTC; padrão hoje)"
+  },
+  "Time of the moment, HH:MM UTC (default 12:00)": {
+    "en": "Time of the moment, HH:MM UTC (default 12:00)",
+    "pt": "Hora do momento, HH:MM UTC (padrão 12:00)"
+  },
+  "Nakshatra frame: dhruva or lahiri": {
+    "en": "Nakshatra frame: dhruva or lahiri",
+    "pt": "Referencial dos nakshatras: dhruva ou lahiri"
+  },
+  "Rasi frame for Chandra Ashtama and Chandra Avastha: tropical or lahiri": {
+    "en": "Rasi frame for Chandra Ashtama and Chandra Avastha: tropical or lahiri",
+    "pt": "Referencial dos rasis para Chandra Ashtama e Chandra Avastha: tropical ou lahiri"
+  },
+  "Chandra Avastha reading: text (remainder of the count) or example (the book's worked example)": {
+    "en": "Chandra Avastha reading: text (remainder of the count) or example (the book's worked example)",
+    "pt": "Leitura do Chandra Avastha: text (resto da contagem) ou example (o exemplo resolvido do livro)"
+  },
+  "Vedic relationship compatibility (alias kuta): the eight kutas on the Moon and on Venus, Rajju, Vedha, Mahendra, Stri Dirgha, Kuja dosha, a navamsa sexual-compatibility report and a verdict": {
+    "en": "Vedic relationship compatibility (alias kuta): the eight kutas on the Moon and on Venus, Rajju, Vedha, Mahendra, Stri Dirgha, Kuja dosha, a navamsa sexual-compatibility report and a verdict",
+    "pt": "Compatibilidade védica de relacionamento (atalho kuta): os oito kutas na Lua e em Vênus, Rajju, Vedha, Mahendra, Stri Dirgha, Kuja dosha, um relatório de compatibilidade sexual pelo navamsa e um veredito"
+  },
+  "Frame: lahiri (signs and nakshatras sidereal), tropical-dhruva (tropical signs, Dhruva nakshatras; experimental) or dhruva-sidereal": {
+    "en": "Frame: lahiri (signs and nakshatras sidereal), tropical-dhruva (tropical signs, Dhruva nakshatras; experimental) or dhruva-sidereal",
+    "pt": "Referencial: lahiri (signos e nakshatras siderais), tropical-dhruva (signos tropicais, nakshatras Dhruva; experimental) ou dhruva-sidereal"
+  },
+  "Scoring tables: modern (a published compatibility report) or classical": {
+    "en": "Scoring tables: modern (a published compatibility report) or classical",
+    "pt": "Tabelas de pontuação: modern (um relatório de compatibilidade publicado) ou classical"
+  },
+  "A=male,B=female, A=female,B=male or none (default none: role-based factors are scored only where both orders agree)": {
+    "en": "A=male,B=female, A=female,B=male or none (default none: role-based factors are scored only where both orders agree)",
+    "pt": "A=male,B=female, A=female,B=male ou none (padrão none: os fatores que dependem dos papéis só pontuam quando as duas ordens concordam)"
+  },
+  "Kutas on the moon, venus, both, or all (adds sun, mars, mercury, jupiter, saturn and lagna)": {
+    "en": "Kutas on the moon, venus, both, or all (adds sun, mars, mercury, jupiter, saturn and lagna)",
+    "pt": "Kutas na Lua (moon), em Vênus (venus), em ambas (both) ou em todos (all: acrescenta Sol, Marte, Mercúrio, Júpiter, Saturno e lagna)"
+  },
+  "Verdict policy: strict (arranged marriage) or lenient (a couple already together)": {
+    "en": "Verdict policy: strict (arranged marriage) or lenient (a couple already together)",
+    "pt": "Critério do veredito: strict (casamento arranjado) ou lenient (um casal que já está junto)"
+  },
+  "\nCompatibility ({0} frame, {1} tables, roles {2})\n": {
+    "en": "\nCompatibility ({0} frame, {1} tables, roles {2})\n",
+    "pt": "\nCompatibilidade (referencial {0}, tabelas {1}, papéis {2})\n"
+  },
+  "  {0}: {1} of {2} ({3})": {
+    "en": "  {0}: {1} of {2} ({3})",
+    "pt": "  {0}: {1} de {2} ({3})"
+  },
+  "    Doshas: {0}": {
+    "en": "    Doshas: {0}",
+    "pt": "    Doshas: {0}"
+  },
+  "  Mars: Kuja dosha counts A {0}, B {1}": {
+    "en": "  Mars: Kuja dosha counts A {0}, B {1}",
+    "pt": "  Marte: contagem de Kuja dosha A {0}, B {1}"
+  },
+  "  Verdict ({0}): {1}": {
+    "en": "  Verdict ({0}): {1}",
+    "pt": "  Veredito ({0}): {1}"
+  },
+  "compatible": {
+    "en": "compatible",
+    "pt": "compatível"
+  },
+  "not compatible": {
+    "en": "not compatible",
+    "pt": "não compatível"
+  },
+  "Special aspects of Mars, Jupiter and Saturn: curve (the verses' curves), additive (constants per sign) or none": {
+    "en": "Special aspects of Mars, Jupiter and Saturn: curve (the verses' curves), additive (constants per sign) or none",
+    "pt": "Aspectos especiais de Marte, Júpiter e Saturno: curve (as curvas dos versos), additive (constantes por signo) ou none"
+  },
+  "Amsa in the Shayanadi formula: pada (nakshatra quarter, 1-4) or navamsa (within the sign, 1-9)": {
+    "en": "Amsa in the Shayanadi formula: pada (nakshatra quarter, 1-4) or navamsa (within the sign, 1-9)",
+    "pt": "Amsa na fórmula Shayanadi: pada (quarto do nakshatra, 1-4) ou navamsa (dentro do signo, 1-9)"
+  },
+  "    Flow: vedha {0}, rajju {1}, stri dirgha {2}": {
+    "en": "    Flow: vedha {0}, rajju {1}, stri dirgha {2}",
+    "pt": "    Fluxo: vedha {0}, rajju {1}, stri dirgha {2}"
+  },
+  "\n  Readings (Moon)": {
+    "en": "\n  Readings (Moon)",
+    "pt": "\n  Leituras (Lua)"
+  },
+  "Optional sound group of each first name for the name Varna dosha: A=eagle,B=snake (eagle, tomcat, lion, dog, snake, mouse, deer, ram)": {
+    "en": "Optional sound group of each first name for the name Varna dosha: A=eagle,B=snake (eagle, tomcat, lion, dog, snake, mouse, deer, ram)",
+    "pt": "Grupo sonoro opcional de cada primeiro nome para o Varna dosha dos nomes: A=eagle,B=snake (eagle, tomcat, lion, dog, snake, mouse, deer, ram)"
+  },
+  "Optional first names (A=Ana,B=Charles) for the name Varna dosha; the sound group is guessed from spelling, so check nameGuess": {
+    "en": "Optional first names (A=Ana,B=Charles) for the name Varna dosha; the sound group is guessed from spelling, so check nameGuess",
+    "pt": "Primeiros nomes opcionais (A=Ana,B=Charles) para o Varna dosha dos nomes; o grupo sonoro é estimado pela grafia, então confira nameGuess"
+  },
+  "\n  Measurements: respect {0}, affinity {1}, obstacles {2}, misfortune {3}, assertive pressure {4}": {
+    "en": "\n  Measurements: respect {0}, affinity {1}, obstacles {2}, misfortune {3}, assertive pressure {4}",
+    "pt": "\n  Medidas: respeito {0}, afinidade {1}, obstáculos {2}, infortúnio {3}, pressão assertiva {4}"
+  },
+  "  Names: {0} and {1}{2}": {
+    "en": "  Names: {0} and {1}{2}",
+    "pt": "  Nomes: {0} e {1}{2}"
+  },
+  "\n  Capacity ({0})": {
+    "en": "\n  Capacity ({0})",
+    "pt": "\n  Capacidade ({0})"
+  },
+  "favourable": {
+    "en": "favourable",
+    "pt": "favorável"
+  },
+  "acceptable": {
+    "en": "acceptable",
+    "pt": "aceitável"
+  },
+  "troublesome": {
+    "en": "troublesome",
+    "pt": "problemática"
+  },
+  "Give both charts: --a-date, --a-time, --a-lat, --a-lon and --b-date, --b-time, --b-lat, --b-lon (or chartA and chartB in --input-json).": {
+    "en": "Give both charts: --a-date, --a-time, --a-lat, --a-lon and --b-date, --b-time, --b-lat, --b-lon (or chartA and chartB in --input-json).",
+    "pt": "Informe os dois mapas: --a-date, --a-time, --a-lat, --a-lon e --b-date, --b-time, --b-lat, --b-lon (ou chartA e chartB em --input-json)."
+  },
+  "Chart A birth date YYYY-MM-DD (instead of chartA in --input-json)": {
+    "en": "Chart A birth date YYYY-MM-DD (instead of chartA in --input-json)",
+    "pt": "Data de nascimento do mapa A, AAAA-MM-DD (em vez de chartA em --input-json)"
+  },
+  "Chart A birth time HH:MM (local)": {
+    "en": "Chart A birth time HH:MM (local)",
+    "pt": "Hora de nascimento do mapa A, HH:MM (local)"
+  },
+  "Chart A latitude": {
+    "en": "Chart A latitude",
+    "pt": "Latitude do mapa A"
+  },
+  "Chart A longitude": {
+    "en": "Chart A longitude",
+    "pt": "Longitude do mapa A"
+  },
+  "Chart A IANA timezone (default: from the coordinates or --timezone)": {
+    "en": "Chart A IANA timezone (default: from the coordinates or --timezone)",
+    "pt": "Fuso horário IANA do mapa A (padrão: pelas coordenadas ou --timezone)"
+  },
+  "Chart B birth date YYYY-MM-DD (instead of chartB in --input-json)": {
+    "en": "Chart B birth date YYYY-MM-DD (instead of chartB in --input-json)",
+    "pt": "Data de nascimento do mapa B, AAAA-MM-DD (em vez de chartB em --input-json)"
+  },
+  "Chart B birth time HH:MM (local)": {
+    "en": "Chart B birth time HH:MM (local)",
+    "pt": "Hora de nascimento do mapa B, HH:MM (local)"
+  },
+  "Chart B latitude": {
+    "en": "Chart B latitude",
+    "pt": "Latitude do mapa B"
+  },
+  "Chart B longitude": {
+    "en": "Chart B longitude",
+    "pt": "Longitude do mapa B"
+  },
+  "Chart B IANA timezone (default: from the coordinates or --timezone)": {
+    "en": "Chart B IANA timezone (default: from the coordinates or --timezone)",
+    "pt": "Fuso horário IANA do mapa B (padrão: pelas coordenadas ou --timezone)"
+  },
+  "Value 1-5 of the first sound of the native's name, for the Shayanadi sub-states (Drishti, Cheshta, Vicheshta). Optional": {
+    "en": "Value 1-5 of the first sound of the native's name, for the Shayanadi sub-states (Drishti, Cheshta, Vicheshta). Optional",
+    "pt": "Valor 1-5 do primeiro som do nome do nativo, para os subestados do Shayanadi (Drishti, Cheshta, Vicheshta). Opcional"
+  },
+  "First name, to guess the Shayanadi name value from spelling (check nameGuess; --name-value wins). Optional": {
+    "en": "First name, to guess the Shayanadi name value from spelling (check nameGuess; --name-value wins). Optional",
+    "pt": "Primeiro nome, para estimar o valor do nome do Shayanadi pela grafia (confira nameGuess; --name-value prevalece). Opcional"
+  },
+  "Vedic relationship compatibility (alias kuta) of two charts (--a-*/--b-* flags or chartA/chartB in --input-json): the eight kutas on the Moon and Venus (all bodies with --planet=all), Vedha, Rajju, Stri Dirgha, Mahendra and the upaskaras, Kuja dosha, five measurements, each person's capacity, a verdict and { en, pt } readings": {
+    "en": "Vedic relationship compatibility (alias kuta) of two charts (--a-*/--b-* flags or chartA/chartB in --input-json): the eight kutas on the Moon and Venus (all bodies with --planet=all), Vedha, Rajju, Stri Dirgha, Mahendra and the upaskaras, Kuja dosha, five measurements, each person's capacity, a verdict and { en, pt } readings",
+    "pt": "Compatibilidade védica de relacionamento (alias kuta) de dois mapas (flags --a-*/--b-* ou chartA/chartB em --input-json): os oito kutas na Lua e em Vênus (todos os corpos com --planet=all), Vedha, Rajju, Stri Dirgha, Mahendra e os upaskaras, Kuja dosha, cinco medidas, a capacidade de cada pessoa, um veredito e leituras { en, pt }"
+  },
+  "\nShayanadi ({0} amsa, ghati {1})\n": {
+    "en": "\nShayanadi ({0} amsa, ghati {1})\n",
+    "pt": "\nShayanadi (amsa {0}, ghati {1})\n"
+  },
+  "Add { en, pt } interpretations of each state to the output": {
+    "en": "Add { en, pt } interpretations of each state to the output",
+    "pt": "Acrescenta à saída interpretações { en, pt } de cada estado"
+  },
+  "Day for vara and hora bala: local (local sunrise) or yamakoti (one sunrise for the whole Earth)": {
+    "en": "Day for vara and hora bala: local (local sunrise) or yamakoti (one sunrise for the whole Earth)",
+    "pt": "Dia para vara bala e hora bala: local (nascer do Sol local) ou yamakoti (um único nascer do Sol para toda a Terra)"
+  },
+  "Ishta/Kashta formula: average (BPHS 28.6) or geometric (square roots)": {
+    "en": "Ishta/Kashta formula: average (BPHS 28.6) or geometric (square roots)",
+    "pt": "Fórmula de Ishta/Kashta: average (média, BPHS 28.6) ou geometric (raízes quadradas)"
+  },
+  "Divisional chart for the Lajjitaadi signs, conjunctions and aspects (1 = rasi; sign aspects in any other varga)": {
+    "en": "Divisional chart for the Lajjitaadi signs, conjunctions and aspects (1 = rasi; sign aspects in any other varga)",
+    "pt": "Mapa divisional para os signos, conjunções e aspectos dos Lajjitaadi (1 = rasi; aspectos por signo nos demais vargas)"
+  },
+  "\nIshta / Kashta ({0}), virupas\n": {
+    "en": "\nIshta / Kashta ({0}), virupas\n",
+    "pt": "\nIshta / Kashta ({0}), virupas\n"
+  },
+  "\nVara basis: {0} (vara lord {1}, hora lord {2})": {
+    "en": "\nVara basis: {0} (vara lord {1}, hora lord {2})",
+    "pt": "\nBase do vara: {0} (regente do vara {1}, regente da hora {2})"
+  },
+  "--aspects=sputa needs the rasi; aspects in a varga are by sign (drop --aspects or use --varga=1).": {
+    "en": "--aspects=sputa needs the rasi; aspects in a varga are by sign (drop --aspects or use --varga=1).",
+    "pt": "--aspects=sputa exige o rasi; nos vargas os aspectos são por signo (remova --aspects ou use --varga=1)."
+  },
+  "  Read in the D{0}\n": {
+    "en": "  Read in the D{0}\n",
+    "pt": "  Lidos no D{0}\n"
+  },
+  "Ashtakavarga: the bindus of the seven planets' tables from each planet and the lagna, the sarvashtakavarga, kakshas, and the trikona and ekadhipatya reductions (BPHS ch. 66-68)": {
+    "en": "Ashtakavarga: the bindus of the seven planets' tables from each planet and the lagna, the sarvashtakavarga, kakshas, and the trikona and ekadhipatya reductions (BPHS ch. 66-68)",
+    "pt": "Ashtakavarga: os bindus das tabelas dos sete planetas a partir de cada planeta e do lagna, o sarvashtakavarga, as kakshas e as reduções trikona e ekadhipatya (BPHS cap. 66-68)"
+  },
+  "Gochara: transits counted from the natal Moon with Vedha (obstruction) and its exemptions, each transit's bindus in its own Ashtakavarga, and the lineups of planets transiting the same house from their own natal places": {
+    "en": "Gochara: transits counted from the natal Moon with Vedha (obstruction) and its exemptions, each transit's bindus in its own Ashtakavarga, and the lineups of planets transiting the same house from their own natal places",
+    "pt": "Gochara: trânsitos contados a partir da Lua natal com Vedha (obstrução) e suas exceções, os bindus de cada trânsito no seu próprio Ashtakavarga e os alinhamentos de planetas que transitam a mesma casa a partir das suas posições natais"
+  },
+  "Rasi frame of the signs: tropical or lahiri": {
+    "en": "Rasi frame of the signs: tropical or lahiri",
+    "pt": "Referencial dos signos (rasis): tropical ou lahiri"
+  },
+  "Ashtakavarga tables: bphs, brihat-jataka or phaladeepika (they differ in two cells)": {
+    "en": "Ashtakavarga tables: bphs, brihat-jataka or phaladeepika (they differ in two cells)",
+    "pt": "Tabelas do Ashtakavarga: bphs, brihat-jataka ou phaladeepika (diferem em duas casas)"
+  },
+  "Also print the tables after the trikona and ekadhipatya reductions (always included in JSON)": {
+    "en": "Also print the tables after the trikona and ekadhipatya reductions (always included in JSON)",
+    "pt": "Mostrar também as tabelas após as reduções trikona e ekadhipatya (sempre incluídas no JSON)"
+  },
+  "Planets needed in one house from themselves for a lineup to trigger (2-6)": {
+    "en": "Planets needed in one house from themselves for a lineup to trigger (2-6)",
+    "pt": "Planetas necessários numa mesma casa a partir de si mesmos para um alinhamento disparar (2-6)"
+  },
+  "\nAshtakavarga ({0} rasis, {1} tables), bindus by sign\n": {
+    "en": "\nAshtakavarga ({0} rasis, {1} tables), bindus by sign\n",
+    "pt": "\nAshtakavarga (rasis {0}, tabelas {1}), bindus por signo\n"
+  },
+  "\nAfter trikona and ekadhipatya sodhana\n": {
+    "en": "\nAfter trikona and ekadhipatya sodhana\n",
+    "pt": "\nApós o sodhana trikona e ekadhipatya\n"
+  },
+  "\n  * natal sign of the planet. Lagna in {0}.": {
+    "en": "\n  * natal sign of the planet. Lagna in {0}.",
+    "pt": "\n  * signo natal do planeta. Lagna em {0}."
+  },
+  "\nGochara for {0} UTC from the natal Moon in {1} ({2} rasis)\n": {
+    "en": "\nGochara for {0} UTC from the natal Moon in {1} ({2} rasis)\n",
+    "pt": "\nGochara para {0} UTC a partir da Lua natal em {1} (rasis {2})\n"
+  },
+  "obstructed by {0} in the {1}": {
+    "en": "obstructed by {0} in the {1}",
+    "pt": "obstruído por {0} na casa {1}"
+  },
+  "relieved by {0} in the {1}": {
+    "en": "relieved by {0} in the {1}",
+    "pt": "aliviado por {0} na casa {1}"
+  },
+  "{0} bindus ({1})": {
+    "en": "{0} bindus ({1})",
+    "pt": "{0} bindus ({1})"
+  },
+  "kaksha of {0}{1}": {
+    "en": "kaksha of {0}{1}",
+    "pt": "kaksha de {0}{1}"
+  },
+  ", with its bindu": {
+    "en": ", with its bindu",
+    "pt": ", com o seu bindu"
+  },
+  "  {0} {1} house {2}: {3}{4}": {
+    "en": "  {0} {1} house {2}: {3}{4}",
+    "pt": "  {0} {1} casa {2}: {3}{4}"
+  },
+  "obstructed": {
+    "en": "obstructed",
+    "pt": "obstruído"
+  },
+  "relieved": {
+    "en": "relieved",
+    "pt": "aliviado"
+  },
+  "weak": {
+    "en": "weak",
+    "pt": "fraco"
+  },
+  "average": {
+    "en": "average",
+    "pt": "médio"
+  },
+  "good": {
+    "en": "good",
+    "pt": "bom"
+  },
+  "\n  Favourable {0}, obstructed {1}, relieved {2}, unfavourable {3}": {
+    "en": "\n  Favourable {0}, obstructed {1}, relieved {2}, unfavourable {3}",
+    "pt": "\n  Favoráveis {0}, obstruídos {1}, aliviados {2}, desfavoráveis {3}"
+  },
+  "\nTransits from their own natal places (lineups of {0}+ with Mars, Jupiter or Saturn trigger)\n": {
+    "en": "\nTransits from their own natal places (lineups of {0}+ with Mars, Jupiter or Saturn trigger)\n",
+    "pt": "\nTrânsitos a partir das próprias posições natais (alinhamentos de {0}+ com Marte, Júpiter ou Saturno disparam)\n"
+  },
+  "  No two planets share a house from themselves.": {
+    "en": "  No two planets share a house from themselves.",
+    "pt": "  Nenhum par de planetas ocupa a mesma casa a partir de si mesmos."
+  },
+  ", mean {0} bindus": {
+    "en": ", mean {0} bindus",
+    "pt": ", média de {0} bindus"
+  },
+  "  House {0}: {1}{2}{3}": {
+    "en": "  House {0}: {1}{2}{3}",
+    "pt": "  Casa {0}: {1}{2}{3}"
+  },
+  " (triggered)": {
+    "en": " (triggered)",
+    "pt": " (disparado)"
+  },
+  "D10 method: standard, reverse-even (reversed in even signs) or parivritti (continuous from Aries)": {
+    "en": "D10 method: standard, reverse-even (reversed in even signs) or parivritti (continuous from Aries)",
+    "pt": "Método do D10: standard, reverse-even (invertido nos signos pares) ou parivritti (contínuo a partir de Áries)"
+  },
+  "D24 method: standard or reverse-even": {
+    "en": "D24 method: standard or reverse-even",
+    "pt": "Método do D24: standard ou reverse-even"
+  },
+  "D30 method: parasari (unequal trimsamsa) or equal (30 equal parts, one sign per degree from Aries)": {
+    "en": "D30 method: parasari (unequal trimsamsa) or equal (30 equal parts, one sign per degree from Aries)",
+    "pt": "Método do D30: parasari (trimsamsa desigual) ou equal (30 partes iguais, um signo por grau a partir de Áries)"
+  },
+  "Muhurta checks for a moment: fatal degrees, Bandhana yoga, blemish removers and the dignity of the panchanga lords": {
+    "en": "Muhurta checks for a moment: fatal degrees, Bandhana yoga, blemish removers and the dignity of the panchanga lords",
+    "pt": "Verificações de muhurta para um momento: graus fatais, Bandhana yoga, removedores de defeitos e a dignidade dos regentes do panchanga"
+  },
+  "Sign frame for the checks": {
+    "en": "Sign frame for the checks",
+    "pt": "Referencial dos signos para as verificações"
+  },
+  "Node convention": {
+    "en": "Node convention",
+    "pt": "Convenção do nodo"
+  },
+  "Where the vara lord is read": {
+    "en": "Where the vara lord is read",
+    "pt": "Onde se lê o regente do vara"
+  },
+  "Frame of the nitya yoga (yoga lord)": {
+    "en": "Frame of the nitya yoga (yoga lord)",
+    "pt": "Referencial do nitya yoga (regente do yoga)"
+  },
+  "Degrees from a fatal degree": {
+    "en": "Degrees from a fatal degree",
+    "pt": "Graus de distância de um grau fatal"
+  },
+  "Moon's fatal-degree list": {
+    "en": "Moon's fatal-degree list",
+    "pt": "Lista de graus fatais da Lua"
+  },
+  "Fatal degree as a point or as the Nth degree": {
+    "en": "Fatal degree as a point or as the Nth degree",
+    "pt": "Grau fatal como ponto ou como o enésimo grau"
+  },
+  "Planets counted for bandhana": {
+    "en": "Planets counted for bandhana",
+    "pt": "Planetas contados no bandhana"
+  },
+  "Usage: kaabalah astrology:muhurta-checks <YYYY-MM-DD> [HH:MM] --lat=<N> --lon=<N>": {
+    "en": "Usage: kaabalah astrology:muhurta-checks <YYYY-MM-DD> [HH:MM] --lat=<N> --lon=<N>",
+    "pt": "Uso: kaabalah astrology:muhurta-checks <AAAA-MM-DD> [HH:MM] --lat=<N> --lon=<N>"
+  },
+  "--orb must be a number from 0 to 15.": {
+    "en": "--orb must be a number from 0 to 15.",
+    "pt": "--orb deve ser um número de 0 a 15."
+  },
+  "\nMuhurta checks {0} {1} ({2} signs)\n": {
+    "en": "\nMuhurta checks {0} {1} ({2} signs)\n",
+    "pt": "\nVerificações de muhurta {0} {1} (signos {2})\n"
+  },
+  "  Fatal degrees: {0}": {
+    "en": "  Fatal degrees: {0}",
+    "pt": "  Graus fatais: {0}"
+  },
+  "none": {
+    "en": "none",
+    "pt": "nenhum"
+  },
+  "  Bandhana yoga: {0}": {
+    "en": "  Bandhana yoga: {0}",
+    "pt": "  Bandhana yoga: {0}"
+  },
+  "  Blemish removers: {0}": {
+    "en": "  Blemish removers: {0}",
+    "pt": "  Removedores de defeitos: {0}"
+  },
+  "\n  Panchanga lords ({0} vara)": {
+    "en": "\n  Panchanga lords ({0} vara)",
+    "pt": "\n  Regentes do panchanga (vara {0})"
+  },
+  "    {0} no planetary lord": {
+    "en": "    {0} no planetary lord",
+    "pt": "    {0} sem regente planetário"
+  },
+  "    {0} {1} rasi {2} {3}, navamsa {4} {5}": {
+    "en": "    {0} {1} rasi {2} {3}, navamsa {4} {5}",
+    "pt": "    {0} {1} rasi {2} {3}, navamsa {4} {5}"
+  },
+  "\n  No panchanga lords: the Sun does not rise or set here on this date.": {
+    "en": "\n  No panchanga lords: the Sun does not rise or set here on this date.",
+    "pt": "\n  Sem regentes do panchanga: o Sol não nasce ou não se põe aqui nesta data."
+  },
+  "Bandhana house pairs: jataka-tattva (2/12, 5/9, 6/12, 3/11, 4/10) or with-6-8 (adds 6/8)": {
+    "en": "Bandhana house pairs: jataka-tattva (2/12, 5/9, 6/12, 3/11, 4/10) or with-6-8 (adds 6/8)",
+    "pt": "Pares de casas do bandhana: jataka-tattva (2/12, 5/9, 6/12, 3/11, 4/10) ou with-6-8 (acrescenta 6/8)"
   }
 }

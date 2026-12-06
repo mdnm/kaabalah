@@ -1,0 +1,314 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeSwissEph, getSwissEph } from "../swisseph";
+import {
+  getBaladiAvastha,
+  getDeeptadiAvastha,
+  getJagradadiAvastha,
+  getLajjitadiAvasthas,
+  approximateNameSyllableValue,
+  getShayanadiAvastha,
+  getShayanadiSubState,
+  type AvasthaChartInput,
+  type LajjitadiAvastha,
+  type PlanetLajjitadi,
+} from "./avasthas";
+import { getAvasthas } from "./avastha-chart";
+import type { Graha } from "./relationships";
+
+const FLAT_SB: Record<Graha, number> = { sun: 400, moon: 400, mars: 400, mercury: 400, jupiter: 400, venus: 400, saturn: 400 };
+
+const names = (p: PlanetLajjitadi) => p.avasthas.map((a) => a.avastha);
+const sources = (p: PlanetLajjitadi, avastha: LajjitadiAvastha) =>
+  p.avasthas.find((a) => a.avastha === avastha)?.contributions.map((c) => `${c.planet}:${c.source}`) ?? [];
+
+/** A chart with every body parked far apart, then moved where a test needs it. */
+function chart(overrides: Partial<AvasthaChartInput["longitudes"]>, ascendant = 0): AvasthaChartInput {
+  const base = { sun: 100, moon: 200, mars: 250, mercury: 101, jupiter: 160, venus: 70, saturn: 300, rahu: 340, ketu: 160 };
+  return { longitudes: { ...base, ...overrides }, ascendant };
+}
+
+describe("Lajjitaadi, weighted rules, one planet seen from all routes", () => {
+  // Mercury in Libra (Venus's sign) joined by the Sun, opposed by the Moon, aspected by Venus from Virgo.
+  const input = chart({ mercury: 200, sun: 195, moon: 20, venus: 150, mars: 260, jupiter: 110, saturn: 75, rahu: 95, ketu: 275 }, 35);
+
+  it("gives Mudita from the friend's sign and aspect, Kshudhita from the enemy's aspect, Kshobhita (not Mudita) from the Sun", () => {
+    const mercury = getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB }).planets.mercury;
+    expect(names(mercury).sort()).toEqual(["kshobhita", "kshudhita", "mudita"]);
+    expect(sources(mercury, "mudita")).toEqual(["venus:sign", "venus:aspect"]);
+    expect(sources(mercury, "kshudhita")).toEqual(["moon:aspect"]);
+    expect(sources(mercury, "kshobhita")).toEqual(["sun:conjunction"]);
+    const moon = mercury.avasthas.find((a) => a.avastha === "kshudhita")!.contributions[0];
+    expect(moon.aspect).toBe(60);
+    expect(moon.shadBalaDelta).toBe(-400);
+    expect(mercury.avasthas.find((a) => a.avastha === "mudita")!.contributions[1]).toMatchObject({ aspect: 10, shadBalaDelta: (400 * 10) / 60 });
+  });
+
+  it("drops the sign-based Kshudhita when the compound relationship turns the sign lord neutral", () => {
+    // Sun in Taurus, Venus (its natural enemy) in Aries, the 12th from it: a temporary friend.
+    const sunInTaurus = chart({ sun: 50, venus: 20, mercury: 55, moon: 240, mars: 230, jupiter: 300, saturn: 170, rahu: 310, ketu: 130 });
+    const natural = getLajjitadiAvasthas(sunInTaurus, { mode: "weighted", shadBala: FLAT_SB }).planets.sun;
+    expect(sources(natural, "kshudhita")).toContain("venus:sign");
+    const compound = getLajjitadiAvasthas(sunInTaurus, { mode: "weighted", relationships: "compound", shadBala: FLAT_SB }).planets.sun;
+    expect(sources(compound, "kshudhita")).not.toContain("venus:sign");
+    // Mercury in the same sign is a temporary enemy, so in compound mode it starves the Sun.
+    expect(sources(compound, "kshudhita")).toContain("mercury:conjunction");
+  });
+
+  it("reads the BPHS rules as present or absent, with sign aspects by default", () => {
+    const bphs = getLajjitadiAvasthas(input);
+    expect(bphs.aspects).toBe("sign");
+    const mercury = bphs.planets.mercury;
+    expect(mercury.net).toBeUndefined();
+    expect(mercury.avasthas.every((a) => a.contributions.every((c) => c.shadBalaDelta === undefined))).toBe(true);
+    // In BPHS mode the Sun, a natural friend, joins and delights.
+    expect(sources(mercury, "mudita")).toContain("sun:conjunction");
+  });
+});
+
+describe("Lajjitaadi, weighted rules", () => {
+  const weighted = (input: AvasthaChartInput, sb = FLAT_SB) => getLajjitadiAvasthas(input, { mode: "weighted", shadBala: sb });
+
+  it("never lets the Sun or Saturn joining give Mudita, and Saturn joining always starves", () => {
+    // Mercury (friends Sun and Venus) joined by the Sun and by Saturn (neutral) in Aries.
+    const p = weighted(chart({ mercury: 5, sun: 10, saturn: 20 })).planets.mercury;
+    expect(sources(p, "mudita")).not.toContain("sun:conjunction");
+    expect(sources(p, "mudita")).not.toContain("saturn:conjunction");
+    expect(sources(p, "kshudhita")).toContain("saturn:conjunction");
+    expect(sources(p, "kshobhita")).toContain("sun:conjunction");
+    // Venus regards Saturn as a friend, yet Saturn joining still starves and never delights.
+    const venus = weighted(chart({ venus: 280, saturn: 285 })).planets.venus;
+    expect(sources(venus, "kshudhita")).toContain("saturn:conjunction");
+    expect(sources(venus, "mudita")).not.toContain("saturn:conjunction");
+  });
+
+  it("gives Jupiter joining Mudita whatever the relationship", () => {
+    // Jupiter is neutral to Mercury.
+    const p = weighted(chart({ mercury: 160, jupiter: 165 })).planets.mercury;
+    expect(sources(p, "mudita")).toContain("jupiter:conjunction");
+  });
+
+  it("needs a Sun, Saturn or Mars conjunction plus the 5th rasi or a node for Lajjita", () => {
+    // Moon with Mars in the 5th from an Aries lagna (Leo).
+    const fifth = weighted(chart({ moon: 125, mars: 128 }, 5)).planets.moon;
+    expect(sources(fifth, "lajjita")).toEqual(["mars:conjunction", "moon:fifth-house"]);
+    // Moon with Mars and Ketu outside the 5th.
+    const node = weighted(chart({ moon: 162, mars: 165, ketu: 170, jupiter: 10 }, 5)).planets.moon;
+    expect(sources(node, "lajjita")).toEqual(["mars:conjunction", "ketu:node-conjunction"]);
+    // A node alone does not shame.
+    const alone = weighted(chart({ moon: 162, ketu: 170, jupiter: 10 }, 5)).planets.moon;
+    expect(names(alone)).not.toContain("lajjita");
+    // BPHS: in the 5th with a node alone is enough.
+    const bphs = getLajjitadiAvasthas(chart({ moon: 125, rahu: 128, ketu: 308 }, 5)).planets.moon;
+    expect(sources(bphs, "lajjita")).toEqual(["rahu:node-conjunction"]);
+  });
+
+  it("forms Kshobhita from the aspects of all three krura planets plus an enemy", () => {
+    // Venus (enemies Sun, Moon) at 0 is aspected by the Sun (180 away), Mars (90 away) and Saturn (120 away).
+    const input = chart({ venus: 0, sun: 180, mars: 270, saturn: 240, moon: 120, mercury: 200, jupiter: 150, rahu: 50, ketu: 230 });
+    const kshobhita = sources(weighted(input).planets.venus, "kshobhita");
+    expect(kshobhita).toEqual(["sun:aspect", "moon:aspect"]);
+    // Saturn 20 degrees ahead of Venus casts no aspect, so the Kshobhita by aspects goes away.
+    const twoKrura = weighted({ ...input, longitudes: { ...input.longitudes, saturn: 340 } }).planets.venus;
+    expect(names(twoKrura)).not.toContain("kshobhita");
+  });
+
+  it("counts different rasis with the same lord as joining", () => {
+    // Saturn in Capricorn, Mercury in Aquarius: Saturn's two signs. Mercury regards Saturn as neutral, Saturn joining starves.
+    const p = weighted(chart({ mercury: 310, saturn: 280, venus: 200, sun: 100 })).planets.mercury;
+    expect(sources(p, "kshudhita")).toContain("saturn:same-lord");
+    const bphs = getLajjitadiAvasthas(chart({ mercury: 310, saturn: 280, venus: 200, sun: 100 })).planets.mercury;
+    expect(sources(bphs, "kshudhita")).not.toContain("saturn:same-lord");
+  });
+
+  it("weighs Garvita, grades each loss and nets each loss once", () => {
+    // Jupiter exalted in Cancer, joined by Mercury (an enemy).
+    const sb = { ...FLAT_SB, jupiter: 300, mercury: 500 };
+    const p = weighted(chart({ jupiter: 95, mercury: 100, sun: 200 }), sb).planets.jupiter;
+    expect(p.avasthas.find((a) => a.avastha === "garvita")!.shadBalaDelta).toBe(300);
+    const loss = p.avasthas.find((a) => a.avastha === "kshudhita")!.contributions.find((c) => c.planet === "mercury")!;
+    expect(loss.shadBalaDelta).toBe(-500);
+    // 300 + 300 (Garvita) - 500 = 100: below the 390 required, not devastating.
+    expect(loss.severity).toBe("below-required");
+    // Without Garvita the same loss would be devastating.
+    const plain = weighted(chart({ jupiter: 200, mercury: 205, sun: 10 }), sb).planets.jupiter;
+    expect(plain.avasthas.find((a) => a.avastha === "kshudhita")!.contributions.find((c) => c.planet === "mercury")!.severity).toBe("devastating");
+  });
+
+  it("counts a Sun that is an enemy once in the net, though it makes Kshudhita and Kshobhita", () => {
+    // Saturn (enemy Sun) joined by the Sun in Pisces; Saturn's sign lord Jupiter is neutral.
+    const p = weighted(chart({ saturn: 340, sun: 345, mercury: 320, rahu: 100, ketu: 280 })).planets.saturn;
+    expect(sources(p, "kshudhita")).toContain("sun:conjunction");
+    expect(sources(p, "kshobhita")).toContain("sun:conjunction");
+    const gains = p.avasthas.filter((a) => a.avastha === "mudita").reduce((a, e) => a + e.shadBalaDelta!, 0);
+    const losses = new Map<string, number>();
+    for (const e of p.avasthas.filter((a) => a.avastha === "kshudhita" || a.avastha === "kshobhita" || a.avastha === "lajjita")) {
+      for (const c of e.contributions) losses.set(`${c.planet}:${c.source}`, Math.min(losses.get(`${c.planet}:${c.source}`) ?? 0, c.shadBalaDelta ?? 0));
+    }
+    expect(p.net!.value).toBeCloseTo(400 + gains + [...losses.values()].reduce((a, b) => a + b, 0), 9);
+  });
+
+  it("computes the thirst of a water-sign planet from enemy and benefic aspects", () => {
+    // Mars (enemy Mercury) in Cancer, aspected by Mercury from Capricorn (180) and by Jupiter from Scorpio.
+    const input = chart({ mars: 100, mercury: 280, jupiter: 220, moon: 10, sun: 0, venus: 40, saturn: 130, rahu: 60, ketu: 240 });
+    const p = weighted(input).planets.mars;
+    const trishita = p.avasthas.find((a) => a.avastha === "trishita")!;
+    expect(trishita.contributions.map((c) => c.planet)).toContain("mercury");
+    const expected = 400 + trishita.contributions.reduce((a, c) => a + c.shadBalaDelta!, 0);
+    expect(trishita.thirst).toBeCloseTo(expected, 9);
+  });
+
+  it("rejects weighted mode without Shad Bala", () => {
+    expect(() => getLajjitadiAvasthas(chart({}), { mode: "weighted" })).toThrow(/Shad Bala/);
+  });
+});
+
+describe("Lajjitaadi in a varga", () => {
+  // Invented chart. D1: Sun 1 Leo, Jupiter 1 Aries, lagna 28 Aries. D9: Sun and Jupiter both in Aries,
+  // lagna in Sagittarius (so Aries is the 5th), Moon Taurus, Mars Cancer, Mercury and Saturn Libra,
+  // Venus Capricorn, Rahu Leo, Ketu Aquarius.
+  const input = chart({ sun: 121, jupiter: 1, moon: 205, rahu: 335, ketu: 155 }, 28);
+
+  it("reads conjunctions, the 5th from the lagna and exaltation in the navamsa", () => {
+    const d9 = getLajjitadiAvasthas(input, { varga: 9 });
+    expect(d9.varga).toBe(9);
+    expect(d9.aspects).toBe("sign");
+    expect(sources(d9.planets.sun, "garvita")).toEqual(["sun:exaltation"]);
+    expect(sources(d9.planets.sun, "mudita")).toContain("jupiter:conjunction");
+    expect(sources(d9.planets.jupiter, "lajjita")).toEqual(["sun:conjunction"]);
+    // Saturn exalted in the D9 (Libra).
+    expect(sources(d9.planets.saturn, "garvita")).toEqual(["saturn:exaltation"]);
+  });
+
+  it("keeps the rasi by default", () => {
+    const d1 = getLajjitadiAvasthas(input);
+    expect(d1.varga).toBe(1);
+    expect(sources(d1.planets.sun, "garvita")).toEqual(["sun:mulatrikona"]);
+    expect(sources(d1.planets.sun, "mudita")).not.toContain("jupiter:conjunction");
+    expect(names(d1.planets.jupiter)).not.toContain("lajjita");
+    // Saturn at 0 Aquarius: mulatrikona in the D1.
+    expect(sources(d1.planets.saturn, "garvita")).toEqual(["saturn:mulatrikona"]);
+  });
+
+  it("weights the varga rules with the D1 Shad Bala and refuses sputa aspects there", () => {
+    const d9 = getLajjitadiAvasthas(input, { varga: 9, mode: "weighted", shadBala: FLAT_SB });
+    expect(d9.aspects).toBe("sign");
+    expect(d9.planets.jupiter.avasthas.find((a) => a.avastha === "lajjita")?.shadBalaDelta).toBe(-400);
+    expect(() => getLajjitadiAvasthas(input, { varga: 9, aspects: "sputa" })).toThrow(/sign/);
+    expect(() => getLajjitadiAvasthas(input, { varga: 5 as never })).toThrow(/D5/);
+  });
+});
+
+describe("other avastha sets", () => {
+  it("Shayanadi reproduces the BPHS worked example and wraps a zero remainder to Nidra", () => {
+    // Sun in Krittika, 3rd navamsa of Taurus, birth star Krittika, born in the 31st ghati, Scorpio rising: 51 mod 12 = 3.
+    expect(getShayanadiAvastha({ nakshatraNumber: 3, planetNumber: 1, amsa: 3, janmaNakshatra: 3, ghati: 31, ascendantSign: 8 }))
+      .toEqual({ state: "netrapani", number: 3, value: 51 });
+    expect(getShayanadiAvastha({ nakshatraNumber: 3, planetNumber: 1, amsa: 3, janmaNakshatra: 3, ghati: 28, ascendantSign: 8 }).state).toBe("nidra");
+    expect(() => getShayanadiAvastha({ nakshatraNumber: 0, planetNumber: 1, amsa: 1, janmaNakshatra: 1, ghati: 1, ascendantSign: 1 })).toThrow();
+  });
+
+  it("Baladi matches three states shown by reference software (sign and degree only)", () => {
+    // Mars 18°51' Gemini: Vriddha; Sun 12°36' Leo: Yuva; Venus 26°31' Virgo: Bala.
+    expect(getBaladiAvastha(60 + 18 + 51 / 60).state).toBe("vriddha");
+    expect(getBaladiAvastha(120 + 12 + 36 / 60).state).toBe("yuva");
+    expect(getBaladiAvastha(150 + 26 + 31 / 60).state).toBe("bala");
+  });
+
+  it("Baladi runs Bala to Mrita in odd signs and reverses in even signs", () => {
+    expect(getBaladiAvastha(3).state).toBe("bala");
+    expect(getBaladiAvastha(15).state).toBe("yuva");
+    expect(getBaladiAvastha(29.9).state).toBe("mrita");
+    expect(getBaladiAvastha(33).state).toBe("mrita");
+    expect(getBaladiAvastha(59.9).state).toBe("bala");
+    expect(getBaladiAvastha(15).results).toBe("full");
+  });
+
+  it("Jagradadi: own or exalted awake, enemy or debilitated asleep", () => {
+    expect(getJagradadiAvastha("sun", 10)).toBe("jagrat");
+    expect(getJagradadiAvastha("sun", 130)).toBe("jagrat");
+    expect(getJagradadiAvastha("sun", 190)).toBe("sushupti");
+    expect(getJagradadiAvastha("sun", 290)).toBe("sushupti");
+    expect(getJagradadiAvastha("sun", 70)).toBe("svapna");
+    expect(getJagradadiAvastha("sun", 250)).toBe("svapna");
+  });
+
+  it("Deeptadi grades the sign lord compound-wise and flags Vikala and Kopa", () => {
+    // Mercury in Libra with Venus (a friend) in Virgo, the 12th: great friend; the Sun in Libra too (Vikala), 15 degrees away.
+    const libra = chart({ mercury: 200, venus: 160, sun: 185, mars: 290, moon: 40 });
+    expect(getDeeptadiAvastha("mercury", libra)).toEqual({ state: "mudita", vikala: true, nipeedita: null, shakta: false, kopa: false });
+    expect(getDeeptadiAvastha("sun", libra).state).toBe("bhita");
+    expect(getDeeptadiAvastha("mars", libra).state).toBe("deepta");
+    expect(getDeeptadiAvastha("moon", libra).state).toBe("deepta");
+    const combust = chart({ venus: 105 });
+    expect(getDeeptadiAvastha("venus", combust).kopa).toBe(true);
+    expect(getDeeptadiAvastha("venus", { ...combust, speeds: { venus: -0.5 } }).kopa).toBe(true);
+    expect(getDeeptadiAvastha("venus", { ...chart({ venus: 109 }), speeds: { venus: -0.5 } }).kopa).toBe(false);
+    // Shakta: retrograde. Nipeedita: within a degree of another star planet that is further north.
+    const war = { ...chart({ mars: 200, saturn: 200.6 }), speeds: { mars: -0.1 }, declinations: { mars: -9, saturn: -8 } };
+    expect(getDeeptadiAvastha("mars", war)).toMatchObject({ shakta: true, nipeedita: true });
+    expect(getDeeptadiAvastha("saturn", war)).toMatchObject({ shakta: false, nipeedita: false });
+    expect(getDeeptadiAvastha("sun", war).nipeedita).toBe(false);
+  });
+});
+
+describe("Shayanadi sub-states", () => {
+  it("reads the name value by sound for the table's example names", () => {
+    const values = Object.fromEntries(
+      ["Ana", "Kate", "Gary", "Charles", "Jack", "Tom", "Doug", "Tiffany", "Denise", "Perry", "Felicia", "Bob", "Sherrie", "Sam"].map((n) => [n, approximateNameSyllableValue(n).value])
+    );
+    expect(values).toEqual({ Ana: 1, Kate: 1, Gary: 3, Charles: 5, Jack: 2, Tom: 4, Doug: 1, Tiffany: 3, Denise: 5, Perry: 3, Felicia: 4, Bob: 5, Sherrie: 2, Sam: 4 });
+    expect(approximateNameSyllableValue("Tom").ambiguous).toBe(true);
+  });
+
+  it("squares the avastha, adds the name value, takes it mod 12, adds the kshepaka and takes it mod 3", () => {
+    // Netrapani (3), Sun (kshepaka 5), name value 1: (9 + 1) mod 12 = 10, + 5 = 15, mod 3 = 0.
+    expect(getShayanadiSubState(3, "sun", 1)).toBe("vicheshta");
+    // Nidra (12), Moon (2), name value 5: (144 + 5) mod 12 = 5, + 2 = 7, mod 3 = 1.
+    expect(getShayanadiSubState(12, "moon", 5)).toBe("drishti");
+    // Shayana (1), Mars (2), name value 2: 3 + 2 = 5, mod 3 = 2.
+    expect(getShayanadiSubState(1, "mars", 2)).toBe("cheshta");
+    expect(() => getShayanadiSubState(1, "sun", 6)).toThrow();
+  });
+});
+
+describe("avasthas from the ephemeris", () => {
+  beforeAll(async () => {
+    await getSwissEph({ ephePath: EPHE_PATH, wasmPath: WASM_PATH });
+  });
+  afterAll(() => closeSwissEph());
+
+  it("weights the weighted rules with the chart's own Shad Bala", () => {
+    const r = getAvasthas({ date: new Date("1990-06-15T12:30:00Z"), latitude: 48.856, longitude: 2.352 });
+    expect(r.frame).toBe("tropical");
+    expect(r.lajjitadi.mode).toBe("weighted");
+    for (const p of Object.values(r.lajjitadi.planets)) {
+      expect(p.shadBala).toBe(r.shadBala.planets[p.planet].total);
+      for (const a of p.avasthas) {
+        for (const c of a.contributions) {
+          if (c.source === "sign" || c.source === "conjunction") {
+            const sign = a.avastha === "mudita" ? 1 : -1;
+            expect(c.shadBalaDelta).toBeCloseTo(sign * r.shadBala.planets[c.planet as Graha].total, 9);
+          }
+          if (c.source === "aspect" && a.avastha !== "trishita") {
+            const drishti = r.drishti.find((d) => d.from === c.planet && d.to === p.planet)!;
+            expect(c.aspect).toBe(drishti.value);
+          }
+        }
+      }
+    }
+    const lahiri = getAvasthas({ date: new Date("1990-06-15T12:30:00Z"), latitude: 48.856, longitude: 2.352, frame: "lahiri", mode: "bphs" });
+    expect(lahiri.frame).toBe("lahiri");
+    expect(lahiri.lajjitadi.planets.sun.net).toBeUndefined();
+    expect(lahiri.shayanadi.nakshatraFrame).toBe("lahiri");
+    expect(r.shayanadi.amsa).toBe("pada");
+    const byNavamsa = getAvasthas({ date: new Date("1990-06-15T12:30:00Z"), latitude: 48.856, longitude: 2.352, shayanadiAmsa: "navamsa" });
+    expect(byNavamsa.shayanadi.amsa).toBe("navamsa");
+    const named = getAvasthas({ date: new Date("1990-06-15T12:30:00Z"), latitude: 48.856, longitude: 2.352, nameValue: 4 });
+    expect(named.shayanadi.nameValue).toBe(4);
+    expect(named.shayanadi.planets.sun.subState).toBe(getShayanadiSubState(named.shayanadi.planets.sun.number, "sun", 4));
+    expect(r.shayanadi.planets.sun.subState).toBeUndefined();
+    expect(Object.keys(r.shayanadi.planets)).toHaveLength(9);
+    // 14:30 in Paris is well past sunrise: more than 20 ghatis.
+    expect(r.shayanadi.ghati).toBeGreaterThan(20);
+  });
+});

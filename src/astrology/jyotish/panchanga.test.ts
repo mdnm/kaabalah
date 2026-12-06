@@ -9,8 +9,11 @@ import {
   samvatsaraOfShakaYear,
   getPanchanga,
   karanaFromElongation,
+  karanaLordOf,
   nityaYogaFromSum,
   tithiFromElongation,
+  tithiGroupOf,
+  tithiLordOf,
   type LimbSpan,
   type Panchanga,
   type PanchangaOptions,
@@ -76,6 +79,27 @@ describe("panchanga classification (pure)", () => {
     expect(new Set(karanas.slice(1, 8).map((k) => k.name)).size).toBe(7);
   });
 
+  it("gives tithi lords by group: Nanda Venus, Bhadra Mercury, Jaya Mars, Rikta Saturn, Purna Jupiter", () => {
+    const lords = Array.from({ length: 30 }, (_, i) => tithiFromElongation(i * 12 + 6).lord);
+    expect(lords.slice(0, 5)).toEqual(["venus", "mercury", "mars", "saturn", "jupiter"]);
+    for (let i = 5; i < 30; i++) expect(lords[i]).toBe(lords[i % 5]);
+    expect(tithiFromElongation(2 * 12 + 1)).toMatchObject({ number: 3, group: "Jaya", lord: "mars" }); // Jaya, Mars
+    expect(tithiFromElongation(9 * 12 + 1)).toMatchObject({ number: 10, group: "Purna", lord: "jupiter" });
+    expect(tithiFromElongation(359)).toMatchObject({ name: "Amavasya", group: "Purna", lord: "jupiter" });
+    expect(tithiLordOf(14)).toBe("saturn");
+    expect(tithiGroupOf(19)).toBe("Rikta");
+    expect(() => tithiLordOf(31)).toThrow();
+  });
+
+  it("gives movable karanas the weekday lords Sun to Saturn and fixed karanas no lord", () => {
+    const karanas = Array.from({ length: 60 }, (_, i) => karanaFromElongation(i * 6 + 3));
+    expect(karanas.slice(1, 8).map((k) => k.lord)).toEqual(["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"]);
+    for (const k of karanas) expect(k.lord === null).toBe(k.kind === "fixed");
+    expect(karanaLordOf("Gara")).toBe("jupiter");
+    expect(karanaLordOf("Vanija")).toBe("venus");
+    expect(karanaLordOf("Naga")).toBeNull();
+  });
+
   it("counts the nitya yogas from 0 degrees of (Sun + Moon), wrapping at 360", () => {
     expect(nityaYogaFromSum(0).index).toBe(0);
     expect(nityaYogaFromSum(40 / 3).index).toBe(1);
@@ -132,6 +156,15 @@ describe("getPanchanga", () => {
   // https://www.prokerala.com/astrology/panchang/2026-november-25.html, times IST truncated to the minute.
   describe("Ujjain, 25 November 2026", () => {
     const p = () => available({ date: ist("2026-11-25 12:00"), ...UJJAIN, frame: "lahiri" });
+
+    it("carries a lord on every tithi, nakshatra and karana span, matching the pure tables", () => {
+      const r = p();
+      for (const s of r.tithi.spans) expect(s.value.lord).toBe(tithiLordOf(s.value.number));
+      for (const s of r.karana.spans) expect(s.value.lord).toBe(karanaLordOf(s.value.name));
+      for (const s of r.nakshatra.spans) expect(s.value.lord).toBe(["ketu", "venus", "sun", "moon", "mars", "rahu", "jupiter", "saturn", "mercury"][s.value.index % 9]);
+      expect(r.tithi.atDate.lord).toBe(tithiLordOf(r.tithi.atDate.number));
+      expect(r.method.lords.tithi).toContain("Muhurta Chintamani 1.4");
+    });
 
     it("is a Wednesday from the printed sunrise to the next", () => {
       const r = p();

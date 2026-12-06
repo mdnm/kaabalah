@@ -30,7 +30,8 @@ export const KARAKA_ABBREVIATIONS_8 = ["AK", "AmK", "BK", "MK", "PiK", "PK", "GK
 
 const CANONICAL_ORDER: readonly KarakaBody[] = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu"];
 
-export type KarakaDegreeFrame = "tropical" | "sidereal";
+/** Frame of the ranked degrees; "dhruva" is the position on the Dhruva nakshatra circle. */
+export type KarakaDegreeFrame = "tropical" | "sidereal" | "dhruva";
 
 export interface KarakaInput {
   body: KarakaBody;

@@ -1,5 +1,73 @@
 # Changelog
 
+## 8.6.0 - 2026-12-06
+
+- Add sputa drishti (`getSputaDrishti`, `getSputaDrishtiMatrix`, CLI `astrology:drishti`)
+  with the Mars, Jupiter and Saturn special aspects, and the natural, temporal and
+  compound planetary relationships.
+- Add Shad Bala (`getShadBala`, `calculateShadBala`, CLI `astrology:shadbala`) with
+  every component in virupas and the required minimums.
+- Add the Lajjitaadi avasthas in Shad Bala-weighted rules and the BPHS
+  rules, plus Baladi, Jagradadi, Deeptadi and Shayanadi (`getAvasthas`, CLI `astrology:avasthas`
+  with `--mode` and `--friendships`).
+- Add Tara, Chandra Ashtama and Chandra Avastha from the natal Moon
+  (`getPersonalMoonCondition`, CLI `astrology:tara`).
+- Add the Classical Muhurta nakshatra rules counted from Mars, Mercury, Jupiter,
+  Venus, Saturn and Rahu, Sthula, Kantaka and Asiivisha to `muhurtaYogas.nakshatraRules`.
+- Add Vedic relationship compatibility (`getCompatibility`, `evaluateKutas`, CLI
+  `astrology:compatibility`, alias `kuta`): the eight kutas on the Moon and Venus,
+  Rajju, Vedha, Mahendra, Stri Dirgha, Kuja dosha by count, navamsa links and a
+  strict or lenient verdict, with modern and classical tables and three frames.
+  The modern tables score Vashya by group (vashya 1, vashya but food 1/2) and use
+  their own yoni matrix. Each run also reports the sex of both nakshatras, the
+  upaskaras (magnetic Vashya by direction, Dearness), the same-nakshatra group
+  (which carries the shared Nadi and Rajju) and Stri Dirgha for the same nakshatra
+  (good when the man's placement is behind the woman's); `evaluateKuja` reports
+  the balance and who has more; `planet: "all"` compares the other grahas and the
+  lagna. `readings` (`getCompatibilityReadings`) give `{ en, pt }` interpretations
+  of every factor of the Moon comparison and of Kuja.
+  The modern Kuja D30 is the equal 30-fold division. `measurements` gives the five
+  measurements (respect, affinity, obstacles, misfortune, assertive pressure).
+  An optional name Varna dosha takes `nameGroups` (CLI `--name-groups`, or
+  `--names` with an approximate guess). A Rakshasa woman's Gana dosha is relieved
+  when both lagnas are Rakshasa. `getRelationshipCapacity` reads each person's
+  capacity (chastity and capability, Mahabhagya and its reverse, passion,
+  relationship yogas, sexual nature) with readings. `astrology:compatibility`
+  also takes the two charts as `--a-*` / `--b-*` flags.
+- Add the Shayanadi sub-states (Drishti, Cheshta, Vicheshta) from the first sound
+  of the name: `nameValue` on `getAvasthas`, CLI `--name-value` or `--name`.
+- Add `{ en, pt }` readings of the avasthas (Lajjitaadi, Deeptadi and its flags, Baladi,
+  Jagradadi, Shayanadi per state and body, its sub-states) and of Tara, Chandra Ashtama
+  and Chandra Avastha: `getAvasthaReadings`, `getMoonConditionReadings`, CLI `--readings`.
+- Shad Bala: `varaBasis: "yamakoti"` reads vara bala, hora bala and the abda/masa day
+  from the Yamakoti day (default local); Ishta and Kashta phala per planet (BPHS 28:
+  average by default, geometric optional; Sun and Moon cheshta from BPHS 28.3-4).
+- Avasthas: Lajjitaadi can be read in any varga (`varga`, sign aspects, default rasi).
+  CLI flags `--vara-basis`, `--ishta-kashta`, `--varga`.
+- Add Ashtakavarga: the seven planets' tables with the lagna as contributor,
+  sarvashtakavarga, kakshas and the trikona and ekadhipatya reductions, with three table
+  variants (`bphs` default, `brihat-jataka`, `phaladeepika`), validated against the BPHS
+  ch. 67 worked example.
+- Add Gochara from the natal Moon with Vedha, the Sun-Saturn and Moon-Mercury exemptions
+  and reverse Vedha; each transit graded by its own bindus; lineups of transits counted
+  from the planets' own natal places. CLI `astrology:ashtakavarga`, `astrology:gochara`.
+- Relationship capacity: Jataka Tattva fidelity, partner, marriage and women's-chapter
+  rules (`fidelity`, `partner`, `marriages`, `striJataka`) with verse citations and
+  `{ en, pt }` readings; `getCapacityLongitudes`, `TRIMSAMSA_QUALITIES`,
+  `EARLY_MARRIAGE_ORB`.
+- Varga variants: D10 reverse-for-even and parivritti, D24 reverse-for-even, D30 equal
+  30-fold (`getVarga(lon, n, { d10, d24, d30 })`, CLI `astrology:varga --d10 --d24 --d30`);
+  defaults unchanged.
+- Panchanga: tithi lords (by tithi group), karana lords and nakshatra lords, with sources
+  in `method.lords`.
+- Add muhurta checks: fatal degrees (mrityu bhaga), Bandhana yoga (Jataka Tattva Q 35-42,
+  Prasna Marga 106-114), blemish removers and
+  the dignity of the panchanga lords (`getMuhurtaChecks`, CLI `astrology:muhurta-checks`).
+- Add `getGulikaLongitude` (the ascendant at the start of Saturn's part of the day
+  or night) and the Gulika sexual-nature rules in the relationship capacity.
+- Add `astrology:varga --frame` (tropical, lahiri, dhruva), `getFrameLongitudes`,
+  `getKarakasInFrame` and `atmakarakaByFrame` on timed Jyotish charts.
+
 ## 8.5.0 - 2026-12-03
 
 - Compare Wilhelm’s Muhurta combinations under local sunrise and Yamakoti in

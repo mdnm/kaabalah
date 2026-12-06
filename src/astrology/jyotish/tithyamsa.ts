@@ -11,7 +11,7 @@ const WIDTH = TITHI_WIDTH_DEGREES / COUNT;
 export const TITHYAMSA_METHOD = Object.freeze({
   division: "30 parts per tithi, 24 arcminutes of Moon–Sun elongation each",
   coordinates: "geocentric apparent ecliptic longitude of date",
-  source: "Ernst Wilhelm, Classical Muhurta (2003), Tithyamsa pp. 111–114",
+  source: "Classical Muhurta (2003), Tithyamsa pp. 111–114",
 } as const);
 
 export const TITHYAMSA_INTERPRETATION = {
@@ -65,8 +65,8 @@ function referenceAt(index: number) {
     theme: { en, pt },
     unfavorableForBeneficialActivities: UNFAVORABLE.has(number),
     description: number === 8 ? {
-      en: "The middle of the first karana is given special weight when choosing a time, even amid difficult factors. Wilhelm excludes Mercury’s Vara when using Abhijit as a fallback.",
-      pt: "O meio do primeiro karana tem valor especial na escolha do horário, mesmo com fatores difíceis. Wilhelm exclui o Vara de Mercúrio quando Abhijit é usado como recurso de última escolha.",
+      en: "The middle of the first karana is given special weight when choosing a time, even amid difficult factors. Mercury’s Vara is excluded when Abhijit is used as a fallback.",
+      pt: "O meio do primeiro karana tem valor especial na escolha do horário, mesmo com fatores difíceis. O Vara de Mercúrio é excluído quando Abhijit é usado como recurso de última escolha.",
     } : number === 23 ? {
       en: "The middle of the second karana. Some astrologers give it the same electional status as Abhijit.",
       pt: "O meio do segundo karana. Alguns astrólogos lhe atribuem o mesmo valor eletivo de Abhijit.",

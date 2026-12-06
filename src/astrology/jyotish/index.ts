@@ -7,10 +7,9 @@
 import {
   DHRUVA_CONSTANTS,
   DhruvaChart,
-  DhruvaPoint,
   calculateDhruvaChart,
 } from "./dhruva";
-import { LahiriChart, LahiriPoint, calculateLahiriChart } from "./lahiri";
+import { LahiriChart, calculateLahiriChart } from "./lahiri";
 import {
   KarakaBody,
   KarakaDegreeFrame,
@@ -35,6 +34,21 @@ export * from "./hora";
 export * from "./nadika";
 export * from "./tithyamsa";
 export * from "./current-timing";
+export * from "./relationships";
+export * from "./drishti";
+export * from "./shadbala";
+export * from "./avasthas";
+export * from "./avastha-chart";
+export * from "./tara";
+export * from "./compatibility-tables";
+export * from "./compatibility";
+export * from "./compatibility-chart";
+export * from "./compatibility-interpretations";
+export * from "./relationship-capacity";
+export * from "./avastha-interpretations";
+export * from "./ashtakavarga";
+export * from "./gochara";
+export * from "./muhurta-checks";
 export { evaluateMuhurtaCombinations, MUHURTA_RULES_METHOD, type MuhurtaCombinationKind } from "./muhurta-combinations";
 export type { MuhurtaVara, CurrentElectionalOptions } from "./muhurta-factors";
 export {
@@ -56,7 +70,7 @@ export {
 export const JYOTISH_METHODS = Object.freeze({
   version: "1.0.0",
   dhruva: {
-    name: "Ernst Wilhelm / Kala Dhruva equatorial nakshatras",
+    name: "Dhruva equatorial nakshatras (Galactic Center anchor)",
     provenance:
       "Equatorial nakshatra algorithm with fixed constants; constants are never calibrated against individual charts.",
     anchor: "Galactic Center Sgr A*, ICRS RA 266.40499 deg, Dec -28.93617 deg",
@@ -83,7 +97,7 @@ export const JYOTISH_METHODS = Object.freeze({
   vargas: {
     name: "Parashari divisional charts D1 to D60 (sixteen vargas)",
     provenance: "Brihat Parashara Hora Shastra rules; pure arithmetic on an ecliptic longitude, no ephemeris call.",
-    frame: "The caller chooses the frame (tropical by default for Wilhelm-style tropical rasis with Vedic techniques); nothing is converted here.",
+    frame: "The caller chooses the frame (tropical by default: tropical rasis with Vedic techniques); nothing is converted here.",
     supported: [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60],
     degree: "Position inside the varga sign scaled back to [0, 30); D30 scales across each unequal part.",
     d2: "Parashari Hora: Sun's (Leo) and Moon's (Cancer) hora by odd/even sign; not the Jaimini or Kashinatha variants.",
@@ -161,6 +175,51 @@ export interface JyotishChart {
   yearLengthDays: number;
   /** Ephemeris actually used by both frames combined (see `EphemerisUsage`). */
   ephemerisUsage: EphemerisUsage;
+  /** Atmakaraka (same scheme) ranked on each frame's degrees; tropical and Lahiri can disagree. Timed charts only. */
+  atmakarakaByFrame?: Record<VargaFrame, KarakaBody>;
+}
+
+/** Longitude frames for vargas and karakas: tropical, Lahiri sidereal, or the Dhruva nakshatra circle. */
+export type VargaFrame = "tropical" | "lahiri" | "dhruva";
+export const VARGA_FRAMES: readonly VargaFrame[] = ["tropical", "lahiri", "dhruva"];
+
+/**
+ * Longitudes of the chart's points in a frame: tropical ecliptic, Lahiri sidereal, or the position on
+ * the Dhruva nakshatra circle ((nakshatra index + elapsed fraction) x 40/3, measured from the
+ * Dhruva origin on the equator). Keys: sun..saturn, rahu, ketu and lagna (timed only).
+ */
+export function getFrameLongitudes(chart: Pick<JyotishChart, "dhruva" | "lahiri">, frame: VargaFrame): Record<string, number> {
+  const out: Record<string, number> = {};
+  const keys = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu", "ketu", "lagna"] as const;
+  for (const key of keys) {
+    if (frame === "lahiri") {
+      const p = key === "lagna" ? chart.lahiri.ascendant : chart.lahiri.points[key];
+      if (p) out[key] = p.longitude;
+    } else {
+      const p = chart.dhruva.points[key];
+      if (!p) continue;
+      out[key] = frame === "tropical" ? p.longitude : (p.nakshatraIndex + p.elapsedFraction) * (40 / 3);
+    }
+  }
+  return out;
+}
+
+const KARAKA_DEGREE_FRAME: Record<VargaFrame, KarakaDegreeFrame> = { tropical: "tropical", lahiri: "sidereal", dhruva: "dhruva" };
+
+/** Chara karakas ranked on one frame's degrees. */
+export function getKarakasInFrame(
+  chart: Pick<JyotishChart, "dhruva" | "lahiri" | "node">,
+  frame: VargaFrame,
+  scheme: KarakaScheme = 7
+): KarakaResult {
+  const longitudes = getFrameLongitudes(chart, frame);
+  const bodies: KarakaBody[] = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu"];
+  const inputs: KarakaInput[] = bodies.map((body) => {
+    const lon = longitudes[body];
+    if (lon === undefined) throw new Error(`Missing point ${body}`);
+    return { body, degreeInSign: lon - Math.floor(lon / 30) * 30 };
+  });
+  return calculateCharaKarakas(inputs, { scheme, degreeFrame: KARAKA_DEGREE_FRAME[frame], node: chart.node });
 }
 
 /** Top-level convenience: both frames are computed, dashas/karakas follow the selected one. */
@@ -196,16 +255,11 @@ export function getJyotishChart(input: JyotishChartInput): JyotishChart {
   if (!timed) return result;
 
   const karakaFrame: KarakaDegreeFrame = input.karakaDegreeFrame ?? (nakshatraFrame === "dhruva" ? "tropical" : "sidereal");
-  const bodies: KarakaBody[] = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu"];
-  const karakaInputs: KarakaInput[] = bodies.map((body) => {
-    const p: DhruvaPoint | LahiriPoint | undefined =
-      karakaFrame === "tropical" ? dhruva.points[body] : lahiri.points[body];
-    if (!p) throw new Error(`Missing point ${body}`);
-    const degreeInSign = karakaFrame === "tropical" ? (p as DhruvaPoint).tropical.degreeInSign : (p as LahiriPoint).sidereal.degreeInSign;
-    return { body, degreeInSign };
-  });
   const scheme = input.karakaScheme ?? 7;
-  result.karakas = calculateCharaKarakas(karakaInputs, { scheme, degreeFrame: karakaFrame, node });
+  const frameOfDegrees: Record<KarakaDegreeFrame, VargaFrame> = { tropical: "tropical", sidereal: "lahiri", dhruva: "dhruva" };
+  result.karakas = getKarakasInFrame(result, frameOfDegrees[karakaFrame], scheme);
+  const atmakarakaOf = (frame: VargaFrame) => getKarakasInFrame(result, frame, scheme).entries.find((e) => e.rank === 1)!.body;
+  result.atmakarakaByFrame = { tropical: atmakarakaOf("tropical"), lahiri: atmakarakaOf("lahiri"), dhruva: atmakarakaOf("dhruva") };
 
   const moon = nakshatraFrame === "dhruva" ? dhruva.points.moon : lahiri.points.moon;
   if (moon) {

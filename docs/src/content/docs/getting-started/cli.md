@@ -54,8 +54,13 @@ npx kaabalah help
 | `astrology:jyotish <date> [time]` | Dhruva and Lahiri nakshatras, karakas, Vimshottari and Yogini dashas |
 | `astrology:condition <date> [time]` | Planetary condition per body: dispositor chain, dignities, sect, joy, station, receptions; final dispositors and loops |
 | `astrology:rulers` | Sign to ruler table, traditional or modern (no birth data) |
-| `astrology:varga <date> [time]` | Divisional charts (D1 to D60) on tropical longitudes with the lagna; Karakamsha for D9 |
+| `astrology:varga <date> [time]` | Divisional charts (D1 to D60) with the lagna, tropical by default (`--frame` lahiri or dhruva); Karakamsha for D9 |
 | `astrology:yogakarakas [date] [time]` | Yogakaraka planets for an ascendant sign (`--ascendant`) or a birth chart |
+| `astrology:shadbala <date> [time]` | Shad Bala of the seven planets in virupas and rupas, each component and the required minimum |
+| `astrology:drishti <date> [time]` | Sputa drishti: degree-graded aspects (0-60 virupas) among the planets, nodes and lagna |
+| `astrology:avasthas <date> [time]` | Lajjitaadi avasthas (weighted by Shad Bala, or BPHS), Baladi, Jagradadi and Deeptadi |
+| `astrology:tara <date> [time]` | Tara, Chandra Ashtama and Chandra Avastha of a moment, counted from the natal Moon |
+| `astrology:compatibility` (alias `kuta`) | Vedic relationship compatibility of two charts: the eight kutas on the Moon and Venus, Rajju, Vedha, Mahendra, Stri Dirgha, Kuja dosha, navamsa links and a verdict |
 | `astrology:panchanga <date> [time]` | Panchanga of a day at a place: vara, tithi, nakshatra, yoga, karana, masa, samvatsara, Rahu Kala, muhurtas and Sarvartha Siddhi. `--current` shows only the periods active at that minute, with the local planetary hour, Hora, Nadika and Tithyamsa |
 | `astrology:hora [date] [time]` | Yamakoti Hora schedule (UTC) and ruler descriptions. Use `--reference` for the weekly table. |
 | `astrology:nadika [date] [time]` | Yamakoti Nadika schedule (UTC), 60 per Vara. Use `--reference` for the names, lords and Saturn Vara effects. |
@@ -631,7 +636,7 @@ kaabalah astrology:rulers --rulers=modern --json --compact --fields=table
 
 ### astrology:varga
 
-Jyotish divisional charts (`getVargaChart`) on tropical longitudes, with the lagna and the whole-sign house of each point counted from the varga lagna. `--division` takes any supported division (1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60) or `all`. When D9 is included the output also carries `karakamsha` (`getKarakamsha`, with the Atmakaraka ranked exactly as in `astrology:jyotish`) and `karakamsha.houses`, the house of each point counted from the Karakamsha.
+Jyotish divisional charts (`getVargaChart`) on tropical longitudes by default, with the lagna and the whole-sign house of each point counted from the varga lagna. `--division` takes any supported division (1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60) or `all`. `--frame=lahiri` uses Lahiri sidereal longitudes and `--frame=dhruva` the position on the Dhruva nakshatra circle (`getFrameLongitudes`). When D9 is included the output also carries `karakamsha` (`getKarakamsha`, with the Atmakaraka ranked on the same frame; `astrology:jyotish` reports it for every frame in `atmakarakaByFrame`) and `karakamsha.houses`, the house of each point counted from the Karakamsha.
 
 ```bash
 kaabalah astrology:varga 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --division=9 --json --compact --fields=vargas,karakamsha
@@ -643,6 +648,7 @@ kaabalah astrology:varga 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --divisi
 | `--division` | string | 9 | A supported division, or `all` |
 | `--node` | string | mean | Rahu/Ketu node convention: `mean` or `true` |
 | `--karaka-scheme` | string | 7 | Chara karaka scheme for the Karakamsha: `7` or `8` |
+| `--frame` | string | tropical | Longitude frame for the vargas and the Atmakaraka: `tropical`, `lahiri` or `dhruva` |
 
 ### astrology:yogakarakas
 
@@ -652,6 +658,97 @@ Planets that rule both a kendra and a trikona from an ascendant (`getYogakarakas
 kaabalah astrology:yogakarakas --ascendant=Taurus --json --compact
 kaabalah astrology:yogakarakas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --json --compact --fields=ascendant,yogakarakas
 ```
+
+### astrology:shadbala
+
+Shad Bala (`getShadBala`), the six-fold strength of BPHS ch. 27, for the seven planets: sthana (uchcha, saptavargaja, ojayugma, kendradi, drekkana), dig, kala (nathonnatha, paksha, tribhaga, abda, masa, vara, hora, ayana, yuddha), cheshta, naisargika and drik bala, in virupas, with the total in rupas and the required minimum. `method` lists the convention chosen wherever texts and software differ.
+
+```bash
+kaabalah astrology:shadbala 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --json --compact --fields=planets.sun.total,planets.sun.required,planets.sun.meetsRequired
+```
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--frame` | string | tropical | Frame for signs, vargas and houses: `tropical` or `lahiri` |
+| `--node` | string | mean | Rahu/Ketu node convention (used to classify Mercury as benefic or malefic) |
+
+### astrology:drishti
+
+Sputa drishti (`getSputaDrishtiMatrix`), BPHS ch. 26: the aspect each planet casts on every other planet, the nodes and the lagna, in virupas. `matrix.<from>.<to>` is the value; `entries` add the angle, the base value and what the special aspect changes. Mars, Jupiter and Saturn follow their special curves (`--special-aspects=curve`, default); `additive` adds 15, 30 and 45 over one sign each instead, and `none` (or `--base-only`) leaves them out. Rahu and Ketu cast no aspect unless `--node-aspects`.
+
+```bash
+kaabalah astrology:drishti 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --json --compact --fields=matrix.saturn
+```
+
+### astrology:avasthas
+
+The planetary avasthas (`getAvasthas`), each set reported on its own:
+
+- `lajjitadi`: Lajjita, Garvita, Kshudhita, Trishita, Mudita, Kshobhita. `--mode=weighted` (default) weights each contribution by Shad Bala: every contribution names the planet, its source (`sign`, `conjunction`, `same-lord`, `aspect`, `fifth-house`, `node-conjunction`, `exaltation`, `mulatrikona`), the aspect in virupas, the Shad Bala gained or lost and, for losses, the severity (`below-required` or `devastating`). Each planet also gets a `net` figure. `--mode=bphs` reports the classic rules as present or absent.
+- `other`: Baladi (age), Jagradadi (alertness) and Deeptadi (dignity, with the `vikala`, `nipeedita`, `shakta` and `kopa` flags).
+- `shayanadi`: the Shayanadi state of the nine bodies (BPHS 45.30-37).
+
+Conjunctions, relationships and aspects are read in the D1 only. `--friendships` sets the relationship table for every set; without it Lajjitaadi and Jagradadi use natural relationships and Deeptadi compound ones.
+
+```bash
+kaabalah astrology:avasthas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --json --compact --fields=lajjitadi.planets.sun
+kaabalah astrology:avasthas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --friendships=compound --no-json
+```
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--frame` | string | tropical | Frame for signs and houses: `tropical` or `lahiri` |
+| `--mode` | string | weighted | `weighted` (by Shad Bala) or `bphs` |
+| `--friendships` | string | | `natural` or `compound` for every set |
+| `--aspects` | string | sputa (weighted), sign (bphs) | Aspect model for Lajjitaadi |
+| `--special-aspects` | string | curve | `curve`, `additive` or `none` |
+| `--base-only` | boolean | false | Same as `--special-aspects=none` |
+| `--shayanadi-amsa` | string | pada | Amsa in the Shayanadi formula: `pada` or `navamsa` |
+| `--node-aspects` | boolean | false | Let Rahu and Ketu cast aspects (base curve only) |
+
+### astrology:tara
+
+Tara, Chandra Ashtama and Chandra Avastha (`getPersonalMoonCondition`, *Classical Muhurta* ch. 10) of the moment given by `--target-date` and `--target-time` (UTC; default today at 12:00 UTC), counted from the natal Moon. Nakshatras use Dhruva by default (`--nakshatra-frame=lahiri`) and rasis tropical (`--rasi-frame=lahiri`). The book's Chandra Avastha text and its worked example disagree; `--chandra-avastha-rule=text` (default) follows the text and `example` the example.
+
+```bash
+kaabalah astrology:tara 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --target-date=2026-12-06 --target-time=12:00 --json --compact --fields=tara,chandraAshtama,chandraAvastha
+```
+
+`astrology:muhurta-checks <YYYY-MM-DD> [HH:MM] --lat --lon` lists fatal degrees, Bandhana yoga, blemish removers and the panchanga lords' dignity for a moment (`--frame`, `--orb`, `--moon-table`, `--bandhana-bodies`, `--vara-basis`). `astrology:varga` takes `--d10`, `--d24` and `--d30` for the variant divisions.
+
+`astrology:ashtakavarga` prints the natal Ashtakavarga (`--variant`, `--rasi-frame`, `--sodhana`); `astrology:gochara` the transits from the natal Moon for `--target-date`/`--target-time` with Vedha, bindus and the lineups (`--min-planets`).
+
+`astrology:avasthas --readings` and `astrology:tara --readings` add `{ en, pt }` interpretations of each state under `readings` (off by default to keep the JSON small).
+
+`astrology:avasthas` takes `--name-value=1..5` (the value of the first sound of the name) or `--name=Tom` (a guess from spelling, echoed in `nameGuess`) and then adds each body's Shayanadi sub-state (`drishti`, `cheshta`, `vicheshta`) to `shayanadi.planets`.
+
+### astrology:compatibility
+
+Vedic relationship compatibility (`getCompatibility`) of two charts, given as `chartA` and `chartB` in `--input-json` (as for `astrology:synastry`) or as flags: `--a-date`, `--a-time`, `--a-lat`, `--a-lon`, `--a-timezone` and the same with `--b-`. `kuta` is an alias.
+
+- `moon` and `venus` (`--planet`): `flow` (Vedha, Rajju and Stri Dirgha, which decide whether the relationship flows and weigh more than the points), `pointsBand` (ideal 20+, possible 17+, weak 15+, poor), the eight kutas (Varna 1, Vashya 2, Tara 3, Yoni 4, Graha Maitri 5, Gana 6, Bhakoot 7, Nadi 8) with points, inputs and notes, `total` of the scored `max`, `totalOf36`, the Nadi, Bhakoot, Gana, Rajju and Vedha doshas with their cancellations, Mahendra and Stri Dirgha.
+- `mars`: Kuja dosha. With the `modern` tables Mars is counted in the 2nd, 4th, 7th, 8th or 12th from the lagna, Moon and Venus in the D1, D9 and D30, and the two counts should be within one. The `classical` tables count the 1st too, in the D1, and two doshas cancel each other.
+- `navamsa`: links from each person's Mars and Venus to the other's 7th house and 7th lord, by sign, in the rasi and the navamsa and across them. No points.
+- `verdict`: `--policy=strict` (arranged marriage: the Moon and Venus runs good, with the flow intact and 17+ points, and the Kuja counts within one) or `lenient` (a couple already together: the Moon at least acceptable, the rest listed as blemishes). The policy changes the verdict, never the scores.
+
+`--tables=modern` (default) follows a published compatibility report; `classical` uses the widely shared classical tables. `--frame=lahiri` (default) reads signs and nakshatras sidereal, `tropical-dhruva` reads tropical signs with Dhruva nakshatras (experimental: the nakshatras no longer sit inside fixed signs, so the tables do not line up) and `dhruva-sidereal` both from the Dhruva circle. Varna, Tara (modern tables), Gana, classical Vashya, Mahendra and Stri Dirgha depend on who is the man and who the woman: pass `--roles=A=male,B=female` (or the reverse); without roles they are scored only where both orders agree and listed in `skipped`. (For a same-sex couple, give the masculine role as `male` and the feminine as `female`.)
+
+The output also has `measurements` (five statuses), `readings`, and `capacity` (each person's own capacity for relationship, with readings). `--planet=all` adds the other grahas and the lagna. The name Varna dosha is optional: `--name-groups=A=eagle,B=snake` gives each first name's sound group (eagle, tomcat, lion, dog, snake, mouse, deer, ram); `--names=A=Ana,B=Charles` guesses the groups from spelling and echoes the guess in `nameGuess`, which you should check because the rule goes by sound.
+
+```bash
+kaabalah astrology:compatibility --input-json=- --roles=A=male,B=female --json --compact --fields=moon.kutas,moon.doshas,mars,verdict < pair.json
+kaabalah kuta --input-json=- --roles=A=male,B=female --names=A=Ana,B=Charles --fields=measurements,nameGuess,nameVarna < pair.json
+kaabalah kuta --a-date=1990-05-17 --a-time=14:30 --a-lat=-23.55 --a-lon=-46.63 --b-date=1992-11-03 --b-time=06:15 --b-lat=-23.55 --b-lon=-46.63 --roles=A=male,B=female --json --compact --fields=measurements,verdict
+kaabalah kuta --input-json=- --planet=moon --policy=lenient --no-json < pair.json
+```
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--frame` | string | lahiri | `lahiri`, `tropical-dhruva` (experimental) or `dhruva-sidereal` |
+| `--tables` | string | modern | `modern` or `classical` |
+| `--roles` | string | none | `A=male,B=female`, `A=female,B=male` or `none` |
+| `--planet` | string | both | `moon`, `venus` or `both` |
+| `--policy` | string | strict | `strict` or `lenient` |
 
 ### astrology:panchanga
 

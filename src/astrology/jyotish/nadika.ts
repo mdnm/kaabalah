@@ -7,7 +7,7 @@ export const NADIKA_METHOD = Object.freeze({
   division: "60 equal parts from sunrise to next sunrise",
   rulerOrder: "reverse-chaldean",
   varaEffectCoverage: ["Saturn"],
-  source: "Ernst Wilhelm, Classical Muhurta (2003), Nadika pp. 101–110",
+  source: "Classical Muhurta (2003), Nadika pp. 101–110",
 } as const);
 
 export const NADIKA_INTERPRETATION = {

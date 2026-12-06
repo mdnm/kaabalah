@@ -1,3 +1,6 @@
+import { cmdAstrologyAvasthas, cmdAstrologyCompatibility, cmdAstrologyDrishti, cmdAstrologyShadBala, cmdAstrologyTara } from "./commands/astrology-strength";
+import { cmdAstrologyAshtakavarga, cmdAstrologyGochara } from "./commands/astrology-gochara";
+import { cmdAstrologyMuhurtaChecks } from "./commands/astrology-muhurta-checks";
 import { withCliLanguage, cliLanguageFromArgv } from "./runtime/language";
 import { cliText } from "./runtime/language";
 import { VERSION } from "./contract";
@@ -406,8 +409,33 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
       case "astrology:yogakarakas":
         await cmdAstrologyYogakarakas(args.slice(1), flags, inputPayload, execution);
         return;
+      case "astrology:shadbala":
+        await cmdAstrologyShadBala(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:drishti":
+        await cmdAstrologyDrishti(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:avasthas":
+        await cmdAstrologyAvasthas(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:tara":
+        await cmdAstrologyTara(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:ashtakavarga":
+        await cmdAstrologyAshtakavarga(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:gochara":
+        await cmdAstrologyGochara(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:compatibility":
+      case "kuta":
+        await cmdAstrologyCompatibility(flags, inputPayload, execution);
+        return;
       case "astrology:panchanga":
         await cmdAstrologyPanchanga(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:muhurta-checks":
+        await cmdAstrologyMuhurtaChecks(args.slice(1), flags, inputPayload, execution);
         return;
       case "astrology:hora":
         await cmdAstrologyHora(args.slice(1), flags, inputPayload, execution);
