@@ -4465,5 +4465,9 @@
   "Bandhana house pairs: jataka-tattva (2/12, 5/9, 6/12, 3/11, 4/10) or with-6-8 (adds 6/8)": {
     "en": "Bandhana house pairs: jataka-tattva (2/12, 5/9, 6/12, 3/11, 4/10) or with-6-8 (adds 6/8)",
     "pt": "Pares de casas do bandhana: jataka-tattva (2/12, 5/9, 6/12, 3/11, 4/10) ou with-6-8 (acrescenta 6/8)"
+  },
+  "Frame: tropical-dhruva (tropical signs, Dhruva nakshatras; default with the modern tables), lahiri (signs and nakshatras sidereal; default with the classical tables) or dhruva-sidereal": {
+    "en": "Frame: tropical-dhruva (tropical signs, Dhruva nakshatras; default with the modern tables), lahiri (signs and nakshatras sidereal; default with the classical tables) or dhruva-sidereal",
+    "pt": "Referencial: tropical-dhruva (signos tropicais, nakshatras Dhruva; padrão com as tabelas modernas), lahiri (signos e nakshatras siderais; padrão com as tabelas clássicas) ou dhruva-sidereal"
   }
 }

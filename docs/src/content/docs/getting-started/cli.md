@@ -731,7 +731,7 @@ Vedic relationship compatibility (`getCompatibility`) of two charts, given as `c
 - `navamsa`: links from each person's Mars and Venus to the other's 7th house and 7th lord, by sign, in the rasi and the navamsa and across them. No points.
 - `verdict`: `--policy=strict` (arranged marriage: the Moon and Venus runs good, with the flow intact and 17+ points, and the Kuja counts within one) or `lenient` (a couple already together: the Moon at least acceptable, the rest listed as blemishes). The policy changes the verdict, never the scores.
 
-`--tables=modern` (default) follows a published compatibility report; `classical` uses the widely shared classical tables. `--frame=lahiri` (default) reads signs and nakshatras sidereal, `tropical-dhruva` reads tropical signs with Dhruva nakshatras (experimental: the nakshatras no longer sit inside fixed signs, so the tables do not line up) and `dhruva-sidereal` both from the Dhruva circle. Varna, Tara (modern tables), Gana, classical Vashya, Mahendra and Stri Dirgha depend on who is the man and who the woman: pass `--roles=A=male,B=female` (or the reverse); without roles they are scored only where both orders agree and listed in `skipped`. (For a same-sex couple, give the masculine role as `male` and the feminine as `female`.)
+`--tables=modern` (default) follows a published compatibility report; `classical` uses the widely shared classical tables. `--frame=tropical-dhruva` (the default with the modern tables) reads the signs tropically and the nakshatras on the Dhruva circle, as the published method's own reports do; `lahiri` (the default with the classical tables) reads signs and nakshatras sidereal; `dhruva-sidereal` both from the Dhruva circle. Varna, Tara (modern tables), Gana, classical Vashya, Mahendra and Stri Dirgha depend on who is the man and who the woman: pass `--roles=A=male,B=female` (or the reverse); without roles they are scored only where both orders agree and listed in `skipped`. (For a same-sex couple, give the masculine role as `male` and the feminine as `female`.)
 
 The output also has `measurements` (five statuses), `readings`, and `capacity` (each person's own capacity for relationship, with readings). `--planet=all` adds the other grahas and the lagna. The name Varna dosha is optional: `--name-groups=A=eagle,B=snake` gives each first name's sound group (eagle, tomcat, lion, dog, snake, mouse, deer, ram); `--names=A=Ana,B=Charles` guesses the groups from spelling and echoes the guess in `nameGuess`, which you should check because the rule goes by sound.
 
@@ -744,7 +744,7 @@ kaabalah kuta --input-json=- --planet=moon --policy=lenient --no-json < pair.jso
 
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
-| `--frame` | string | lahiri | `lahiri`, `tropical-dhruva` (experimental) or `dhruva-sidereal` |
+| `--frame` | string | tropical-dhruva (modern), lahiri (classical) | `tropical-dhruva`, `lahiri` or `dhruva-sidereal` |
 | `--tables` | string | modern | `modern` or `classical` |
 | `--roles` | string | none | `A=male,B=female`, `A=female,B=male` or `none` |
 | `--planet` | string | both | `moon`, `venus` or `both` |

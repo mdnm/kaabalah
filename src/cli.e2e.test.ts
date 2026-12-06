@@ -2542,13 +2542,14 @@ describe("chart facts commands", () => {
       chartB: { date: "1992-11-03", time: "06:15", lat: -23.5505, lon: -46.6333 },
     });
     const withRoles = cli(["astrology:compatibility", `--input-json=${pair}`, "--roles=A=male,B=female", "--fields=frame,tables,moon.max,venus.max,mars.vargas,verdict.policy,sources"]);
-    expect(withRoles).toMatchObject({ frame: "lahiri", tables: "modern", moon: { max: 36 }, venus: { max: 36 }, mars: { vargas: ["D1", "D9", "D30"] }, verdict: { policy: "strict" } });
+    expect(withRoles).toMatchObject({ frame: "tropical-dhruva", tables: "modern", moon: { max: 36 }, venus: { max: 36 }, mars: { vargas: ["D1", "D9", "D30"] }, verdict: { policy: "strict" } });
     expect(withRoles.sources.length).toBeGreaterThan(0);
     const alias = cli(["kuta", `--input-json=${pair}`, "--roles=A=male,B=female", "--fields=moon.total"]);
     const full = cli(["astrology:compatibility", `--input-json=${pair}`, "--roles=A=male,B=female", "--fields=moon.total"]);
     expect(alias).toEqual(full);
-    const none = cli(["kuta", `--input-json=${pair}`, "--planet=moon", "--frame=tropical-dhruva", "--fields=roles,venus,experimental,moon.mahendra"]);
-    expect(none).toEqual({ roles: null, venus: null, experimental: true, moon: { mahendra: null } });
+    const none = cli(["kuta", `--input-json=${pair}`, "--planet=moon", "--frame=lahiri", "--fields=roles,venus,frame,moon.mahendra"]);
+    expect(none).toEqual({ roles: null, venus: null, frame: "lahiri", moon: { mahendra: null } });
+    expect(cli(["kuta", `--input-json=${pair}`, "--tables=classical", "--fields=frame"])).toEqual({ frame: "lahiri" });
     const named = cli(["kuta", `--input-json=${pair}`, "--names=A=Diego,B=Ana", "--fields=nameGuess.A.group,nameVarna.dosha,measurements.obstacles,mars.d30"]);
     expect(named).toMatchObject({ nameGuess: { A: { group: "snake" } }, nameVarna: { dosha: true }, measurements: { obstacles: "acceptable" } });
     expect(named.mars.d30).toContain("Equal 30-fold");

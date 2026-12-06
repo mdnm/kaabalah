@@ -302,7 +302,7 @@ describe("compatibility from the ephemeris", () => {
   afterAll(() => closeSwissEph());
 
   it("scores the Moons in the Lahiri frame as worked by hand (Cancer Punarvasu man, Virgo Hasta woman)", () => {
-    const c = getCompatibility({ A, B, roles: { man: "A", woman: "B" } });
+    const c = getCompatibility({ A, B, frame: "lahiri", roles: { man: "A", woman: "B" } });
     expect(c.moon!.placements.A).toMatchObject({ sign: "Cancer", nakshatraId: "Punarvasu" });
     expect(c.moon!.placements.B).toMatchObject({ sign: "Virgo", nakshatraId: "Hasta" });
     expect(points(c.moon!)).toEqual({ varna: 1, vashya: 0.5, tara: 3, yoni: 2, grahaMaitri: 1, gana: 6, bhakoot: 7, nadi: 0 });
@@ -315,7 +315,9 @@ describe("compatibility from the ephemeris", () => {
 
   it("reads tropical signs and Dhruva nakshatras in the tropical-dhruva frame, so the sign kutas change", () => {
     const c = getCompatibility({ A, B, frame: "tropical-dhruva", roles: { man: "A", woman: "B" } });
-    expect(c.experimental).toBe(true);
+    // It is the default with the modern tables; the classical tables default to Lahiri.
+    expect(getCompatibility({ A, B, planet: "moon" }).frame).toBe("tropical-dhruva");
+    expect(getCompatibility({ A, B, planet: "moon", tables: "classical" }).frame).toBe("lahiri");
     expect(c.moon!.placements.B).toMatchObject({ sign: "Libra", nakshatraId: "Hasta" });
     expect(c.moon!.placements.A.nakshatraId).toBe("Pushya");
     expect(points(c.moon!)).toEqual({ varna: 1, vashya: 0.5, tara: 0, yoni: 3, grahaMaitri: 0.5, gana: 6, bhakoot: 7, nadi: 8 });
@@ -323,7 +325,7 @@ describe("compatibility from the ephemeris", () => {
   });
 
   it("checks Kuja dosha by count and decides the verdict by policy", () => {
-    const strict = getCompatibility({ A, B, roles: { man: "A", woman: "B" } });
+    const strict = getCompatibility({ A, B, frame: "lahiri", roles: { man: "A", woman: "B" } });
     // D30 by the equal 30-fold division: A's Mars 7th from the lagna (one hit), B's 4th from the Moon (one hit).
     expect(strict.mars).toMatchObject({ A: { count: 4 }, B: { count: 1 }, good: false, balance: "imbalanced", heavierRole: "man" });
     expect(strict.mars.A.placements.filter((p) => p.varga === "D30").map((p) => p.house)).toEqual([7, 6, 9]);
@@ -332,22 +334,22 @@ describe("compatibility from the ephemeris", () => {
     expect(strict.measurements).toMatchObject({ affinity: "favourable", assertivePressure: "troublesome", foundation: false });
     // The classical tables keep the Parasari trimsamsa.
     expect(getCompatibility({ A, B, tables: "classical" }).mars.d30).toContain("Parasari");
-    const lenient = getCompatibility({ A, B, roles: { man: "A", woman: "B" }, policy: "lenient" });
+    const lenient = getCompatibility({ A, B, frame: "lahiri", roles: { man: "A", woman: "B" }, policy: "lenient" });
     expect(lenient.verdict.compatible).toBe(true);
     // Same scores either way: the policy only changes the verdict.
     expect(lenient.moon!.total).toBe(strict.moon!.total);
-    const moonOnly = getCompatibility({ A, B, planet: "moon" });
+    const moonOnly = getCompatibility({ A, B, frame: "lahiri", planet: "moon" });
     expect(moonOnly.venus).toBeNull();
     expect(moonOnly.rolesNote).toContain("No roles");
   });
 
   it("lowers the assessment one step for a name Varna dosha only when the Moons have a defect", () => {
     // The Moons here have no defect (flow intact, 20.5 points): the dosha is reported but changes nothing.
-    const clash = getCompatibility({ A, B, roles: { man: "A", woman: "B" }, nameGroups: { A: "eagle", B: "snake" } });
+    const clash = getCompatibility({ A, B, frame: "lahiri", roles: { man: "A", woman: "B" }, nameGroups: { A: "eagle", B: "snake" } });
     expect(clash.nameVarna).toEqual({ A: "eagle", B: "snake", dosha: true });
     expect(clash.verdict.assessment).toBe(clash.moon!.assessment);
     expect(clash.measurements.obstacles).toBe("acceptable");
-    expect(getCompatibility({ A, B, roles: { man: "A", woman: "B" } }).nameVarna).toBeNull();
+    expect(getCompatibility({ A, B, frame: "lahiri", roles: { man: "A", woman: "B" } }).nameVarna).toBeNull();
   });
 
   it("places Gulika at the ascendant rising at the start of Saturn's part of the day or night", () => {
@@ -363,7 +365,7 @@ describe("compatibility from the ephemeris", () => {
   });
 
   it("reads each person's capacity and compares their passion", () => {
-    const c = getCompatibility({ A, B, roles: { man: "A", woman: "B" } });
+    const c = getCompatibility({ A, B, frame: "lahiri", roles: { man: "A", woman: "B" } });
     expect(c.capacity.A!.role).toBe("masculine");
     expect(c.capacity.B!.half!.luminary).toBe("moon");
     expect(c.capacity.A!.readings.length).toBeGreaterThan(0);

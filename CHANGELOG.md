@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.6.1 - 2026-12-06
+
+- Compatibility: the default frame of the modern tables is now `tropical-dhruva` (sign
+  kutas, Kuja and the navamsa links on tropical signs; nakshatra kutas on Dhruva
+  nakshatras), which reproduces the published method's reports factor for factor, Kuja
+  counts included. The classical tables keep `lahiri`. Pass `frame: "lahiri"`
+  (`--frame=lahiri`) for the previous behaviour. The `experimental` field is removed.
+
 ## 8.6.0 - 2026-12-06
 
 - Add sputa drishti (`getSputaDrishti`, `getSputaDrishtiMatrix`, CLI `astrology:drishti`)

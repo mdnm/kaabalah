@@ -442,7 +442,7 @@ Each contribution names the planet, the source, the aspect, the Shad Bala delta 
 
 ## Relationship compatibility
 
-`getCompatibility({ A, B, frame, tables, roles, planet, policy })` runs the eight kutas on each person's Moon and on their Venus, checks Kuja dosha for Mars and reports navamsa links between Mars, Venus and the other's 7th. The pure parts are `evaluateKutas(a, b, { tables, roles })`, `evaluateKuja` and `sexualLinks`; every table is data in `compatibility-tables.ts`.
+`getCompatibility({ A, B, frame, tables, roles, planet, policy })` runs the eight kutas on each person's Moon and on their Venus, checks Kuja dosha for Mars and reports navamsa links between Mars, Venus and the other's 7th. The pure parts are `evaluateKutas(a, b, { tables, roles })`, `evaluateKuja` and `sexualLinks`; every table is data in `compatibility-tables.ts`. The default `frame` is `"tropical-dhruva"` with the modern tables (sign kutas, Kuja and navamsa links on tropical signs, nakshatra kutas on Dhruva nakshatras, which reproduces the published method's reports factor for factor) and `"lahiri"` with the classical tables.
 
 | Factor | `modern` tables (a published compatibility report) | `classical` tables |
 |---|---|---|

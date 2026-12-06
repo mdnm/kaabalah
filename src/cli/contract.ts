@@ -1233,7 +1233,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Vedic relationship compatibility (alias kuta) of two charts (--a-*/--b-* flags or chartA/chartB in --input-json): the eight kutas on the Moon and Venus (all bodies with --planet=all), Vedha, Rajju, Stri Dirgha, Mahendra and the upaskaras, Kuja dosha, five measurements, each person's capacity, a verdict and { en, pt } readings",
     args: [],
     flags: [
-      { name: "frame", type: "string", default: "lahiri", description: "Frame: lahiri (signs and nakshatras sidereal), tropical-dhruva (tropical signs, Dhruva nakshatras; experimental) or dhruva-sidereal" },
+      { name: "frame", type: "string", default: "tropical-dhruva", description: "Frame: tropical-dhruva (tropical signs, Dhruva nakshatras; default with the modern tables), lahiri (signs and nakshatras sidereal; default with the classical tables) or dhruva-sidereal" },
       { name: "tables", type: "string", default: "modern", description: "Scoring tables: modern (a published compatibility report) or classical" },
       { name: "roles", type: "string", description: "A=male,B=female, A=female,B=male or none (default none: role-based factors are scored only where both orders agree)" },
       { name: "planet", type: "string", default: "both", description: "Kutas on the moon, venus, both, or all (adds sun, mars, mercury, jupiter, saturn and lagna)" },

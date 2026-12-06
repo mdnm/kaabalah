@@ -344,8 +344,9 @@ function chartPairPayload(flags: Flags, payload: InputPayload): InputPayload {
 }
 
 export async function cmdAstrologyCompatibility(flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
-  const frame = enumValue(stringOption(flags, payload, "frame", "frame"), COMPATIBILITY_FRAME_NAMES, "frame", flags) ?? "lahiri";
+  const frameFlag = enumValue(stringOption(flags, payload, "frame", "frame"), COMPATIBILITY_FRAME_NAMES, "frame", flags);
   const tables = enumValue(stringOption(flags, payload, "tables", "tables"), COMPATIBILITY_TABLE_NAMES, "tables", flags) ?? "modern";
+  const frame = frameFlag ?? (tables === "classical" ? "lahiri" : "tropical-dhruva");
   const planet = enumValue(stringOption(flags, payload, "planet", "planet"), COMPATIBILITY_PLANETS, "planet", flags) ?? "both";
   const policy = enumValue(stringOption(flags, payload, "policy", "policy"), COMPATIBILITY_POLICIES, "policy", flags) ?? "strict";
   const roles = parseRoles(stringOption(flags, payload, "roles", "roles"), flags);

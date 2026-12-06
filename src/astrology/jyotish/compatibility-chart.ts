@@ -33,12 +33,12 @@ export const COMPATIBILITY_FRAME_METHOD: Readonly<Record<CompatibilityFrame, { s
   lahiri: {
     signs: "lahiri",
     nakshatras: "lahiri",
-    note: "Signs and nakshatras both Lahiri sidereal: every nakshatra sits inside a fixed sign, as the sign-and-nakshatra tables assume.",
+    note: "Default for the classical tables. Signs and nakshatras both Lahiri sidereal: every nakshatra sits inside a fixed sign, as the classical sign-and-nakshatra tables assume.",
   },
   "tropical-dhruva": {
     signs: "tropical",
     nakshatras: "dhruva",
-    note: "Experimental. Sign kutas from tropical signs, nakshatra kutas from Dhruva nakshatras. The nakshatras no longer sit inside fixed signs, so the tables do not line up; no published rule combines the two.",
+    note: "Default for the modern tables. Sign kutas, Kuja and the navamsa links from tropical signs; nakshatra kutas from Dhruva nakshatras, as the published method's own reports compute them (checked on a full report: every kuta, Kuja count and measurement agrees).",
   },
   "dhruva-sidereal": {
     signs: "dhruva",
@@ -57,7 +57,7 @@ export interface BirthMoment {
 export interface CompatibilityOptions {
   A: BirthMoment;
   B: BirthMoment;
-  /** Default "lahiri". */
+  /** Default "tropical-dhruva" with the modern tables, "lahiri" with the classical ones. */
   frame?: CompatibilityFrame;
   /** Default "modern". */
   tables?: CompatibilityTables;
@@ -138,8 +138,8 @@ function vargaSigns(chart: JyotishChart, frame: CompatibilityFrame, tables: Comp
  * ```
  */
 export function getCompatibility(options: CompatibilityOptions) {
-  const frame = options.frame ?? "lahiri";
   const tables = options.tables ?? "modern";
+  const frame = options.frame ?? (tables === "classical" ? "lahiri" : "tropical-dhruva");
   const planet = options.planet ?? "both";
   const policy = options.policy ?? "strict";
   const roles = options.roles ?? null;
@@ -235,7 +235,6 @@ export function getCompatibility(options: CompatibilityOptions) {
   return {
     frame,
     frameMethod: COMPATIBILITY_FRAME_METHOD[frame],
-    experimental: frame === "tropical-dhruva",
     tables,
     roles,
     rolesNote: roles ? undefined : "No roles given: Varna, Tara (modern tables), Gana, Vashya (classical), Mahendra and Stri Dirgha are scored only where both orders agree.",
