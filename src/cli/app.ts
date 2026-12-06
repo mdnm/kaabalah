@@ -1,5 +1,6 @@
 import { cmdAstrologyAvasthas, cmdAstrologyCompatibility, cmdAstrologyDrishti, cmdAstrologyShadBala, cmdAstrologyTara } from "./commands/astrology-strength";
 import { cmdAstrologyAshtakavarga, cmdAstrologyGochara } from "./commands/astrology-gochara";
+import { cmdAstrologyAdityas } from "./commands/astrology-adityas";
 import { cmdAstrologyMuhurtaChecks } from "./commands/astrology-muhurta-checks";
 import { withCliLanguage, cliLanguageFromArgv } from "./runtime/language";
 import { cliText } from "./runtime/language";
@@ -426,6 +427,9 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
         return;
       case "astrology:gochara":
         await cmdAstrologyGochara(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:adityas":
+        await cmdAstrologyAdityas(args.slice(1), flags, inputPayload, execution);
         return;
       case "astrology:compatibility":
       case "kuta":

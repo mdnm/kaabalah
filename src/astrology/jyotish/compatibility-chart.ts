@@ -164,7 +164,8 @@ export function getCompatibility(options: CompatibilityOptions) {
     const match = evaluateKutas(a, b, { tables, roles, lagnaNakshatras });
     // Dearness is read for the Moon only.
     if (body !== "moon") match.upaskaras = { ...match.upaskaras, dearness: null };
-    return { placements: { A: a, B: b }, ...match };
+    // frame and body are echoed so runs from several calls (or bodies) cannot be mixed up downstream.
+    return { frame, body, placements: { A: a, B: b }, ...match };
   };
   const moon = planet !== "venus" ? run("moon") : null;
   const venus = planet !== "moon" ? run("venus") : null;
@@ -265,5 +266,88 @@ export function getCompatibility(options: CompatibilityOptions) {
           : "Lenient (a couple already together, where some blemishes are tolerated): the Moon (or Venus alone) is at least 'acceptable' (no Vedha, Rajju at most partly cancelled, more than 15 of 36); the rest is listed as blemishes.",
     },
     sources: COMPATIBILITY_SOURCES[tables],
+  };
+}
+
+export type CompatibilityResult = ReturnType<typeof getCompatibility>;
+type CompatibilityRun = NonNullable<CompatibilityResult["moon"]>;
+
+/** One run (one body, one frame) reduced to what a reading quotes. */
+export interface CompatibilityRunSummary {
+  frame: CompatibilityFrame;
+  body: CompatibilityBody;
+  total: number;
+  max: number;
+  totalOf36: number;
+  pointsBand: KutaMatch["pointsBand"];
+  assessment: KutaMatch["assessment"];
+  mainIssue: KutaMatch["mainIssue"];
+  flow: KutaMatch["flow"];
+  /** Doshas present, with whether they are cancelled. */
+  doshas: { id: string; cancelled: boolean | "partial" }[];
+  striDirgha: { count: number; status: string } | null;
+  mahendra: KutaMatch["mahendra"];
+  geometry: KutaMatch["geometry"];
+  /** Points per kuta, and the rule that gave the Graha Maitri points. */
+  kutas: Record<string, number | null>;
+  grahaMaitriReason: string | undefined;
+}
+
+function summarizeRun(run: CompatibilityRun): CompatibilityRunSummary {
+  return {
+    frame: run.frame,
+    body: run.body,
+    total: run.total,
+    max: run.max,
+    totalOf36: run.totalOf36,
+    pointsBand: run.pointsBand,
+    assessment: run.assessment,
+    mainIssue: run.mainIssue,
+    flow: run.flow,
+    doshas: run.doshas.filter((d) => d.present).map((d) => ({ id: d.id, cancelled: d.cancelled })),
+    striDirgha: run.striDirgha ? { count: run.striDirgha.count, status: run.striDirgha.status } : null,
+    mahendra: run.mahendra,
+    geometry: run.geometry,
+    kutas: Object.fromEntries(run.kutas.map((k) => [k.id, k.points])),
+    grahaMaitriReason: run.kutas.find((k) => k.id === "grahaMaitri")?.inputs.reason as string | undefined,
+  };
+}
+
+/**
+ * A compact view of `getCompatibility`'s result (the full one is large): per run the frame, body,
+ * points, band, assessment, main issue, flow, doshas present, Stri Dirgha, Mahendra and geometry;
+ * the Kuja counts and balance; the five measurements; the verdict; the reading ids and summaries;
+ * and the titles of each person's capacity readings. Every value is copied from the result.
+ */
+export function getCompatibilitySummary(result: CompatibilityResult) {
+  const others = result.others
+    ? Object.fromEntries(Object.entries(result.others).map(([body, run]) => [body, summarizeRun(run as CompatibilityRun)]))
+    : null;
+  const capacity = (side: "A" | "B") => {
+    const c = result.capacity[side];
+    return c ? { role: c.role, readings: c.readings.map((r) => ({ id: r.id, title: r.title })) } : null;
+  };
+  return {
+    frame: result.frame,
+    tables: result.tables,
+    roles: result.roles,
+    moon: result.moon ? summarizeRun(result.moon) : null,
+    venus: result.venus ? summarizeRun(result.venus) : null,
+    others,
+    bestShared: result.bestShared,
+    kuja: {
+      A: result.mars.A.count,
+      B: result.mars.B.count,
+      difference: result.mars.difference,
+      balance: result.mars.balance,
+      heavier: result.mars.heavier,
+      heavierRole: result.mars.heavierRole,
+      good: result.mars.good,
+    },
+    nameVarna: result.nameVarna,
+    measurements: result.measurements,
+    verdict: result.verdict,
+    readings: result.readings.map((r) => ({ id: r.id, factor: r.factor, summary: r.summary })),
+    capacity: { A: capacity("A"), B: capacity("B") },
   };
 }

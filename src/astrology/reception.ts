@@ -15,6 +15,7 @@ import {
   type TraditionalPlanet,
 } from "./dignity";
 import { normalizeAngle } from "./swisseph";
+import { getAspectMotion, type AspectMotion } from "./orb-policy";
 
 // ── Rulership schemes ──────────────────────────────────────────────────
 
@@ -52,7 +53,7 @@ function isSign(value: unknown): value is Sign {
   return typeof value === "string" && (SIGNS as readonly string[]).includes(value);
 }
 
-function isBirthChart(value: Placements | BirthChart): value is BirthChart {
+function isBirthChart(value: Placements | ReceptionPositions | BirthChart): value is BirthChart {
   const v = value as Partial<BirthChart>;
   return typeof v.planets === "object" && v.planets !== null && typeof v.houses === "object";
 }
@@ -272,6 +273,112 @@ export function getMutualReceptions(
   return out;
 }
 
+// ── One-way reception and reception by aspect ──────────────────────────
+
+/**
+ * The definition used by `getReceptions` (and `getPlanetaryCondition` with `receptions: "all"`).
+ * A body is received by a planet when it stands in that planet's domicile or exaltation and the
+ * two regard each other: their signs are in a Ptolemaic configuration (conjunction, sextile, square,
+ * trine, opposition). The aspect's degree orb and its applying/separating state are reported; an
+ * applying aspect is the classical full form, in which the received body brings its matter to the
+ * host. When the host also stands in a dignity of the received body the reception is mutual.
+ * Without an aspect the dignity alone is reported as `aspect: null` (a reception "by sign" only)
+ * when `requireAspect` is false.
+ */
+export const RECEPTION_METHOD = {
+  dignities: ["domicile", "exaltation"] as const,
+  aspects: "Ptolemaic configurations by sign (0, 60, 90, 120, 180 degrees between the signs); degree orb and motion reported, not limited",
+  motion: "Instantaneous applying/separating from the two longitude speeds (getAspectMotion).",
+  source: "Book of Instruction in the Elements of the Art of Astrology, sections 489 (application), 494 (order of the dignities) and 507 (reception).",
+} as const;
+
+export interface ReceptionAspect {
+  /** Configuration of the two signs. */
+  name: "conjunction" | "sextile" | "square" | "trine" | "opposition";
+  angle: 0 | 60 | 90 | 120 | 180;
+  /** Degrees from the exact aspect. */
+  orb: number;
+  motion: AspectMotion;
+}
+
+export interface Reception {
+  /** The body standing in the host's dignity. */
+  received: string;
+  /** The planet whose dignity it stands in. */
+  host: string;
+  by: "domicile" | "exaltation";
+  /** Sign of the received body. */
+  sign: Sign;
+  /** The aspect between the two by sign, or null when they do not regard each other. */
+  aspect: ReceptionAspect | null;
+  /** The host also stands in a domicile or exaltation of the received body. */
+  mutual: boolean;
+}
+
+export interface ReceptionOptions extends RulershipOptions {
+  /** Report only receptions with an aspect between the signs (default true). */
+  requireAspect?: boolean;
+}
+
+/** Body name to longitude (and optional speed, degrees per day). */
+export type ReceptionPositions = Record<string, { longitude: number; longitudeSpeed?: number | null }>;
+
+/** Signs apart (0 to 6) that regard each other; 1 and 5 (adjacent and quincunx signs) do not. */
+const SIGN_ASPECTS: Partial<Record<number, ReceptionAspect["name"]>> = { 0: "conjunction", 2: "sextile", 3: "square", 4: "trine", 6: "opposition" };
+const ASPECT_ANGLE: Record<ReceptionAspect["name"], ReceptionAspect["angle"]> = { conjunction: 0, sextile: 60, square: 90, trine: 120, opposition: 180 };
+
+function positionsOf(input: ReceptionPositions | BirthChart): ReceptionPositions {
+  if (!isBirthChart(input)) return input;
+  const out: ReceptionPositions = {};
+  for (const planet of Object.values(input.planets)) out[planet.name] = { longitude: planet.longitude, longitudeSpeed: planet.longitudeSpeed };
+  return out;
+}
+
+/**
+ * Every reception between the bodies, one way: a body in the domicile or exaltation of a planet that
+ * regards it by sign (see `RECEPTION_METHOD`). Hosts are the planets of the rulership scheme (and the
+ * traditional exaltation table); any body can be received.
+ * Example: the Sun in Libra (Saturn's exaltation) trine Saturn in Aquarius is received by Saturn by
+ * exaltation, and `aspect.motion` says whether the trine is applying.
+ */
+export function getReceptions(input: ReceptionPositions | BirthChart, options: ReceptionOptions = {}): Reception[] {
+  const table = getRulerTable(options.rulers ?? "traditional");
+  const requireAspect = options.requireAspect ?? true;
+  const positions = positionsOf(input);
+  const bodies = Object.keys(positions);
+  const index = indexBodies(Object.fromEntries(bodies.map((b) => [b, "Aries" as Sign])));
+  const signOf = (body: string) => SIGNS[Math.floor(normalizeAngle(positions[body].longitude) / 30)] as Sign;
+  const hostOf = (sign: Sign, by: "domicile" | "exaltation") => {
+    const name = by === "domicile" ? table[sign] : exaltedIn(sign);
+    return name === undefined ? undefined : index.get(name.toLowerCase());
+  };
+  const dignifies = (host: string, sign: Sign) =>
+    table[sign].toLowerCase() === host.toLowerCase() || exaltedIn(sign)?.toLowerCase() === host.toLowerCase();
+  const out: Reception[] = [];
+  for (const received of bodies) {
+    const sign = signOf(received);
+    for (const by of ["domicile", "exaltation"] as const) {
+      const host = hostOf(sign, by);
+      if (host === undefined || host === received) continue;
+      const hostSign = signOf(host);
+      const steps = (SIGNS.indexOf(hostSign) - SIGNS.indexOf(sign) + 12) % 12;
+      const name = SIGN_ASPECTS[steps <= 6 ? steps : 12 - steps];
+      let aspect: ReceptionAspect | null = null;
+      if (name !== undefined) {
+        const a = positions[received];
+        const b = positions[host];
+        const angle = ASPECT_ANGLE[name];
+        let d = Math.abs(normalizeAngle(b.longitude - a.longitude));
+        if (d > 180) d = 360 - d;
+        aspect = { name, angle, orb: Math.abs(d - angle), motion: getAspectMotion(a.longitude, a.longitudeSpeed, b.longitude, b.longitudeSpeed, angle).motion };
+      }
+      if (!aspect && requireAspect) continue;
+      out.push({ received, host, by, sign, aspect, mutual: dignifies(received, hostSign) });
+    }
+  }
+  return out;
+}
+
 // ── Sect status ────────────────────────────────────────────────────────
 
 export interface SectStatusContext {
@@ -409,6 +516,8 @@ export interface BodyCondition {
   station: StationStatus | null;
   /** The mutual receptions this body takes part in. */
   receptions: MutualReception[];
+  /** With `receptions: "all"`: the planets that receive this body (one way, by aspect; see `RECEPTION_METHOD`). */
+  receivedBy?: Reception[];
 }
 
 export interface PlanetaryCondition {
@@ -420,6 +529,14 @@ export interface PlanetaryCondition {
   loops: string[][];
   singleFinalDispositor: string | null;
   mutualReceptions: MutualReception[];
+  /** With `receptions: "all"`: every one-way reception by aspect, and the definition used. */
+  receptionsByAspect?: Reception[];
+  receptionMethod?: typeof RECEPTION_METHOD;
+}
+
+export interface PlanetaryConditionOptions extends MutualReceptionOptions {
+  /** `"mutual"` (default): mutual receptions by sign only. `"all"`: also one-way receptions by aspect. */
+  receptions?: "mutual" | "all";
 }
 
 const TRADITIONAL_NAMES = new Set<string>(Object.keys(PLANETARY_JOYS));
@@ -429,12 +546,13 @@ const TRADITIONAL_NAMES = new Set<string>(Object.keys(PLANETARY_JOYS));
  * Dignities use `getEssentialDignities` with the chart's sect and exist only for
  * the seven traditional planets.
  */
-export function getPlanetaryCondition(chart: BirthChart, options: MutualReceptionOptions = {}): PlanetaryCondition {
+export function getPlanetaryCondition(chart: BirthChart, options: PlanetaryConditionOptions = {}): PlanetaryCondition {
   const scheme = options.rulers ?? "traditional";
   const placements = toPlacements(chart);
   const dispositors = getDispositors(placements, { rulers: scheme });
   const mutualReceptions = getMutualReceptions(placements, options);
   const sun = Object.values(chart.planets).find((p) => p.name === "Sun");
+  const byAspect = options.receptions === "all" ? getReceptions(chart, { rulers: scheme }) : null;
 
   const bodies: Record<string, BodyCondition> = {};
   for (const planet of Object.values(chart.planets)) {
@@ -461,6 +579,7 @@ export function getPlanetaryCondition(chart: BirthChart, options: MutualReceptio
       station:
         planet.longitudeSpeed === undefined ? null : (getStationStatus(name, planet.longitudeSpeed) ?? null),
       receptions: mutualReceptions.filter((r) => r.bodies.includes(name)),
+      ...(byAspect ? { receivedBy: byAspect.filter((r) => r.received === name) } : {}),
     };
   }
 
@@ -472,5 +591,6 @@ export function getPlanetaryCondition(chart: BirthChart, options: MutualReceptio
     loops: dispositors.loops,
     singleFinalDispositor: dispositors.singleFinalDispositor,
     mutualReceptions,
+    ...(byAspect ? { receptionsByAspect: byAspect, receptionMethod: RECEPTION_METHOD } : {}),
   };
 }

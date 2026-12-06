@@ -1,5 +1,36 @@
 # Changelog
 
+## 8.7.0 - 2026-12-07
+
+- Add the Aditya circle (Srimad Bhagavatam 12.11.32-44): `ADITYA_TABLE` (the Aditya,
+  Rishi and retinue of each sign, Dhata on Pisces, IAST names with the printed spellings
+  and aliases), `ADITYA_METHOD`, `getAditya`, `getAdityaChart` and CLI
+  `astrology:adityas`. Tropical signs by default, `lahiri` and `dhruva` as options;
+  the retinue is marked provisional.
+- Add `getMainAditya`, a heuristic ranking of the Adityas by the planets they hold
+  (Atmakaraka, Sun and Moon weighted, nodes only when they shame a planet, Lajjitaadi
+  health as a tie-break), and `astrology:adityas --main-aditya`.
+- Compatibility: each run echoes `frame` and `body` and carries `geometry`
+  (`separation` in degrees, `signDistance` both ways, sign `relation` such as `6/8`;
+  `getKutaGeometry`); the Graha Maitri kuta adds `inputs.reason` (`same-lord`,
+  `seventh`, `natural-views`) and its note no longer speaks of Moons on every body.
+- Add `getCompatibilitySummary` and `astrology:compatibility --summary`, a compact view
+  copied from the full result (about a sixth of its size).
+- Add one-way reception by aspect (`getReceptions`, `RECEPTION_METHOD`):
+  `getPlanetaryCondition(chart, { receptions: "all" })` and
+  `astrology:condition --receptions=all` add `receptionsByAspect` and
+  `bodies.*.receivedBy` with the aspect, its orb and whether it applies. The default
+  (mutual receptions by sign) is unchanged.
+- Add `getUntimedRobustness` and `astrology:jyotish --robustness [--time-range]`: over
+  the civil day or a window, the Moon's range, nakshatras and padas, whether each chara
+  karaka holds, and the lagna's signs, with the change times.
+- Add neecha bhanga by Phaladeepika 7.26-30 (`evaluateNeechaBhanga`, `getNeechaBhanga`,
+  `NEECHA_BHANGA_METHOD`); `astrology:jyotish` returns it as `neechaBhanga`.
+- The natal `astrology` JSON names the house system in `houseSystemName`, and
+  `capabilities` reports `astrology.defaults.houseSystemName` (Porphyry). No behaviour
+  change.
+- Docs: a "Recipes for agents" page, and a start-here list on the astrology page.
+
 ## 8.6.1 - 2026-12-06
 
 - Compatibility: the default frame of the modern tables is now `tropical-dhruva` (sign

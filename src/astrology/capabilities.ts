@@ -100,6 +100,8 @@ export interface Capabilities {
     nodeConventions: ("mean" | "true")[];
     defaults: {
       houseSystem: string;
+      /** Name of the default house system (PORPHYRIUS since 8.4.0; the CLI's --house-system=porphyrius). */
+      houseSystemName: string;
       nodeConvention: "mean" | "true";
       nakshatraFrame: "dhruva" | "lahiri";
       yearLengthDays: { dhruva: number; lahiri: number };
@@ -206,6 +208,7 @@ export function getCapabilities(): Capabilities {
       nodeConventions: ["mean", "true"],
       defaults: {
         houseSystem: DEFAULT_HOUSE_SYSTEM,
+        houseSystemName: (Object.entries(HouseSystem) as [string, string][]).find(([, id]) => id === DEFAULT_HOUSE_SYSTEM)![0],
         nodeConvention: "mean",
         nakshatraFrame: "dhruva",
         yearLengthDays: {

@@ -382,14 +382,20 @@ export async function cmdAstrologyCompatibility(flags: Flags, payload: InputPayl
     }
     const result = { ...astroModule.getCompatibility({ A, B, frame, tables, roles, planet, policy, nameGroups }), ...(nameGuess ? { nameGuess } : {}) };
     ctx.throwIfInterrupted();
+    const input = {
+      A: { date: chartAInput.dateStr, time: chartAInput.timeStr, lat: chartAInput.latitude, lon: chartAInput.longitude, birthUtc: A.date.toISOString() },
+      B: { date: chartBInput.dateStr, time: chartBInput.timeStr, lat: chartBInput.latitude, lon: chartBInput.longitude, birthUtc: B.date.toISOString() },
+    };
+    if (booleanOption(flags, payload, "summary", "summary") && isJsonMode(flags)) {
+      // The compact view: every value is copied from the full result by the library.
+      outputJson({ ...astroModule.getCompatibilitySummary(result), ...(nameGuess ? { nameGuess } : {}), input }, flags);
+      return;
+    }
     if (isJsonMode(flags)) {
       outputJson(
         {
           ...result,
-          input: {
-            A: { date: chartAInput.dateStr, time: chartAInput.timeStr, lat: chartAInput.latitude, lon: chartAInput.longitude, birthUtc: A.date.toISOString() },
-            B: { date: chartBInput.dateStr, time: chartBInput.timeStr, lat: chartBInput.latitude, lon: chartBInput.longitude, birthUtc: B.date.toISOString() },
-          },
+          input,
         },
         flags
       );

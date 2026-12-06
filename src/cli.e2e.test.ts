@@ -181,6 +181,7 @@ describe("CLI contract", () => {
       "astrology:tara",
       "astrology:ashtakavarga",
       "astrology:gochara",
+      "astrology:adityas",
       "astrology:compatibility",
       "astrology:panchanga",
       "astrology:muhurta-checks",
@@ -2181,6 +2182,11 @@ describe("astrology chart completeness and quality", () => {
     cliError(["astrology", ...NATAL, "--input-json", JSON.stringify({ orbPolicy: { id: "x", aspects: [] } })], "INVALID_ARGUMENT");
   });
 
+  it("names the house system used, the Porphyry default included", () => {
+    expect(cli(["astrology", ...NATAL, "--fields=houseSystem,houseSystemName"])).toEqual({ houseSystem: "O", houseSystemName: "porphyrius" });
+    expect(cli(["astrology", ...NATAL, "--house-system=placidus", "--fields=houseSystemName"])).toEqual({ houseSystemName: "placidus" });
+  });
+
   it("computes several house systems from one ephemeris pass", () => {
     const result = cli(["astrology", ...NATAL, "--house-systems=placidus,whole-sign", "--fields=houseSystems"]);
     const { P, W } = result.houseSystems.systems;
@@ -2425,6 +2431,22 @@ describe("jyotish", () => {
     cliError(["astrology:jyotish", ...NATAL, "--year-length-days=-3"], "INVALID_ARGUMENT");
     cliError(["astrology:jyotish", ...NATAL, "--as-of=2026-02-30"], "INVALID_DATE");
   });
+
+  it("astrology:jyotish --robustness reports what holds over the civil day or a time range", () => {
+    // NATAL is Paris (UTC+2 in April 1991): the civil day runs 22:00Z to 22:00Z.
+    const day = cli(["astrology:jyotish", ...NATAL, "--untimed", "--robustness", "--fields=robustness.window,robustness.moon.nakshatras,robustness.karakas.roles,input.timeRange"]);
+    expect(day.robustness.window).toEqual({ from: "1991-04-11T22:00:00.000Z", to: "1991-04-12T22:00:00.000Z", hours: 24 });
+    expect(day.input.timeRange).toBe("00:00-24:00");
+    expect(day.robustness.moon.nakshatras.length).toBeGreaterThan(0);
+    expect(day.robustness.karakas.roles).toHaveLength(7);
+    const narrow = cli(["astrology:jyotish", ...NATAL, "--robustness", "--time-range=14:00-15:00", "--fields=robustness.window.hours,robustness.window.from"]);
+    expect(narrow.robustness.window).toEqual({ hours: 1, from: "1991-04-12T12:00:00.000Z" });
+    expect(cli(["astrology:jyotish", ...NATAL, "--fields=robustness"])).toEqual({});
+    const nb = cli(["astrology:jyotish", ...NATAL, "--fields=neechaBhanga.frame,neechaBhanga.references,neechaBhanga.method.source"]);
+    expect(nb.neechaBhanga).toEqual({ frame: "tropical", references: ["lagna", "moon"], method: { source: "Phaladeepika 7.26-30" } });
+    cliError(["astrology:jyotish", ...NATAL, "--robustness", "--time-range=15:00-14:00"], "INVALID_ARGUMENT");
+    cliError(["astrology:jyotish", ...NATAL, "--robustness", "--time-range=noon"], "INVALID_ARGUMENT");
+  });
 });
 
 describe("chart facts commands", () => {
@@ -2443,6 +2465,13 @@ describe("chart facts commands", () => {
     expect(modern).toEqual({ rulers: "modern", bodies: { Mars: { dispositor: "Neptune" } } });
     expect(traditional.bodies.Mars.dispositor).toBe("Jupiter");
     cliError(["astrology:condition", ...BR, "--rulers=ancient"], "INVALID_ARGUMENT");
+    const all = cli(["astrology:condition", ...BR, "--receptions=all", "--fields=receptionsByAspect,receptionMethod,input.receptions"]);
+    expect(all.input.receptions).toBe("all");
+    expect(Array.isArray(all.receptionsByAspect)).toBe(true);
+    expect(all.receptionMethod.dignities).toEqual(["domicile", "exaltation"]);
+    for (const r of all.receptionsByAspect) expect(["conjunction", "sextile", "square", "trine", "opposition"]).toContain(r.aspect.name);
+    expect(traditional.receptionsByAspect).toBeUndefined();
+    cliError(["astrology:condition", ...BR, "--receptions=one-way"], "INVALID_ARGUMENT");
     cliError(["astrology:condition", "1990-05-17", "14:30"], "MISSING_ARGUMENT");
   });
 
@@ -2562,6 +2591,23 @@ describe("chart facts commands", () => {
     cliError(["kuta", `--input-json=${pair}`, "--roles=A=male,B=male"], "INVALID_ARGUMENT");
     cliError(["kuta", `--input-json=${pair}`, "--frame=tropical"], "INVALID_ARGUMENT");
     cliError(["kuta"], "MISSING_ARGUMENT");
+  });
+
+  it("astrology:compatibility --summary prints the compact view, copied from the full result", () => {
+    const pair = JSON.stringify({
+      chartA: { date: "1990-05-17", time: "14:30", lat: -23.5505, lon: -46.6333 },
+      chartB: { date: "1992-11-03", time: "06:15", lat: -23.5505, lon: -46.6333 },
+    });
+    const full = cli(["kuta", `--input-json=${pair}`, "--roles=A=male,B=female"]);
+    const summary = cli(["kuta", `--input-json=${pair}`, "--roles=A=male,B=female", "--summary"]);
+    expect(summary.moon).toMatchObject({ frame: "tropical-dhruva", body: "moon", total: full.moon.total, geometry: full.moon.geometry, striDirgha: { count: full.moon.striDirgha.count } });
+    expect(summary.venus.body).toBe("venus");
+    expect(summary.kuja).toMatchObject({ A: full.mars.A.count, B: full.mars.B.count, balance: full.mars.balance });
+    expect(summary.verdict).toEqual(full.verdict);
+    expect(summary.measurements).toEqual(full.measurements);
+    expect(summary.input.A.birthUtc).toBe(full.input.A.birthUtc);
+    expect(summary.kutas).toBeUndefined();
+    expect(JSON.stringify(summary).length).toBeLessThan(JSON.stringify(full).length / 3);
   });
 
   it("astrology:tara counts the Moon of the target moment from the natal Moon", () => {

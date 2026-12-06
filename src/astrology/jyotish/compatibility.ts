@@ -117,12 +117,40 @@ export interface KutaMatch {
   assessment: "good" | "acceptable" | "poor";
   /** The kuta scoring 0 with the largest maximum: the main issue between the two (null when none scores 0). */
   mainIssue: KutaResult["id"] | null;
+  /**
+   * Where the two placements stand from each other, read from the placements themselves: the
+   * angular separation (0 to 180 degrees) and the sign counts each way, inclusive, as Bhakoot and
+   * Graha Maitri use them. Prose about the comparison should quote these, not work them out.
+   */
+  geometry: KutaGeometry;
   skipped: string[];
+}
+
+/** The mutual sign relation of two placements, named by the two inclusive counts. */
+export type SignRelation = "same" | "2/12" | "3/11" | "4/10" | "5/9" | "6/8" | "7/7";
+
+export interface KutaGeometry {
+  /** Shortest angular distance between the two longitudes, 0 to 180 degrees, in the run's sign frame. */
+  separation: number;
+  /** Sign of B counted from the sign of A (A's sign is 1), and the reverse. */
+  signDistance: { AtoB: number; BtoA: number };
+  relation: SignRelation;
 }
 
 const NAK = 27;
 const countFrom = (from: number, to: number) => ((to - from + NAK) % NAK) + 1;
 const signDistance = (from: number, to: number) => ((to - from + 12) % 12) + 1;
+
+const SIGN_RELATIONS: readonly SignRelation[] = ["same", "2/12", "3/11", "4/10", "5/9", "6/8", "7/7"];
+
+/** Separation, sign counts and sign relation of two placements. */
+export function getKutaGeometry(a: Pick<KutaPlacement, "signIndex" | "degreeInSign">, b: Pick<KutaPlacement, "signIndex" | "degreeInSign">): KutaGeometry {
+  const diff = Math.abs(a.signIndex * 30 + a.degreeInSign - (b.signIndex * 30 + b.degreeInSign)) % 360;
+  const separation = diff > 180 ? 360 - diff : diff;
+  const AtoB = signDistance(a.signIndex, b.signIndex);
+  const BtoA = signDistance(b.signIndex, a.signIndex);
+  return { separation, signDistance: { AtoB, BtoA }, relation: SIGN_RELATIONS[Math.min(AtoB, BtoA) - 1] };
+}
 const has = (pairs: readonly (readonly [number, number])[], a: number, b: number) =>
   pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
@@ -232,15 +260,19 @@ export function evaluateKutas(
   // 5 Graha Maitri
   const seventh = signDistance(a.signIndex, b.signIndex) === 7;
   let maitri: number;
-  if (lordA === lordB) maitri = 5;
-  else if (tables === "modern" && seventh) maitri = 5;
-  else maitri = grahaMaitriPoints(getNaturalRelationship(lordA, lordB), getNaturalRelationship(lordB, lordA));
+  // Which rule gave the points: one lord for both signs, the modern 7th-sign rule, or the lords' natural relationships.
+  let maitriReason: "same-lord" | "seventh" | "natural-views";
+  if (lordA === lordB) [maitri, maitriReason] = [5, "same-lord"];
+  else if (tables === "modern" && seventh) [maitri, maitriReason] = [5, "seventh"];
+  else [maitri, maitriReason] = [grahaMaitriPoints(getNaturalRelationship(lordA, lordB), getNaturalRelationship(lordB, lordA)), "natural-views"];
   kutas.push({
     id: "grahaMaitri",
     max: 5,
     points: maitri,
-    inputs: { A: lordA, B: lordB, AtoB: getNaturalRelationship(lordA, lordB), BtoA: getNaturalRelationship(lordB, lordA) },
-    note: tables === "modern" ? "Moons 7th from each other count as full." : undefined,
+    inputs: { A: lordA, B: lordB, AtoB: getNaturalRelationship(lordA, lordB), BtoA: getNaturalRelationship(lordB, lordA), reason: maitriReason },
+    note: tables === "modern"
+      ? "Same lord 5; placements 7th from each other also 5; otherwise the lords' natural relationships each way. `inputs.reason` names the rule applied."
+      : "Same lord 5; otherwise the lords' natural relationships each way. `inputs.reason` names the rule applied.",
   });
 
   // 6 Gana
@@ -438,7 +470,7 @@ export function evaluateKutas(
   const partA = dearnessPart(a.nakshatraIndex);
   const upaskaras: KutaMatch["upaskaras"] = { magneticVashya, dearness: partA === dearnessPart(b.nakshatraIndex) ? { part: partA } : null };
 
-  return { tables, kutas, total, max, totalOf36, doshas, mahendra, striDirgha, sameNakshatra, nakshatraSex, upaskaras, flow, pointsBand, assessment, mainIssue, skipped };
+  return { tables, kutas, total, max, totalOf36, doshas, mahendra, striDirgha, sameNakshatra, nakshatraSex, upaskaras, flow, pointsBand, assessment, mainIssue, geometry: getKutaGeometry(a, b), skipped };
 }
 
 // ---------------------------------------------------------------------------

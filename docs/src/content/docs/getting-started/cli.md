@@ -622,6 +622,7 @@ kaabalah astrology:condition 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --ru
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
 | `--rulers` | string | traditional | `traditional` or `modern` (Pluto, Uranus and Neptune rule Scorpio, Aquarius and Pisces) |
+| `--receptions` | string | mutual | `mutual` (mutual receptions by sign) or `all` (adds one-way receptions by aspect with orb and applying/separating: `receptionsByAspect`, `receptionMethod`, `bodies.*.receivedBy`; see [Receptions](/modules/astrology/#receptions)) |
 
 The natal flags are the same as `astrology` (`--lat`, `--lon`, `--location`, `--house-system`, `--timezone`).
 
@@ -718,6 +719,12 @@ kaabalah astrology:tara 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --target-
 
 `astrology:ashtakavarga` prints the natal Ashtakavarga (`--variant`, `--rasi-frame`, `--sodhana`); `astrology:gochara` the transits from the natal Moon for `--target-date`/`--target-time` with Vedha, bindus and the lineups (`--min-planets`).
 
+`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), tropical by default (`--frame=lahiri|dhruva`, `--node=mean|true`). `--main-aditya` adds the heuristic ranking (`--special-weight`, `--health=states|net|none`, `--karaka-scheme`).
+
+```bash
+kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --main-aditya --json --compact --fields=bySign,mainAditya.main
+```
+
 `astrology:avasthas --readings` and `astrology:tara --readings` add `{ en, pt }` interpretations of each state under `readings` (off by default to keep the JSON small).
 
 `astrology:avasthas` takes `--name-value=1..5` (the value of the first sound of the name) or `--name=Tom` (a guess from spelling, echoed in `nameGuess`) and then adds each body's Shayanadi sub-state (`drishti`, `cheshta`, `vicheshta`) to `shayanadi.planets`.
@@ -735,7 +742,10 @@ Vedic relationship compatibility (`getCompatibility`) of two charts, given as `c
 
 The output also has `measurements` (five statuses), `readings`, and `capacity` (each person's own capacity for relationship, with readings). `--planet=all` adds the other grahas and the lagna. The name Varna dosha is optional: `--name-groups=A=eagle,B=snake` gives each first name's sound group (eagle, tomcat, lion, dog, snake, mouse, deer, ram); `--names=A=Ana,B=Charles` guesses the groups from spelling and echoes the guess in `nameGuess`, which you should check because the rule goes by sound.
 
+Each run echoes its `frame` and `body` and carries `geometry` (`separation` in degrees, `signDistance` each way and the sign `relation`, such as `6/8`); the Graha Maitri kuta's `inputs.reason` says whether the points came from the same lord, the 7th-sign rule or the lords' natural relationships. Quote these instead of working the geometry out. The full JSON is large (about 70 KB); `--summary` prints the compact view of `getCompatibilitySummary` (about a sixth of the size): per run the frame, body, points, band, assessment, main issue, flow, doshas present, Stri Dirgha, Mahendra and geometry, then the Kuja counts, measurements, verdict, reading ids and summaries and the capacity reading titles.
+
 ```bash
+kaabalah astrology:compatibility --input-json=- --roles=A=male,B=female --summary --json --compact < pair.json
 kaabalah astrology:compatibility --input-json=- --roles=A=male,B=female --json --compact --fields=moon.kutas,moon.doshas,mars,verdict < pair.json
 kaabalah kuta --input-json=- --roles=A=male,B=female --names=A=Ana,B=Charles --fields=measurements,nameGuess,nameVarna < pair.json
 kaabalah kuta --a-date=1990-05-17 --a-time=14:30 --a-lat=-23.55 --a-lon=-46.63 --b-date=1992-11-03 --b-time=06:15 --b-lat=-23.55 --b-lon=-46.63 --roles=A=male,B=female --json --compact --fields=measurements,verdict
@@ -1438,6 +1448,13 @@ kaabalah astrology:jyotish 1991-04-12 14:30 --lat=48.856 --lon=2.352 --frame=lah
 
 Both frames (`dhruva`, `lahiri`) are always computed; `--frame` selects the one used for karakas and dashas, so mixed-frame comparisons need one call. Options: `--node mean|true`, `--year-length-days`, `--karaka-scheme 7|8`, `--untimed` (no Moon, lagna, karakas or dashas), `--through` (exclusive end of dasha generation) and `--as-of` (adds `activeDasha` for Vimshottari and Yogini at 12:00 UTC of that day).
 
+`--robustness` adds `robustness` for an untimed or uncertain birth time: over the civil day of the birth date (or `--time-range=HH:MM-HH:MM`, local time) the Moon's longitude range, the signs, nakshatras and padas it crosses, whether each chara karaka holds for the whole window, and the lagna's signs, each with the instants where it changes. The output always includes `neechaBhanga`: for each debilitated planet, which of the cancellation rules of Phaladeepika 7.26-30 hold (signs tropical, or Lahiri with `--frame=lahiri`).
+
+```bash
+kaabalah astrology:jyotish 1991-04-12 12:00 --lat=48.856 --lon=2.352 --untimed --robustness --json --compact --fields=robustness.moon.nakshatras,robustness.karakas.roles
+kaabalah astrology:jyotish 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=neechaBhanga.entries
+```
+
 ## Bulk collections
 
 ```bash
@@ -1512,6 +1529,8 @@ Typed library errors are mapped onto these codes (no extra code exists): date pr
 7. **Do not redirect stderr into stdout** when parsing JSON: runtime notices go to stderr. Use `--quiet` to suppress them.
 8. **Pin dates and years** (`--as-of`, `--year`, `--transit-date`, `--target-date`) when you need reproducible output.
 9. **`astrology:collection --ndjson`** is the only command whose stdout is not a single JSON document.
+10. **Pass `--house-system` explicitly** when house positions matter: the default is Porphyry (`porphyrius`), not Placidus. The natal JSON names it in `houseSystemName`.
+11. For a relationship analysis, see [Recipes for agents](/getting-started/agent-recipes/).
 
 ## Input Limits
 

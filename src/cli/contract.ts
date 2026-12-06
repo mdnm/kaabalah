@@ -1040,7 +1040,7 @@ export const COMMANDS: CommandSchema[] = [
   },
   {
     name: "astrology:jyotish",
-    description: "Jyotish chart: Dhruva and Lahiri nakshatras, chara karakas, Vimshottari and Yogini dashas",
+    description: "Jyotish chart: Dhruva and Lahiri nakshatras, chara karakas, Vimshottari and Yogini dashas, and neecha bhanga (Phaladeepika 7.26-30) for debilitated planets",
     args: NATAL_ARGS,
     flags: [
       ...NATAL_FLAGS,
@@ -1049,6 +1049,8 @@ export const COMMANDS: CommandSchema[] = [
       { name: "year-length-days", type: "number", description: "Dasha year length in days (default 365.2422 for dhruva, 365.25 for lahiri)" },
       { name: "karaka-scheme", type: "string", default: "7", description: "Chara karaka scheme: 7 or 8" },
       { name: "untimed", type: "boolean", default: false, description: "Birth time unknown: no Moon, lagna, karakas or dashas" },
+      { name: "robustness", type: "boolean", default: false, description: "Add a robustness report for an untimed or uncertain time: over the civil day (or --time-range) the Moon's range, the nakshatras and padas it crosses, whether each karaka holds, and the lagna's signs, with the change times" },
+      { name: "time-range", type: "string", description: "Local window of possible birth times for --robustness, HH:MM-HH:MM (default the whole civil day, 00:00-24:00)" },
       { name: "as-of", type: "string", description: "Add the active maha/antar at this date (YYYY-MM-DD, 12:00 UTC)" },
       { name: "through", type: "string", description: "Exclusive end of dasha generation YYYY-MM-DD (default: one full cycle)" },
       ...RUNTIME_FLAGS,
@@ -1056,6 +1058,8 @@ export const COMMANDS: CommandSchema[] = [
     examples: [
       "kaabalah astrology:jyotish 1990-06-15 14:30 --lat=48.856 --lon=2.352 --frame=lahiri --node=true --as-of=2026-03-01 --json --compact --fields=activeDasha",
       "kaabalah astrology:jyotish 1990-06-15 14:30 --lat=48.856 --lon=2.352 --karaka-scheme=8 --json --compact --fields=karakas",
+      "kaabalah astrology:jyotish 1990-06-15 12:00 --lat=48.856 --lon=2.352 --untimed --robustness --json --compact --fields=robustness.moon.nakshatras,robustness.karakas.roles",
+      "kaabalah astrology:jyotish 1990-06-15 14:30 --lat=48.856 --lon=2.352 --robustness --time-range=13:30-15:30 --json --compact --fields=robustness",
     ],
   },
   {
@@ -1065,10 +1069,12 @@ export const COMMANDS: CommandSchema[] = [
     flags: [
       ...NATAL_FLAGS,
       RULERS_FLAG,
+      { name: "receptions", type: "string", default: "mutual", description: "mutual (default: mutual receptions by sign) or all (adds one-way receptions by aspect, with orb and applying/separating, in receptionsByAspect and bodies.*.receivedBy)" },
       ...RUNTIME_FLAGS,
     ],
     examples: [
       "kaabalah astrology:condition 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=finalDispositors,mutualReceptions",
+      "kaabalah astrology:condition 1990-06-15 14:30 --lat=48.856 --lon=2.352 --receptions=all --json --compact --fields=receptionsByAspect,receptionMethod",
       "kaabalah astrology:condition 1990-06-15 14:30 --lat=48.856 --lon=2.352 --rulers=modern --json --compact --fields=bodies.Sun",
     ],
   },
@@ -1229,6 +1235,25 @@ export const COMMANDS: CommandSchema[] = [
     ],
   },
   {
+    name: "astrology:adityas",
+    description: "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, and with --main-aditya a heuristic ranking of the Adityas by the planets they hold",
+    args: NATAL_ARGS,
+    flags: [
+      ...NATAL_FLAGS,
+      { name: "frame", type: "string", default: "tropical", description: "Sign frame: tropical, lahiri or dhruva" },
+      { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
+      { name: "karaka-scheme", type: "string", default: "7", description: "Chara karaka scheme for the Atmakaraka: 7 or 8" },
+      { name: "main-aditya", type: "boolean", default: false, description: "Add the heuristic ranking of the Adityas by the planets they hold (Atmakaraka, Sun and Moon weigh more)" },
+      { name: "special-weight", type: "number", default: 2, description: "Weight of the Atmakaraka, Sun and Moon in the main-Aditya score" },
+      { name: "health", type: "string", default: "states", description: "Main-Aditya tie-break from the Lajjitaadi avasthas: states (favourable minus unfavourable), net (weighted Shad Bala net; tropical or lahiri) or none" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=bySign",
+      "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --main-aditya --json --compact --fields=mainAditya.main,mainAditya.ranking",
+    ],
+  },
+  {
     name: "astrology:compatibility",
     description: "Vedic relationship compatibility (alias kuta) of two charts (--a-*/--b-* flags or chartA/chartB in --input-json): the eight kutas on the Moon and Venus (all bodies with --planet=all), Vedha, Rajju, Stri Dirgha, Mahendra and the upaskaras, Kuja dosha, five measurements, each person's capacity, a verdict and { en, pt } readings",
     args: [],
@@ -1250,11 +1275,13 @@ export const COMMANDS: CommandSchema[] = [
       { name: "b-timezone", type: "string", description: "Chart B IANA timezone (default: from the coordinates or --timezone)" },
       { name: "name-groups", type: "string", description: "Optional sound group of each first name for the name Varna dosha: A=eagle,B=snake (eagle, tomcat, lion, dog, snake, mouse, deer, ram)" },
       { name: "names", type: "string", description: "Optional first names (A=Ana,B=Charles) for the name Varna dosha; the sound group is guessed from spelling, so check nameGuess" },
+      { name: "summary", type: "boolean", default: false, description: "JSON only: print the compact summary instead of the full result (per run: frame, body, points, band, assessment, main issue, flow, doshas present, Stri Dirgha, Mahendra, geometry; Kuja counts; measurements; verdict; reading ids and summaries; capacity reading titles)" },
       { name: "timezone", type: "string", description: "Default timezone for both charts when omitted in chartA/chartB" },
       ...RUNTIME_FLAGS,
     ],
     examples: [
       "kaabalah astrology:compatibility --input-json=- --roles=A=male,B=female --json --compact --fields=moon.total,moon.doshas,verdict < pair.json",
+      "kaabalah astrology:compatibility --input-json=- --roles=A=male,B=female --summary --json --compact < pair.json",
       "kaabalah kuta --a-date=1990-05-17 --a-time=14:30 --a-lat=-23.55 --a-lon=-46.63 --b-date=1992-11-03 --b-time=06:15 --b-lat=-23.55 --b-lon=-46.63 --roles=A=male,B=female --json --compact --fields=measurements,verdict,readings",
       "kaabalah kuta --input-json='{\"chartA\":{\"date\":\"1990-06-15\",\"time\":\"14:30\",\"lat\":48.856,\"lon\":2.352},\"chartB\":{\"date\":\"1991-03-02\",\"time\":\"08:10\",\"lat\":48.856,\"lon\":2.352}}' --planet=moon --no-json",
     ],

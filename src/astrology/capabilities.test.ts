@@ -23,6 +23,7 @@ describe("getCapabilities", () => {
     expect(a.zodiacFrames.map((f) => f.id)).toEqual(["tropical", "lahiri", "dhruva"]);
     expect(a.nodeConventions).toEqual(["mean", "true"]);
     expect(a.defaults.yearLengthDays.dhruva).toBe(365.2422);
+    expect(a.defaults).toMatchObject({ houseSystem: "O", houseSystemName: "PORPHYRIUS" });
     expect(a.gcConstants.dhruva.gcIcrsRightAscension).toBe(266.40499);
     expect(a.inputQualities.map((q) => q.id)).toEqual(["recorded", "rectified", "untimed", "partial"]);
   });

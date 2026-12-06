@@ -250,6 +250,8 @@ export async function cmdAstrologyChart(
 
     if (isJsonMode(flags)) {
       const result: Record<string, unknown> = { ...filteredChart, ...extras };
+      // houseSystem is the Swiss Ephemeris code ("O"); the name says which system was used, default included.
+      result.houseSystemName = input.houseSystem;
       if (input.resolvedLocation) {
         result.resolvedLocation = input.resolvedLocation;
       }

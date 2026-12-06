@@ -8,6 +8,7 @@ import {
   getMutualReceptions,
   getPlanetSectStatus,
   getPlanetaryCondition,
+  getReceptions,
   getStationStatus,
   isInJoy,
   type Placements,
@@ -256,6 +257,47 @@ describe("getPlanetaryCondition", () => {
 
     expect(c.mutualReceptions).toHaveLength(1);
     expect(c.loops).toEqual([["Mercury", "Venus"]]);
+  });
+});
+
+describe("getReceptions (one way, by aspect)", () => {
+  it("receives a body in the host's exaltation through an applying trine", () => {
+    // Sun in Libra 10 (Saturn's exaltation), Saturn in Aquarius 15: trine by sign, 5 degrees wide.
+    const r = getReceptions({ Sun: { longitude: 190, longitudeSpeed: 0.98 }, Saturn: { longitude: 315, longitudeSpeed: 0.03 } });
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ received: "Sun", host: "Saturn", by: "exaltation", sign: "Libra", mutual: false });
+    expect(r[0].aspect).toMatchObject({ name: "trine", angle: 120, motion: "applying" });
+    expect(r[0].aspect!.orb).toBeCloseTo(5, 9);
+    // The faster Sun past the exact trine separates.
+    expect(getReceptions({ Sun: { longitude: 200, longitudeSpeed: 0.98 }, Saturn: { longitude: 315, longitudeSpeed: 0.03 } })[0].aspect!.motion).toBe("separating");
+  });
+
+  it("reports both sides of a mutual reception by aspect", () => {
+    // Venus in Gemini (Mercury's domicile) trine Mercury in Libra (Venus's domicile).
+    const r = getReceptions({ Venus: { longitude: 72 }, Mercury: { longitude: 190 } });
+    expect(r.map((x) => [x.received, x.host, x.by, x.mutual])).toEqual([["Venus", "Mercury", "domicile", true], ["Mercury", "Venus", "domicile", true]]);
+    // No speeds: the motion is unknown.
+    expect(r[0].aspect!.motion).toBeNull();
+  });
+
+  it("needs the two signs to regard each other unless requireAspect is false", () => {
+    // Mars in Taurus (Venus's domicile), Venus in Sagittarius: quincunx signs, no aspect.
+    const pos = { Mars: { longitude: 40 }, Venus: { longitude: 250 } };
+    expect(getReceptions(pos)).toEqual([]);
+    expect(getReceptions(pos, { requireAspect: false })).toEqual([{ received: "Mars", host: "Venus", by: "domicile", sign: "Taurus", aspect: null, mutual: false }]);
+    // Adjacent signs do not regard each other either (Venus in Virgo, Mercury in Libra).
+    expect(getReceptions({ Venus: { longitude: 160 }, Mercury: { longitude: 190 } })).toEqual([]);
+  });
+
+  it("is added to the planetary condition only on request", () => {
+    const plain = getPlanetaryCondition(fakeChart());
+    expect(plain.receptionsByAspect).toBeUndefined();
+    expect(plain.bodies.Sun.receivedBy).toBeUndefined();
+    const all = getPlanetaryCondition(fakeChart(), { receptions: "all" });
+    expect(all.receptionMethod?.source).toContain("507");
+    expect(all.mutualReceptions).toEqual(plain.mutualReceptions);
+    // The node in Virgo is in Mercury's domicile and exaltation; Mercury in Libra is the adjacent sign: no aspect.
+    expect(all.bodies["Mean Node"].receivedBy).toEqual([]);
   });
 });
 

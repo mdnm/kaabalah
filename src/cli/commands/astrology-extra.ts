@@ -338,9 +338,44 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
   const untimed = booleanOption(flags, payload, "untimed", "untimed");
   const asOfCivil = civilOption(stringOption(flags, payload, "as-of", "asOf"), flags);
   const throughCivil = civilOption(stringOption(flags, payload, "through", "through"), flags);
+  const robustnessWanted = booleanOption(flags, payload, "robustness", "robustness");
+  const rangeRaw = stringOption(flags, payload, "time-range", "timeRange");
+  let range: { start: { hour: number; minute: number }; end: { hour: number; minute: number } } | undefined;
+  if (rangeRaw !== undefined) {
+    const m = /^(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$/.exec(rangeRaw.trim());
+    if (!m) exitWithError("INVALID_ARGUMENT", cliText("--time-range must be HH:MM-HH:MM, got \"{0}\".", [rangeRaw]), flags);
+    const start = parseClock(m[1], "time-range", flags);
+    const end = m[2] === "24:00" ? { hour: 24, minute: 0 } : parseClock(m[2], "time-range", flags);
+    if (end.hour * 60 + end.minute < start.hour * 60 + start.minute) {
+      exitWithError("INVALID_ARGUMENT", cliText("--time-range must end after it starts, got \"{0}\".", [rangeRaw]), flags);
+    }
+    range = { start, end };
+  }
   await withSwissEph(flags, ctx, async (astro) => {
     const { toUtcDate } = await import("../../astrology/swisseph");
     const date = await toUtcDate(natal.birthDate, natal.latitude, natal.longitude, natal.timeZoneSettings as never);
+    let robustness: ReturnType<typeof astro.getUntimedRobustness> | undefined;
+    if (robustnessWanted) {
+      const [year, month, day] = natal.dateStr.split("-").map(Number);
+      const at = async (clock: { hour: number; minute: number }) => {
+        // 24:00 is the next civil day's midnight.
+        const next = clock.hour === 24 ? new Date(Date.UTC(year, month - 1, day + 1)) : null;
+        const parts = next
+          ? { year: next.getUTCFullYear(), month: next.getUTCMonth() + 1, day: next.getUTCDate(), hour: 0, minute: 0 }
+          : { year, month, day, hour: clock.hour, minute: clock.minute };
+        return toUtcDate(parts, natal.latitude, natal.longitude, natal.timeZoneSettings as never);
+      };
+      const window = range ?? { start: { hour: 0, minute: 0 }, end: { hour: 24, minute: 0 } };
+      robustness = astro.getUntimedRobustness({
+        from: await at(window.start),
+        to: await at(window.end),
+        latitude: natal.latitude,
+        longitude: natal.longitude,
+        nakshatraFrame: frame,
+        node,
+        karakaScheme: scheme ? (Number(scheme) as 7 | 8) : undefined,
+      });
+    }
     const chart = astro.getJyotishChart({
       date,
       latitude: natal.latitude,
@@ -364,7 +399,9 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
       };
     }
     if (isJsonMode(flags)) {
-      outputJson({ ...chart, ...(activeDasha ? { activeDasha } : {}), input: { natal: natalEcho(natal), birthUtc: date.toISOString(), untimed } }, flags);
+      // Debilitation cancellation on the signs of the chart's convention: tropical rasis with Dhruva, sidereal with Lahiri.
+      const neechaBhanga = astro.getNeechaBhanga(chart, { frame: chart.nakshatraFrame === "lahiri" ? "lahiri" : "tropical" });
+      outputJson({ ...chart, neechaBhanga, ...(activeDasha ? { activeDasha } : {}), ...(robustness ? { robustness } : {}), input: { natal: natalEcho(natal), birthUtc: date.toISOString(), untimed, ...(robustness ? { timeRange: rangeRaw ?? "00:00-24:00" } : {}) } }, flags);
       return;
     }
     console.log(cliText("\nJyotish chart (frame {0}, node {1})\n", [chart.nakshatraFrame, chart.node]));
@@ -381,13 +418,14 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
 
 export async function cmdAstrologyCondition(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const rulers = enumValue(stringOption(flags, payload, "rulers", "rulers"), RULERSHIP_NAMES, "rulers", flags) ?? "traditional";
+  const receptions = enumValue(stringOption(flags, payload, "receptions", "receptions"), ["mutual", "all"] as const, "receptions", flags) ?? "mutual";
   const natal = await readNatal(args, flags, payload, ctx);
   await withSwissEph(flags, ctx, async (astro) => {
     const chart = await astro.getBirthChart(buildBirthChartOptions(natal, astro.HouseSystem));
     ctx.throwIfInterrupted();
-    const condition = astro.getPlanetaryCondition(chart, { rulers });
+    const condition = astro.getPlanetaryCondition(chart, { rulers, receptions });
     if (isJsonMode(flags)) {
-      outputJson({ ...condition, input: { natal: natalEcho(natal), rulers } }, flags);
+      outputJson({ ...condition, input: { natal: natalEcho(natal), rulers, receptions } }, flags);
       return;
     }
     console.log(cliText("\nPlanetary condition (rulers {0}, {1} chart)\n", [condition.rulers, condition.sect]));
@@ -399,6 +437,9 @@ export async function cmdAstrologyCondition(args: string[], flags: Flags, payloa
     }
     console.log(cliText("\n  Final dispositors: {0}", [condition.finalDispositors.join(", ") || "-"]));
     console.log(cliText("  Mutual receptions: {0}", [condition.mutualReceptions.length]));
+    for (const r of condition.receptionsByAspect ?? []) {
+      console.log(cliText("  {0} received by {1} ({2}){3}", [r.received, r.host, r.by, r.aspect ? ` - ${r.aspect.name}, orb ${r.aspect.orb.toFixed(2)}, ${r.aspect.motion ?? "-"}` : ""]));
+    }
     console.log();
   });
 }

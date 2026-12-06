@@ -15,6 +15,12 @@ Most functions in this module use the Swiss Ephemeris compiled to WebAssembly. S
 
 Functions that are **pure math** (no WASM) are noted in each section.
 
+**Start here.** This page is long; these sections are the ones most often needed first:
+
+- [House systems](#house-systems): the default is **Porphyry** (`HouseSystem.PORPHYRIUS`, CLI `porphyrius`) since 8.4.0, not Placidus. Pass the system explicitly when results must be comparable with other software; the CLI echoes it as `houseSystemName` and `kaabalah capabilities --json` reports `astrology.defaults.houseSystemName`.
+- [Input quality and untimed charts](#18-input-quality-and-untimed-charts) and [Extended essential dignities](#14-extended-essential-dignities), including [receptions](#receptions).
+- For agents running a relationship analysis from the CLI: [Recipes for agents](/getting-started/agent-recipes/).
+
 ---
 
 ## Bilingual natal descriptions
@@ -1730,6 +1736,22 @@ Traditions and conventions (also in `d.tradition` and `DIGNITY_TRADITION`):
 - **Peregrine** is true only when none of domicile, exaltation, any of the three triplicity roles (so it does not depend on sect knowledge), bound or face applies. Detriment and fall do not make a planet non-peregrine and are not substitutes for the positive dignities.
 
 The Egyptian-bound and Dorothean tables have not been independently validated against an external reference. Cross-check them against your chosen tradition before relying on them.
+
+### Receptions
+
+Two definitions are available, and the default is the narrow one.
+
+- **Mutual reception by sign** (`getMutualReceptions`, and `mutualReceptions` in `getPlanetaryCondition` by default): two bodies each in a sign where the other has domicile or exaltation (`by`: `domicile`, `exaltation` or `mixed`). No aspect is required and one-way receptions are not listed.
+- **Reception by aspect, one way** (`getReceptions(chartOrPositions, { rulers, requireAspect })`, and `getPlanetaryCondition(chart, { receptions: "all" })`, CLI `astrology:condition --receptions=all`): a body standing in the domicile or exaltation of a planet is received by that planet when their signs regard each other (conjunction, sextile, square, trine or opposition by sign). Each reception reports the `received` body, the `host`, `by` (`domicile` or `exaltation`), the `aspect` (name, angle, degree orb, and `motion`: `applying`, `separating`, `exact`, or null without speeds) and `mutual` when the host also stands in a dignity of the received body. With `requireAspect: false` a dignity without an aspect is listed with `aspect: null`. The condition result adds `receptionsByAspect`, `receptionMethod` and, per body, `receivedBy`.
+
+The definition follows the *Book of Instruction in the Elements of the Art of Astrology* (§507 reception, §489 application, §494 the order of the dignities): a planet in a dignity of another that makes the relation known by aspect is received, and the reception is mutual when the other also stands in a dignity of the first. Only domicile and exaltation are used (the text admits the lesser dignities too, with less weight); degree orbs are reported, not limited. `RECEPTION_METHOD` records these conventions.
+
+```ts
+// Sun in Libra (Saturn's exaltation) trine Saturn in Aquarius: Saturn receives the Sun.
+getReceptions({ Sun: { longitude: 190, longitudeSpeed: 0.98 }, Saturn: { longitude: 315, longitudeSpeed: 0.03 } });
+// [{ received: "Sun", host: "Saturn", by: "exaltation", sign: "Libra", mutual: false,
+//    aspect: { name: "trine", angle: 120, orb: 5, motion: "applying" } }]
+```
 
 ## 15. Exact events and returns
 

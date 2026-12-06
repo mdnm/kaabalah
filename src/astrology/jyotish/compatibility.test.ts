@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeSwissEph, getSwissEph } from "../swisseph";
 import { evaluateKuja, evaluateKutas, sexualLinks, type KutaPlacement } from "./compatibility";
-import { getCompatibility } from "./compatibility-chart";
+import { getCompatibility, getCompatibilitySummary } from "./compatibility-chart";
 import { YONI_BY_NAKSHATRA, nadiOf, rajjuOf, vashyaGroup, yoniPoints } from "./compatibility-tables";
 import { NAKSHATRA_IDS } from "./nakshatra";
 import { getJyotishChart } from "./index";
@@ -146,6 +146,25 @@ describe("kutas, modern tables", () => {
     expect(kuta(evaluateKutas(leo, aquarius, { tables: "classical" }), "grahaMaitri").points).toBe(0);
     // Cancer (Moon) and Virgo (Mercury): friend and enemy, 1.
     expect(kuta(evaluateKutas(at(3, "Pushya"), at(5, "Hasta")), "grahaMaitri").points).toBe(1);
+  });
+
+  it("names the rule behind the Graha Maitri points", () => {
+    expect(kuta(evaluateKutas(at(0, "Ashwini"), at(0, "Bharani", 20)), "grahaMaitri").inputs.reason).toBe("same-lord");
+    expect(kuta(evaluateKutas(at(4, "Magha", 5), at(10, "Shatabhisha")), "grahaMaitri").inputs.reason).toBe("seventh");
+    expect(kuta(evaluateKutas(at(4, "Magha", 5), at(10, "Shatabhisha"), { tables: "classical" }), "grahaMaitri").inputs.reason).toBe("natural-views");
+    expect(kuta(evaluateKutas(at(3, "Pushya"), at(5, "Hasta")), "grahaMaitri").inputs.reason).toBe("natural-views");
+  });
+
+  it("reports the separation and sign relation of the two placements", () => {
+    // Virgo 14.5 and Aries 14.8: about 150 degrees apart, the 6/8 relation (not 7/7).
+    const g = evaluateKutas(at(5, "Hasta", 14.5), at(0, "Bharani", 14.8)).geometry;
+    expect(g.separation).toBeCloseTo(149.7, 6);
+    expect(g.signDistance).toEqual({ AtoB: 8, BtoA: 6 });
+    expect(g.relation).toBe("6/8");
+    expect(evaluateKutas(at(0, "Ashwini", 2), at(0, "Bharani", 20)).geometry).toMatchObject({ separation: 18, relation: "same" });
+    // Across 0 Aries the shorter arc is taken.
+    expect(evaluateKutas(at(11, "Revati", 28), at(0, "Ashwini", 3)).geometry).toMatchObject({ separation: 5, relation: "2/12" });
+    expect(evaluateKutas(at(4, "Magha", 5), at(10, "Shatabhisha", 5)).geometry).toMatchObject({ separation: 180, relation: "7/7" });
   });
 
   it("finds Bhakoot by sign distance and cancels it only in the classical tables", () => {
@@ -362,6 +381,22 @@ describe("compatibility from the ephemeris", () => {
     const start = sunset + (p.vara.nextSunrise.getTime() - sunset) / 8;
     const expected = getJyotishChart({ date: new Date(start), latitude: A.latitude, longitude: A.longitude }).lahiri.ascendant!.longitude;
     expect(getGulikaLongitude(A)).toBeCloseTo(expected, 9);
+  });
+
+  it("echoes the frame and body on every run, and summarizes the result from it", () => {
+    const c = getCompatibility({ A, B, planet: "all", roles: { man: "A", woman: "B" } });
+    expect([c.moon!.frame, c.moon!.body, c.venus!.body, c.others!.sun!.body]).toEqual(["tropical-dhruva", "moon", "venus", "sun"]);
+    const s = getCompatibilitySummary(c);
+    expect(s.moon).toMatchObject({ frame: c.frame, body: "moon", total: c.moon!.total, assessment: c.moon!.assessment, geometry: c.moon!.geometry });
+    expect(s.moon!.striDirgha?.count).toBe(c.moon!.striDirgha!.count);
+    expect(s.moon!.grahaMaitriReason).toBe(c.moon!.kutas.find((k) => k.id === "grahaMaitri")!.inputs.reason);
+    expect(s.moon!.doshas.map((d) => d.id)).toEqual(c.moon!.doshas.filter((d) => d.present).map((d) => d.id));
+    expect(Object.keys(s.others!)).toEqual(Object.keys(c.others!));
+    expect(s.kuja).toMatchObject({ A: c.mars.A.count, B: c.mars.B.count, balance: c.mars.balance });
+    expect(s.verdict).toEqual(c.verdict);
+    expect(s.readings.map((r) => r.id)).toEqual(c.readings.map((r) => r.id));
+    expect(s.capacity.A!.readings.map((r) => r.id)).toEqual(c.capacity.A!.readings.map((r) => r.id));
+    expect(JSON.stringify(s).length).toBeLessThan(JSON.stringify(c).length / 3);
   });
 
   it("reads each person's capacity and compares their passion", () => {

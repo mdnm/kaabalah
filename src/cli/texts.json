@@ -2910,9 +2910,9 @@
     "en": "Omit sub-periods",
     "pt": "Omite os subperíodos"
   },
-  "Jyotish chart: Dhruva and Lahiri nakshatras, chara karakas, Vimshottari and Yogini dashas": {
-    "en": "Jyotish chart: Dhruva and Lahiri nakshatras, chara karakas, Vimshottari and Yogini dashas",
-    "pt": "Mapa jyotish: nakshatras Dhruva e Lahiri, chara karakas, dashas Vimshottari e Yogini"
+  "Jyotish chart: Dhruva and Lahiri nakshatras, chara karakas, Vimshottari and Yogini dashas, and neecha bhanga (Phaladeepika 7.26-30) for debilitated planets": {
+    "en": "Jyotish chart: Dhruva and Lahiri nakshatras, chara karakas, Vimshottari and Yogini dashas, and neecha bhanga (Phaladeepika 7.26-30) for debilitated planets",
+    "pt": "Mapa jyotish: nakshatras Dhruva e Lahiri, chara karakas, dashas Vimshottari e Yogini, e neecha bhanga (Phaladeepika 7.26-30) para planetas debilitados"
   },
   "Nakshatra frame for karakas and dashas: dhruva or lahiri": {
     "en": "Nakshatra frame for karakas and dashas: dhruva or lahiri",
@@ -4146,6 +4146,10 @@
     "en": "Optional first names (A=Ana,B=Charles) for the name Varna dosha; the sound group is guessed from spelling, so check nameGuess",
     "pt": "Primeiros nomes opcionais (A=Ana,B=Charles) para o Varna dosha dos nomes; o grupo sonoro é estimado pela grafia, então confira nameGuess"
   },
+  "JSON only: print the compact summary instead of the full result (per run: frame, body, points, band, assessment, main issue, flow, doshas present, Stri Dirgha, Mahendra, geometry; Kuja counts; measurements; verdict; reading ids and summaries; capacity reading titles)": {
+    "en": "JSON only: print the compact summary instead of the full result (per run: frame, body, points, band, assessment, main issue, flow, doshas present, Stri Dirgha, Mahendra, geometry; Kuja counts; measurements; verdict; reading ids and summaries; capacity reading titles)",
+    "pt": "Só JSON: imprime o resumo compacto em vez do resultado completo (por execução: frame, corpo, pontos, faixa, avaliação, problema principal, fluxo, doshas presentes, Stri Dirgha, Mahendra, geometria; contagens de Kuja; medidas; veredito; ids e resumos das leituras; títulos das leituras de capacidade)"
+  },
   "\n  Measurements: respect {0}, affinity {1}, obstacles {2}, misfortune {3}, assertive pressure {4}": {
     "en": "\n  Measurements: respect {0}, affinity {1}, obstacles {2}, misfortune {3}, assertive pressure {4}",
     "pt": "\n  Medidas: respeito {0}, afinidade {1}, obstáculos {2}, infortúnio {3}, pressão assertiva {4}"
@@ -4469,5 +4473,93 @@
   "Frame: tropical-dhruva (tropical signs, Dhruva nakshatras; default with the modern tables), lahiri (signs and nakshatras sidereal; default with the classical tables) or dhruva-sidereal": {
     "en": "Frame: tropical-dhruva (tropical signs, Dhruva nakshatras; default with the modern tables), lahiri (signs and nakshatras sidereal; default with the classical tables) or dhruva-sidereal",
     "pt": "Referencial: tropical-dhruva (signos tropicais, nakshatras Dhruva; padrão com as tabelas modernas), lahiri (signos e nakshatras siderais; padrão com as tabelas clássicas) ou dhruva-sidereal"
+  },
+  "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, and with --main-aditya a heuristic ranking of the Adityas by the planets they hold": {
+    "en": "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, and with --main-aditya a heuristic ranking of the Adityas by the planets they hold",
+    "pt": "O círculo dos Adityas (Srimad Bhagavatam 12.11): o Aditya, o Rishi e o séquito do signo do lagna, dos planetas, de Rahu e de Ketu, tropical por padrão, e com --main-aditya uma classificação heurística dos Adityas pelos planetas que contêm"
+  },
+  "Sign frame: tropical, lahiri or dhruva": {
+    "en": "Sign frame: tropical, lahiri or dhruva",
+    "pt": "Referencial dos signos: tropical, lahiri ou dhruva"
+  },
+  "Chara karaka scheme for the Atmakaraka: 7 or 8": {
+    "en": "Chara karaka scheme for the Atmakaraka: 7 or 8",
+    "pt": "Esquema de chara karakas para o Atmakaraka: 7 ou 8"
+  },
+  "Add the heuristic ranking of the Adityas by the planets they hold (Atmakaraka, Sun and Moon weigh more)": {
+    "en": "Add the heuristic ranking of the Adityas by the planets they hold (Atmakaraka, Sun and Moon weigh more)",
+    "pt": "Adiciona a classificação heurística dos Adityas pelos planetas que contêm (Atmakaraka, Sol e Lua pesam mais)"
+  },
+  "Weight of the Atmakaraka, Sun and Moon in the main-Aditya score": {
+    "en": "Weight of the Atmakaraka, Sun and Moon in the main-Aditya score",
+    "pt": "Peso do Atmakaraka, do Sol e da Lua na pontuação do Aditya principal"
+  },
+  "Main-Aditya tie-break from the Lajjitaadi avasthas: states (favourable minus unfavourable), net (weighted Shad Bala net; tropical or lahiri) or none": {
+    "en": "Main-Aditya tie-break from the Lajjitaadi avasthas: states (favourable minus unfavourable), net (weighted Shad Bala net; tropical or lahiri) or none",
+    "pt": "Desempate do Aditya principal pelas avasthas Lajjitaadi: states (favoráveis menos desfavoráveis), net (saldo ponderado de Shad Bala; tropical ou lahiri) ou none"
+  },
+  "--special-weight must be a non-negative number.": {
+    "en": "--special-weight must be a non-negative number.",
+    "pt": "--special-weight deve ser um número não negativo."
+  },
+  "--health=net needs --frame=tropical or --frame=lahiri (Shad Bala has no Dhruva frame).": {
+    "en": "--health=net needs --frame=tropical or --frame=lahiri (Shad Bala has no Dhruva frame).",
+    "pt": "--health=net exige --frame=tropical ou --frame=lahiri (o Shad Bala não tem referencial Dhruva)."
+  },
+  "\nAditya circle ({0} signs, {1} node)\n": {
+    "en": "\nAditya circle ({0} signs, {1} node)\n",
+    "pt": "\nCírculo dos Adityas (signos {0}, nodo {1})\n"
+  },
+  "  {0} {1} {2}  {3}, Rishi {4}": {
+    "en": "  {0} {1} {2}  {3}, Rishi {4}",
+    "pt": "  {0} {1} {2}  {3}, Rishi {4}"
+  },
+  "\n  Sharing an Aditya:": {
+    "en": "\n  Sharing an Aditya:",
+    "pt": "\n  Compartilham um Aditya:"
+  },
+  "\nMain Aditya (heuristic; Atmakaraka {0}): {1}{2}\n": {
+    "en": "\nMain Aditya (heuristic; Atmakaraka {0}): {1}{2}\n",
+    "pt": "\nAditya principal (heurística; Atmakaraka {0}): {1}{2}\n"
+  },
+  " (tied)": {
+    "en": " (tied)",
+    "pt": " (empate)"
+  },
+  ", health {0}": {
+    "en": ", health {0}",
+    "pt": ", saúde {0}"
+  },
+  "  {0} {1} planets {2}, score {3}{4}: {5}": {
+    "en": "  {0} {1} planets {2}, score {3}{4}: {5}",
+    "pt": "  {0} {1} planetas {2}, pontuação {3}{4}: {5}"
+  },
+  "mutual (default: mutual receptions by sign) or all (adds one-way receptions by aspect, with orb and applying/separating, in receptionsByAspect and bodies.*.receivedBy)": {
+    "en": "mutual (default: mutual receptions by sign) or all (adds one-way receptions by aspect, with orb and applying/separating, in receptionsByAspect and bodies.*.receivedBy)",
+    "pt": "mutual (padrão: recepções mútuas por signo) ou all (acrescenta recepções de mão única por aspecto, com orbe e aplicando/separando, em receptionsByAspect e bodies.*.receivedBy)"
+  },
+  "  {0} received by {1} ({2}){3}": {
+    "en": "  {0} received by {1} ({2}){3}",
+    "pt": "  {0} recebido por {1} ({2}){3}"
+  },
+  "Add a robustness report for an untimed or uncertain time: over the civil day (or --time-range) the Moon's range, the nakshatras and padas it crosses, whether each karaka holds, and the lagna's signs, with the change times": {
+    "en": "Add a robustness report for an untimed or uncertain time: over the civil day (or --time-range) the Moon's range, the nakshatras and padas it crosses, whether each karaka holds, and the lagna's signs, with the change times",
+    "pt": "Acrescenta um relatório de robustez para hora desconhecida ou incerta: ao longo do dia civil (ou de --time-range), a faixa da Lua, os nakshatras e padas que ela atravessa, se cada karaka se mantém e os signos do lagna, com os horários das mudanças"
+  },
+  "Local window of possible birth times for --robustness, HH:MM-HH:MM (default the whole civil day, 00:00-24:00)": {
+    "en": "Local window of possible birth times for --robustness, HH:MM-HH:MM (default the whole civil day, 00:00-24:00)",
+    "pt": "Janela local de horários possíveis de nascimento para --robustness, HH:MM-HH:MM (padrão: o dia civil inteiro, 00:00-24:00)"
+  },
+  "--time-range must be HH:MM-HH:MM, got \"{0}\".": {
+    "en": "--time-range must be HH:MM-HH:MM, got \"{0}\".",
+    "pt": "--time-range deve ser HH:MM-HH:MM, recebido \"{0}\"."
+  },
+  "--time-range must end after it starts, got \"{0}\".": {
+    "en": "--time-range must end after it starts, got \"{0}\".",
+    "pt": "--time-range deve terminar depois de começar, recebido \"{0}\"."
+  },
+  "\n  Nodes counted: {0}": {
+    "en": "\n  Nodes counted: {0}",
+    "pt": "\n  Nodos contados: {0}"
   }
 }
