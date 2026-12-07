@@ -17,6 +17,8 @@ export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload:
   const schemeRaw = stringOption(flags, payload, "karaka-scheme", "karakaScheme");
   const karakaScheme = Number(enumValue(schemeRaw, ["7", "8"] as const, "karaka-scheme", flags) ?? "7") as 7 | 8;
   const main = booleanOption(flags, payload, "main-aditya", "mainAditya") === true;
+  const withStructure = booleanOption(flags, payload, "structure", "structure") === true;
+  const withForces = booleanOption(flags, payload, "forces", "forces") === true;
   const health = enumValue(stringOption(flags, payload, "health", "health"), HEALTH_NAMES, "health", flags) ?? "states";
   const special = numberOption(flags, payload, "special-weight", "specialWeight");
   if (special !== undefined && !(Number.isFinite(special) && special >= 0)) {
@@ -28,7 +30,7 @@ export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload:
   const natal = await parseSingleChartRequest(args, flags, payload, ctx);
   await withSwissEph(flags, ctx, async () => {
     const { toUtcDate } = await import("../../astrology/swisseph");
-    const { getAdityaChart, getMainAditya } = await import("../../astrology/jyotish/adityas");
+    const { getAdityaChart, getAdityaForces, getAdityaRasiStructure, getMainAditya } = await import("../../astrology/jyotish/adityas");
     const date = await toUtcDate(natal.birthDate, natal.latitude, natal.longitude, natal.timeZoneSettings as never);
     const strictEphemeris = getFlagBool(flags, "strict-ephemeris");
     const chart = getAdityaChart({ date, latitude: natal.latitude, longitude: natal.longitude, frame, node, karakaScheme, strictEphemeris });
@@ -41,12 +43,24 @@ export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload:
       }
       mainAditya = getMainAditya(chart, { health, lajjitadi, weights: special !== undefined ? { special } : undefined });
     }
+    const structures = withStructure ? chart.bySign.map((g) => getAdityaRasiStructure(g.number)) : undefined;
+    let forces: ReturnType<typeof getAdityaForces> | undefined;
+    if (withForces) {
+      let lajjitadi;
+      if (frame !== "dhruva") {
+        const { getAvasthas } = await import("../../astrology/jyotish/avastha-chart");
+        lajjitadi = getAvasthas({ date, latitude: natal.latitude, longitude: natal.longitude, frame, node, mode: "weighted", strictEphemeris }).lajjitadi;
+      }
+      forces = getAdityaForces(chart.longitudes, { lajjitadi });
+    }
     ctx.throwIfInterrupted();
     if (isJsonMode(flags)) {
       outputJson(
         {
           ...chart,
           ...(mainAditya ? { mainAditya } : {}),
+          ...(structures ? { structures } : {}),
+          ...(forces ? { forces } : {}),
           input: { natal: { date: natal.dateStr, time: natal.timeStr, lat: natal.latitude, lon: natal.longitude }, birthUtc: date.toISOString(), frame, node, karakaScheme },
         },
         flags
@@ -70,6 +84,30 @@ export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload:
     console.log(cliText("\n  Sharing an Aditya:"));
     for (const g of chart.bySign.filter((x) => x.bodies.length > 1)) {
       console.log(`  ${g.aditya.name.padEnd(12)} ${g.bodies.map((b) => cliValue(b)).join(", ")}`);
+    }
+    if (structures) {
+      console.log(cliText("\nRasi structure of the occupied Adityas (the n-th Aditya reads the n-th rasi from Aries)\n"));
+      const sign = (s: { sign: string; house: number } | null) => (s ? `${cliValue(s.sign)} (${s.house})` : "-");
+      const dignity = (g: NonNullable<(typeof structures)[number]["exalted"]>) =>
+        cliText("{0}, {1} from its mulatrikona, own {2}", [cliValue(g.planet), g.mulatrikona.housesToRasi, g.own.map((o) => o.house).join(", ")]);
+      for (const st of structures) {
+        console.log(cliText("  {0} reads {1}: lord {2}, other rasi {3}, exalted in {4}, debilitated in {5}", [st.aditya.name, cliValue(st.rasi.sign), cliValue(st.lord), sign(st.lordOtherSign), sign(st.lordExaltation), sign(st.lordDebilitation)]));
+        if (st.exalted) console.log(cliText("    exalted here: {0}", [dignity(st.exalted)]));
+        if (st.debilitated) console.log(cliText("    debilitated here: {0}", [dignity(st.debilitated)]));
+      }
+    }
+    if (forces) {
+      console.log(cliText("\nForces of the beings (hora: Aditya or Naga; trimsamsa: Gandharva, Rakshasa, Rishi, Yaksha, Apsara)\n"));
+      for (const [body, f] of Object.entries(forces.bodies)) {
+        if (!f) continue;
+        const states = f.lajjitadi ? `  [${f.lajjitadi.states.join(", ") || "-"}]` : "";
+        console.log(cliText("  {0} {1} / {2} ({3}-{4}){5}", [String(cliValue(body)).padEnd(9), f.hora.being.padEnd(7), f.trimsamsa.being.padEnd(9), f.trimsamsa.from, f.trimsamsa.to, states]));
+      }
+      const list = (layer: Record<string, string[]>) =>
+        Object.entries(layer).map(([being, planets]) => `${being} ${planets.length ? planets.map((p) => cliValue(p)).join(", ") : "-"}`).join("; ");
+      console.log(cliText("\n  Hora: {0}", [list(forces.hora)]));
+      console.log(cliText("  Trimsamsa: {0}", [list(forces.trimsamsa)]));
+      console.log(cliText("  Strongest: {0} (hora), {1} (trimsamsa)", [forces.strongest.hora.join(", ") || "-", forces.strongest.trimsamsa.join(", ") || "-"]));
     }
     if (mainAditya) {
       console.log(cliText("\nMain Aditya (heuristic; Atmakaraka {0}): {1}{2}\n", [cliValue(chart.atmakaraka), mainAditya.main.aditya.name, mainAditya.tied ? cliText(" (tied)") : ""]));

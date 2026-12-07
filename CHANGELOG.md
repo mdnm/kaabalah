@@ -1,5 +1,37 @@
 # Changelog
 
+## 8.8.0 - 2026-12-07
+
+- Aditya circle: the retinue is no longer provisional (`ADITYA_METHOD.provisional` is
+  empty). The companions of Shuci, Pushya, Tapas and Tapasya now follow the
+  source reading rather than the verses (`ADITYA_METHOD.companionReadings`); each name
+  whose role differs keeps the verse's being as `bhagavatam`. Shuci's Apsara is
+  Sahajanya and its Yaksha Rathacitra; Pushya's Gandharva is Urna and Yaksha Arishtanemi;
+  Tapas's Gandharva is Suruci and Yaksha Sushena; Tapasya's Gandharva is Vishvavasu,
+  Apsara Vishvaci and Yaksha Senajit.
+- Add `getAdityaRasiStructure` and `ADITYA_RASI_STRUCTURE_METHOD` (the six-step rasi
+  structure of an Aditya, read from the n-th rasi from Aries) and
+  `astrology:adityas --structure`.
+- Add the seven beings' planets and roles (`ADITYA_BEING_PLANET`, `ADITYA_BEINGS` with
+  each being's place around the Sun's chariot and responsibility in `{ en, pt }`) and
+  their forces below the rasi: `getHoraDeity`, `getTrimsamsaDeity`, `getAdityaForces`
+  (Sun hora Aditya, Moon hora Naga; Mars, Saturn, Jupiter, Mercury and Venus trimsamsa
+  portions Gandharva, Rakshasa, Rishi, Yaksha and Apsara; planets per being, the
+  strongest, and each planet's Lajjitaadi states), `ADITYA_FORCES_METHOD` and
+  `astrology:adityas --forces`.
+- **Changed** the weighted Lajjitaadi rules (`getLajjitadiAvasthas({ mode: "weighted" })`,
+  the `getAvasthas` default): Kshobhita by aspect now needs one malefic that is also an
+  enemy (the Sun, Mars, Saturn or the waning Moon) instead of all three krura planets plus
+  an enemy, and the Sun can be Kshobhita that way; the Sun joining a planet that regards
+  it as a friend now gives Mudita as well as Kshobhita; Mercury in Virgo 20-30 is own sign,
+  not Garvita. BPHS mode is unchanged apart from Svastha.
+- Add the Svastha Lajjitaadi state (own sign outside the Garvita degrees, no weight) in
+  every mode, with its `{ en, pt }` reading; source `own-sign`.
+- Add `weights: "virupa"` for the weighted Lajjitaadi (60 per sign or conjunction, the
+  aspect's virupas, no Shad Bala needed; contributions carry `weight`) and a per-planet
+  `balance` (favourable and unfavourable totals, `best` and `worst` causing planet,
+  `bestOutweighsWorst`) with either weights. CLI: `astrology:avasthas --weights`.
+
 ## 8.7.0 - 2026-12-07
 
 - Add the Aditya circle (Srimad Bhagavatam 12.11.32-44): `ADITYA_TABLE` (the Aditya,

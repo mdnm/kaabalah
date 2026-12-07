@@ -58,7 +58,7 @@ npx kaabalah help
 | `astrology:yogakarakas [date] [time]` | Yogakaraka planets for an ascendant sign (`--ascendant`) or a birth chart |
 | `astrology:shadbala <date> [time]` | Shad Bala of the seven planets in virupas and rupas, each component and the required minimum |
 | `astrology:drishti <date> [time]` | Sputa drishti: degree-graded aspects (0-60 virupas) among the planets, nodes and lagna |
-| `astrology:avasthas <date> [time]` | Lajjitaadi avasthas (weighted by Shad Bala, or BPHS), Baladi, Jagradadi and Deeptadi |
+| `astrology:avasthas <date> [time]` | Lajjitaadi avasthas (weighted by Shad Bala or virupas, or BPHS), Baladi, Jagradadi and Deeptadi |
 | `astrology:tara <date> [time]` | Tara, Chandra Ashtama and Chandra Avastha of a moment, counted from the natal Moon |
 | `astrology:compatibility` (alias `kuta`) | Vedic relationship compatibility of two charts: the eight kutas on the Moon and Venus, Rajju, Vedha, Mahendra, Stri Dirgha, Kuja dosha, navamsa links and a verdict |
 | `astrology:panchanga <date> [time]` | Panchanga of a day at a place: vara, tithi, nakshatra, yoga, karana, masa, samvatsara, Rahu Kala, muhurtas and Sarvartha Siddhi. `--current` shows only the periods active at that minute, with the local planetary hour, Hora, Nadika and Tithyamsa |
@@ -685,7 +685,7 @@ kaabalah astrology:drishti 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --json
 
 The planetary avasthas (`getAvasthas`), each set reported on its own:
 
-- `lajjitadi`: Lajjita, Garvita, Kshudhita, Trishita, Mudita, Kshobhita. `--mode=weighted` (default) weights each contribution by Shad Bala: every contribution names the planet, its source (`sign`, `conjunction`, `same-lord`, `aspect`, `fifth-house`, `node-conjunction`, `exaltation`, `mulatrikona`), the aspect in virupas, the Shad Bala gained or lost and, for losses, the severity (`below-required` or `devastating`). Each planet also gets a `net` figure. `--mode=bphs` reports the classic rules as present or absent.
+- `lajjitadi`: Lajjita, Garvita, Kshudhita, Trishita, Mudita, Kshobhita and Svastha (own sign, no weight). `--mode=weighted` (default) weights each contribution by Shad Bala: every contribution names the planet, its source (`sign`, `conjunction`, `same-lord`, `aspect`, `fifth-house`, `node-conjunction`, `exaltation`, `mulatrikona`, `own-sign`), the aspect in virupas, the Shad Bala gained or lost and, for losses, the severity (`below-required` or `devastating`). Each planet also gets a `net` figure and a `balance` (favourable and unfavourable totals, the planet that gives most and the one that takes most). `--weights=virupa` weighs without Shad Bala: 60 for a sign or conjunction, the aspect's virupas (`weight` instead of `shadBalaDelta`, no `net`). `--mode=bphs` reports the classic rules as present or absent.
 - `other`: Baladi (age), Jagradadi (alertness) and Deeptadi (dignity, with the `vikala`, `nipeedita`, `shakta` and `kopa` flags).
 - `shayanadi`: the Shayanadi state of the nine bodies (BPHS 45.30-37).
 
@@ -700,6 +700,7 @@ kaabalah astrology:avasthas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --fri
 |------|------|---------|-------------|
 | `--frame` | string | tropical | Frame for signs and houses: `tropical` or `lahiri` |
 | `--mode` | string | weighted | `weighted` (by Shad Bala) or `bphs` |
+| `--weights` | string | shad-bala | Weighted mode: `shad-bala` or `virupa` (60 per sign or conjunction, the aspect's virupas) |
 | `--friendships` | string | | `natural` or `compound` for every set |
 | `--aspects` | string | sputa (weighted), sign (bphs) | Aspect model for Lajjitaadi |
 | `--special-aspects` | string | curve | `curve`, `additive` or `none` |
@@ -719,7 +720,7 @@ kaabalah astrology:tara 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --target-
 
 `astrology:ashtakavarga` prints the natal Ashtakavarga (`--variant`, `--rasi-frame`, `--sodhana`); `astrology:gochara` the transits from the natal Moon for `--target-date`/`--target-time` with Vedha, bindus and the lineups (`--min-planets`).
 
-`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), tropical by default (`--frame=lahiri|dhruva`, `--node=mean|true`). `--main-aditya` adds the heuristic ranking (`--special-weight`, `--health=states|net|none`, `--karaka-scheme`).
+`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), tropical by default (`--frame=lahiri|dhruva`, `--node=mean|true`). `--main-aditya` adds the heuristic ranking (`--special-weight`, `--health=states|net|none`, `--karaka-scheme`); `--structure` adds the rasi structure of each occupied Aditya; `--forces` adds the beings each body carries in the hora and the trimsamsa, the planets per being and, in the tropical or Lahiri frame, each planet's Lajjitaadi states.
 
 ```bash
 kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --main-aditya --json --compact --fields=bySign,mainAditya.main

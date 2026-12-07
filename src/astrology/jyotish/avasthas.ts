@@ -11,6 +11,7 @@ import { normalizeDegrees } from "./frames";
 import {
   GRAHAS,
   KRURA_GRAHAS,
+  MULATRIKONA,
   SIGN_LORDS,
   getCompoundRelationship,
   getRelationship,
@@ -46,7 +47,9 @@ export interface AvasthaChartInput {
 // ---------------------------------------------------------------------------
 
 export type LajjitadiMode = "bphs" | "weighted";
-export type LajjitadiAvastha = "lajjita" | "garvita" | "kshudhita" | "trishita" | "mudita" | "kshobhita";
+/** Weighted mode: by the planets' Shad Bala, or by the influence itself (60 per sign or conjunction, the aspect's virupas). */
+export type LajjitadiWeights = "shad-bala" | "virupa";
+export type LajjitadiAvastha = "lajjita" | "garvita" | "kshudhita" | "trishita" | "mudita" | "kshobhita" | "svastha";
 export type LajjitadiSource =
   | "sign"
   | "conjunction"
@@ -55,12 +58,15 @@ export type LajjitadiSource =
   | "fifth-house"
   | "node-conjunction"
   | "exaltation"
-  | "mulatrikona";
+  | "mulatrikona"
+  | "own-sign";
 export type AvasthaSeverity = "none" | "below-required" | "devastating";
 
 export interface LajjitadiOptions {
   /** Default "bphs". */
   mode?: LajjitadiMode;
+  /** Weighted mode: "shad-bala" (default) or "virupa" (no Shad Bala needed). Ignored in bphs mode. */
+  weights?: LajjitadiWeights;
   /** Relationship table. Default "natural" (the Lajjitaadi read natural relationships). */
   relationships?: RelationshipMode;
   /** Aspect model. Default "sputa" in weighted mode, "sign" in bphs mode. */
@@ -70,7 +76,8 @@ export interface LajjitadiOptions {
   /** Let Rahu and Ketu cast aspects. Default false. */
   nodeAspects?: boolean;
   /**
-   * Shad Bala total of each planet in virupas. Required in weighted mode; ignored in bphs mode.
+   * Shad Bala total of each planet in virupas. Required in weighted mode with Shad Bala weights;
+   * ignored otherwise.
    */
   shadBala?: Readonly<Record<Graha, number>>;
   /**
@@ -88,38 +95,69 @@ export interface LajjitadiContribution {
   relationship?: NaturalRelationship | CompoundRelationship;
   /** Aspect strength in virupas (sputa) or 60 (sign aspect). */
   aspect?: number;
-  /** Weighted mode: Shad Bala gained (+) or lost (-), virupas. */
+  /** Weighted mode with Shad Bala weights: Shad Bala gained (+) or lost (-), virupas. */
   shadBalaDelta?: number;
-  /** Weighted mode, negative avasthas: what this single planet leaves of the affected planet's Shad Bala (Garvita included). */
+  /** Weighted mode with virupa weights: gained (+) or lost (-), 60 for a sign or conjunction, the aspect's virupas. */
+  weight?: number;
+  /** Shad Bala weights, negative avasthas: what this single planet leaves of the affected planet's Shad Bala (Garvita included). */
   severity?: AvasthaSeverity;
 }
 
 export interface LajjitadiEntry {
   avastha: LajjitadiAvastha;
   contributions: LajjitadiContribution[];
-  /** Weighted mode: sum of the contributions' deltas (Trishita: the thirst figure instead). */
+  /** Shad Bala weights: sum of the contributions' deltas (Trishita: the thirst figure minus the base). */
   shadBalaDelta?: number;
-  /** Weighted mode, Trishita only: Shad Bala (with Garvita) minus enemy aspects plus non-enemy benefic aspects. */
+  /** Virupa weights: sum of the contributions' weights. */
+  weight?: number;
+  /** Shad Bala weights, Trishita only: Shad Bala (with Garvita) minus enemy aspects plus non-enemy benefic aspects. */
   thirst?: number;
   severity?: AvasthaSeverity;
+}
+
+export interface LajjitadiInfluence {
+  planet: Graha | "rahu" | "ketu";
+  /** Shad Bala or virupas, as the weights; losses are given as positive numbers. */
+  value: number;
+}
+
+/**
+ * Weighted mode: the favourable side (Garvita, Mudita) against the unfavourable one (Lajjita,
+ * Kshudhita, Kshobhita, each distinct loss once; Trishita left out because it re-reads the same
+ * aspects), summed per causing planet.
+ */
+export interface LajjitadiBalance {
+  favourable: number;
+  unfavourable: number;
+  /** favourable - unfavourable. */
+  net: number;
+  /** The planet whose influences give the most, and the one whose influences take the most. */
+  best?: LajjitadiInfluence;
+  worst?: LajjitadiInfluence;
+  /** True when the best planet gives at least what the worst takes (it can overcome it); null when one side is empty. */
+  bestOutweighsWorst: boolean | null;
 }
 
 export interface PlanetLajjitadi {
   planet: Graha;
   avasthas: LajjitadiEntry[];
-  /** Weighted mode only. */
+  /** Weighted mode with Shad Bala weights only. */
   shadBala?: number;
   required?: number;
   /**
-   * Weighted mode: Shad Bala + Garvita + Mudita - each distinct loss once (a planet's conjunction
+   * Shad Bala weights: Shad Bala + Garvita + Mudita - each distinct loss once (a planet's conjunction
    * or aspect counts once even when it makes both Kshudhita and Kshobhita or Lajjita; Trishita is
    * left out because it re-reads the same aspects).
    */
   net?: { value: number; severity: AvasthaSeverity };
+  /** Weighted mode (either weights). */
+  balance?: LajjitadiBalance;
 }
 
 export interface LajjitadiResult {
   mode: LajjitadiMode;
+  /** Weighted mode only. */
+  weights?: LajjitadiWeights;
   relationships: RelationshipMode;
   aspects: "sign" | "sputa";
   /** The divisional chart the signs, conjunctions and aspects were read in (1 = rasi). */
@@ -141,22 +179,29 @@ export const LAJJITADI_METHOD = Object.freeze({
     mudita: "In a friend's sign, joined or aspected by a friend, or joined with Jupiter.",
     kshobhita: "Joined with the Sun and aspected by a malefic or an enemy.",
   },
+  svastha:
+    "Every mode: in its own sign and not Garvita, so outside the mulatrikona range and, in the weighted rules, outside Mercury's exaltation and mulatrikona degrees of Virgo (Mercury in Virgo 20-30 is Svastha there). In a varga the whole own sign counts. A later addition to the six classical states; it carries no weight.",
   weighted: {
-    lajjita: "Joined with the Sun, Saturn or Mars, and either in the 5th rasi from the lagna or joined with Rahu or Ketu. Loses the shaming planet's Shad Bala.",
-    garvita: "Exaltation sign or mulatrikona; it withstands losses up to its own Shad Bala, so it gains its own Shad Bala.",
-    kshudhita: "Enemy's sign (loses the sign lord's Shad Bala), enemy or Saturn joining (the joining planet's), enemy aspect of any strength (aspecting planet's Shad Bala x aspect / 60).",
-    trishita: "Water sign and aspected by an enemy. Thirst = Shad Bala (with Garvita) - enemy aspects + aspects of benefics that are not enemies, each as Shad Bala x aspect / 60.",
-    mudita: "Friend's sign, friend joining, friend aspect, or Jupiter joining; gains as for Kshudhita. The Sun and Saturn joining never give Mudita.",
-    kshobhita: "Joined by the Sun (loses the Sun's Shad Bala), or aspected by all three krura planets (Sun, Mars, Saturn) and at least one enemy (each enemy's Shad Bala x aspect / 60).",
+    lajjita: "Joined with the Sun, Saturn or Mars, and either in the 5th rasi from the lagna or joined with Rahu or Ketu. Loses the shaming planet's weight.",
+    garvita: "Exaltation sign or mulatrikona; Mercury only in Virgo 0-20 (exaltation and mulatrikona), its last 10 degrees being own sign. With Shad Bala weights it withstands losses up to its own Shad Bala, so it gains its own Shad Bala; with virupa weights it counts 60.",
+    kshudhita: "Enemy's sign (loses the sign lord's weight), enemy or Saturn joining (the joining planet's), enemy aspect of any strength (the aspecting planet's weight x aspect / 60).",
+    trishita: "Water sign and aspected by an enemy. Thirst = Shad Bala (with Garvita) - enemy aspects + aspects of benefics that are not enemies, each as Shad Bala x aspect / 60 (virupa weights: the same sum without the Shad Bala base).",
+    mudita: "Friend's sign, friend joining, friend aspect, or Jupiter joining; gains as for Kshudhita. Saturn joining never gives Mudita; the Sun joining a planet that regards it as a friend gives Mudita and Kshobhita together.",
+    kshobhita: "Joined by the Sun (loses the Sun's weight), or aspected by a malefic that is also an enemy (that planet's weight x aspect / 60). Malefics here: the Sun, Mars, Saturn and the waning Moon.",
     sameLord: "Two planets in different rasis with the same lord count as joined (Kshudhita, Mudita, Kshobhita), with the same weight; source 'same-lord'.",
-    severity: "Per planet causing a loss: below the required minimum is 'below-required' (significant disappointment), zero or less is 'devastating'.",
+    severity: "Shad Bala weights, per planet causing a loss: below the required minimum is 'below-required' (significant disappointment), zero or less is 'devastating'.",
     benefics: "Jupiter, Venus, the waxing Moon, and Mercury unless it shares a sign with the Sun, Mars, Saturn, Rahu or Ketu.",
+    weights:
+      "'shad-bala' (default): a sign counts the sign lord's Shad Bala, a conjunction the joining planet's, an aspect that Shad Bala x aspect / 60. 'virupa': a sign or conjunction counts 60 and an aspect its virupas, with no Shad Bala.",
+    balance:
+      "Favourable (Garvita, Mudita) and unfavourable (Lajjita, Kshudhita, Kshobhita, each distinct loss once) totals, summed per causing planet; the planet that gives most can overcome the one that takes most when it gives at least as much.",
   },
 });
 
 interface Ctx {
   input: AvasthaChartInput;
   mode: LajjitadiMode;
+  weights: LajjitadiWeights;
   relationships: RelationshipMode;
   aspects: "sign" | "sputa";
   specialAspects: boolean | SpecialAspectModel;
@@ -196,9 +241,18 @@ function benefic(ctx: Ctx, body: Graha | "rahu" | "ketu"): boolean {
   return isNaturalBenefic(body, { longitudes: ctx.input.longitudes });
 }
 
+/** Malefics whose aspect, as an enemy, makes Kshobhita in the weighted rules. */
+function kshobhitaMalefic(ctx: Ctx, q: Graha): boolean {
+  return KRURA_GRAHAS.includes(q) || (q === "moon" && !benefic(ctx, q));
+}
+
 function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, number>>): PlanetLajjitadi {
   const weighted = ctx.mode === "weighted";
-  const sb = (g: Graha) => (shadBala ? shadBala[g] : 0);
+  const virupa = weighted && ctx.weights === "virupa";
+  // Internally every weight is held in `shadBalaDelta`; with virupa weights it is moved to `weight` at the end.
+  const sbOf = (g: Graha) => (shadBala ? shadBala[g] : 0);
+  /** Weight of a sign or conjunction (no aspect) or of an aspect of `v` virupas from `g`. */
+  const sb = (g: Graha, v = 60) => (virupa ? v : v === 60 ? sbOf(g) : (sbOf(g) * v) / 60);
   const others = GRAHAS.filter((g) => g !== p);
   const lon = ctx.input.longitudes[p];
   const sign = ctx.signs[p];
@@ -233,11 +287,22 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
 
   // Garvita
   const garvita: LajjitadiContribution[] = [];
-  if (isExaltationSign(p, sign)) garvita.push({ planet: p, source: "exaltation" });
+  // Weighted rules, D1: an exaltation sign that is also the planet's own sign (Mercury in Virgo)
+  // is Garvita only up to the end of the mulatrikona range; the rest is own sign.
+  const ownPartOfExaltation =
+    weighted &&
+    ctx.varga === 1 &&
+    isOwnSign(p, sign) &&
+    MULATRIKONA[p].signIndex === sign &&
+    normalizeDegrees(lon) - sign * 30 >= MULATRIKONA[p].to;
+  if (isExaltationSign(p, sign) && !ownPartOfExaltation) garvita.push({ planet: p, source: "exaltation" });
   else if (ctx.varga === 1 && isInMulatrikona(p, lon)) garvita.push({ planet: p, source: "mulatrikona" });
   if (weighted && garvita.length) garvita[0].shadBalaDelta = sb(p);
   push("garvita", garvita);
-  const garvitaGain = weighted && garvita.length ? sb(p) : 0;
+  const garvitaGain = weighted && garvita.length ? sbOf(p) : 0;
+
+  // Svastha: own sign outside the Garvita degrees.
+  if (isOwnSign(p, sign) && !garvita.length) push("svastha", [{ planet: p, source: "own-sign" }]);
 
   // Kshudhita
   const kshudhita: LajjitadiContribution[] = [];
@@ -257,7 +322,7 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   for (const q of others) {
     const v = aspectOn(ctx, q, p);
     if (v > 0 && relationOf(ctx, p, q) === "enemy") {
-      enemyAspects.push({ planet: q, source: "aspect", relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: (-sb(q) * v) / 60 });
+      enemyAspects.push({ planet: q, source: "aspect", relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: -sb(q, v) });
     }
   }
   kshudhita.push(...enemyAspects);
@@ -275,7 +340,7 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
         const contributions: LajjitadiContribution[] = [
           ...enemyAspects.map((c) => ({ ...c })),
           ...helpers.map(({ q, v }) => ({
-            planet: q, source: "aspect" as const, relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: (sb(q) * v) / 60,
+            planet: q, source: "aspect" as const, relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: sb(q, v),
           })),
         ];
         entries.push({ avastha: "trishita", contributions });
@@ -297,7 +362,7 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   for (const q of others) {
     const src = joinSource(q);
     if (!src) continue;
-    if (weighted && (q === "sun" || q === "saturn")) continue;
+    if (weighted && q === "saturn") continue;
     if (q === "jupiter" || relationOf(ctx, p, q) === "friend") {
       mudita.push({ planet: q, source: src, relationship: relationLabel(ctx, p, q), shadBalaDelta: sb(q) });
     }
@@ -305,20 +370,19 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   for (const q of others) {
     const v = aspectOn(ctx, q, p);
     if (v > 0 && relationOf(ctx, p, q) === "friend") {
-      mudita.push({ planet: q, source: "aspect", relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: (sb(q) * v) / 60 });
+      mudita.push({ planet: q, source: "aspect", relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: sb(q, v) });
     }
   }
   push("mudita", mudita);
 
   // Kshobhita
   const kshobhita: LajjitadiContribution[] = [];
-  if (p !== "sun") {
-    const sunJoin = joinSource("sun");
-    if (weighted) {
-      if (sunJoin) kshobhita.push({ planet: "sun", source: sunJoin, relationship: relationLabel(ctx, p, "sun"), shadBalaDelta: -sb("sun") });
-      const allKrura = KRURA_GRAHAS.every((k) => k !== p && aspectOn(ctx, k, p) > 0);
-      if (allKrura) kshobhita.push(...enemyAspects.map((c) => ({ ...c })));
-    } else if (joined(ctx, p, "sun")) {
+  if (weighted) {
+    const sunJoin = p === "sun" ? null : joinSource("sun");
+    if (sunJoin) kshobhita.push({ planet: "sun", source: sunJoin, relationship: relationLabel(ctx, p, "sun"), shadBalaDelta: -sb("sun") });
+    kshobhita.push(...enemyAspects.filter((c) => kshobhitaMalefic(ctx, c.planet as Graha)).map((c) => ({ ...c })));
+  } else if (p !== "sun") {
+    if (joined(ctx, p, "sun")) {
       const aspectors = others.filter((q) => aspectOn(ctx, q, p) > 0 && (!benefic(ctx, q) || relationOf(ctx, p, q) === "enemy"));
       if (aspectors.length) {
         kshobhita.push({ planet: "sun", source: "conjunction" });
@@ -329,17 +393,30 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   push("kshobhita", kshobhita);
 
   const result: PlanetLajjitadi = { planet: p, avasthas: entries };
-  if (!weighted || !shadBala) {
+  if (!weighted) {
     // BPHS mode reports presence only.
     for (const entry of entries) for (const c of entry.contributions) delete c.shadBalaDelta;
     return result;
   }
 
+  if (virupa) {
+    for (const entry of entries) {
+      for (const c of entry.contributions) {
+        if (c.shadBalaDelta === undefined) continue;
+        c.weight = c.shadBalaDelta;
+        delete c.shadBalaDelta;
+      }
+      if (entry.avastha !== "svastha") entry.weight = entry.contributions.reduce((a, c) => a + (c.weight ?? 0), 0);
+    }
+    return { ...result, balance: balanceOf(entries, (c) => c.weight) };
+  }
+
   const required = SHAD_BALA_REQUIRED[p];
-  const base = sb(p) + garvitaGain;
+  const base = sbOf(p) + garvitaGain;
   const grade = (value: number): AvasthaSeverity => (value <= 0 ? "devastating" : value < required ? "below-required" : "none");
   const losses = new Map<string, number>();
   for (const entry of entries) {
+    if (entry.avastha === "svastha") continue;
     if (entry.avastha === "trishita") {
       const thirst = base + entry.contributions.reduce((a, c) => a + (c.shadBalaDelta ?? 0), 0);
       entry.thirst = thirst;
@@ -363,7 +440,53 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   }
   const gains = entries.filter((e) => e.avastha === "mudita").reduce((a, e) => a + (e.shadBalaDelta ?? 0), 0);
   const value = base + gains + [...losses.values()].reduce((a, b) => a + b, 0);
-  return { ...result, shadBala: sb(p), required, net: { value, severity: grade(value) } };
+  return {
+    ...result,
+    shadBala: sbOf(p),
+    required,
+    net: { value, severity: grade(value) },
+    balance: balanceOf(entries, (c) => c.shadBalaDelta),
+  };
+}
+
+const FAVOURABLE_AVASTHAS: readonly LajjitadiAvastha[] = ["garvita", "mudita"];
+const UNFAVOURABLE_AVASTHAS: readonly LajjitadiAvastha[] = ["lajjita", "kshudhita", "kshobhita"];
+
+/** Favourable and unfavourable totals per causing planet; each loss (planet and source) counts once. */
+function balanceOf(entries: readonly LajjitadiEntry[], weightOf: (c: LajjitadiContribution) => number | undefined): LajjitadiBalance {
+  const gains = new Map<LajjitadiInfluence["planet"], number>();
+  const losses = new Map<string, { planet: LajjitadiInfluence["planet"]; value: number }>();
+  for (const entry of entries) {
+    const favourable = FAVOURABLE_AVASTHAS.includes(entry.avastha);
+    if (!favourable && !UNFAVOURABLE_AVASTHAS.includes(entry.avastha)) continue;
+    for (const c of entry.contributions) {
+      const w = weightOf(c);
+      if (w === undefined) continue;
+      if (favourable) {
+        gains.set(c.planet, (gains.get(c.planet) ?? 0) + w);
+      } else {
+        const key = `${c.planet}:${c.source}`;
+        losses.set(key, { planet: c.planet, value: Math.max(losses.get(key)?.value ?? 0, -w) });
+      }
+    }
+  }
+  const lossByPlanet = new Map<LajjitadiInfluence["planet"], number>();
+  for (const { planet, value } of losses.values()) lossByPlanet.set(planet, (lossByPlanet.get(planet) ?? 0) + value);
+  const top = (m: Map<LajjitadiInfluence["planet"], number>): LajjitadiInfluence | undefined =>
+    [...m.entries()].reduce<LajjitadiInfluence | undefined>((b, [planet, value]) => (b && b.value >= value ? b : { planet, value }), undefined);
+  const sum = (m: Map<LajjitadiInfluence["planet"], number>) => [...m.values()].reduce((a, b) => a + b, 0);
+  const favourable = sum(gains);
+  const unfavourable = sum(lossByPlanet);
+  const best = top(gains);
+  const worst = top(lossByPlanet);
+  return {
+    favourable,
+    unfavourable,
+    net: favourable - unfavourable,
+    ...(best ? { best } : {}),
+    ...(worst ? { worst } : {}),
+    bestOutweighsWorst: best && worst ? best.value >= worst.value : null,
+  };
 }
 
 /**
@@ -384,7 +507,11 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
   if (varga !== 1 && options.aspects === "sputa") throw new Error("aspects in a varga are by sign; sputa aspects need the rasi (varga 1)");
   const aspects = varga !== 1 ? "sign" : options.aspects ?? (mode === "weighted" ? "sputa" : "sign");
   if (aspects !== "sign" && aspects !== "sputa") throw new Error('aspects must be "sign" or "sputa"');
-  if (mode === "weighted" && !options.shadBala) throw new Error("weighted mode needs the planets' Shad Bala");
+  const weights = options.weights ?? "shad-bala";
+  if (weights !== "shad-bala" && weights !== "virupa") throw new Error('weights must be "shad-bala" or "virupa"');
+  if (mode === "weighted" && weights === "shad-bala" && !options.shadBala) {
+    throw new Error('weighted mode needs the planets\' Shad Bala (or weights: "virupa")');
+  }
   const bodies = [...GRAHAS, "rahu", "ketu"] as const;
   for (const b of bodies) if (!Number.isFinite(input.longitudes[b])) throw new Error(`Missing longitude for ${b}`);
   if (!Number.isFinite(input.ascendant)) throw new Error("Missing ascendant");
@@ -393,6 +520,7 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
   const ctx: Ctx = {
     input,
     mode,
+    weights,
     relationships,
     aspects,
     specialAspects: options.specialAspects ?? true,
@@ -403,7 +531,7 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
     d1: Object.fromEntries(GRAHAS.map((g) => [g, signOf(input.longitudes[g])])) as Record<Graha, number>,
   };
   const planets = Object.fromEntries(GRAHAS.map((g) => [g, evaluatePlanet(ctx, g, options.shadBala)])) as Record<Graha, PlanetLajjitadi>;
-  return { mode, relationships, aspects, varga, planets, method: LAJJITADI_METHOD };
+  return { mode, ...(mode === "weighted" ? { weights } : {}), relationships, aspects, varga, planets, method: LAJJITADI_METHOD };
 }
 
 // ---------------------------------------------------------------------------

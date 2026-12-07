@@ -30,7 +30,7 @@ const complete = (r: StateReading | undefined, where: string) => {
 
 describe("avastha and Tara readings", () => {
   it("have English and Portuguese for every state", () => {
-    for (const s of ["lajjita", "garvita", "kshudhita", "trishita", "mudita", "kshobhita"] as const) complete(getLajjitadiReading(s), s);
+    for (const s of ["lajjita", "garvita", "kshudhita", "trishita", "mudita", "kshobhita", "svastha"] as const) complete(getLajjitadiReading(s), s);
     for (const s of ["deepta", "svastha", "mudita", "shanta", "dina", "dukhita", "khala", "bhita"] as const) complete(getDeeptadiReading(s), s);
     for (const f of ["vikala", "nipeedita", "shakta", "kopa"] as const) complete(getDeeptadiFlagReading(f), f);
     for (const s of BALADI_STATES) complete(getBaladiReading(s), s);

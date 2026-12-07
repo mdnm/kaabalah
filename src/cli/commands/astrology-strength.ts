@@ -15,6 +15,7 @@ type NatalInput = Awaited<ReturnType<typeof parseSingleChartRequest>>;
 const STRENGTH_FRAMES = ["tropical", "lahiri"] as const;
 const FRIENDSHIP_NAMES = ["natural", "compound"] as const;
 const LAJJITADI_MODES = ["weighted", "bphs"] as const;
+const LAJJITADI_WEIGHTS = ["shad-bala", "virupa"] as const;
 const ASPECT_MODELS = ["sputa", "sign"] as const;
 const CHANDRA_AVASTHA_RULES = ["text", "example"] as const;
 const SHAYANADI_AMSAS = ["pada", "navamsa"] as const;
@@ -132,6 +133,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), STRENGTH_FRAMES, "frame", flags) ?? "tropical";
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
   const mode = enumValue(stringOption(flags, payload, "mode", "mode"), LAJJITADI_MODES, "mode", flags) ?? "weighted";
+  const weights = enumValue(stringOption(flags, payload, "weights", "weights"), LAJJITADI_WEIGHTS, "weights", flags) ?? "shad-bala";
   const friendships = enumValue(stringOption(flags, payload, "friendships", "friendships"), FRIENDSHIP_NAMES, "friendships", flags);
   const aspects = enumValue(stringOption(flags, payload, "aspects", "aspects"), ASPECT_MODELS, "aspects", flags);
   const special = readSpecialAspects(flags, payload);
@@ -171,6 +173,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
       frame,
       node,
       mode,
+      weights,
       relationships: friendships,
       aspects,
       specialAspects: special === "none" ? false : special,
@@ -199,7 +202,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
           relationships: result.relationships,
           ephemerisUsage: result.ephemerisUsage,
           input: {
-            natal: natalEcho(natal), birthUtc: date.toISOString(), frame, mode, friendships: friendships ?? null, aspects: result.lajjitadi.aspects, varaBasis, varga,
+            natal: natalEcho(natal), birthUtc: date.toISOString(), frame, mode, weights: mode === "weighted" ? weights : null, friendships: friendships ?? null, aspects: result.lajjitadi.aspects, varaBasis, varga,
           },
         },
         flags
@@ -212,6 +215,9 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
       const names = p.avasthas.map((a) => `${a.avastha} [${a.contributions.map((c) => `${c.planet} ${c.source}${c.aspect !== undefined ? ` ${round(c.aspect)}` : ""}`).join(", ")}]`);
       console.log(cliText("  {0} {1}", [cliValue(p.planet.padEnd(8)), names.join("; ") || "-"]));
       if (p.net) console.log(cliText("           net {0} of {1} required ({2})", [round(p.net.value).toFixed(1), p.required, p.net.severity]));
+      else if (p.balance) {
+        console.log(cliText("           favourable {0}, unfavourable {1}, net {2}", [round(p.balance.favourable).toFixed(1), round(p.balance.unfavourable).toFixed(1), round(p.balance.net).toFixed(1)]));
+      }
     }
     console.log(cliText("\nBaladi / Jagradadi / Deeptadi\n"));
     for (const [g, o] of Object.entries(result.other)) {

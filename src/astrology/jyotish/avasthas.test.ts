@@ -31,16 +31,20 @@ describe("Lajjitaadi, weighted rules, one planet seen from all routes", () => {
   // Mercury in Libra (Venus's sign) joined by the Sun, opposed by the Moon, aspected by Venus from Virgo.
   const input = chart({ mercury: 200, sun: 195, moon: 20, venus: 150, mars: 260, jupiter: 110, saturn: 75, rahu: 95, ketu: 275 }, 35);
 
-  it("gives Mudita from the friend's sign and aspect, Kshudhita from the enemy's aspect, Kshobhita (not Mudita) from the Sun", () => {
+  it("gives Mudita from the friend's sign, aspect and the Sun joining, Kshudhita and Kshobhita from the waning Moon's aspect, Kshobhita from the Sun", () => {
     const mercury = getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB }).planets.mercury;
     expect(names(mercury).sort()).toEqual(["kshobhita", "kshudhita", "mudita"]);
-    expect(sources(mercury, "mudita")).toEqual(["venus:sign", "venus:aspect"]);
+    expect(sources(mercury, "mudita")).toEqual(["venus:sign", "sun:conjunction", "venus:aspect"]);
     expect(sources(mercury, "kshudhita")).toEqual(["moon:aspect"]);
-    expect(sources(mercury, "kshobhita")).toEqual(["sun:conjunction"]);
+    // The Moon (185 degrees past the Sun) is waning, so a malefic, and Mercury's enemy.
+    expect(sources(mercury, "kshobhita")).toEqual(["sun:conjunction", "moon:aspect"]);
     const moon = mercury.avasthas.find((a) => a.avastha === "kshudhita")!.contributions[0];
     expect(moon.aspect).toBe(60);
     expect(moon.shadBalaDelta).toBe(-400);
-    expect(mercury.avasthas.find((a) => a.avastha === "mudita")!.contributions[1]).toMatchObject({ aspect: 10, shadBalaDelta: (400 * 10) / 60 });
+    const venusAspect = mercury.avasthas.find((a) => a.avastha === "mudita")!.contributions.find((c) => c.source === "aspect")!;
+    expect(venusAspect).toMatchObject({ aspect: 10, shadBalaDelta: (400 * 10) / 60 });
+    // The Moon's aspect counts once in the net though it makes Kshudhita and Kshobhita; the Sun's gain and loss cancel.
+    expect(mercury.net!.value).toBeCloseTo(400 + 400 + 400 + (400 * 10) / 60 - 400 - 400, 9);
   });
 
   it("drops the sign-based Kshudhita when the compound relationship turns the sign lord neutral", () => {
@@ -68,10 +72,10 @@ describe("Lajjitaadi, weighted rules, one planet seen from all routes", () => {
 describe("Lajjitaadi, weighted rules", () => {
   const weighted = (input: AvasthaChartInput, sb = FLAT_SB) => getLajjitadiAvasthas(input, { mode: "weighted", shadBala: sb });
 
-  it("never lets the Sun or Saturn joining give Mudita, and Saturn joining always starves", () => {
+  it("lets the Sun joining a friend delight and agitate, never lets Saturn joining delight, and Saturn joining always starves", () => {
     // Mercury (friends Sun and Venus) joined by the Sun and by Saturn (neutral) in Aries.
     const p = weighted(chart({ mercury: 5, sun: 10, saturn: 20 })).planets.mercury;
-    expect(sources(p, "mudita")).not.toContain("sun:conjunction");
+    expect(sources(p, "mudita")).toContain("sun:conjunction");
     expect(sources(p, "mudita")).not.toContain("saturn:conjunction");
     expect(sources(p, "kshudhita")).toContain("saturn:conjunction");
     expect(sources(p, "kshobhita")).toContain("sun:conjunction");
@@ -102,14 +106,68 @@ describe("Lajjitaadi, weighted rules", () => {
     expect(sources(bphs, "lajjita")).toEqual(["rahu:node-conjunction"]);
   });
 
-  it("forms Kshobhita from the aspects of all three krura planets plus an enemy", () => {
-    // Venus (enemies Sun, Moon) at 0 is aspected by the Sun (180 away), Mars (90 away) and Saturn (120 away).
-    const input = chart({ venus: 0, sun: 180, mars: 270, saturn: 240, moon: 120, mercury: 200, jupiter: 150, rahu: 50, ketu: 230 });
-    const kshobhita = sources(weighted(input).planets.venus, "kshobhita");
-    expect(kshobhita).toEqual(["sun:aspect", "moon:aspect"]);
-    // Saturn 20 degrees ahead of Venus casts no aspect, so the Kshobhita by aspects goes away.
-    const twoKrura = weighted({ ...input, longitudes: { ...input.longitudes, saturn: 340 } }).planets.venus;
-    expect(names(twoKrura)).not.toContain("kshobhita");
+  it("forms Kshobhita from the aspect of one malefic that is an enemy, the Sun included", () => {
+    // Venus (enemies Sun, Moon) at 0, the Sun opposite: a malefic enemy aspecting is enough.
+    const input = chart({ venus: 0, sun: 180, mars: 30, saturn: 340, moon: 300, mercury: 200, jupiter: 150, rahu: 50, ketu: 230 });
+    expect(sources(weighted(input).planets.venus, "kshobhita")).toEqual(["sun:aspect"]);
+    // The Moon 120 degrees past the Sun is waxing, a benefic: its enemy aspect starves Venus but does not agitate it.
+    const waxing = weighted(chart({ venus: 0, sun: 340, moon: 100, mars: 30, saturn: 340, mercury: 330, jupiter: 150, rahu: 50, ketu: 230 })).planets.venus;
+    expect(sources(waxing, "kshudhita")).toContain("moon:aspect");
+    expect(names(waxing)).not.toContain("kshobhita");
+    // Waning (Moon 240 past the Sun) it is a malefic and agitates.
+    const waning = weighted(chart({ venus: 0, sun: 340, moon: 220, mars: 30, saturn: 300, mercury: 330, jupiter: 150, rahu: 50, ketu: 230 })).planets.venus;
+    expect(sources(waning, "kshobhita")).toContain("moon:aspect");
+    // Saturn aspecting the Sun (its enemy) agitates the Sun.
+    const sun = weighted(chart({ sun: 100, saturn: 280, mercury: 105, venus: 60 })).planets.sun;
+    expect(sources(sun, "kshobhita")).toEqual(["saturn:aspect"]);
+    // Mars aspecting Mercury agitates nothing: Mercury regards Mars as neutral.
+    const mercury = weighted(chart({ mercury: 10, mars: 190, sun: 20, moon: 150 })).planets.mercury;
+    expect(sources(mercury, "kshobhita")).toEqual(["sun:conjunction"]);
+  });
+
+  it("reports Svastha in its own sign outside the Garvita degrees, in every mode", () => {
+    // Sun in Leo 25: own sign past the mulatrikona. Sun in Leo 10: mulatrikona, Garvita only.
+    const own = getLajjitadiAvasthas(chart({ sun: 145, mercury: 150 })).planets.sun;
+    expect(sources(own, "svastha")).toEqual(["sun:own-sign"]);
+    expect(names(own)).not.toContain("garvita");
+    expect(names(getLajjitadiAvasthas(chart({ sun: 130, mercury: 150 })).planets.sun)).not.toContain("svastha");
+    // Mercury in Virgo 25: weighted rules make it own sign (Svastha), BPHS rules keep the exaltation sign (Garvita).
+    const virgo = chart({ mercury: 175, sun: 160 });
+    const w = weighted(virgo).planets.mercury;
+    expect(names(w)).toContain("svastha");
+    expect(names(w)).not.toContain("garvita");
+    expect(w.avasthas.find((a) => a.avastha === "svastha")!.shadBalaDelta).toBeUndefined();
+    const b = getLajjitadiAvasthas(virgo).planets.mercury;
+    expect(sources(b, "garvita")).toEqual(["mercury:exaltation"]);
+    expect(names(b)).not.toContain("svastha");
+    // Mercury in Virgo 10 stays Garvita in the weighted rules.
+    expect(sources(weighted(chart({ mercury: 160, sun: 100 })).planets.mercury, "garvita")).toEqual(["mercury:exaltation"]);
+  });
+
+  it("weighs by virupas without Shad Bala: 60 for a sign or conjunction, the aspect's value", () => {
+    const input = chart({ mercury: 200, sun: 195, moon: 20, venus: 150, mars: 260, jupiter: 110, saturn: 75, rahu: 95, ketu: 275 }, 35);
+    const r = getLajjitadiAvasthas(input, { mode: "weighted", weights: "virupa" });
+    expect(r.weights).toBe("virupa");
+    const mercury = r.planets.mercury;
+    expect(mercury.net).toBeUndefined();
+    expect(mercury.shadBala).toBeUndefined();
+    const mudita = mercury.avasthas.find((a) => a.avastha === "mudita")!;
+    expect(mudita.contributions.map((c) => c.weight)).toEqual([60, 60, 10]);
+    expect(mudita.weight).toBe(130);
+    expect(mudita.contributions.every((c) => c.shadBalaDelta === undefined)).toBe(true);
+    // Losses: the Moon's aspect (60, once though Kshudhita and Kshobhita) and the Sun's conjunction (60); the first of equals is the worst.
+    expect(mercury.balance).toEqual({
+      favourable: 130,
+      unfavourable: 120,
+      net: 10,
+      best: { planet: "venus", value: 70 },
+      worst: { planet: "moon", value: 60 },
+      bestOutweighsWorst: true,
+    });
+    // Shad Bala weights give the same balance shape.
+    const sb = getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB }).planets.mercury.balance!;
+    expect(sb.unfavourable).toBe(800);
+    expect(() => getLajjitadiAvasthas(input, { mode: "weighted", weights: "bad" as never })).toThrow(/weights/);
   });
 
   it("counts different rasis with the same lord as joining", () => {

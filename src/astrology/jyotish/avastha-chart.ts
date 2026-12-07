@@ -13,6 +13,7 @@ import {
   type ShayanadiSubState,
   type AvasthaChartInput,
   type LajjitadiMode,
+  type LajjitadiWeights,
   type LajjitadiResult,
   type OtherAvasthas,
   type ShayanadiState,
@@ -26,6 +27,8 @@ import { calculateShadBala, getShadBalaFacts, shadBalaCalculationOptions, type S
 export interface AvasthaOptions extends ShadBalaOptions {
   /** Lajjitaadi rules. Default "weighted". */
   mode?: LajjitadiMode;
+  /** Lajjitaadi weights in weighted mode: "shad-bala" (default) or "virupa". */
+  weights?: LajjitadiWeights;
   /** Relationships for the Lajjitaadi set. Default "natural". */
   relationships?: RelationshipMode;
   /** Default "sputa" (weighted) or "sign" (bphs). */
@@ -93,6 +96,7 @@ export function getAvasthas(options: AvasthaOptions): AvasthaChart {
   const totals = Object.fromEntries(GRAHAS.map((g) => [g, shadBala.planets[g].total])) as Record<Graha, number>;
   const lajjitadi = getLajjitadiAvasthas(chart, {
     mode: options.mode ?? "weighted",
+    weights: options.weights,
     relationships: options.relationships,
     aspects: options.aspects,
     specialAspects: options.specialAspects,

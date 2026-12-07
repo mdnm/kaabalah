@@ -76,12 +76,26 @@
         "pt": "Estado agitado"
       },
       "summary": {
-        "en": "A planet conjunct the Sun that receives every malefic's aspect plus an enemy's unsettles and can ruin its house.",
-        "pt": "Um planeta em conjunção com o Sol que recebe aspecto de todos os maléficos e de um inimigo perturba e pode arruinar sua casa."
+        "en": "A planet joined by the Sun, or aspected by a malefic that is its enemy, is agitated: effort meets frustration and its house is damaged.",
+        "pt": "Um planeta junto do Sol, ou aspectado por um maléfico que é seu inimigo, fica agitado: o esforço encontra frustração e sua casa é danificada."
       },
       "text": {
-        "en": "Kshobhita forms when a planet is joined by the Sun and aspected by every malefic as well as by an enemy. It is among the harshest of this group and can ruin the house it occupies. Associated tendencies are scarcity, a troubled disposition, unhappiness, financial pressure, strain on the feet and lost income through the displeasure of those in power. When only some malefics aspect the planet, the state is partial: the house suffers but survives. In the 7th or 10th house it points to strain on partnership or career respectively.",
-        "pt": "Kshobhita se forma quando um planeta está junto do Sol e aspectado por todos os maléficos e também por um inimigo. Está entre os mais duros deste grupo e pode arruinar a casa ocupada. As tendências associadas são escassez, disposição perturbada, infelicidade, pressão financeira, desgaste nos pés e perda de renda pelo desagrado de quem tem poder. Quando só alguns maléficos aspectam o planeta, o estado é parcial: a casa sofre, mas resiste. Na casa 7 ou 10 indica desgaste na parceria ou na carreira, respectivamente."
+        "en": "Kshobhita, agitated in the sense of alarmed and unsettled, forms in two ways: the Sun joins the planet, or a malefic that the planet regards as an enemy (the Sun, Mars, Saturn or the waning Moon) aspects it. Joined by the Sun, the native takes what the planet signifies as an extension of themselves rather than as something to use, so it becomes personal and frustrating; the remedy is to use that planet impersonally. Aspected by a cruel enemy, the same planet also goes hungry, and the hunger is harder to bear because it comes with blockage and a pull to control and force things that do not fit. Unless the planet is also proud or delighted, it struggles to produce, and the house it occupies is damaged; in the 7th it weighs on the partner, in the 10th on one's work. Classical results are scarcity, a troubled disposition, distress, financial strain, trouble with the feet and income held back by those in power.",
+        "pt": "Kshobhita, agitado no sentido de alarmado e inquieto, se forma de dois modos: o Sol se junta ao planeta, ou um maléfico que o planeta considera inimigo (o Sol, Marte, Saturno ou a Lua minguante) o aspecta. Junto do Sol, o nativo toma o que o planeta significa como extensão de si mesmo em vez de algo a ser usado, e isso se torna pessoal e frustrante; o remédio é usar esse planeta de modo impessoal. Aspectado por um inimigo cruel, o mesmo planeta também passa fome, e a fome pesa mais porque vem com bloqueio e uma tendência a controlar e forçar coisas que não se encaixam. A menos que o planeta também esteja orgulhoso ou deleitado, ele custa a produzir e a casa que ocupa é danificada; na 7 pesa sobre o parceiro, na 10 sobre o trabalho. Os resultados clássicos são escassez, disposição perturbada, aflição, aperto financeiro, problemas nos pés e renda retida por quem tem poder."
+      }
+    },
+    "svastha": {
+      "title": {
+        "en": "Centered state",
+        "pt": "Estado centrado"
+      },
+      "summary": {
+        "en": "A planet in its own sign, outside its exaltation and moolatrikona degrees, stays anchored in itself and chooses well.",
+        "pt": "Um planeta em seu próprio signo, fora dos graus de exaltação e moolatrikona, fica ancorado em si e escolhe bem."
+      },
+      "text": {
+        "en": "Svastha, self-abiding, holds when a planet stands in its own sign without being exalted or in its moolatrikona degrees. It is a later addition to the six classical states and carries no weight of its own. The planet remains anchored within itself and can make the right choices for what it signifies, so the native stays centered in that area of life and can hear their own inner knowing there. When the planet also suffers from difficult states, this centering gives a place to withdraw to, away from the people and situations that hurt it, and it may lean on its own resources more than it needs to.",
+        "pt": "Svastha, o que habita em si, ocorre quando um planeta está em seu próprio signo sem estar exaltado nem em seus graus de moolatrikona. É um acréscimo posterior aos seis estados clássicos e não tem peso próprio. O planeta permanece ancorado em si e consegue fazer as escolhas certas para o que significa, de modo que o nativo fica centrado nessa área da vida e consegue ouvir ali o seu saber interior. Quando o planeta também sofre estados difíceis, essa centralidade oferece um lugar de recolhimento, longe das pessoas e situações que o ferem, e ele pode se apoiar nos próprios recursos mais do que precisa."
       }
     }
   },

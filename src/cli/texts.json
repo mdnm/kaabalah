@@ -3966,6 +3966,10 @@
     "en": "           net {0} of {1} required ({2})",
     "pt": "           saldo {0} de {1} exigidos ({2})"
   },
+  "           favourable {0}, unfavourable {1}, net {2}": {
+    "en": "           favourable {0}, unfavourable {1}, net {2}",
+    "pt": "           favorável {0}, desfavorável {1}, saldo {2}"
+  },
   "\nBaladi / Jagradadi / Deeptadi\n": {
     "en": "\nBaladi / Jagradadi / Deeptadi\n",
     "pt": "\nBaladi / Jagradadi / Deeptadi\n"
@@ -4561,5 +4565,49 @@
   "\n  Nodes counted: {0}": {
     "en": "\n  Nodes counted: {0}",
     "pt": "\n  Nodos contados: {0}"
+  },
+  "Add the rasi structure of each occupied Aditya (lord, its other rasi, exaltation and debilitation, the grahas exalted and debilitated there)": {
+    "en": "Add the rasi structure of each occupied Aditya (lord, its other rasi, exaltation and debilitation, the grahas exalted and debilitated there)",
+    "pt": "Adiciona a estrutura de rasi de cada Aditya ocupado (regente, seu outro rasi, exaltação e queda, os grahas exaltados e em queda ali)"
+  },
+  "\nRasi structure of the occupied Adityas (the n-th Aditya reads the n-th rasi from Aries)\n": {
+    "en": "\nRasi structure of the occupied Adityas (the n-th Aditya reads the n-th rasi from Aries)\n",
+    "pt": "\nEstrutura de rasi dos Adityas ocupados (o n-ésimo Aditya lê o n-ésimo rasi a partir de Áries)\n"
+  },
+  "\nForces of the beings (hora: Aditya or Naga; trimsamsa: Gandharva, Rakshasa, Rishi, Yaksha, Apsara)\n": {
+    "en": "\nForces of the beings (hora: Aditya or Naga; trimsamsa: Gandharva, Rakshasa, Rishi, Yaksha, Apsara)\n",
+    "pt": "\nForças dos seres (hora: Aditya ou Naga; trimsamsa: Gandharva, Rakshasa, Rishi, Yaksha, Apsara)\n"
+  },
+  "  {0} {1} / {2} ({3}-{4}){5}": {
+    "en": "  {0} {1} / {2} ({3}-{4}){5}",
+    "pt": "  {0} {1} / {2} ({3}-{4}){5}"
+  },
+  "\n  Hora: {0}": {
+    "en": "\n  Hora: {0}",
+    "pt": "\n  Hora: {0}"
+  },
+  "  Trimsamsa: {0}": {
+    "en": "  Trimsamsa: {0}",
+    "pt": "  Trimsamsa: {0}"
+  },
+  "  Strongest: {0} (hora), {1} (trimsamsa)": {
+    "en": "  Strongest: {0} (hora), {1} (trimsamsa)",
+    "pt": "  Mais fortes: {0} (hora), {1} (trimsamsa)"
+  },
+  "{0}, {1} from its mulatrikona, own {2}": {
+    "en": "{0}, {1} from its mulatrikona, own {2}",
+    "pt": "{0}, {1} a partir do seu mulatrikona, próprios {2}"
+  },
+  "  {0} reads {1}: lord {2}, other rasi {3}, exalted in {4}, debilitated in {5}": {
+    "en": "  {0} reads {1}: lord {2}, other rasi {3}, exalted in {4}, debilitated in {5}",
+    "pt": "  {0} lê {1}: regente {2}, outro rasi {3}, exaltado em {4}, em queda em {5}"
+  },
+  "    exalted here: {0}": {
+    "en": "    exalted here: {0}",
+    "pt": "    exaltado aqui: {0}"
+  },
+  "    debilitated here: {0}": {
+    "en": "    debilitated here: {0}",
+    "pt": "    em queda aqui: {0}"
   }
 }

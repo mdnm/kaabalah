@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeSwissEph, getSwissEph } from "../swisseph";
 import {
+  ADITYA_BEING_PLANET,
+  ADITYA_BEINGS,
   ADITYA_BODIES,
   ADITYA_METHOD,
   ADITYA_ROLES,
@@ -9,11 +11,17 @@ import {
   getAditya,
   getAdityaChart,
   getAdityaForSign,
+  getAdityaForces,
+  getHoraDeity,
+  getTrimsamsaDeity,
+  getAdityaRasiStructure,
   getMainAditya,
   groupByAditya,
   type AdityaBody,
 } from "./adityas";
-import type { LajjitadiResult } from "./avasthas";
+import { getLajjitadiAvasthas, type LajjitadiResult } from "./avasthas";
+import { getVarga } from "./vargas";
+import { EXALTATION, MULATRIKONA, SIGN_LORDS } from "./relationships";
 
 const at = (sign: number, degree = 15) => sign * 30 + degree;
 const ARI = 0, TAU = 1, GEM = 2, CAN = 3, LEO = 4, VIR = 5, LIB = 6, SCO = 7, SAG = 8, CAP = 9, AQU = 10, PIS = 11;
@@ -38,11 +46,14 @@ describe("Aditya table", () => {
         if (ascii !== beings[role].name) expect(row.aliases[role]).toContain(ascii);
       }
       expect(row.verse).toMatch(/^12\.11\.\d+$/);
+      // A role that differs from the verse names the verse's being, and it is a different one.
+      for (const role of ADITYA_ROLES) if (beings[role].bhagavatam !== undefined) expect(beings[role].bhagavatam).not.toBe(beings[role].name);
     }
   });
 
-  it("marks the Aditya and Rishi primary and the retinue provisional", () => {
-    expect([...ADITYA_METHOD.primary, ...ADITYA_METHOD.provisional].sort()).toEqual([...ADITYA_ROLES].sort());
+  it("marks the Aditya and Rishi primary and leaves no role provisional", () => {
+    expect(ADITYA_METHOD.primary.every((r) => ADITYA_ROLES.includes(r))).toBe(true);
+    expect(ADITYA_METHOD.provisional).toEqual([]);
   });
 
   it("is frozen", () => {
@@ -192,6 +203,45 @@ describe("getMainAditya", () => {
   });
 });
 
+describe("getAdityaRasiStructure", () => {
+  it("reads the n-th rasi from Aries for the n-th Aditya", () => {
+    for (let n = 1; n <= 12; n++) {
+      const st = getAdityaRasiStructure(n);
+      expect(st.rasi.signIndex).toBe(n - 1);
+      expect(st.aditya).toEqual(ADITYA_TABLE[n - 1].aditya);
+      expect(st.lord).toBe(SIGN_LORDS[n - 1]);
+      expect(st.lordExaltation.signIndex).toBe(EXALTATION[st.lord].signIndex);
+      expect((st.lordDebilitation.signIndex - st.lordExaltation.signIndex + 12) % 12).toBe(6);
+      for (const s of [st.lordOtherSign, st.lordExaltation, st.lordDebilitation]) {
+        if (s) expect(s.house).toBe(((s.signIndex - (n - 1) + 12) % 12) + 1);
+      }
+      if (st.lordOtherSign) expect(SIGN_LORDS[st.lordOtherSign.signIndex]).toBe(st.lord);
+      for (const g of [st.exalted, st.debilitated]) {
+        if (!g) continue;
+        expect(g.mulatrikona.signIndex).toBe(MULATRIKONA[g.planet].signIndex);
+        expect(g.own.every((o) => SIGN_LORDS[o.signIndex] === g.planet)).toBe(true);
+      }
+    }
+  });
+
+  it("counts houses inclusively for a worked case", () => {
+    // First Aditya, read as Aries: lord Mars, Scorpio 8th, exalted in the 10th, debilitated in the 4th;
+    // the Sun exalted (Aries is the 9th from Leo, Leo the 5th from Aries), Saturn debilitated.
+    const st = getAdityaRasiStructure(1);
+    expect([st.lord, st.lordOtherSign?.house, st.lordExaltation.house, st.lordDebilitation.house]).toEqual(["mars", 8, 10, 4]);
+    expect(st.exalted).toMatchObject({ planet: "sun", mulatrikona: { housesToRasi: 9 }, own: [{ house: 5 }] });
+    expect(st.debilitated).toMatchObject({ planet: "saturn", mulatrikona: { housesToRasi: 3 } });
+    expect(st.debilitated!.own.map((o) => o.house)).toEqual([10, 11]);
+  });
+
+  it("has no other rasi for the luminaries and no exalted graha where none is", () => {
+    expect(getAdityaRasiStructure(4).lordOtherSign).toBeNull(); // Cancer, the Moon
+    expect(getAdityaRasiStructure(3).exalted).toBeNull(); // Gemini
+    expect(() => getAdityaRasiStructure(0)).toThrow();
+    expect(() => getAdityaRasiStructure(13)).toThrow();
+  });
+});
+
 describe("getAdityaChart", () => {
   beforeAll(async () => {
     await getSwissEph({ ephePath: EPHE_PATH, wasmPath: WASM_PATH });
@@ -227,5 +277,59 @@ describe("getAdityaChart", () => {
     const chart = getAdityaChart(input);
     const r = getMainAditya(chart);
     expect(r.ranking.reduce((s, e) => s + e.count, 0)).toBe(7 + r.nodesCounted.length);
+  });
+});
+
+describe("forces of the beings in the hora and trimsamsa", () => {
+  it("splits the hora at 15 degrees, Sun first in odd signs and Moon first in even ones", () => {
+    expect(getHoraDeity(at(0, 14.99))).toBe("sun");
+    expect(getHoraDeity(at(0, 15))).toBe("moon");
+    expect(getHoraDeity(at(1, 14.99))).toBe("moon");
+    expect(getHoraDeity(at(1, 15))).toBe("sun");
+    expect(getHoraDeity(-0.5)).toBe("sun"); // 29.5 Pisces, even sign, second half
+  });
+
+  it("agrees with the Parasari trimsamsa: the portion's deity is the lord of the D30 sign", () => {
+    for (let lon = 0.25; lon < 360; lon += 0.5) {
+      expect(getTrimsamsaDeity(lon).deity).toBe(SIGN_LORDS[getVarga(lon, 30).signIndex]);
+    }
+    expect(getTrimsamsaDeity(at(0, 10))).toEqual({ deity: "jupiter", from: 10, to: 18 });
+    expect(getTrimsamsaDeity(at(1, 4.9))).toEqual({ deity: "venus", from: 0, to: 5 });
+  });
+
+  it("counts the seven planets once per layer and names the strongest beings", () => {
+    // Every planet in the first 5 degrees of Aries: Sun hora, Mars trimsamsa.
+    const longitudes = { lagna: at(6, 20), sun: 1, moon: 2, mars: 3, mercury: 4, jupiter: 1.5, venus: 2.5, saturn: 3.5, rahu: at(3, 1), ketu: at(9, 1) };
+    const f = getAdityaForces(longitudes);
+    expect(f.hora.aditya).toHaveLength(7);
+    expect(f.hora.naga).toHaveLength(0);
+    expect(f.trimsamsa.gandharva).toHaveLength(7);
+    expect(f.strongest).toEqual({ hora: ["aditya"], trimsamsa: ["gandharva"] });
+    // The lagna and nodes are reported but not counted.
+    expect(f.bodies.lagna?.trimsamsa.being).toBe("yaksha");
+    expect(f.bodies.rahu?.hora.being).toBe("naga"); // 1 Cancer: even sign, Moon first
+    expect(f.bodies.sun?.aditya.name).toBe(getAditya(1).aditya.name);
+    // Ties list every being with the most planets.
+    const tie = getAdityaForces({ sun: 1, moon: 20 });
+    expect(tie.strongest.hora.sort()).toEqual(["aditya", "naga"]);
+  });
+
+  it("attaches each planet's Lajjitaadi states when a result is given", () => {
+    const longitudes = { sun: 100, moon: 200, mars: 250, mercury: 101, jupiter: 160, venus: 70, saturn: 300, rahu: 340, ketu: 160 };
+    const lajjitadi = getLajjitadiAvasthas({ longitudes, ascendant: 0 }, { mode: "weighted", weights: "virupa" });
+    const f = getAdityaForces(longitudes, { lajjitadi });
+    expect(f.bodies.sun?.lajjitadi?.states).toEqual(lajjitadi.planets.sun.avasthas.map((a) => a.avastha));
+    expect(f.bodies.sun?.lajjitadi?.balanceNet).toBe(lajjitadi.planets.sun.balance!.net);
+    expect(f.bodies.rahu?.lajjitadi).toBeUndefined();
+    expect(getAdityaForces(longitudes).bodies.sun?.lajjitadi).toBeUndefined();
+  });
+
+  it("gives each being one planet and a profile in both languages", () => {
+    expect(new Set(Object.values(ADITYA_BEING_PLANET)).size).toBe(7);
+    expect(ADITYA_BEINGS.map((b) => b.role).sort()).toEqual([...ADITYA_ROLES].sort());
+    for (const b of ADITYA_BEINGS) {
+      expect(b.planet).toBe(ADITYA_BEING_PLANET[b.role]);
+      for (const t of [b.place, b.responsibility]) expect(t.en.length > 0 && t.pt.length > 0).toBe(true);
+    }
   });
 });

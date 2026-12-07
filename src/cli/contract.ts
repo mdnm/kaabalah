@@ -1165,6 +1165,7 @@ export const COMMANDS: CommandSchema[] = [
       STRENGTH_FRAME_FLAG,
       { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
       { name: "mode", type: "string", default: "weighted", description: "Lajjitaadi rules: weighted (by Shad Bala) or bphs (present or absent)" },
+      { name: "weights", type: "string", default: "shad-bala", description: "Weighted Lajjitaadi: shad-bala (each influence by the causing planet's Shad Bala) or virupa (60 per sign or conjunction, the aspect's virupas)" },
       { name: "friendships", type: "string", description: "Planetary relationships for every set: natural or compound (default: natural for Lajjitaadi and Jagradadi, compound for Deeptadi)" },
       { name: "aspects", type: "string", description: "Aspect model for Lajjitaadi: sputa or sign (default: sputa for weighted, sign for bphs)" },
       { name: "special-aspects", type: "string", default: "curve", description: "Special aspects of Mars, Jupiter and Saturn: curve (the verses' curves), additive (constants per sign) or none" },
@@ -1243,6 +1244,8 @@ export const COMMANDS: CommandSchema[] = [
       { name: "frame", type: "string", default: "tropical", description: "Sign frame: tropical, lahiri or dhruva" },
       { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
       { name: "karaka-scheme", type: "string", default: "7", description: "Chara karaka scheme for the Atmakaraka: 7 or 8" },
+      { name: "structure", type: "boolean", default: false, description: "Add the rasi structure of each occupied Aditya (lord, its other rasi, exaltation and debilitation, the grahas exalted and debilitated there)" },
+      { name: "forces", type: "boolean", default: false, description: "Add the beings each body carries in the hora (Aditya or Naga) and the trimsamsa (Gandharva, Rakshasa, Rishi, Yaksha, Apsara), the planets per being, and each planet's Lajjitaadi states (tropical or lahiri)" },
       { name: "main-aditya", type: "boolean", default: false, description: "Add the heuristic ranking of the Adityas by the planets they hold (Atmakaraka, Sun and Moon weigh more)" },
       { name: "special-weight", type: "number", default: 2, description: "Weight of the Atmakaraka, Sun and Moon in the main-Aditya score" },
       { name: "health", type: "string", default: "states", description: "Main-Aditya tie-break from the Lajjitaadi avasthas: states (favourable minus unfavourable), net (weighted Shad Bala net; tropical or lahiri) or none" },
@@ -1251,6 +1254,7 @@ export const COMMANDS: CommandSchema[] = [
     examples: [
       "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=bySign",
       "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --main-aditya --json --compact --fields=mainAditya.main,mainAditya.ranking",
+      "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --forces --json --compact --fields=forces.hora,forces.trimsamsa,forces.strongest",
     ],
   },
   {
