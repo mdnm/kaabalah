@@ -4,6 +4,7 @@
  * longitude, an ephemeris wrapper for a birth moment, and an optional heuristic for the main Aditya.
  */
 
+import profiles from "./aditya-profiles.json";
 import { getLajjitadiAvasthas, type LajjitadiAvastha, type LajjitadiContribution, type LajjitadiResult } from "./avasthas";
 import type { EphemerisUsage, JyotishEphemeris, NodeConvention } from "./bodies";
 import { normalizeDegrees } from "./frames";
@@ -483,18 +484,20 @@ function dominantInfluence(lajjitadi: LajjitadiResult, planet: Graha): AdityaInf
  * Ranks the Adityas by the planets they hold (heuristic). `chart` is an Aditya chart (or its
  * longitudes, lagna included, and Atmakaraka).
  */
+function getAdityaLajjitadi(longitudes: MainAdityaChart["longitudes"]): LajjitadiResult {
+  return getLajjitadiAvasthas(
+    { longitudes, ascendant: longitudes.lagna },
+    { mode: "bphs" }
+  );
+}
+
 export function getMainAditya(chart: MainAdityaChart, options: MainAdityaOptions = {}): MainAdityaResult {
   const weights: MainAdityaWeights = { special: options.weights?.special ?? 2, other: options.weights?.other ?? 1 };
   for (const [k, v] of Object.entries(weights)) if (!Number.isFinite(v) || v < 0) throw new Error(`weights.${k} must be a non-negative number`);
   const health = options.health ?? "states";
   if (!["none", "states", "net"].includes(health)) throw new Error('health must be "none", "states" or "net"');
   const { longitudes } = chart;
-  const lajjitadi =
-    options.lajjitadi ??
-    getLajjitadiAvasthas(
-      { longitudes: { ...Object.fromEntries(GRAHAS.map((g) => [g, longitudes[g]])), rahu: longitudes.rahu, ketu: longitudes.ketu } as never, ascendant: longitudes.lagna },
-      { mode: "bphs" }
-    );
+  const lajjitadi = options.lajjitadi ?? getAdityaLajjitadi(longitudes);
   if (health === "net" && lajjitadi.mode !== "weighted") throw new Error('health "net" needs a weighted Lajjitaadi result');
 
   const shamed = new Map<"rahu" | "ketu", Graha[]>();
@@ -582,6 +585,50 @@ export function getMainAditya(chart: MainAdityaChart, options: MainAdityaOptions
 export interface AdityaText {
   en: string;
   pt: string;
+}
+
+export interface AdityaProfile {
+  number: number;
+  sign: SignName;
+  aditya: AdityaName;
+  rishi: AdityaName;
+  love: AdityaText;
+  law: AdityaText;
+  healthy: AdityaText;
+  afflicted: AdityaText;
+}
+
+/** Bilingual reading for a canonical circle number (1 = Pisces). */
+export function getAdityaProfile(number: number): AdityaProfile {
+  if (!Number.isInteger(number) || number < 1 || number > ADITYA_TABLE.length) throw new Error("number must be an integer 1..12");
+  const { sign, aditya, rishi } = ADITYA_TABLE[number - 1];
+  const { love, law, healthy, afflicted } = profiles[number - 1];
+  return { number, sign, aditya, rishi, love: { ...love }, law: { ...law }, healthy: { ...healthy }, afflicted: { ...afflicted } };
+}
+
+/** Read the full circle with chart prominence and the underlying planetary condition evidence. */
+export function getAdityaReading(chart: AdityaChart, options: MainAdityaOptions = {}) {
+  const lajjitadi = options.lajjitadi ?? getAdityaLajjitadi(chart.longitudes);
+  const prominence = getMainAditya(chart, { ...options, lajjitadi });
+  const lagnaLord = SIGN_LORDS[chart.bodies.lagna.signIndex];
+
+  const entries = ADITYA_TABLE.map(({ number, signIndex }) => {
+    const bodies = chart.bySign.find((group) => group.signIndex === signIndex)?.bodies ?? [];
+    const signLord = SIGN_LORDS[signIndex];
+    return {
+      profile: getAdityaProfile(number),
+      bodies: [...bodies],
+      includesLagnaLord: bodies.includes(lagnaLord),
+      includesAtmakaraka: bodies.includes(chart.atmakaraka),
+      placementConditions: GRAHAS.filter((planet) => bodies.includes(planet)).map((planet) => ({
+        planet,
+        condition: lajjitadi.planets[planet],
+      })),
+      signLord: { planet: signLord, condition: lajjitadi.planets[signLord] },
+    };
+  });
+
+  return { frame: chart.frame, lagnaLord, atmakaraka: chart.atmakaraka, prominence, conditionMode: lajjitadi.mode, entries };
 }
 
 export interface AdityaBeingProfile {

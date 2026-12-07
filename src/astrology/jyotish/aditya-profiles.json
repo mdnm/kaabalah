@@ -1,0 +1,74 @@
+[
+  {
+    "love": {"en":"Bearing and sustaining life.","pt":"Carregar e sustentar a vida."},
+    "law": {"en":"Protection follows from taking responsibility for those in your care.","pt":"A proteção decorre de assumir a responsabilidade por quem está sob seus cuidados."},
+    "healthy": {"en":"Time, resources and shared commitments sustain those who depend on them.","pt":"Tempo, recursos e compromissos compartilhados sustentam quem depende deles."},
+    "afflicted": {"en":"Resentment over support can displace the duty of care, or the demand for support can become consuming.","pt":"O ressentimento em torno do apoio pode suplantar o dever de cuidar, ou a exigência de apoio pode se tornar absorvente."}
+  },
+  {
+    "love": {"en":"Companionship through mutual contribution.","pt":"Companheirismo pela contribuição mútua."},
+    "law": {"en":"What people practice over a long time acquires the force of custom.","pt":"O que as pessoas praticam por muito tempo adquire a força do costume."},
+    "healthy": {"en":"Patience and useful contributions make companionship last.","pt":"A paciência e as contribuições úteis dão duração ao companheirismo."},
+    "afflicted": {"en":"Self-interest can prevent reciprocity and undermine lasting associations.","pt":"O interesse próprio pode impedir a reciprocidade e enfraquecer vínculos duradouros."}
+  },
+  {
+    "love": {"en":"Friendship and goodwill.","pt":"Amizade e boa vontade."},
+    "law": {"en":"People and circumstances awaken creative, preservative and destructive potentials already present in us.","pt":"Pessoas e circunstâncias despertam potenciais criativos, preservadores e destrutivos que já existem em nós."},
+    "healthy": {"en":"Goodwill brings useful help at the right moment, and friendship can awaken a potential worth cultivating.","pt":"A boa vontade traz ajuda útil no momento oportuno, e a amizade pode despertar um potencial que vale cultivar."},
+    "afflicted": {"en":"Judgment about what is possible becomes unreliable, and the company one keeps can bring destructive potentials into action.","pt":"A avaliação do que é possível perde firmeza, e as companhias podem levar à expressão de potenciais destrutivos."}
+  },
+  {
+    "love": {"en":"Acceptance broad enough to embrace everything.","pt":"Aceitação ampla o bastante para acolher tudo."},
+    "law": {"en":"What takes root in consciousness shapes what one lives out.","pt":"O que cria raízes na consciência molda o que se vive."},
+    "healthy": {"en":"Acceptance makes room for experience, and what is cultivated in consciousness can become a source of abundance.","pt":"A aceitação dá espaço à experiência, e o que se cultiva na consciência pode se tornar fonte de abundância."},
+    "afflicted": {"en":"The capacity for acceptance can coexist with painful patterns. Wounds deeply rooted in consciousness can recur in lived experience.","pt":"A capacidade de acolher pode coexistir com padrões dolorosos. Feridas profundamente enraizadas na consciência podem voltar a se manifestar na experiência."}
+  },
+  {
+    "love": {"en":"Love of oneself.","pt":"Amor por si mesmo."},
+    "law": {"en":"One's enduring essence supplies a direction to live by.","pt":"A própria essência duradoura oferece uma direção para a vida."},
+    "healthy": {"en":"Will serves what is right for oneself, including what genuinely supports and nourishes life.","pt":"A vontade serve ao que é certo para si, inclusive ao que de fato sustenta e nutre a vida."},
+    "afflicted": {"en":"The need to prove one's worth to others can take over the will and carry it in a harmful direction.","pt":"A necessidade de provar o próprio valor aos outros pode dominar a vontade e conduzi-la em uma direção prejudicial."}
+  },
+  {
+    "love": {"en":"Love of humanity and confidence in what others can contribute.","pt":"Amor pela humanidade e confiança no que os outros podem contribuir."},
+    "law": {"en":"Human communities establish laws for the conditions in which they live.","pt":"As comunidades humanas estabelecem leis de acordo com as condições em que vivem."},
+    "healthy": {"en":"Clear judgment supports useful work, trust in others and the ability to seek changes to laws that no longer serve.","pt":"A clareza de julgamento favorece o trabalho útil, a confiança nos outros e a capacidade de buscar mudanças em leis que perderam sua função."},
+    "afflicted": {"en":"Distrust of others' capacity can become prejudice or the conviction that everything must be done oneself.","pt":"A desconfiança na capacidade alheia pode se tornar preconceito ou a convicção de que é preciso fazer tudo por conta própria."}
+  },
+  {
+    "love": {"en":"Creating and giving the form someone needs at the time they need it.","pt":"Criar e oferecer a forma de que alguém precisa no momento em que precisa."},
+    "law": {"en":"Paternal authority passes on expectations through family and culture.","pt":"A autoridade paterna transmite expectativas pela família e pela cultura."},
+    "healthy": {"en":"Skill can meet a real need, and inherited expectations can be examined and changed where necessary.","pt":"A habilidade pode atender a uma necessidade real, e as expectativas herdadas podem ser examinadas e modificadas quando necessário."},
+    "afflicted": {"en":"Giving may become leverage, and paternal expectations may be imposed or followed resentfully to secure approval.","pt":"A dádiva pode virar meio de pressão, e as expectativas paternas podem ser impostas ou seguidas com ressentimento para obter aprovação."}
+  },
+  {
+    "love": {"en":"Love for everything, with the power to transform.","pt":"Amor por tudo, com poder de transformação."},
+    "law": {"en":"A rule may be broken to preserve life or move beyond a convention that prevents growth.","pt":"Uma regra pode ser rompida para preservar a vida ou superar uma convenção que impede o crescimento."},
+    "healthy": {"en":"A person can release a limiting rule for the good of others or to live more truthfully.","pt":"A pessoa pode abandonar uma regra limitante para o bem dos outros ou para viver de maneira mais verdadeira."},
+    "afflicted": {"en":"Fear of losing something can lead to hoarding, clinging or breaking rules for selfish ends.","pt":"O medo de perder algo pode levar ao acúmulo, ao apego ou ao rompimento de regras por interesse próprio."}
+  },
+  {
+    "love": {"en":"Love for what is good in oneself.","pt":"Amor pelo que há de bom em si."},
+    "law": {"en":"Progeny brings responsibility for what one creates, especially when children enter the picture.","pt":"A prole traz responsabilidade pelo que se cria, sobretudo quando há filhos envolvidos."},
+    "healthy": {"en":"Recognizing one's own gifts provides an anchor and a direction for developing them.","pt":"Reconhecer os próprios dons oferece um ponto de apoio e uma direção para desenvolvê-los."},
+    "afflicted": {"en":"A person can seek proof of their own goodness in someone else or expect intimacy to satisfy needs it cannot meet.","pt":"A pessoa pode procurar em outra a prova do próprio valor ou esperar que a intimidade satisfaça necessidades que ela não pode atender."}
+  },
+  {
+    "love": {"en":"Sustained focus that enables expansion and earns a share in its results.","pt":"Foco sustentado que permite a expansão e dá direito a uma parte de seus frutos."},
+    "law": {"en":"How one directs will and intelligence shapes the life one creates.","pt":"O modo de dirigir a vontade e a inteligência molda a vida que se constrói."},
+    "healthy": {"en":"Discipline directs effort toward what matters and increases what can be achieved or shared.","pt":"A disciplina dirige o esforço ao que importa e amplia o que se pode realizar ou compartilhar."},
+    "afflicted": {"en":"Attention is scattered or commitments fade, while a person expects a share without sustaining the effort that earns it.","pt":"A atenção se dispersa ou os compromissos perdem força, enquanto a pessoa espera receber sua parte sem sustentar o esforço para conquistá-la."}
+  },
+  {
+    "love": {"en":"Nourishing through service and providing what is needed.","pt":"Nutrir por meio do serviço e oferecer o que é necessário."},
+    "law": {"en":"What one receives, even in adversity, may reveal what one needs to learn.","pt":"O que se recebe, mesmo na adversidade, pode revelar o que se precisa aprender."},
+    "healthy": {"en":"A person can recognize a real need and meet it simply, with consideration for others.","pt":"A pessoa consegue reconhecer uma necessidade real e atendê-la com simplicidade e consideração pelos outros."},
+    "afflicted": {"en":"A person can keep seeking relief or gratification while overlooking what would genuinely nourish them or others.","pt":"A pessoa pode continuar buscando alívio ou gratificação sem perceber o que de fato nutriria a si ou aos outros."}
+  },
+  {
+    "love": {"en":"Growth and the renewal that allows life to move again.","pt":"Crescimento e a renovação que permite à vida voltar a fluir."},
+    "law": {"en":"In this reading, health involves the relation among mind, emotions, body and way of life.","pt":"Nesta leitura, a saúde envolve a relação entre mente, emoções, corpo e modo de vida."},
+    "healthy": {"en":"A person welcomes growth and attends to how mental and emotional life relate to physical well-being.","pt":"A pessoa acolhe o crescimento e observa como a vida mental e emocional se relaciona com o bem-estar físico."},
+    "afflicted": {"en":"Growth can stall and the relation between inner life and physical well-being can be overlooked.","pt":"O crescimento pode estagnar, e a relação entre a vida interior e o bem-estar físico pode passar despercebida."}
+  }
+]

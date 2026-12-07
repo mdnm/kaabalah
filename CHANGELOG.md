@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.10.0 - 2026-12-07
+
+- Add `getAdityaProfile` with English and Portuguese readings for all twelve Aditya–Rishi pairs.
+- Add `getAdityaReading` with the full circle, chart placements, prominence and planetary Lajjitaadi evidence.
+
 ## 8.9.0 - 2026-12-07
 
 - Add navamsa deities (BPHS 6.12): `getNavamsaDeity`, `compareNavamsaDeities`,

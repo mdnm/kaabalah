@@ -536,6 +536,22 @@ chart.bySign; // [{ aditya: { name: "Viṣṇu", printed: "Vishnu" }, bodies: ["
 getMainAditya(chart).main.aditya.name;
 ```
 
+### Aditya and Rishi profiles
+
+`getAdityaProfile(number)` takes the circle number (1 for Dhata through 12 for Parjanya). It returns the Aditya and Rishi names, the Aditya's form of love, the Rishi's law and examples of healthy and afflicted expression. Each reading field has English and Portuguese text.
+
+`getAdityaReading(chart, options)` returns all twelve profiles in circle order, the bodies occupying each sign, and flags for the lagna lord and Atmakaraka. `prominence` is the existing main-Aditya ranking. Each entry also includes the full Lajjitaadi evidence for its occupying planets and sign lord, so simultaneous states remain visible. Use the same options as `getMainAditya` to supply a weighted result or change ranking preferences.
+
+```ts
+const profile = getAdityaProfile(1);
+profile.law.pt;
+const reading = getAdityaReading(chart);
+reading.prominence.main.aditya.name;
+reading.entries[0].placementConditions;
+```
+
+Varuna and Bhaga pair the vision held in consciousness with the focus needed to act on it. Indra and Pushan pair self-love with nourishment through service. Atri's law describes the potentials awakened by one's associates and circumstances. Vasishtha's law describes how what takes root in consciousness shapes lived experience. Pushan also appears as the deity of Revati in the nakshatra profiles, where the deity is read within the nakshatra layer.
+
 Shayanadi sub-states: give `nameValue` (1 to 5, the value of the first sound of the name in `NAME_SYLLABLE_VALUE`, or a guess from `approximateNameSyllableValue(name)`) to `getAvasthas`, and each body gets `subState`: ((avastha number squared + name value) mod 12 + the body's kshepaka) mod 3, giving Drishti (medium effect), Cheshta (full) or Vicheshta (little). `getShayanadiSubState` is the pure function.
 
 ### Navamsa deities
@@ -569,7 +585,7 @@ Known techniques the module does not cover yet, recorded so the gaps are explici
 - **Ashtakavarga:** pinda sadhana and the lagna's own Ashtakavarga.
 - **Bandhana by drekkana:** a lagna in a Sarpa, Nigala or Pasa drekkana aspected by malefics.
 - **Shashtyamsa (D60) deities**, which some relationship rules depend on.
-- **Reading the Aditya circle:** the rasi structure's use in reading, the bhavas by Aditya, rules for several planets in one Aditya, a healthy or strained verdict for each being from the avasthas (`getAdityaForces` attaches the states but judges nothing), the elements, varnas, sign meanings and planetary lords on the circle, and its use in prediction and compatibility. Interpretation texts for the Adityas and their retinue are not written yet.
+- **Reading the Aditya circle:** applying the rasi structure and bhavas, synthesizing several planetary conditions into a single verdict, elements and varnas, prediction, compatibility and individual profiles for the five minor companions.
 
 ## Validation statement
 
