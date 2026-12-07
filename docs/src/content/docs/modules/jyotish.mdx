@@ -139,6 +139,15 @@ A Dhruva point (`DhruvaPoint`) carries `nakPos`, `nakshatraIndex`, `nakshatraNum
 
 `calculateCharaKarakas(inputs, { scheme, degreeFrame, node })` (also `jyotish.karakas`) ranks the bodies by degree within the sign, descending: the highest degree is the Atmakaraka. The `7` scheme excludes Rahu; the `8` scheme adds Rahu with ranking value `30 - degreeInSign` (it moves retrograde), and the node used (`mean` or `true`) is echoed in `rahuConvention`. The frame of the degree is an explicit input and echoed (`tropical` or `sidereal`): by default `getJyotishChart` ranks **tropical** degrees for the Dhruva frame (what the reference dataset did) and **sidereal** degrees for the Lahiri frame (the traditional practice). Ties within `tieToleranceDegrees` (default `1e-9`) are ordered by a fixed canonical order, flagged `tied: true` and listed in `tieGroups`, so you can apply your own tradition. Tropical and Lahiri degrees often rank a different Atmakaraka, so timed charts also carry `atmakarakaByFrame` (`tropical`, `lahiri`, `dhruva`); `getKarakasInFrame(chart, frame, scheme)` returns the full ranking for one frame (the `dhruva` frame ranks the degree on the Dhruva nakshatra circle and echoes `degreeFrame: "dhruva"`).
 
+### Karakamsha, rasi drishti, yogakarakas and parivartana
+
+Pure arithmetic on signs and longitudes; the caller picks the frame (`jaimini.ts`).
+
+- `getKarakamsha(karakas, longitudes)` gives the Karakamsha: the navamsa sign of the Atmakaraka (rank 1 of the karakas you pass). The longitudes must be in the frame the karakas were ranked in. `getSvamsa` is the same function, since Svamsa is the same sign. `housesFromKarakamsha(karakamsha, longitudes)` counts each body's D9 sign as a whole-sign house from it.
+- `getRasiDrishti(sign)` lists the signs a sign aspects (Jaimini sign aspects). Movable signs aspect the fixed signs except the adjacent one, fixed signs aspect the movable signs except the adjacent one, and dual signs aspect the other three duals. `getRasiDrishtiOnSign(sign, placements)` lists the bodies whose sign aspects a given sign.
+- `getYogakarakas(ascendantSign)` lists the planets that rule both a kendra (4, 7, 10) and a trikona (5, 9) by whole-sign houses and traditional rulers. The 1st house is left out, which gives the classical six: Saturn for Taurus and Libra rising, Mars for Cancer and Leo, Venus for Capricorn and Aquarius (CLI `astrology:yogakarakas`).
+- `getParivartana(placements, ascendantSign?)` lists the pairs of the seven classical planets that exchange signs by traditional rulership, with the houses of the two signs when an ascendant is given.
+
 ## Untimed births: what holds over the day
 
 An untimed chart (`timed: false`) has no Moon, lagna, karakas or dashas, because each can change within the day. `getUntimedRobustness({ from, to, latitude, longitude, nakshatraFrame, karakaScheme })` says what holds anyway over a window of possible birth instants (the civil day, or a narrower range when the time is roughly known): the Moon's longitude at both ends and the arc between, the signs, nakshatras and padas it crosses (`nakshatraFixed` and `padaFixed` when it stays in one), each chara karaka with the body or bodies that hold it (`holds` when one body holds it all window), and the lagna's tropical and Lahiri signs. Every change carries its instant. Charts are sampled every `stepMinutes` (default 10) and each change is located by bisection to `precisionSeconds` (default 30), so a change shorter than the step can be missed. CLI: `astrology:jyotish --robustness` (with `--untimed` or not) over the civil day of the birth date, or `--time-range=HH:MM-HH:MM` in local time.
@@ -175,6 +184,8 @@ d9.placements.sun.vargottama;   // false
 ```
 
 **Frame.** The D1 sign is the sign of the longitude you pass. With the library's own points that is the **tropical** rasi (`jyotish.dhruva.points[body].longitude`, the tropical longitude of date, which is what `kaabalah astrology:varga` uses), so "same sign" means the same tropical sign in the rasi and the navamsa. Pass sidereal longitudes (`jyotish.lahiri`) to get the sidereal answer; the two differ for most charts. `getFrameLongitudes(chart, frame)` returns the chart's points in the `tropical`, `lahiri` or `dhruva` frame, and `kaabalah astrology:varga --frame` uses it.
+
+Varga variants: `getVarga(longitude, n, { d10, d24, d30 })` (and `getVargaChart`, `isVargottama`) take `d10: "standard" | "reverse-even" | "parivritti"`, `d24: "standard" | "reverse-even"` and `d30: "parasari" | "equal"`; the defaults are the BPHS rules (6.13-14, 6.22-23, 6.27-28). Reverse-even counts the even signs backwards; parivritti runs continuously from Aries; the equal D30 gives one sign per degree from Aries (no classical verse for it was found among the texts checked; the Kuja comparison of the modern compatibility tables uses it). See `VARGA_VARIANT_METHOD`.
 
 ## Dashas
 
@@ -328,6 +339,12 @@ Each schedule has its own CLI command for one **UTC** instant, and an optional s
 
 Add `--format=markdown` for a table and `--language pt-BR` for Portuguese text. See the [CLI reference](/getting-started/cli/#astrologyhora-astrologynadika-astrologytithyamsa).
 
+### Muhurta checks
+
+Muhurta checks (`getMuhurtaChecks`, `astrology:muhurta-checks`): fatal degrees (the Moon's from Phaladeepika 13.10, a second list from 13.11 as `moonTable`, the other planets and the lagna from the table in the notes to Jataka Parijata 1.57; within `orb`, default 1 degree), Bandhana yoga (Jataka Tattva Q 35-42 and Prasna Marga 106-114: equal non-zero counts of planets in 2/12, 5/9, 6/12, 3/11 or 4/10 from the lagna, the nodes counted by default and 6/8 added with `pairs: "with-6-8"`; also malefics in each of the 12th, 2nd, 5th and 9th with the kind of bond by the rising sign, the lords of the 1st and 6th with Saturn in a kendra or trikona, and Saturn in the 4th, 5th, 7th, 8th or 9th in a malefic's sign aspected by a malefic, the term by the modality of Saturn's sign), blemish removers (Muhurta Chintamani 6.87-89 and 11.43: Moon or lagna vargottama, Moon or Sun in the 11th, benefics in kendras or trikonas, the lagna or navamsa lord in a kendra or the 11th) and the dignity of the panchanga lords in rasi and navamsa.
+
+Each fatal-degree check is also a function. `getMrityuBhaga(point, longitude, { orb, moonTable, reference })` checks one point (the seven planets, Rahu, Ketu, Mandi or the lagna), returning the sign, the degree in the sign, the fatal degree, the distance and `within`. `getMrityuBhagas(longitudes, options)` checks every point given and lists those in their fatal degree as `inFatalDegree`. `reference: "ordinal"` reads the table's N as the Nth degree (N - 1 to N) instead of N degrees 0 minutes. The tables have no frame of their own, so the signs are those of the longitudes you pass (`MRITYU_BHAGA_METHOD`).
+
 ## Panchanga
 
 `getPanchanga({ date, latitude, longitude, timeZoneSettings?, frame? })` returns the five limbs of the almanac day that contains `date`. The day is the **vara**, from one sunrise to the next at the place; before sunrise `date` still belongs to the previous vara. Nitya yoga defaults to the Dhruva frame. The Moon’s nakshatra and the lunar calendar use geocentric apparent Lahiri sidereal longitudes (Swiss mode 1, true ayanamsa). The result holds calculation data only, with no interpretation text.
@@ -426,6 +443,8 @@ Variants not followed: a Kerala Varjyam table (in the notes to a Prashna Marga t
 
 Where the Sun does not rise or set, the result is `{ available: false, reason }`.
 
+Panchanga lords: each tithi carries its group and lord (Nanda Venus, Bhadra Mercury, Jaya Mars, Rikta Saturn, Purna Jupiter), each movable karana its lord (Bava to Vishti, Sun to Saturn; the four fixed karanas have none), and each nakshatra its Vimshottari lord (`PANCHANGA_LORDS_METHOD`).
+
 ## Relationships, sputa drishti and Shad Bala
 
 These are pure functions of D1 longitudes in one frame (tropical by default), except `getShadBala`, which reads the chart from the Swiss Ephemeris.
@@ -443,6 +462,8 @@ sb.planets.saturn.total;         // virupas
 sb.planets.saturn.meetsRequired; // total >= 300
 getSputaDrishti(0, 60, 'saturn').value; // 60: Saturn's full 3rd-sign aspect
 ```
+
+Shad Bala results include `ishta` and `kashta` per planet: BPHS 28.6 averages uchcha and cheshta bala (Kashta is 60 minus Ishta); the square-root form is `ishtaKashta: "geometric"`, and the Sun's and Moon's cheshta for it follow BPHS 28.3-4 unless `ishtaKashtaSunMoon: "shad-bala"`. `varaBasis: "yamakoti"` takes the vara and hora lords (and the abda/masa day) from the single Yamakoti sunrise that `getHora` uses; the default stays the local sunrise. Lajjitaadi can be read in any varga with `varga` (signs from that varga, aspects by sign, Shad Bala weights from the rasi); the rasi stays the default.
 
 ## Avasthas
 
@@ -462,6 +483,10 @@ getSputaDrishti(0, 60, 'saturn').value; // 60: Saturn's full 3rd-sign aspect
 Each contribution names the planet, the source, the aspect, the Shad Bala delta and, for a loss, the severity it leaves on its own: `below-required` or `devastating` (zero or less). `net` adds Garvita and Mudita and subtracts each distinct loss once. `balance` sums the favourable (Garvita, Mudita) and unfavourable (Lajjita, Kshudhita, Kshobhita) sides per causing planet and names the planet that gives most (`best`) and the one that takes most (`worst`); `bestOutweighsWorst` says whether the first can overcome the second. `weights: "virupa"` needs no Shad Bala: a sign or conjunction counts 60 and an aspect its virupas (Garvita 60), in `weight` instead of `shadBalaDelta`, with `balance` but no `net` or severity. Options: `relationships` (`natural` by default; `compound` re-reads every relationship), `aspects` (`sputa` or `sign`), `specialAspects`, `nodeAspects`. Conjunctions, relationships and aspects are read in the D1 only.
 
 **Baladi, Jagradadi, Deeptadi** (`getOtherAvasthas`): Baladi by 6-degree bands (reversed in even signs), Jagradadi with natural relationships, Deeptadi in twelve states: eight by dignity read with compound relationships (Deepta exalted, Svastha own sign, Mudita great friend's, Shanta friend's, Dina neutral's, Dukhita enemy's, Khala great enemy's, Bhita debilitated) and four flags that can hold at the same time, `vikala` (joined with a malefic), `nipeedita` (overcome in planetary war, judged when declinations are given), `shakta` (retrograde) and `kopa` (combust). **Shayanadi** (`getShayanadiAvastha`, and `shayanadi` in `getAvasthas`): (s x p x n + a + g + r) mod 12 with the planet's nakshatra number, its number in weekday order (Sun 1 ... Saturn 7, Rahu 8, Ketu 9), the amsa, the Moon's nakshatra number, the running ghati from sunrise and the ascendant's sign number (BPHS 45.30-37 with the translator's worked example). The amsa is read as the nakshatra pada, 1 to 4 (`shayanadiAmsa: "pada"`, default), or as the navamsa within the sign, 1 to 9 (`"navamsa"`). The Drishti, Cheshta and Vicheshta sub-states need the first syllable of the native's name and are not computed.
+
+Shayanadi sub-states: give `nameValue` (1 to 5, the value of the first sound of the name in `NAME_SYLLABLE_VALUE`, or a guess from `approximateNameSyllableValue(name)`) to `getAvasthas`, and each body gets `subState`: ((avastha number squared + name value) mod 12 + the body's kshepaka) mod 3, giving Drishti (medium effect), Cheshta (full) or Vicheshta (little). `getShayanadiSubState` is the pure function.
+
+Readings of the states, in `{ en, pt }`: `getAvasthaReadings(getAvasthas(...))` gives each body its Lajjitaadi, Deeptadi (and flags), Baladi, Jagradadi and Shayanadi texts (with the body's own Shayanadi line and the sub-state when a name value was given); `getMoonConditionReadings(getPersonalMoonCondition(...))` gives Tara, its special counts, Chandra Ashtama and Chandra Avastha. Single lookups: `getLajjitadiReading`, `getDeeptadiReading`, `getDeeptadiFlagReading`, `getBaladiReading`, `getJagradadiReading`, `getShayanadiReading`, `getShayanadiSubStateReading`, `getTaraReading`, `getTaraSpecialReading`, `getChandraAshtamaReading`, `getChandraAvasthaReading`.
 
 ## Tara and Chandra Avastha
 
@@ -505,54 +530,7 @@ The name Varna dosha is optional. Pass `nameGroups: { A, B }`, each one of `NAME
 
 `capacity.A` and `capacity.B` (and `getRelationshipCapacity(chart, role)`, `evaluateRelationshipCapacity(longitudes, role)`) read each person's own capacity for relationship before the comparison. The feminine half reads the lagna and Moon (even signs), the gentle and cruel influence on them in virupas and the planets in the 4th from them. The masculine half reads the Sun and lagna (odd signs), the influence on them, the 10th from them (a dignified Sun there does not count) and the planets with the Sun. It also gives Mahabhagya and its reverse (day or night from the Sun's place relative to the lagna), passion from Venus and Mars in the rasi and navamsa, the yogas that colour married life, and the sexual-nature indicators (with Gulika, the ascendant at the start of Saturn's part of the day or night, `getGulikaLongitude`). `sexualMatch` compares the two people's passion. `getCapacityReadings(capacity)` gives the texts. The capacity also carries the Jataka Tattva relationship rules, each with its verse: `fidelity` (K 12-27, 46-54), `partner` (the partner's nature, K 88-118), `marriages` (number, a second marriage while the first lives, early or distant marriage, and the partner counts of K 64 and K 98) and, for a feminine chart, `striJataka` (S 6-46): the character from the trimsamsa of the stronger of lagna and Moon, the husband's nature from the lords of the 7th sign and navamsa, husband indicators and traits. The text is written for male charts; following S 1, the male rules are read for whoever the chart is. Conventions are in `RELATIONSHIP_CAPACITY_METHOD`. `roles` stands for the masculine and feminine role, not for sex.
 
-Readings of the states, in `{ en, pt }`: `getAvasthaReadings(getAvasthas(...))` gives each body its Lajjitaadi, Deeptadi (and flags), Baladi, Jagradadi and Shayanadi texts (with the body's own Shayanadi line and the sub-state when a name value was given); `getMoonConditionReadings(getPersonalMoonCondition(...))` gives Tara, its special counts, Chandra Ashtama and Chandra Avastha. Single lookups: `getLajjitadiReading`, `getDeeptadiReading`, `getDeeptadiFlagReading`, `getBaladiReading`, `getJagradadiReading`, `getShayanadiReading`, `getShayanadiSubStateReading`, `getTaraReading`, `getTaraSpecialReading`, `getChandraAshtamaReading`, `getChandraAvasthaReading`.
-
-Shad Bala results include `ishta` and `kashta` per planet: BPHS 28.6 averages uchcha and cheshta bala (Kashta is 60 minus Ishta); the square-root form is `ishtaKashta: "geometric"`, and the Sun's and Moon's cheshta for it follow BPHS 28.3-4 unless `ishtaKashtaSunMoon: "shad-bala"`. `varaBasis: "yamakoti"` takes the vara and hora lords (and the abda/masa day) from the single Yamakoti sunrise that `getHora` uses; the default stays the local sunrise. Lajjitaadi can be read in any varga with `varga` (signs from that varga, aspects by sign, Shad Bala weights from the rasi); the rasi stays the default.
-
-Varga variants: `getVarga(longitude, n, { d10, d24, d30 })` (and `getVargaChart`, `isVargottama`) take `d10: "standard" | "reverse-even" | "parivritti"`, `d24: "standard" | "reverse-even"` and `d30: "parasari" | "equal"`; the defaults are the BPHS rules (6.13-14, 6.22-23, 6.27-28). Reverse-even counts the even signs backwards; parivritti runs continuously from Aries; the equal D30 gives one sign per degree from Aries (no classical verse for it was found among the texts checked; the Kuja comparison of the modern compatibility tables uses it). See `VARGA_VARIANT_METHOD`.
-
-Panchanga lords: each tithi carries its group and lord (Nanda Venus, Bhadra Mercury, Jaya Mars, Rikta Saturn, Purna Jupiter), each movable karana its lord (Bava to Vishti, Sun to Saturn; the four fixed karanas have none), and each nakshatra its Vimshottari lord (`PANCHANGA_LORDS_METHOD`).
-
-Muhurta checks (`getMuhurtaChecks`, `astrology:muhurta-checks`): fatal degrees (the Moon's from Phaladeepika 13.10, a second list from 13.11 as `moonTable`, the other planets and the lagna from the table in the notes to Jataka Parijata 1.57; within `orb`, default 1 degree), Bandhana yoga (Jataka Tattva Q 35-42 and Prasna Marga 106-114: equal non-zero counts of planets in 2/12, 5/9, 6/12, 3/11 or 4/10 from the lagna, the nodes counted by default and 6/8 added with `pairs: "with-6-8"`; also malefics in each of the 12th, 2nd, 5th and 9th with the kind of bond by the rising sign, the lords of the 1st and 6th with Saturn in a kendra or trikona, and Saturn in the 4th, 5th, 7th, 8th or 9th in a malefic's sign aspected by a malefic, the term by the modality of Saturn's sign), blemish removers (Muhurta Chintamani 6.87-89 and 11.43: Moon or lagna vargottama, Moon or Sun in the 11th, benefics in kendras or trikonas, the lagna or navamsa lord in a kendra or the 11th) and the dignity of the panchanga lords in rasi and navamsa.
-
-Ashtakavarga (`getAshtakavarga`, `calculateAshtakavarga`) counts the benefic points (bindus) each planet receives from the seven planets and the lagna, by the BPHS ch. 66 tables; the Brihat Jataka and Phaladeepika tables differ in two cells and are variants. It adds the sarvashtakavarga, the kakshas (eighths of a sign, Phaladeepika 23.19) and the trikona and ekadhipatya reductions (BPHS ch. 67-68). Gochara (`getGochara`) counts transits by sign from the natal Moon (tropical rasis by default, as `getPersonalMoonCondition`): a favourable transit is obstructed when a planet sits in its Vedha house (Phaladeepika 26.3-8), Sun-Saturn and Moon-Mercury never obstruct each other, each transit is graded by its own bindus (4 average, 5 to 8 good), and three or more planets transiting the same house from their own natal places, one of them Mars, Jupiter or Saturn, mark that house as triggered.
-
-## Aditya circle
-
-Each 30-degree sign belongs to one Aditya, who travels through his solar month with a Rishi, a Gandharva, an Apsara, a Naga, a Yaksha and a Rakshasa (Srimad Bhagavatam 12.11.32-44). The circle starts with the month Madhu (Dhata) on Pisces, then Madhava (Aryama) on Aries, and so on round the zodiac, so Vishnu falls on Libra. Signs are tropical by default (`frame: "lahiri"` or `"dhruva"` are options) and the boundaries are hard: bodies share an Aditya only by being in the same sign.
-
-- `ADITYA_TABLE` holds the twelve rows: `sign`, `signIndex`, `number` (1 = Pisces), `month` (with its lunar month), `verse`, `aditya`, `rishi`, `retinue` (`gandharva`, `apsara`, `naga`, `yaksha`, `rakshasa`) and `aliases`. Each name is `{ name, printed }`: `name` is the IAST spelling checked against the verse, `printed` the spelling of the reference table the circle was taken from.
-- `getAditya(longitude, { frame })` reads a longitude already in the chosen frame; `getAdityaChart({ date, latitude, longitude, frame, node })` places the lagna, the seven planets, Rahu and Ketu and groups them in `bySign`.
-- `ADITYA_METHOD` records the conventions. The Aditya and the Rishi are primary; the other five are minor companions. All seven follow the source's lists. In four months these differ from the verses, listed in `companionReadings`, and the being the verse puts in that role is kept as `bhagavatam` on the name: Shuci's Apsara is Sahajanya and its Yaksha Rathacitra (the verse gives Rambha, who is also Urja's Apsara), the Gandharva and Yaksha of Pushya and of Tapas are the other way round from the verse's translation, and Tapasya has Vishvavasu, Vishvaci and Senajit as Gandharva, Apsara and Yaksha.
-- `getAdityaRasiStructure(number)` gives the structure of an Aditya, read from the n-th rasi counted from Aries (Dhata reads Aries, though it sits on Pisces): the rasi's lord, the lord's other rasi, exaltation and debilitation as houses from the rasi, and the grahas exalted and debilitated there with how far the rasi is from their mulatrikona and how far their own rasis are from it (`ADITYA_RASI_STRUCTURE_METHOD`).
-- The seven beings correspond to planets (`ADITYA_BEING_PLANET`): Aditya Sun, Naga Moon, Gandharva Mars, Rakshasa Saturn, Rishi Jupiter, Yaksha Mercury, Apsara Venus. `ADITYA_BEINGS` gives each one's place around the Sun's chariot and its responsibility, in `{ en, pt }`.
-- `getAdityaForces(longitudes, { lajjitadi })` gives the beings each body carries below the rasi. In the hora and the trimsamsa the deities are planets: the Sun hora is the Aditya force and the Moon hora the Naga force (odd signs Sun 0-15, even signs Moon first; `getHoraDeity`), and the Mars, Saturn, Jupiter, Mercury and Venus trimsamsa portions are the Gandharva, Rakshasa, Rishi, Yaksha and Apsara forces (`getTrimsamsaDeity`, the Parasari portions). It counts the seven planets per being in each layer and names the strongest; with a Lajjitaadi result each planet also carries its states, since how a force is lived follows the avasthas of its planet. The Adityas stay deities of the rasi and are not carried into the D2 or D30 signs (`ADITYA_FORCES_METHOD`).
-
-`getMainAditya(chart, { weights, health, lajjitadi })` is a heuristic, marked `method: "heuristic"`: it counts the seven planets in each Aditya (Rahu and Ketu only when a node makes the planet it joins Lajjita), ranks by count, then by a weighted score where the Atmakaraka, the Sun and the Moon weigh 2 (`weights.special`), then by the planets' Lajjitaadi health (`"states"`, `"net"` from a weighted result, or `"none"`). It returns the whole ranking, what decided it (`decidedBy`), whether the top two are tied, and the dominant Lajjitaadi influence on each planet.
-
-```ts
-const chart = getAdityaChart({ date, latitude, longitude });
-chart.bySign; // [{ aditya: { name: "Viṣṇu", printed: "Vishnu" }, bodies: ["sun", "mercury"], ... }, ...]
-getMainAditya(chart).main.aditya.name;
-```
-
-### Aditya and Rishi profiles
-
-`getAdityaProfile(number)` takes the circle number (1 for Dhata through 12 for Parjanya). It returns the Aditya and Rishi names, the Aditya's form of love, the Rishi's law and examples of healthy and afflicted expression. Each reading field has English and Portuguese text.
-
-`getAdityaReading(chart, options)` returns all twelve profiles in circle order, the bodies occupying each sign, and flags for the lagna lord and Atmakaraka. `prominence` is the existing main-Aditya ranking. Each entry also includes the full Lajjitaadi evidence for its occupying planets and sign lord, so simultaneous states remain visible. Use the same options as `getMainAditya` to supply a weighted result or change ranking preferences.
-
-```ts
-const profile = getAdityaProfile(1);
-profile.law.pt;
-const reading = getAdityaReading(chart);
-reading.prominence.main.aditya.name;
-reading.entries[0].placementConditions;
-```
-
-Varuna and Bhaga pair the vision held in consciousness with the focus needed to act on it. Indra and Pushan pair self-love with nourishment through service. Atri's law describes the potentials awakened by one's associates and circumstances. Vasishtha's law describes how what takes root in consciousness shapes lived experience. Pushan also appears as the deity of Revati in the nakshatra profiles, where the deity is read within the nakshatra layer.
-
-Shayanadi sub-states: give `nameValue` (1 to 5, the value of the first sound of the name in `NAME_SYLLABLE_VALUE`, or a guess from `approximateNameSyllableValue(name)`) to `getAvasthas`, and each body gets `subState`: ((avastha number squared + name value) mod 12 + the body's kshepaka) mod 3, giving Drishti (medium effect), Cheshta (full) or Vicheshta (little). `getShayanadiSubState` is the pure function.
+`readings` (and `getCompatibilityReadings(match, { kuja, roles })`) give the interpretation of each factor of the Moon comparison in `{ en, pt }`, picked by the factor's state and by the point band (15 or less, 16 to 19, 20 or more). `getYoniAnimalReading`, `getGanaReading`, `getNadiReading` and `getCompatibilityBodyTheme` give the shorter texts per animal, gana, nadi and body.
 
 ### Navamsa deities
 
@@ -569,7 +547,81 @@ Each order repeats three times through the nine navamsas. Under the default ever
 
 `getCompatibility` runs it on the frame's signs as `navamsaDeities` (`navamsaDeityRule` option; CLI `--navamsa-deity-rule`), with `readings.couple` (the Moons' path, each other body on a conflicting path, opposed dominant paths) and `readings.A` / `readings.B` (steadiness) in `{ en, pt }` (`getNavamsaDeityReadings`). The summary copies the rule, Moon relation, path, counts, conflicts, dominant deities and reading ids.
 
-`readings` (and `getCompatibilityReadings(match, { kuja, roles })`) give the interpretation of each factor of the Moon comparison in `{ en, pt }`, picked by the factor's state and by the point band (15 or less, 16 to 19, 20 or more). `getYoniAnimalReading`, `getGanaReading`, `getNadiReading` and `getCompatibilityBodyTheme` give the shorter texts per animal, gana, nadi and body.
+## Ashtakavarga and Gochara
+
+Ashtakavarga (`getAshtakavarga`, `calculateAshtakavarga`) counts the benefic points (bindus) each planet receives from the seven planets and the lagna, by the BPHS ch. 66 tables; the Brihat Jataka and Phaladeepika tables differ in two cells and are variants. It adds the sarvashtakavarga, the kakshas (eighths of a sign, Phaladeepika 23.19) and the trikona and ekadhipatya reductions (BPHS ch. 67-68). Gochara (`getGochara`) counts transits by sign from the natal Moon (tropical rasis by default, as `getPersonalMoonCondition`): a favourable transit is obstructed when a planet sits in its Vedha house (Phaladeepika 26.3-8), Sun-Saturn and Moon-Mercury never obstruct each other, each transit is graded by its own bindus (4 average, 5 to 8 good), and three or more planets transiting the same house from their own natal places, one of them Mars, Jupiter or Saturn, mark that house as triggered.
+
+`getBeneficHouses(planet, contributor, variant)` gives one cell of the tables: the houses, counted from `contributor`, in which it gives a bindu in `planet`'s Ashtakavarga.
+
+## Aditya circle
+
+Each 30-degree sign belongs to one Aditya, who travels through his solar month with a Rishi, a Gandharva, an Apsara, a Naga, a Yaksha and a Rakshasa (Srimad Bhagavatam 12.11.32-44). The circle starts with the month Madhu (Dhata) on Pisces, then Madhava (Aryama) on Aries, and so on round the zodiac, so Vishnu falls on Libra. Signs are tropical by default (`frame: "lahiri"` or `"dhruva"` are options) and the boundaries are hard: bodies share an Aditya only by being in the same sign.
+
+```ts
+import { getAdityaChart, getMainAditya, getAdityaProfile, getAdityaReading, getAdityaForces } from 'kaabalah/astrology';
+
+const chart = getAdityaChart({ date, latitude, longitude });   // after await getSwissEph(...)
+chart.bySign;                       // [{ number: 8, aditya: { name: "Viṣṇu", printed: "Vishnu" }, bodies: ["sun", "mercury"], ... }, ...]
+getMainAditya(chart).main.aditya.name;
+getAdityaProfile(8).law.en;         // the Rishi's law, { en, pt }
+getAdityaReading(chart).entries;    // all twelve profiles with the bodies in each sign
+getAdityaForces(chart.longitudes);  // the beings each body carries in the hora and trimsamsa
+```
+
+| What | Functions and data |
+| --- | --- |
+| The circle | `ADITYA_TABLE`, `ADITYA_METHOD`, `ADITYA_ROLES`, `AdityaRole`, `AdityaRetinueRole`, `AdityaName`, `adityaAscii` |
+| Placing longitudes and charts | `getAditya`, `getAdityaForSign`, `groupByAditya`, `getAdityaChart`, `ADITYA_BODIES`, `ADITYA_FRAMES` |
+| Main Aditya (heuristic) | `getMainAditya`, `MAIN_ADITYA_METHOD` |
+| Rasi structure | `getAdityaRasiStructure`, `ADITYA_RASI_STRUCTURE_METHOD` |
+| The seven beings and their forces | `ADITYA_BEINGS`, `ADITYA_BEING_PLANET`, `getHoraDeity`, `getTrimsamsaDeity`, `getAdityaForces`, `ADITYA_FORCES_METHOD` |
+| Profiles and readings, `{ en, pt }` | `getAdityaProfile`, `getAdityaReading` |
+| CLI | `astrology:adityas` (`--main-aditya`, `--structure`, `--forces`); the profiles and readings are library-only |
+
+### The circle
+
+`ADITYA_TABLE` holds the twelve rows in circle order (`number` 1 = Pisces): `sign`, `signIndex` (0 = Aries), `month` (with its lunar month), `verse`, `aditya`, `rishi`, `retinue` (`gandharva`, `apsara`, `naga`, `yaksha`, `rakshasa`) and `aliases`. Each name is an `AdityaName`, `{ name, printed, bhagavatam? }`. `name` is the IAST spelling checked against the verse, and `printed` the spelling of the reference table the circle was taken from. `bhagavatam`, when present, is the being the verse puts in that role. `aliases` lists other spellings to match on, including the plain ASCII form that `adityaAscii(iast)` gives (ś and ṣ become sh, ṛ becomes ri, and long vowels and dots are dropped: `adityaAscii("Viṣṇu")` is `"Vishnu"`).
+
+`ADITYA_ROLES` lists the seven beings of a month (`AdityaRole`): `aditya`, `rishi`, `gandharva`, `apsara`, `naga`, `yaksha`, `rakshasa`. `AdityaRetinueRole` is the five minor companions, without the Aditya and the Rishi.
+
+`ADITYA_METHOD` records the conventions. The Aditya and the Rishi are primary; the other five are minor companions. All seven follow the source's lists. In four months these differ from the verses, listed in `companionReadings`, and the being the verse puts in that role is kept as `bhagavatam` on the name: Shuci's Apsara is Sahajanya and its Yaksha Rathacitra (the verse gives Rambha, who is also Urja's Apsara), the Gandharva and Yaksha of Pushya and of Tapas are the other way round from the verse's translation, and Tapasya has Vishvavasu, Vishvaci and Senajit as Gandharva, Apsara and Yaksha.
+
+### Placing longitudes and charts
+
+- `getAdityaForSign(signIndex)` gives the row of a sign (0 = Aries).
+- `getAditya(longitude, { frame })` gives the row of the sign that holds a longitude, with `longitude` and `degreeInSign`. The longitude must already be in the frame you name: `frame` (one of `ADITYA_FRAMES`: `tropical`, `lahiri`, `dhruva`) is only echoed.
+- `getAdityaChart({ date, latitude, longitude, frame, node, karakaScheme, ephemeris, strictEphemeris })` needs Swiss Ephemeris. It places the bodies of `ADITYA_BODIES` (the lagna, the seven planets, Rahu and Ketu) in the frame and returns `longitudes`, `bodies` (one placement each), `bySign` (the occupied Adityas in circle order with their bodies), the `atmakaraka` ranked on that frame's degrees, `method` and `ephemerisUsage`. `node` defaults to `mean` and `karakaScheme` to 7.
+- `groupByAditya(placements, order)` groups your own placements (anything with a `signIndex`) the way `bySign` does.
+
+### Main Aditya
+
+`getMainAditya(chart, { weights, health, lajjitadi })` is a heuristic, marked `method: "heuristic"` (`MAIN_ADITYA_METHOD`). It counts the seven planets in each Aditya (Rahu and Ketu only when a node makes the planet it joins Lajjita) and ranks by that count. Ties go to a weighted score where the Atmakaraka, the Sun and the Moon weigh 2 (`weights.special`), then to the planets' Lajjitaadi health (`"states"`, `"net"` from a weighted result, or `"none"`). It returns the whole ranking, what decided it (`decidedBy`), whether the top two are tied, and the dominant Lajjitaadi influence on each planet.
+
+### Rasi structure
+
+`getAdityaRasiStructure(number)` gives the structure of an Aditya, read from the n-th rasi counted from Aries (Dhata reads Aries, though it sits on Pisces). It returns the rasi's lord, the lord's other rasi, and exaltation and debilitation as houses from the rasi. It also lists the grahas exalted and debilitated there, with how far the rasi is from their mulatrikona and how far their own rasis are from it (`ADITYA_RASI_STRUCTURE_METHOD`).
+
+### The seven beings and their forces
+
+- The seven beings correspond to planets (`ADITYA_BEING_PLANET`): Aditya Sun, Naga Moon, Gandharva Mars, Rakshasa Saturn, Rishi Jupiter, Yaksha Mercury, Apsara Venus. `ADITYA_BEINGS` gives each one's place around the Sun's chariot and its responsibility, in `{ en, pt }`.
+- `getAdityaForces(longitudes, { lajjitadi })` gives the beings each body carries below the rasi. In the hora and the trimsamsa the deities are planets. The Sun hora is the Aditya force and the Moon hora the Naga force (odd signs Sun 0-15, even signs Moon first; `getHoraDeity`). The Mars, Saturn, Jupiter, Mercury and Venus trimsamsa portions are the Gandharva, Rakshasa, Rishi, Yaksha and Apsara forces (`getTrimsamsaDeity`, the Parasari portions).
+- It counts the seven planets per being in each layer and names the strongest. With a Lajjitaadi result each planet also carries its states, since how a force is lived follows the avasthas of its planet. The Adityas stay deities of the rasi and are not carried into the D2 or D30 signs (`ADITYA_FORCES_METHOD`).
+
+### Aditya and Rishi profiles
+
+`getAdityaProfile(number)` takes the circle number (1 for Dhata through 12 for Parjanya). It returns the Aditya and Rishi names, the Aditya's form of love, the Rishi's law and examples of healthy and afflicted expression. Each reading field has English and Portuguese text.
+
+`getAdityaReading(chart, options)` returns all twelve profiles in circle order, the bodies occupying each sign, and flags for the lagna lord and Atmakaraka. `prominence` is the existing main-Aditya ranking. Each entry also includes the full Lajjitaadi evidence for its occupying planets and sign lord, so simultaneous states remain visible. Use the same options as `getMainAditya` to supply a weighted result or change ranking preferences.
+
+```ts
+const profile = getAdityaProfile(1);
+profile.law.pt;
+const reading = getAdityaReading(chart);
+reading.prominence.main.aditya.name;
+reading.entries[0].placementConditions;
+```
+
+Varuna and Bhaga pair the vision held in consciousness with the focus needed to act on it. Indra and Pushan pair self-love with nourishment through service. Atri's law describes the potentials awakened by one's associates and circumstances. Vasishtha's law describes how what takes root in consciousness shapes lived experience. Pushan also appears as the deity of Revati in the nakshatra profiles, where the deity is read within the nakshatra layer.
 
 ## Not implemented yet
 

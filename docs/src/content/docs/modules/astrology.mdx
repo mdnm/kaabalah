@@ -1753,6 +1753,16 @@ getReceptions({ Sun: { longitude: 190, longitudeSpeed: 0.98 }, Saturn: { longitu
 //    aspect: { name: "trine", angle: 120, orb: 5, motion: "applying" } }]
 ```
 
+### Dispositors
+
+`getDispositors(chartOrPlacements, { rulers })` follows each body to the ruler of its sign, then to that ruler's ruler, until the chain ends. `rulers` is `traditional` (default) or `modern`. Each entry in `bodies` gives the `dispositor`, the `chain` in order, and how it ended (`end`):
+
+- `own-sign`: it reached a body in its own sign, named in `finalDispositor`.
+- `loop`: it closed a loop of two or more bodies, given in `loop`.
+- `unplaced`: it reached a ruler that is not among the placements.
+
+The result also lists `finalDispositors` (every body in its own sign), the distinct `loops`, and `singleFinalDispositor`. That is the one body ending every chain, or null when there is more than one, a loop, or a chain cut short. Nodes, Chiron and the outer planets under the traditional scheme rule nothing, but they still get a dispositor and a chain.
+
 ## 15. Exact events and returns
 
 ### Exact transit events versus closest approaches
