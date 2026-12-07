@@ -1,5 +1,23 @@
 # Changelog
 
+## 8.9.0 - 2026-12-07
+
+- Add navamsa deities (BPHS 6.12): `getNavamsaDeity`, `compareNavamsaDeities`,
+  `getNavamsaDeityBalance`, `getNavamsaDeityCompatibility` and `NAVAMSA_DEITY_METHOD`. Rules
+  `navamsa-sign` (default, by the navamsa sign's modality) and `santhanam` (the translator's
+  fixed and dual orders). Same deity is a shared path, Nri with either is shareable, Deva with
+  Rakshasa conflicts; the Moons decide `path`, bodies ranked Moon, Venus, Jupiter, Mercury,
+  Mars, Sun, Saturn, lagna.
+- `getCompatibility` returns `navamsaDeities` (option `navamsaDeityRule`, CLI
+  `astrology:compatibility --navamsa-deity-rule`) with `{ en, pt }` readings
+  (`getNavamsaDeityReadings`); `getCompatibilitySummary` copies its rule, path, conflicts,
+  dominant deities and reading ids.
+- Add nakshatra profiles: `getNakshatraProfile`, `listNakshatraProfiles`, the Dhatu / Mula /
+  Jeeva kingdoms (`getNakshatraKingdom`, `NAKSHATRA_KINGDOM_TEXT`) and each nakshatra's sutra
+  in Taittiriya Brahmana 1.5 (name, deity, "of" or "for", the terms from above and from
+  below, IAST with `{ en, pt }` glosses; `TAITTIRIYA_NAKSHATRA_ORDER`,
+  `TAITTIRIYA_NAKSHATRA_METHOD`).
+
 ## 8.8.0 - 2026-12-07
 
 - Aditya circle: the retinue is no longer provisional (`ADITYA_METHOD.provisional` is

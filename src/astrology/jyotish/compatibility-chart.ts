@@ -21,7 +21,8 @@ import {
   type SexualInput,
 } from "./compatibility";
 import { COMPATIBILITY_SOURCES, SIGN_LORD_INDEX } from "./compatibility-tables";
-import { getCapacityReadings, getCompatibilityReadings } from "./compatibility-interpretations";
+import { getCapacityReadings, getCompatibilityReadings, getNavamsaDeityReadings } from "./compatibility-interpretations";
+import { NAVAMSA_DEITY_RULES, getNavamsaDeityCompatibility, type NavamsaDeityLongitudes, type NavamsaDeityRule } from "./navamsa-deities";
 import { getRelationshipCapacity } from "./relationship-capacity";
 import { getFrameLongitudes, getJyotishChart, type JyotishChart, type VargaFrame } from "./index";
 import { getVarga } from "./vargas";
@@ -74,6 +75,8 @@ export interface CompatibilityOptions {
    * name Varna dosha. Omitted: the check is skipped.
    */
   nameGroups?: { A: NameSoundGroup; B: NameSoundGroup };
+  /** Navamsa deity rule (`NAVAMSA_DEITY_METHOD`). Default "navamsa-sign". */
+  navamsaDeityRule?: NavamsaDeityRule;
 }
 
 /**
@@ -148,6 +151,8 @@ export function getCompatibility(options: CompatibilityOptions) {
   if (!["moon", "venus", "both", "all"].includes(planet)) throw new TimelineError("INVALID_INPUT", 'planet must be "moon", "venus", "both" or "all".');
   if (policy !== "strict" && policy !== "lenient") throw new TimelineError("INVALID_INPUT", 'policy must be "strict" or "lenient".');
   if (roles && roles.man === roles.woman) throw new TimelineError("INVALID_INPUT", "roles must give one man and one woman.");
+  const navamsaDeityRule = options.navamsaDeityRule ?? "navamsa-sign";
+  if (!NAVAMSA_DEITY_RULES.includes(navamsaDeityRule)) throw new TimelineError("INVALID_INPUT", `navamsaDeityRule must be one of ${NAVAMSA_DEITY_RULES.join(", ")}.`);
   const nameGroups = options.nameGroups;
   if (nameGroups && !(NAME_SOUND_GROUPS.includes(nameGroups.A) && NAME_SOUND_GROUPS.includes(nameGroups.B))) {
     throw new TimelineError("INVALID_INPUT", `nameGroups must be one of ${NAME_SOUND_GROUPS.join(", ")}.`);
@@ -189,6 +194,10 @@ export function getCompatibility(options: CompatibilityOptions) {
   const signsB = vargaSigns(charts.B, frame, tables);
   const mars = { ...evaluateKuja(signsA.kuja, signsB.kuja, tables, roles), d30: KUJA_D30_METHOD[tables] };
   const navamsa = { AtoB: sexualLinks(signsA.sexual, signsB.sexual), BtoA: sexualLinks(signsB.sexual, signsA.sexual) };
+  // Navamsa deities on the same signs as the kutas and Kuja; an untimed chart has no Moon or lagna to compare.
+  const deityLongitudes = (chart: JyotishChart) => getFrameLongitudes(chart, COMPATIBILITY_FRAME_METHOD[frame].signs) as NavamsaDeityLongitudes;
+  const deityRun = getNavamsaDeityCompatibility(deityLongitudes(charts.A), deityLongitudes(charts.B), { rule: navamsaDeityRule });
+  const navamsaDeities = { frame, ...deityRun, readings: getNavamsaDeityReadings(deityRun) };
   const nameVarna = nameGroups ? evaluateNameVarna(nameGroups.A, nameGroups.B) : null;
   const main = moon ?? venus!;
   const measurements = getCompatibilityMeasurements(main, { kuja: mars, nameVarna });
@@ -246,6 +255,8 @@ export function getCompatibility(options: CompatibilityOptions) {
     bestShared,
     mars,
     navamsa,
+    /** Deva, Nri and Rakshasa navamsas compared body by body (`NAVAMSA_DEITY_METHOD`), with their readings. */
+    navamsaDeities,
     /** The name Varna dosha, when `nameGroups` were given. */
     nameVarna,
     /** Respect, affinity, obstacles, misfortune and assertive pressure, each favourable, acceptable or troublesome. */
@@ -344,6 +355,18 @@ export function getCompatibilitySummary(result: CompatibilityResult) {
       heavierRole: result.mars.heavierRole,
       good: result.mars.good,
     },
+    navamsaDeities: result.navamsaDeities
+      ? {
+          rule: result.navamsaDeities.rule,
+          moon: result.navamsaDeities.moon,
+          path: result.navamsaDeities.path,
+          counts: result.navamsaDeities.counts,
+          conflicts: result.navamsaDeities.conflicts,
+          dominant: { A: result.navamsaDeities.balance.A.dominant, B: result.navamsaDeities.balance.B.dominant },
+          dominantRelation: result.navamsaDeities.dominantRelation,
+          readings: result.navamsaDeities.readings.couple.map((r) => r.id),
+        }
+      : null,
     nameVarna: result.nameVarna,
     measurements: result.measurements,
     verdict: result.verdict,

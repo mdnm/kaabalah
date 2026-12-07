@@ -1,0 +1,191 @@
+{
+  "Krittika": {
+    "name": { "iast": "kṛttikāḥ", "meaning": { "en": "the white spots, the Pleiades", "pt": "as manchas brancas, as Plêiades" } },
+    "deity": { "iast": "agni", "name": "Agni", "meaning": { "en": "fire", "pt": "o fogo" } },
+    "dedication": "of",
+    "above": { "iast": "śukram", "meaning": { "en": "brightness, the pure", "pt": "o brilho, o puro" } },
+    "below": { "iast": "jyotiḥ", "meaning": { "en": "light, the light of life and intelligence", "pt": "a luz, a luz da vida e da inteligência" } }
+  },
+  "Rohini": {
+    "name": { "iast": "rohiṇī", "meaning": { "en": "the red one, the growing one", "pt": "a vermelha, a que cresce" } },
+    "deity": { "iast": "prajāpati", "name": "Prajapati", "meaning": { "en": "lord of creatures, the creator", "pt": "senhor das criaturas, o criador" } },
+    "dedication": "of",
+    "above": { "iast": "āpaḥ", "meaning": { "en": "the waters", "pt": "as águas" } },
+    "below": { "iast": "oṣadhayaḥ", "meaning": { "en": "the plants, vessels of light", "pt": "as plantas, receptáculos de luz" } }
+  },
+  "Mrigashira": {
+    "name": { "iast": "invakāḥ", "meaning": { "en": "the small spreading ones", "pt": "as pequenas que se espalham" } },
+    "deity": { "iast": "soma", "name": "Soma", "meaning": { "en": "the Moon, the pressed nectar", "pt": "a Lua, o néctar prensado" } },
+    "dedication": "of",
+    "above": { "iast": "vitatāni", "meaning": { "en": "what is stretched out, diffused", "pt": "o que se estende, difundido" } },
+    "below": { "iast": "vayantaḥ", "meaning": { "en": "those weaving", "pt": "os que tecem" } }
+  },
+  "Ardra": {
+    "name": { "iast": "bāhū", "meaning": { "en": "the two arms", "pt": "os dois braços" } },
+    "deity": { "iast": "rudra", "name": "Rudra", "meaning": { "en": "the howler, god of the storm", "pt": "o que ruge, deus da tempestade" } },
+    "dedication": "of",
+    "above": { "iast": "mṛgayavaḥ", "meaning": { "en": "game and grain, hunting and gathering", "pt": "caça e grão, caçar e colher" } },
+    "below": { "iast": "vikṣaraḥ", "meaning": { "en": "melting away, the caustic", "pt": "o que se derrete, o cáustico" } }
+  },
+  "Punarvasu": {
+    "name": { "iast": "punarvasū", "meaning": { "en": "the two that bring the good back", "pt": "as duas que trazem o bem de volta" } },
+    "deity": { "iast": "aditi", "name": "Aditi", "meaning": { "en": "the boundless, the undivided mother", "pt": "a ilimitada, a mãe indivisa" } },
+    "dedication": "for",
+    "above": { "iast": "vātaḥ", "meaning": { "en": "wind", "pt": "o vento" } },
+    "below": { "iast": "ārdram", "meaning": { "en": "moisture, freshness", "pt": "a umidade, o frescor" } }
+  },
+  "Pushya": {
+    "name": { "iast": "tiṣyaḥ", "meaning": { "en": "the auspicious", "pt": "o auspicioso" } },
+    "deity": { "iast": "bṛhaspati", "name": "Brihaspati", "meaning": { "en": "lord of prayer, Jupiter", "pt": "senhor da prece, Júpiter" } },
+    "dedication": "of",
+    "above": { "iast": "juhvataḥ", "meaning": { "en": "those offering into the fire", "pt": "os que oferecem ao fogo" } },
+    "below": { "iast": "yajamānāḥ", "meaning": { "en": "those for whom the offering is made, the worshippers", "pt": "aqueles por quem se faz a oferenda, os devotos" } }
+  },
+  "Ashlesha": {
+    "name": { "iast": "āśreṣāḥ", "meaning": { "en": "the embracers, the clinging ones", "pt": "os que abraçam, os que se agarram" } },
+    "deity": { "iast": "sarpāḥ", "name": "Sarpas", "meaning": { "en": "the serpents", "pt": "as serpentes" } },
+    "dedication": "of",
+    "above": { "iast": "abhyāgacchantaḥ", "meaning": { "en": "those coming near", "pt": "os que se aproximam" } },
+    "below": { "iast": "abhyānṛtyantaḥ", "meaning": { "en": "those dancing toward", "pt": "os que vêm dançando" } }
+  },
+  "Magha": {
+    "name": { "iast": "maghāḥ", "meaning": { "en": "the bounties, the gifts", "pt": "as dádivas, os presentes" } },
+    "deity": { "iast": "pitaraḥ", "name": "Pitris", "meaning": { "en": "the ancestors", "pt": "os ancestrais" } },
+    "dedication": "of",
+    "above": { "iast": "rudantaḥ", "meaning": { "en": "those weeping", "pt": "os que choram" } },
+    "below": { "iast": "apabhraṁśaḥ", "meaning": { "en": "falling away, decline", "pt": "a queda, o declínio" } }
+  },
+  "Purva_Phalguni": {
+    "name": { "iast": "pūrve phalgunī", "meaning": { "en": "the former reddish ones", "pt": "as primeiras avermelhadas" } },
+    "deity": { "iast": "aryaman", "name": "Aryaman", "meaning": { "en": "the companion, guardian of alliances", "pt": "o companheiro, guardião das alianças" } },
+    "dedication": "of",
+    "above": { "iast": "jāyā", "meaning": { "en": "the wife, she who brings forth", "pt": "a esposa, a que dá à luz" } },
+    "below": { "iast": "ṛṣabhaḥ", "meaning": { "en": "the bull, the male", "pt": "o touro, o macho" } }
+  },
+  "Uttara_Phalguni": {
+    "name": { "iast": "uttare phalgunī", "meaning": { "en": "the latter reddish ones", "pt": "as últimas avermelhadas" } },
+    "deity": { "iast": "bhaga", "name": "Bhaga", "meaning": { "en": "the dispenser of shares and fortune", "pt": "o que distribui as partes e a fortuna" } },
+    "dedication": "of",
+    "above": { "iast": "vahatavaḥ", "meaning": { "en": "the carriers, the bridal procession", "pt": "os que levam, o cortejo nupcial" } },
+    "below": { "iast": "vahamānāḥ", "meaning": { "en": "those being carried", "pt": "os que são levados" } }
+  },
+  "Hasta": {
+    "name": { "iast": "hastaḥ", "meaning": { "en": "the hand", "pt": "a mão" } },
+    "deity": { "iast": "savitṛ", "name": "Savitri", "meaning": { "en": "the impeller, the quickening power of the Sun", "pt": "o que impulsiona, o poder vivificante do Sol" } },
+    "dedication": "of",
+    "above": { "iast": "prasavaḥ", "meaning": { "en": "impulse, bringing forth", "pt": "o impulso, o dar à luz" } },
+    "below": { "iast": "saniḥ", "meaning": { "en": "gain, acquisition", "pt": "o ganho, a aquisição" } }
+  },
+  "Chitra": {
+    "name": { "iast": "citrā", "meaning": { "en": "the bright, the brilliant", "pt": "a brilhante, a resplandecente" } },
+    "deity": { "iast": "indra", "name": "Indra", "meaning": { "en": "the conqueror, king of the gods", "pt": "o conquistador, rei dos deuses" } },
+    "dedication": "of",
+    "above": { "iast": "ṛtam", "meaning": { "en": "the right order", "pt": "a ordem justa" } },
+    "below": { "iast": "satyam", "meaning": { "en": "truth", "pt": "a verdade" } }
+  },
+  "Swati": {
+    "name": { "iast": "niṣṭyā", "meaning": { "en": "the one apart, the stranger", "pt": "a que está à parte, a estrangeira" } },
+    "deity": { "iast": "vāyu", "name": "Vayu", "meaning": { "en": "the wind", "pt": "o vento" } },
+    "dedication": "of",
+    "above": { "iast": "vratatiḥ", "meaning": { "en": "a spreading creeper, expansion", "pt": "uma trepadeira que se espalha, a expansão" } },
+    "below": { "iast": "asiddhiḥ", "meaning": { "en": "non-accomplishment", "pt": "a não realização" } }
+  },
+  "Vishakha": {
+    "name": { "iast": "viśākhe", "meaning": { "en": "the two branched ones", "pt": "as duas ramificadas" } },
+    "deity": { "iast": "indrāgnī", "name": "Indra and Agni", "meaning": { "en": "the conqueror and fire, together", "pt": "o conquistador e o fogo, juntos" } },
+    "dedication": "of",
+    "above": { "iast": "yugāni", "meaning": { "en": "yokes", "pt": "os jugos" } },
+    "below": { "iast": "kṛṣamāṇāḥ", "meaning": { "en": "those ploughing, the tilled crops", "pt": "os que aram, a lavoura" } }
+  },
+  "Anuradha": {
+    "name": { "iast": "anūrādhāḥ", "meaning": { "en": "following the gifts, well-being", "pt": "o que segue as dádivas, o bem-estar" } },
+    "deity": { "iast": "mitra", "name": "Mitra", "meaning": { "en": "the friend, the ally", "pt": "o amigo, o aliado" } },
+    "dedication": "of",
+    "above": { "iast": "abhyārohat", "meaning": { "en": "rising toward", "pt": "o que sobe em direção" } },
+    "below": { "iast": "abhyārūḍham", "meaning": { "en": "what has risen", "pt": "o que já subiu" } }
+  },
+  "Jyeshtha": {
+    "name": { "iast": "rohiṇī", "meaning": { "en": "the red one, the growing one", "pt": "a vermelha, a que cresce" } },
+    "deity": { "iast": "indra", "name": "Indra", "meaning": { "en": "the conqueror, king of the gods", "pt": "o conquistador, rei dos deuses" } },
+    "dedication": "of",
+    "above": { "iast": "sṛṇat", "meaning": { "en": "crushing, attacking", "pt": "o que esmaga, o que ataca" } },
+    "below": { "iast": "pratiśṛṇat", "meaning": { "en": "crushing back, attacking in return", "pt": "o que esmaga de volta, o que contra-ataca" } }
+  },
+  "Mula": {
+    "name": { "iast": "mūlabarhaṇī", "meaning": { "en": "the uprooting ones", "pt": "as que arrancam pela raiz" } },
+    "deity": { "iast": "nirṛti", "name": "Nirriti", "meaning": { "en": "dissolution, decay", "pt": "a dissolução, a decadência" } },
+    "dedication": "for",
+    "above": { "iast": "pratibhañjantaḥ", "meaning": { "en": "those breaking", "pt": "os que quebram" } },
+    "below": { "iast": "pratiśṛṇantaḥ", "meaning": { "en": "those shattering in return", "pt": "os que estilhaçam de volta" } }
+  },
+  "Purva_Ashadha": {
+    "name": { "iast": "pūrvā aṣāḍhāḥ", "meaning": { "en": "the former unconquered, the earlier victories", "pt": "as primeiras invictas, as primeiras vitórias" } },
+    "deity": { "iast": "āpaḥ", "name": "Apas", "meaning": { "en": "the waters", "pt": "as águas" } },
+    "dedication": "of",
+    "above": { "iast": "varcaḥ", "meaning": { "en": "vigor, splendor", "pt": "o vigor, o esplendor" } },
+    "below": { "iast": "samitiḥ", "meaning": { "en": "assembly, battle", "pt": "a assembleia, a batalha" } }
+  },
+  "Uttara_Ashadha": {
+    "name": { "iast": "uttarāḥ aṣāḍhāḥ", "meaning": { "en": "the latter unconquered, the final victories", "pt": "as últimas invictas, as vitórias finais" } },
+    "deity": { "iast": "viśve devāḥ", "name": "Vishvedevas", "meaning": { "en": "all the gods", "pt": "todos os deuses" } },
+    "dedication": "of",
+    "above": { "iast": "abhijayat", "meaning": { "en": "conquering", "pt": "o que conquista" } },
+    "below": { "iast": "abhijitam", "meaning": { "en": "what is won, complete victory", "pt": "o que foi conquistado, a vitória completa" } }
+  },
+  "Shravana": {
+    "name": { "iast": "śroṇā", "meaning": { "en": "the lame one", "pt": "a que manca" } },
+    "deity": { "iast": "viṣṇu", "name": "Vishnu", "meaning": { "en": "the all-pervading", "pt": "o que tudo permeia" } },
+    "dedication": "of",
+    "above": { "iast": "pṛcchamānāḥ", "meaning": { "en": "those asking", "pt": "os que perguntam" } },
+    "below": { "iast": "panthāḥ", "meaning": { "en": "the paths", "pt": "os caminhos" } }
+  },
+  "Dhanishtha": {
+    "name": { "iast": "śraviṣṭhāḥ", "meaning": { "en": "the most famous", "pt": "as mais famosas" } },
+    "deity": { "iast": "vasavaḥ", "name": "Vasus", "meaning": { "en": "the good ones, the bright gods", "pt": "os bons, os deuses luminosos" } },
+    "dedication": "of",
+    "above": { "iast": "bhūtam", "meaning": { "en": "what has been", "pt": "o que já foi" } },
+    "below": { "iast": "bhūtiḥ", "meaning": { "en": "thriving, prosperity", "pt": "a prosperidade, o florescer" } }
+  },
+  "Shatabhisha": {
+    "name": { "iast": "śatabhiṣak", "meaning": { "en": "a hundred healers, a hundred cures", "pt": "cem curadores, cem curas" } },
+    "deity": { "iast": "indra", "name": "Indra", "meaning": { "en": "the conqueror, king of the gods", "pt": "o conquistador, rei dos deuses" } },
+    "dedication": "of",
+    "above": { "iast": "viśvavyacāḥ", "meaning": { "en": "all-encompassing expanse", "pt": "a vastidão que tudo abrange" } },
+    "below": { "iast": "viśvakṣitiḥ", "meaning": { "en": "dwelling in all, the whole earth", "pt": "a que habita em tudo, a terra inteira" } }
+  },
+  "Purva_Bhadrapada": {
+    "name": { "iast": "pūrve proṣṭhapadāḥ", "meaning": { "en": "the former feet of the stool", "pt": "os primeiros pés do banco" } },
+    "deity": { "iast": "aja ekapād", "name": "Aja Ekapada", "meaning": { "en": "the one-footed unborn, the goat", "pt": "o não nascido de um só pé, o bode" } },
+    "dedication": "of",
+    "above": { "iast": "vaiśvānaram", "meaning": { "en": "what is common to all people", "pt": "o que é comum a todas as pessoas" } },
+    "below": { "iast": "vaiśvāvasavam", "meaning": { "en": "what belongs to all the Vasus", "pt": "o que pertence a todos os Vasus" } }
+  },
+  "Uttara_Bhadrapada": {
+    "name": { "iast": "uttare proṣṭhapadāḥ", "meaning": { "en": "the latter feet of the stool", "pt": "os últimos pés do banco" } },
+    "deity": { "iast": "ahirbudhnya", "name": "Ahirbudhnya", "meaning": { "en": "the serpent of the depths", "pt": "a serpente das profundezas" } },
+    "dedication": "of",
+    "above": { "iast": "abhiṣiñcantaḥ", "meaning": { "en": "those sprinkling, consecrating", "pt": "os que aspergem, os que consagram" } },
+    "below": { "iast": "abhiṣuṇvantaḥ", "meaning": { "en": "those pressing out the juice", "pt": "os que espremem o suco" } }
+  },
+  "Revati": {
+    "name": { "iast": "revatī", "meaning": { "en": "the wealthy one", "pt": "a rica" } },
+    "deity": { "iast": "pūṣan", "name": "Pushan", "meaning": { "en": "the nourisher", "pt": "o que nutre" } },
+    "dedication": "of",
+    "above": { "iast": "gāvaḥ", "meaning": { "en": "cows", "pt": "as vacas" } },
+    "below": { "iast": "vatsāḥ", "meaning": { "en": "calves", "pt": "os bezerros" } }
+  },
+  "Ashwini": {
+    "name": { "iast": "aśvayujau", "meaning": { "en": "the two yokers of horses", "pt": "os dois que atrelam cavalos" } },
+    "deity": { "iast": "aśvinau", "name": "Ashvins", "meaning": { "en": "the two horsemen", "pt": "os dois cavaleiros" } },
+    "dedication": "of",
+    "above": { "iast": "grāmaḥ", "meaning": { "en": "the village, the community", "pt": "a aldeia, a comunidade" } },
+    "below": { "iast": "senā", "meaning": { "en": "the army", "pt": "o exército" } }
+  },
+  "Bharani": {
+    "name": { "iast": "apabharaṇīḥ", "meaning": { "en": "the bearers away", "pt": "as que levam embora" } },
+    "deity": { "iast": "yama", "name": "Yama", "meaning": { "en": "the restrainer, lord of death", "pt": "o que refreia, senhor da morte" } },
+    "dedication": "of",
+    "above": { "iast": "apakarṣantaḥ", "meaning": { "en": "those drawing away", "pt": "os que arrastam para longe" } },
+    "below": { "iast": "apavahantaḥ", "meaning": { "en": "those carrying away", "pt": "os que carregam para longe" } }
+  }
+}

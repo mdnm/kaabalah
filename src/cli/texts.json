@@ -4114,6 +4114,22 @@
     "en": "  Mars: Kuja dosha counts A {0}, B {1}",
     "pt": "  Marte: contagem de Kuja dosha A {0}, B {1}"
   },
+  "  Navamsa deities: Moon path {0}; conflicting {1}": {
+    "en": "  Navamsa deities: Moon path {0}; conflicting {1}",
+    "pt": "  Divindades do navamsa: caminho da Lua {0}; em conflito {1}"
+  },
+  "shared": {
+    "en": "shared",
+    "pt": "comum"
+  },
+  "workable": {
+    "en": "workable",
+    "pt": "viável"
+  },
+  "conflicting": {
+    "en": "conflicting",
+    "pt": "conflitante"
+  },
   "  Verdict ({0}): {1}": {
     "en": "  Verdict ({0}): {1}",
     "pt": "  Veredito ({0}): {1}"

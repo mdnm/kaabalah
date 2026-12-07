@@ -51,6 +51,8 @@ export * from "./avastha-interpretations";
 export * from "./ashtakavarga";
 export * from "./gochara";
 export * from "./adityas";
+export * from "./navamsa-deities";
+export * from "./nakshatra-profiles";
 export * from "./muhurta-checks";
 export { evaluateMuhurtaCombinations, MUHURTA_RULES_METHOD, type MuhurtaCombinationKind } from "./muhurta-combinations";
 export type { MuhurtaVara, CurrentElectionalOptions } from "./muhurta-factors";

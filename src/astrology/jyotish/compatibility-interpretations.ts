@@ -8,6 +8,7 @@
 import data from "./compatibility-interpretations.json";
 import type { CompatibilityMeasurements, KutaMatch, NameVarnaResult, evaluateKuja } from "./compatibility";
 import type { RelationshipCapacity } from "./relationship-capacity";
+import type { NavamsaDeityCompatibility } from "./navamsa-deities";
 import type { DearnessPart, Gana, NadiName, NakshatraSexResult, RajjuGroup, YoniAnimal } from "./compatibility-tables";
 
 export interface CompatibilityText {
@@ -21,7 +22,7 @@ export interface CompatibilityReading {
   factor:
     | "striDirgha" | "sameNakshatra" | "points" | "nadi" | "bhakoot" | "gana" | "grahaMaitri" | "yoni" | "tara"
     | "vashya" | "varna" | "mahendra" | "vedha" | "rajju" | "magneticVashya" | "nakshatraSex" | "dearness" | "kuja"
-    | "nameVarna" | "conclusion" | "capacity";
+    | "nameVarna" | "conclusion" | "capacity" | "navamsaDeity";
   title: CompatibilityText;
   summary: CompatibilityText;
   text: CompatibilityText;
@@ -230,6 +231,30 @@ export function getCapacityReadings(capacity: RelationshipCapacity): Compatibili
     for (const t of w.traits) add(`capacity.trait.${t.id}`);
   }
   return out;
+}
+
+/**
+ * Readings of a navamsa deity comparison: the Moons' path, each other body on a conflicting path
+ * (most important first), opposed dominant paths, and each person's steadiness (`A` and `B`).
+ */
+export function getNavamsaDeityReadings(result: NavamsaDeityCompatibility): {
+  couple: CompatibilityReading[];
+  A: CompatibilityReading[];
+  B: CompatibilityReading[];
+} {
+  const read = (id: string): CompatibilityReading[] => {
+    const entry = CONDITIONS[id];
+    return entry ? [{ id, factor: "navamsaDeity", title: entry.title, summary: entry.summary, text: entry.text }] : [];
+  };
+  const couple: CompatibilityReading[] = [];
+  if (result.moon) couple.push(...read(`navamsaDeity.moon.${result.moon}`));
+  for (const body of result.conflicts) if (body !== "moon") couple.push(...read(`navamsaDeity.conflict.${body}`));
+  if (result.dominantRelation === "conflicting") couple.push(...read("navamsaDeity.dominant.conflicting"));
+  const steadiness = (side: "A" | "B") => {
+    const s = result.balance[side].steadiness;
+    return s === "medium" ? [] : read(`navamsaDeity.steadiness.${s}`);
+  };
+  return { couple, A: steadiness("A"), B: steadiness("B") };
 }
 
 function cap(s: string) {

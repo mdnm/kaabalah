@@ -741,7 +741,7 @@ Vedic relationship compatibility (`getCompatibility`) of two charts, given as `c
 
 `--tables=modern` (default) follows a published compatibility report; `classical` uses the widely shared classical tables. `--frame=tropical-dhruva` (the default with the modern tables) reads the signs tropically and the nakshatras on the Dhruva circle, as the published method's own reports do; `lahiri` (the default with the classical tables) reads signs and nakshatras sidereal; `dhruva-sidereal` both from the Dhruva circle. Varna, Tara (modern tables), Gana, classical Vashya, Mahendra and Stri Dirgha depend on who is the man and who the woman: pass `--roles=A=male,B=female` (or the reverse); without roles they are scored only where both orders agree and listed in `skipped`. (For a same-sex couple, give the masculine role as `male` and the feminine as `female`.)
 
-The output also has `measurements` (five statuses), `readings`, and `capacity` (each person's own capacity for relationship, with readings). `--planet=all` adds the other grahas and the lagna. The name Varna dosha is optional: `--name-groups=A=eagle,B=snake` gives each first name's sound group (eagle, tomcat, lion, dog, snake, mouse, deer, ram); `--names=A=Ana,B=Charles` guesses the groups from spelling and echoes the guess in `nameGuess`, which you should check because the rule goes by sound.
+The output also has `measurements` (five statuses), `readings`, `navamsaDeities` (each body's Deva, Nri or Rakshasa navamsa compared, with the Moons' `path` and the bodies on conflicting paths), and `capacity` (each person's own capacity for relationship, with readings). `--planet=all` adds the other grahas and the lagna. The name Varna dosha is optional: `--name-groups=A=eagle,B=snake` gives each first name's sound group (eagle, tomcat, lion, dog, snake, mouse, deer, ram); `--names=A=Ana,B=Charles` guesses the groups from spelling and echoes the guess in `nameGuess`, which you should check because the rule goes by sound.
 
 Each run echoes its `frame` and `body` and carries `geometry` (`separation` in degrees, `signDistance` each way and the sign `relation`, such as `6/8`); the Graha Maitri kuta's `inputs.reason` says whether the points came from the same lord, the 7th-sign rule or the lords' natural relationships. Quote these instead of working the geometry out. The full JSON is large (about 70 KB); `--summary` prints the compact view of `getCompatibilitySummary` (about a sixth of the size): per run the frame, body, points, band, assessment, main issue, flow, doshas present, Stri Dirgha, Mahendra and geometry, then the Kuja counts, measurements, verdict, reading ids and summaries and the capacity reading titles.
 
@@ -760,6 +760,7 @@ kaabalah kuta --input-json=- --planet=moon --policy=lenient --no-json < pair.jso
 | `--roles` | string | none | `A=male,B=female`, `A=female,B=male` or `none` |
 | `--planet` | string | both | `moon`, `venus` or `both` |
 | `--policy` | string | strict | `strict` or `lenient` |
+| `--navamsa-deity-rule` | string | navamsa-sign | `navamsa-sign` or `santhanam` (see [navamsa deities](/modules/jyotish/#navamsa-deities)) |
 
 ### astrology:panchanga
 

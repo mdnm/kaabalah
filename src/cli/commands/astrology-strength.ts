@@ -293,6 +293,7 @@ const COMPATIBILITY_FRAME_NAMES = ["lahiri", "tropical-dhruva", "dhruva-sidereal
 const COMPATIBILITY_TABLE_NAMES = ["modern", "classical"] as const;
 const COMPATIBILITY_PLANETS = ["both", "moon", "venus", "all"] as const;
 const COMPATIBILITY_POLICIES = ["strict", "lenient"] as const;
+const NAVAMSA_DEITY_RULE_NAMES = ["navamsa-sign", "santhanam"] as const;
 
 /** `--roles A=male,B=female`, `A=female,B=male` or `none`. */
 function parseRoles(raw: string | undefined, flags: Flags): { man: "A" | "B"; woman: "A" | "B" } | null {
@@ -355,6 +356,7 @@ export async function cmdAstrologyCompatibility(flags: Flags, payload: InputPayl
   const frame = frameFlag ?? (tables === "classical" ? "lahiri" : "tropical-dhruva");
   const planet = enumValue(stringOption(flags, payload, "planet", "planet"), COMPATIBILITY_PLANETS, "planet", flags) ?? "both";
   const policy = enumValue(stringOption(flags, payload, "policy", "policy"), COMPATIBILITY_POLICIES, "policy", flags) ?? "strict";
+  const navamsaDeityRule = enumValue(stringOption(flags, payload, "navamsa-deity-rule", "navamsaDeityRule"), NAVAMSA_DEITY_RULE_NAMES, "navamsa-deity-rule", flags) ?? "navamsa-sign";
   const roles = parseRoles(stringOption(flags, payload, "roles", "roles"), flags);
   const groupsRaw = parsePair(stringOption(flags, payload, "name-groups", "nameGroups"), "name-groups", flags);
   const namesRaw = parsePair(stringOption(flags, payload, "names", "names"), "names", flags);
@@ -386,7 +388,7 @@ export async function cmdAstrologyCompatibility(flags: Flags, payload: InputPayl
       }
       nameGroups = { A: nameGuess.A.group, B: nameGuess.B.group };
     }
-    const result = { ...astroModule.getCompatibility({ A, B, frame, tables, roles, planet, policy, nameGroups }), ...(nameGuess ? { nameGuess } : {}) };
+    const result = { ...astroModule.getCompatibility({ A, B, frame, tables, roles, planet, policy, nameGroups, navamsaDeityRule }), ...(nameGuess ? { nameGuess } : {}) };
     ctx.throwIfInterrupted();
     const input = {
       A: { date: chartAInput.dateStr, time: chartAInput.timeStr, lat: chartAInput.latitude, lon: chartAInput.longitude, birthUtc: A.date.toISOString() },
@@ -417,6 +419,8 @@ export async function cmdAstrologyCompatibility(flags: Flags, payload: InputPayl
       if (doshas.length) console.log(cliText("    Doshas: {0}", [doshas.join(", ")]));
     }
     console.log(cliText("  Mars: Kuja dosha counts A {0}, B {1}", [result.mars.A.count, result.mars.B.count]));
+    const nd = result.navamsaDeities;
+    if (nd.path) console.log(cliText("  Navamsa deities: Moon path {0}; conflicting {1}", [cliText(nd.path), nd.conflicts.length ? nd.conflicts.join(", ") : "-"]));
     console.log(cliText("  Verdict ({0}): {1}", [policy, result.verdict.compatible ? cliText("compatible") : cliText("not compatible")]));
     for (const b of result.verdict.blemishes) console.log(`    - ${b}`);
     const m = result.measurements;

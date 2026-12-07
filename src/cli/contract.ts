@@ -1259,7 +1259,7 @@ export const COMMANDS: CommandSchema[] = [
   },
   {
     name: "astrology:compatibility",
-    description: "Vedic relationship compatibility (alias kuta) of two charts (--a-*/--b-* flags or chartA/chartB in --input-json): the eight kutas on the Moon and Venus (all bodies with --planet=all), Vedha, Rajju, Stri Dirgha, Mahendra and the upaskaras, Kuja dosha, five measurements, each person's capacity, a verdict and { en, pt } readings",
+    description: "Vedic relationship compatibility (alias kuta) of two charts (--a-*/--b-* flags or chartA/chartB in --input-json): the eight kutas on the Moon and Venus (all bodies with --planet=all), Vedha, Rajju, Stri Dirgha, Mahendra and the upaskaras, Kuja dosha, the navamsa deities (Deva, Nri, Rakshasa) body by body, five measurements, each person's capacity, a verdict and { en, pt } readings",
     args: [],
     flags: [
       { name: "frame", type: "string", default: "tropical-dhruva", description: "Frame: tropical-dhruva (tropical signs, Dhruva nakshatras; default with the modern tables), lahiri (signs and nakshatras sidereal; default with the classical tables) or dhruva-sidereal" },
@@ -1267,6 +1267,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "roles", type: "string", description: "A=male,B=female, A=female,B=male or none (default none: role-based factors are scored only where both orders agree)" },
       { name: "planet", type: "string", default: "both", description: "Kutas on the moon, venus, both, or all (adds sun, mars, mercury, jupiter, saturn and lagna)" },
       { name: "policy", type: "string", default: "strict", description: "Verdict policy: strict (arranged marriage) or lenient (a couple already together)" },
+      { name: "navamsa-deity-rule", type: "string", default: "navamsa-sign", description: "Navamsa deity (Deva, Nri, Rakshasa) rule: navamsa-sign (by the navamsa sign's modality) or santhanam (Santhanam's fixed and dual orders for BPHS 6.12)" },
       { name: "a-date", type: "string", description: "Chart A birth date YYYY-MM-DD (instead of chartA in --input-json)" },
       { name: "a-time", type: "string", description: "Chart A birth time HH:MM (local)" },
       { name: "a-lat", type: "number", description: "Chart A latitude" },

@@ -3149,6 +3149,188 @@
         "en": "With an even sign rising and Mercury, Mars, Jupiter and Venus all strong, the woman becomes celebrated for her knowledge, able even to expound the scriptures. Learning and teaching are central to her life.",
         "pt": "Com um signo par ascendendo e Mercúrio, Marte, Júpiter e Vênus todos fortes, a mulher se torna célebre pelo conhecimento, capaz até de expor as escrituras. O estudo e o ensino são centrais em sua vida."
       }
+    },
+    "navamsaDeity.moon.same": {
+      "title": {
+        "en": "Moons on the same path",
+        "pt": "Luas no mesmo caminho"
+      },
+      "summary": {
+        "en": "Both Moons stand in navamsas of the same deity, so the two individualities walk the same kind of path and what the kutas promise can actually be shared.",
+        "pt": "As duas Luas estão em navamsas da mesma divindade, então as duas individualidades seguem o mesmo tipo de caminho e o que os kutas prometem pode de fato ser compartilhado."
+      },
+      "text": {
+        "en": "The navamsa shows the path a person is on, and marriage joins two paths into one. The Moon is the individuality, so its navamsa deity is the foundation of this check. Here both Moons share the same deity: the two want the same kind of life at the level of mind and feeling. Even when their bodies or circumstances keep them apart, their minds stay attuned, and over the years the paths run alongside instead of drifting. This does not replace the kutas, which say whether the Moons can flow together; it says that what flows has a common direction.",
+        "pt": "O navamsa mostra o caminho em que a pessoa está, e o casamento une dois caminhos em um. A Lua é a individualidade, então a divindade do seu navamsa é a base desta verificação. Aqui as duas Luas têm a mesma divindade: os dois querem o mesmo tipo de vida no plano da mente e do sentimento. Mesmo quando o corpo ou as circunstâncias os mantêm separados, as mentes continuam sintonizadas, e com os anos os caminhos seguem lado a lado em vez de se afastarem. Isso não substitui os kutas, que dizem se as Luas conseguem fluir juntas; diz que aquilo que flui tem uma direção comum."
+      }
+    },
+    "navamsaDeity.moon.shareable": {
+      "title": {
+        "en": "Moons on shareable paths",
+        "pt": "Luas em caminhos compartilháveis"
+      },
+      "summary": {
+        "en": "One Moon is in a human (Nri) navamsa and the other in a Deva or Rakshasa one: the paths differ but leave enough room to share.",
+        "pt": "Uma Lua está num navamsa humano (Nri) e a outra num Deva ou Rakshasa: os caminhos diferem, mas deixam espaço suficiente para compartilhar."
+      },
+      "text": {
+        "en": "The human path sits between the divine and the demonic ones and can walk a stretch with either. The two individualities are not in direct conflict, so the relationship can work, but there tends to be an undercurrent of not quite getting the life one wants with the other. The Nri side wishes for more steadiness and focus on what is being built; the Deva or Rakshasa side wishes for more movement, surprise and breaks in the routine. Naming that difference helps each give the other a little of their path.",
+        "pt": "O caminho humano fica entre o divino e o demoníaco e pode percorrer um trecho com qualquer um dos dois. As duas individualidades não estão em conflito direto, então a relação pode funcionar, mas costuma haver uma corrente de fundo de não viver plenamente com o outro a vida que se deseja. O lado Nri quer mais constância e foco no que se está construindo; o lado Deva ou Rakshasa quer mais movimento, surpresa e quebras de rotina. Dar nome a essa diferença ajuda cada um a oferecer ao outro um pouco do seu caminho."
+      }
+    },
+    "navamsaDeity.moon.conflicting": {
+      "title": {
+        "en": "Moons on conflicting paths",
+        "pt": "Luas em caminhos conflitantes"
+      },
+      "summary": {
+        "en": "One Moon is in a Deva navamsa and the other in a Rakshasa one: the individualities walk opposed paths, which limits how much of the kutas' promise can be used.",
+        "pt": "Uma Lua está num navamsa Deva e a outra num Rakshasa: as individualidades seguem caminhos opostos, o que limita o quanto da promessa dos kutas pode ser aproveitado."
+      },
+      "text": {
+        "en": "Devas and Rakshasas are the two cosmic forces always at odds. With the Moons in these two kinds of navamsa, what one person wants to share is not what the other wants, so even good kuta points give less than expected: the Moons could flow, but they flow toward different ends. The pair may meet well at the start; as each goes further down their own path the distance tends to grow, and it is the harder to bridge the longer the relationship lasts. Shared paths in the other planets, especially Venus and Jupiter, soften this but do not remove it.",
+        "pt": "Devas e Rakshasas são as duas forças cósmicas sempre em disputa. Com as Luas nesses dois tipos de navamsa, o que um quer compartilhar não é o que o outro quer, então mesmo bons pontos nos kutas rendem menos do que o esperado: as Luas poderiam fluir, mas fluem para fins diferentes. O casal pode se encontrar bem no começo; à medida que cada um avança no próprio caminho, a distância tende a crescer, e fica mais difícil de transpor quanto mais longa for a relação. Caminhos comuns nos outros planetas, sobretudo Vênus e Júpiter, suavizam isso, mas não o eliminam."
+      }
+    },
+    "navamsaDeity.conflict.venus": {
+      "title": {
+        "en": "Venus on conflicting paths",
+        "pt": "Vênus em caminhos conflitantes"
+      },
+      "summary": {
+        "en": "The two Venuses are in Deva and Rakshasa navamsas: each expects something different from love and marriage.",
+        "pt": "As duas Vênus estão em navamsas Deva e Rakshasa: cada um espera algo diferente do amor e do casamento."
+      },
+      "text": {
+        "en": "Venus is the planet of marriage, second only to the Moon in this check. With the Venuses on opposed paths, even a good Venus kuta cannot give all it shows, because the two put their Venus to different uses and expect different things of it along the way.",
+        "pt": "Vênus é o planeta do casamento, atrás apenas da Lua nesta verificação. Com as Vênus em caminhos opostos, mesmo um bom kuta de Vênus não consegue dar tudo o que mostra, porque os dois usam sua Vênus para fins diferentes e esperam dela coisas diferentes pelo caminho."
+      }
+    },
+    "navamsaDeity.conflict.jupiter": {
+      "title": {
+        "en": "Jupiter on conflicting paths",
+        "pt": "Júpiter em caminhos conflitantes"
+      },
+      "summary": {
+        "en": "The two Jupiters are in Deva and Rakshasa navamsas: money, children and beliefs are areas of friction.",
+        "pt": "Os dois Júpiteres estão em navamsas Deva e Rakshasa: dinheiro, filhos e crenças são áreas de atrito."
+      },
+      "text": {
+        "en": "So much of a marriage turns on money and children that Jupiter comes right after Venus here. Opposed paths in Jupiter show different philosophies of life and different ideas of how to handle wealth and raise children, which tend to surface as the family grows.",
+        "pt": "Tanto de um casamento gira em torno de dinheiro e filhos que Júpiter vem logo depois de Vênus aqui. Caminhos opostos em Júpiter mostram filosofias de vida diferentes e ideias diferentes sobre como lidar com a riqueza e criar os filhos, que tendem a aparecer à medida que a família cresce."
+      }
+    },
+    "navamsaDeity.conflict.mercury": {
+      "title": {
+        "en": "Mercury on conflicting paths",
+        "pt": "Mercúrio em caminhos conflitantes"
+      },
+      "summary": {
+        "en": "The two Mercuries are in Deva and Rakshasa navamsas: friendship, play and talk pull in different directions.",
+        "pt": "Os dois Mercúrios estão em navamsas Deva e Rakshasa: amizade, diversão e conversa puxam para lados diferentes."
+      },
+      "text": {
+        "en": "Mercury is the casual friendship of a couple: curiosity, humor, conversation and working side by side. On opposed paths the two find less to explore together and their shared work and play take more effort.",
+        "pt": "Mercúrio é a amizade descontraída do casal: curiosidade, humor, conversa e trabalhar lado a lado. Em caminhos opostos os dois encontram menos para explorar juntos, e o trabalho e a diversão em comum exigem mais esforço."
+      }
+    },
+    "navamsaDeity.conflict.mars": {
+      "title": {
+        "en": "Mars on conflicting paths",
+        "pt": "Marte em caminhos conflitantes"
+      },
+      "summary": {
+        "en": "The two Mars are in Deva and Rakshasa navamsas: they tackle conflict and hard tasks in opposed ways.",
+        "pt": "Os dois Martes estão em navamsas Deva e Rakshasa: enfrentam conflitos e tarefas difíceis de modos opostos."
+      },
+      "text": {
+        "en": "Mars is how a couple deals with conflict and with the hard things that have to be tackled and fought. On opposed paths each wants to fight a different battle, or the same one differently, so joint effort under pressure is harder to coordinate.",
+        "pt": "Marte é como o casal lida com o conflito e com as coisas difíceis que precisam ser enfrentadas e combatidas. Em caminhos opostos cada um quer travar uma batalha diferente, ou a mesma de outro jeito, então o esforço conjunto sob pressão é mais difícil de coordenar."
+      }
+    },
+    "navamsaDeity.conflict.sun": {
+      "title": {
+        "en": "Sun on conflicting paths",
+        "pt": "Sol em caminhos conflitantes"
+      },
+      "summary": {
+        "en": "The two Suns are in Deva and Rakshasa navamsas: their sense of purpose and direction differs.",
+        "pt": "Os dois Sóis estão em navamsas Deva e Rakshasa: o senso de propósito e de direção de cada um difere."
+      },
+      "text": {
+        "en": "The Sun is the sense of purpose each brings to the partnership. On opposed paths the two aim at different things, and supporting the other's aims costs more than it would on a shared path.",
+        "pt": "O Sol é o senso de propósito que cada um traz para a parceria. Em caminhos opostos os dois miram coisas diferentes, e apoiar os objetivos do outro custa mais do que custaria num caminho comum."
+      }
+    },
+    "navamsaDeity.conflict.saturn": {
+      "title": {
+        "en": "Saturn on conflicting paths",
+        "pt": "Saturno em caminhos conflitantes"
+      },
+      "summary": {
+        "en": "The two Saturns are in Deva and Rakshasa navamsas: they endure hard times in opposed ways.",
+        "pt": "Os dois Saturnos estão em navamsas Deva e Rakshasa: atravessam os tempos difíceis de modos opostos."
+      },
+      "text": {
+        "en": "Saturn is what a couple can only weather together: grief, illness and the painful things that only time gets them through. On opposed paths each bears hardship differently, so in those times they support each other less easily.",
+        "pt": "Saturno é aquilo que o casal só pode atravessar junto: o luto, a doença e as coisas dolorosas que só o tempo resolve. Em caminhos opostos cada um suporta a dificuldade de um jeito, então nesses momentos se apoiam com menos facilidade."
+      }
+    },
+    "navamsaDeity.conflict.lagna": {
+      "title": {
+        "en": "Lagnas on conflicting paths",
+        "pt": "Lagnas em caminhos conflitantes"
+      },
+      "summary": {
+        "en": "The two lagnas are in Deva and Rakshasa navamsas: the bodies and outer circumstances follow different paths, which matters far less than the planets.",
+        "pt": "Os dois lagnas estão em navamsas Deva e Rakshasa: os corpos e as circunstâncias externas seguem caminhos diferentes, o que importa bem menos que os planetas."
+      },
+      "text": {
+        "en": "The lagna is the body and where it is, while the planets are the mind and feeling. Opposed lagnas can mean times when life places the two apart physically; as long as the Moons and the other planets share a path, their minds stay close and this causes little pain.",
+        "pt": "O lagna é o corpo e onde ele está, enquanto os planetas são a mente e o sentimento. Lagnas opostos podem indicar fases em que a vida coloca os dois fisicamente separados; enquanto as Luas e os outros planetas compartilham o caminho, as mentes continuam próximas e isso causa pouca dor."
+      }
+    },
+    "navamsaDeity.dominant.conflicting": {
+      "title": {
+        "en": "Opposed overall paths",
+        "pt": "Caminhos gerais opostos"
+      },
+      "summary": {
+        "en": "Most of one chart's planets are in Deva navamsas and most of the other's in Rakshasa ones: an underlying pull in opposite directions.",
+        "pt": "A maioria dos planetas de um mapa está em navamsas Deva e a maioria do outro em Rakshasa: uma tração de fundo em direções opostas."
+      },
+      "text": {
+        "en": "Beyond single planets, each chart leans to one path. One leaning Deva and the other Rakshasa shows a couple who may get along well yet feel something snagging underneath: one keeps wishing they lived life a little more their own way with the other. Planet by planet comparisons say where it shows most.",
+        "pt": "Além dos planetas isolados, cada mapa pende para um caminho. Um pendendo para Deva e o outro para Rakshasa mostra um casal que pode se dar bem e ainda assim sentir algo prendendo por baixo: um deles fica desejando viver a vida um pouco mais do seu jeito com o outro. A comparação planeta a planeta diz onde isso aparece mais."
+      }
+    },
+    "navamsaDeity.steadiness.low": {
+      "title": {
+        "en": "Few human navamsas",
+        "pt": "Poucos navamsas humanos"
+      },
+      "summary": {
+        "en": "At most one planet is in a human (Nri) navamsa: a life that tends to change course often.",
+        "pt": "No máximo um planeta está num navamsa humano (Nri): uma vida que tende a mudar de rumo com frequência."
+      },
+      "text": {
+        "en": "The human navamsas are the fixed signs of the navamsa and give steadiness and consistency; the Deva (movable) and Rakshasa (dual) navamsas are prone to change, breaks, partings and reunions. With few planets in Nri navamsas a person's life tends to go in many directions, and long commitments need conscious tending.",
+        "pt": "Os navamsas humanos são os signos fixos do navamsa e dão constância e consistência; os navamsas Deva (móveis) e Rakshasa (duplos) são propensos a mudanças, rupturas, separações e reencontros. Com poucos planetas em navamsas Nri, a vida da pessoa tende a seguir em muitas direções, e compromissos longos pedem cuidado consciente."
+      }
+    },
+    "navamsaDeity.steadiness.high": {
+      "title": {
+        "en": "Many human navamsas",
+        "pt": "Muitos navamsas humanos"
+      },
+      "summary": {
+        "en": "Four or more planets are in human (Nri) navamsas: a steady path that holds its course.",
+        "pt": "Quatro ou mais planetas estão em navamsas humanos (Nri): um caminho constante, que mantém o rumo."
+      },
+      "text": {
+        "en": "The human path balances the divine and the demonic and is productive with both. With most planets in Nri navamsas a person tends to keep a steady course and to build patiently, and stays in long commitments more easily; a partner on a more changeable path may find them too settled.",
+        "pt": "O caminho humano equilibra o divino e o demoníaco e é produtivo com os dois. Com a maioria dos planetas em navamsas Nri, a pessoa tende a manter um rumo constante, a construir com paciência e a permanecer com mais facilidade em compromissos longos; um parceiro num caminho mais mutável pode achá-la acomodada demais."
+      }
     }
   },
   "yoniAnimals": {

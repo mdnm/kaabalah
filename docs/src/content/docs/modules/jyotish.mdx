@@ -127,6 +127,14 @@ A Dhruva point (`DhruvaPoint`) carries `nakPos`, `nakshatraIndex`, `nakshatraNum
 
 `jyotish.lahiri` (`calculateLahiriChart`) is the conventional comparison. Planets come from Swiss in sidereal mode 1 (Lahiri) with `SEFLG_SIDEREAL`, apparent, nutation included. The ayanamsa is read back from the same engine as the tropical minus sidereal longitude of the Sun at that instant, i.e. the true (nutation-included) ayanamsa, and the sidereal ascendant is the tropical ASC minus that same value, so planets and ascendant sit in one frame. Nakshatras and padas are `sidereal longitude / (40/3)` on the ecliptic. Houses are whole-sign counted from the sidereal ascendant's sign (`wholeSignHouse` on each point; absent when untimed). The saved Lahiri comparison used a 365.25-day dasha year, exposed as `DASHA_YEAR_LENGTH_REFERENCES.lahiriReference`; that is a reference configuration, **not** a claim about every Lahiri practitioner. The Swiss sidereal mode is process-wide state; it is set, used and reset synchronously, so tropical and other-frame calculations are unaffected.
 
+## Nakshatra profiles
+
+`getNakshatraProfile(id | index)` (and `listNakshatraProfiles({ order })`) gives what a nakshatra is, beyond its arc. Every field is a lookup:
+
+- `kingdom`: Dhatu (mineral), Mula (plant) or Jeeva (animal), repeating in turn from Ashwini (`getNakshatraKingdom`, `NAKSHATRA_KINGDOM_METHOD`), with `kingdomText` in `{ en, pt }`. A planet in a nakshatra takes on its kingdom's way of surviving.
+- `taittiriya`: the nakshatra's sutra in Taittiriya Brahmana 1.5. It has the name the sutra uses (Invaka for Mrigashira, Tishya for Pushya, Nishtya for Swati, the Rohini of Indra for Jyeshtha ...), the deity, whether the nakshatra is "of" the deity or "for" it (Aditi and Nirriti), and the pair `above` (parastāt) and `below` (avastāt). Each term is in IAST with a short `{ en, pt }` gloss of the word. The glosses are not a translation of the sutras. In the sutras Chitra, Jyeshtha and Shatabhisha all belong to Indra (`TAITTIRIYA_NAKSHATRA_METHOD`).
+- `taittiriyaNumber`: the nakshatra's place in the sutra list, which starts at Krittika and ends at Bharani (`TAITTIRIYA_NAKSHATRA_ORDER`; `listNakshatraProfiles({ order: "taittiriya" })`).
+
 ## Chara karakas
 
 `calculateCharaKarakas(inputs, { scheme, degreeFrame, node })` (also `jyotish.karakas`) ranks the bodies by degree within the sign, descending: the highest degree is the Atmakaraka. The `7` scheme excludes Rahu; the `8` scheme adds Rahu with ranking value `30 - degreeInSign` (it moves retrograde), and the node used (`mean` or `true`) is echoed in `rahuConvention`. The frame of the degree is an explicit input and echoed (`tropical` or `sidereal`): by default `getJyotishChart` ranks **tropical** degrees for the Dhruva frame (what the reference dataset did) and **sidereal** degrees for the Lahiri frame (the traditional practice). Ties within `tieToleranceDegrees` (default `1e-9`) are ordered by a fixed canonical order, flagged `tied: true` and listed in `tieGroups`, so you can apply your own tradition. Tropical and Lahiri degrees often rank a different Atmakaraka, so timed charts also carry `atmakarakaByFrame` (`tropical`, `lahiri`, `dhruva`); `getKarakasInFrame(chart, frame, scheme)` returns the full ranking for one frame (the `dhruva` frame ranks the degree on the Dhruva nakshatra circle and echoes `degreeFrame: "dhruva"`).
@@ -529,6 +537,21 @@ getMainAditya(chart).main.aditya.name;
 ```
 
 Shayanadi sub-states: give `nameValue` (1 to 5, the value of the first sound of the name in `NAME_SYLLABLE_VALUE`, or a guess from `approximateNameSyllableValue(name)`) to `getAvasthas`, and each body gets `subState`: ((avastha number squared + name value) mod 12 + the body's kshepaka) mod 3, giving Drishti (medium effect), Cheshta (full) or Vicheshta (little). `getShayanadiSubState` is the pure function.
+
+### Navamsa deities
+
+Every navamsa is Deva, Nri (Manushya, human) or Rakshasa (BPHS 6.12), and a planet's navamsa deity is the path it walks. `getNavamsaDeity(longitude, rule)` gives the deity, the navamsa (1 to 9) and its sign. The verse reads "Deva, Nri and Rakshasa in the movable and the other signs" and gives no separate order for fixed and dual signs, so there are two rules (`NAVAMSA_DEITY_METHOD`):
+
+| Rule | Movable rasi | Fixed rasi | Dual rasi |
+| --- | --- | --- | --- |
+| `navamsa-sign` (default): by the navamsa sign's modality | Deva, Nri, Rakshasa | Deva, Nri, Rakshasa | Deva, Nri, Rakshasa |
+| `santhanam`: the orders in parentheses in Santhanam's translation | Deva, Nri, Rakshasa | Nri, Rakshasa, Deva | Rakshasa, Nri, Deva |
+
+Each order repeats three times through the nine navamsas. Under the default every rasi's first navamsa falls in a movable sign, so navamsas 1, 4 and 7 are Deva, 2, 5 and 8 Nri, and 3, 6 and 9 Rakshasa.
+
+`getNavamsaDeityCompatibility(longitudesA, longitudesB, { rule })` compares the two charts body by body. The same deity is a shared path, Nri with either of the others is shareable, and Deva with Rakshasa is a conflicting path (`compareNavamsaDeities`). The Moons decide `path` (`shared`, `workable` or `conflicting`). The bodies are listed most important first: the Moon, Venus, Jupiter, Mercury, Mars, the Sun, Saturn and the lagna, which counts least because it is the body rather than the mind. `conflicts` lists the bodies on conflicting paths. `balance` counts each chart's seven planets per deity (`getNavamsaDeityBalance`): `dominant` is the deity with the most planets, and `steadiness` is `low` with at most one Nri planet and `high` with four or more, since the Nri (fixed) navamsas are the steady path. This check comes after the kutas: it says whether the couple's paths let them use what the kutas show.
+
+`getCompatibility` runs it on the frame's signs as `navamsaDeities` (`navamsaDeityRule` option; CLI `--navamsa-deity-rule`), with `readings.couple` (the Moons' path, each other body on a conflicting path, opposed dominant paths) and `readings.A` / `readings.B` (steadiness) in `{ en, pt }` (`getNavamsaDeityReadings`). The summary copies the rule, Moon relation, path, counts, conflicts, dominant deities and reading ids.
 
 `readings` (and `getCompatibilityReadings(match, { kuja, roles })`) give the interpretation of each factor of the Moon comparison in `{ en, pt }`, picked by the factor's state and by the point band (15 or less, 16 to 19, 20 or more). `getYoniAnimalReading`, `getGanaReading`, `getNadiReading` and `getCompatibilityBodyTheme` give the shorter texts per animal, gana, nadi and body.
 
