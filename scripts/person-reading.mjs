@@ -15,6 +15,7 @@
  *   <out>/<person>/astrology/wheel.svg    chart wheel
  *   <out>/relationship/...                pair commands, when a partner is given
  *   <out>/<person>/private/*.json         with --private: output of the local research runners (research/run-*.ts)
+ *   <out>/<person>/private/report.md      with --private: the runners' own readable reports (each run with --markdown)
  *
  * Commands that need a birth time and place are skipped (and listed as skipped) when either is missing.
  */
@@ -657,20 +658,30 @@ async function runPrivate(p, dir, utc) {
   const time = utc.toISOString().slice(11, 19);
   const args = ['--date', utc.toISOString().slice(0, 10), '--time', time, '--lat', String(p.lat), '--lon', String(p.lon),
     '--from', AS_OF, '--years', '5', '--houses', '1,2,3,4,5,6,7,8,9,10,11,12'];
+  const run = (name, extra = []) => new Promise((done) => {
+    const child = spawn('npx', ['vite-node', join(researchDir, name), '--', ...args, ...extra], { cwd: root });
+    let out = '', err = '';
+    child.stdout.on('data', (c) => (out += c));
+    child.stderr.on('data', (c) => (err += c));
+    child.on('close', (code) => done({ code, out, err }));
+  });
+  const reports = {};
   await pool(runners, 2, async (name) => {
-    const r = await new Promise((done) => {
-      const child = spawn('npx', ['vite-node', join(researchDir, name), '--', ...args], { cwd: root });
-      let out = '', err = '';
-      child.stdout.on('data', (c) => (out += c));
-      child.stderr.on('data', (c) => (err += c));
-      child.on('close', (code) => done({ code, out, err }));
-    });
+    const r = await run(name);
+    // A runner that knows --markdown prints its own report; one that does not prints JSON, which is skipped.
+    const m = r.code === 0 ? await run(name, ['--markdown']) : null;
+    if (m?.code === 0 && m.out.trim() && !m.out.trimStart().startsWith('{')) reports[name] = m.out.trim();
     const file = join(dir, 'private', name.replace(/^run-/, '').replace(/\.ts$/, '.json'));
     const entry = { group: p.slug, file: 'private/' + name, args: [], status: r.code === 0 ? 'ok' : 'failed', ...(r.code === 0 ? {} : { error: r.err.trim().slice(0, 300) }) };
     if (r.code === 0) await writeFile(file, r.out); else await writeFile(file.replace(/\.json$/, '.error.txt'), r.err);
     results.push(entry);
     process.stderr.write(`  ${entry.status === 'ok' ? '✓' : '✗'} ${p.slug}/private/${name}${entry.error ? ' — ' + entry.error : ''}\n`);
   });
+  const names = Object.keys(reports).sort();
+  if (names.length) {
+    await writeFile(join(dir, 'private', 'report.md'),
+      `# Private — ${p.name ?? p.date}\n\nLocal research only: never share or publish. Generated ${new Date().toISOString()}.\n\n` + names.map((n) => reports[n]).join('\n\n') + '\n');
+  }
 }
 
 // ---------------------------------------------------------------- relationship
