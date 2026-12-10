@@ -37,7 +37,7 @@ export const DASHA_TIMING_METHOD = Object.freeze({
   range:
     "The chance assumes an event could have fallen on any date of the range. When the events can only belong to part of the life (adult events, say), start the range there.",
   mudda:
-    "Mudda: one schedule per solar-return year (maha, antar, pratyantar), laid end to end from the year holding the range start to the year after the range end. Each solar return is a boundary at every level (`yearStart`); with the balance first period the first lord's two fragments make two boundaries in the year (where the opening fragment ends and where the closing one starts), not one at the return.",
+    "Mudda: one schedule per solar-return year (maha, antar, pratyantar), laid end to end from the year holding the range start to the year after the range end. Each solar return is a boundary at every level (`yearStart`); with the balance first period the first lord's two fragments make two boundaries in the year (where the opening fragment ends and where the closing one starts), not one at the return. The two first-period rules (`MUDDA_METHOD.firstPeriod`) move every boundary of the year, so match against the rule the events are expected under (`balance` by default, `full` the other common reading).",
 });
 
 export interface DashaAgeRow {

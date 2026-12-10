@@ -15,6 +15,8 @@ import {
 } from "./dasha-lord";
 import { getDashaLordFacts, getDashaLordReadouts } from "./dasha-lord-chart";
 import { getPrimeVerticalConditions } from "./prime-vertical";
+import { getMuddaDasha } from "./mudda-chart";
+import type { MuddaFirstPeriod } from "./mudda";
 import { GRAHAS, type Graha } from "./relationships";
 
 // Sign indices: Aries 0 ... Pisces 11. Invented placements, not anyone's chart.
@@ -389,5 +391,25 @@ describe("dasha-lord ephemeris facts", () => {
     const eight = getDashaLordFacts({ date: birth, ...place, karakaScheme: 8 }).charaKarakas;
     expect(Object.keys(eight).sort()).toEqual(["AK", "AmK", "BK", "DK", "GK", "MK", "PiK", "PuK"]);
     expect(Object.values(eight)).toContain("lagna");
+  });
+
+  it("casts the Mudda chain with the first-period rule asked for", () => {
+    const on = [new Date("2026-12-09T12:00:00Z")];
+    const mahaOn = (firstPeriod: MuddaFirstPeriod) => {
+      const r = getDashaLordReadouts({ date: birth, ...place, on, depth: 1, mudda: true, yogini: false, muddaFirstPeriod: firstPeriod });
+      expect(r.muddaFirstPeriod).toBe(firstPeriod);
+      const mudda = r.chainsOn!.find((c) => c.system === "mudda")!;
+      expect(mudda.starts[0].lord).toBe(mudda.lords[0]);
+      return mudda.periods[0];
+    };
+    for (const firstPeriod of ["balance", "full"] as const) {
+      const maha = mahaOn(firstPeriod);
+      const year = getMuddaDasha({ birth, ...place, completedYears: 36, firstPeriod, depth: 1 });
+      const same = year.periods.find((p) => p.start.getTime() <= on[0].getTime() && on[0].getTime() < p.end.getTime())!;
+      expect(maha.lord).toBe(same.lord);
+      expect(maha.start.getTime()).toBe(same.start.getTime());
+    }
+    expect(getDashaLordReadouts({ date: birth, ...place, on, depth: 1, mudda: true }).muddaFirstPeriod).toBe("balance");
+    expect(getDashaLordReadouts({ date: birth, ...place, on, depth: 1 }).muddaFirstPeriod).toBeUndefined();
   });
 });

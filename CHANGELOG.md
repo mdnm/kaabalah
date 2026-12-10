@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- `astrology:dasha-lords --first-period=balance|full` and `getDashaLordReadouts({ muddaFirstPeriod })`
+  cast the Mudda chain on `--on` dates (and its period starts) with either first-period rule, as
+  `astrology:mudda` and `astrology:dashas` already could; the choice is echoed (`muddaFirstPeriod`,
+  `input.firstPeriod`).
+- Remedies carry `translationNote` where Santhanam's English names a different remedy from the
+  Sanskrit the library follows: six Durga remedies (a Durga text read where the Sanskrit gives a
+  Durga japa). Saturn/Venus's Durga japa now cites verses 35-36.
+- `sahamCusps: "equal"` (`--saham-cusps=equal` on `astrology:varshaphala` and
+  `astrology:rectify-sahams`): the cusp Sahams on equal houses every 30 degrees from the ascendant.
+- `MUDDA_METHOD`, `DASHA_TIMING_METHOD`, `SAHAM_METHOD` and the `--first-period` / `--saham-cusps`
+  help say which choice to check first when dates or Sahams differ from another calculation.
+
 ## 8.11.0 - 2026-12-10
 
 - Add `rankAntardashas` (`ANTAR_RANKING_METHOD`): the antars of a maha weighed by house from the

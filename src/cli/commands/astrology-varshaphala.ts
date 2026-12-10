@@ -11,7 +11,7 @@ import { parseSingleChartRequest, withSwissEph } from "./astrology";
 
 const SIGN_FRAMES = ["tropical", "lahiri"] as const;
 const FALLBACKS = ["winner", "all"] as const;
-const CUSP_SYSTEMS = ["campanus", "sripati"] as const;
+const CUSP_SYSTEMS = ["campanus", "sripati", "equal"] as const;
 const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 
 export async function cmdAstrologyVarshaphala(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {

@@ -146,7 +146,7 @@ export const SAHAM_METHOD = Object.freeze({
   formula:
     "point - minus + plus; add 30 degrees when plus does not lie on the way from minus to point (zodiacally, both ends included). At night point and minus swap, except where the Saham is the same by day and night.",
   cusps:
-    "The 2nd, 6th, 8th, 9th and 11th are the Campanus cusps of the annual chart by default; `sahamCusps: \"sripati\"` uses the Sripati bhava madhyas instead (the quadrant arcs from the ascendant to the IC and the MC divided in three, as the classical commentaries compute them). A cusp's lord is the lord of the sign it falls in.",
+    "The 2nd, 6th, 8th, 9th and 11th are the Campanus cusps of the annual chart by default; `sahamCusps: \"sripati\"` uses the Sripati bhava madhyas instead (the quadrant arcs from the ascendant to the IC and the MC divided in three, as the classical commentaries compute them). A cusp's lord is the lord of the sign it falls in. `sahamCusps: \"equal\"` puts them every 30 degrees from the ascendant's degree. The choice moves only these five cusp Sahams, so name it when comparing with another calculation.",
   source:
     "Tajika Nilakanthi (Sahams verses 1-24 with the translator's worked rules): fifty Sahams. Later tables add Labha, call Paniya Patana 'Roga' and some leave out Bandhaka, Bala and Paniya Patana. Where a later table and the text differ, the text is followed.",
   table: "Ambu equals Matri, Shaurya equals Mahatmya, Bala and Tanu equal Yasha; Roga (a later name) has Paniya Patana's formula.",

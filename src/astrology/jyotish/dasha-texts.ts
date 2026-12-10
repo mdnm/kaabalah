@@ -138,6 +138,8 @@ export interface DashaRemedy {
   /** Indexes (into `effects`) of the effects the remedy answers, when the text ties it to some of them; else every unfavorable effect. */
   for?: readonly number[];
   text: DashaTextString;
+  /** Where Santhanam's English translation names a different remedy from the Sanskrit this one follows: what it gives instead. */
+  translationNote?: DashaTextString;
 }
 
 export interface DashaRemedyReading extends DashaRemedy {
@@ -244,7 +246,7 @@ export const DASHA_TEXT_METHOD = Object.freeze({
   relationship:
     "`relationship` gives the two lords' natural relationship both ways (BPHS ch. 3) and its kind: friends (friendly at least one way and hostile neither way: the antar lord helps the maha lord's aims), enemies (hostile at least one way and friendly neither way: it works against them, the stronger one's matters prevailing), mixed, or neutral; null for the same lord and for the nodes. In a chart it adds the compound relationships, the antar lord's house from the maha lord and what that place brings (`position`, `positionEffect`): from the maha lord the 6th obstructs and delays, the 8th brings a sudden change one is not ready for, the two together (6/8) change or breaks, the 12th loss, completion and letting go, while the 2nd and 11th support the period; the 2nd and the 12th are not read as a pair, and the antar lord's relationship to the lagna lord (an enemy hinders the life's purpose).",
   remedies:
-    "Remedies are listed for the pair as the text gives them; where a pair gives none, a reading carries the general remedy of propitiating the sub-period's lord (`fallback`). `for` names (by index) the effects a remedy answers when the text ties it to them, most often the effect of the antar lord ruling the 2nd or 7th; without `for` it answers every unfavorable effect. A remedy's `indicated` is true when one of those effects holds, null when one could not be checked and none holds.",
+    "Remedies are listed for the pair as the text gives them; where a pair gives none, a reading carries the general remedy of propitiating the sub-period's lord (`fallback`). `for` names (by index) the effects a remedy answers when the text ties it to them, most often the effect of the antar lord ruling the 2nd or 7th; without `for` it answers every unfavorable effect. A remedy's `indicated` is true when one of those effects holds, null when one could not be checked and none holds. Remedies follow the Sanskrit; where Santhanam's English names a different remedy (a Durga text read where the Sanskrit gives a Durga japa), `translationNote` says what it gives.",
   yogini:
     "The yoginis and their planets and years follow BPHS 46.195-199. A yogini's period reads as its planet's maha dasha; the meanings gloss the names.",
 });

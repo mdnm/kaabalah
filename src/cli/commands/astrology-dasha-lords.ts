@@ -39,6 +39,7 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
   const depthRaw = numberOption(flags, payload, "depth", "depth");
   const depth = Number(enumValue(depthRaw === undefined ? undefined : String(depthRaw), DEPTHS, "depth", flags) ?? "3") as 1 | 2 | 3 | 4 | 5;
   const withMudda = !booleanOption(flags, payload, "no-mudda", "noMudda");
+  const firstPeriod = enumValue(stringOption(flags, payload, "first-period", "firstPeriod"), ["balance", "full"] as const, "first-period", flags) ?? "balance";
   const withYogini = !booleanOption(flags, payload, "no-yogini", "noYogini");
   const withTexts = booleanOption(flags, payload, "texts", "texts");
   const clock = parseDashaClockOptions(flags, payload);
@@ -73,6 +74,7 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
       on,
       depth,
       mudda: withMudda,
+      muddaFirstPeriod: firstPeriod,
       yogini: withYogini,
       karakaScheme,
       nakshatraFrame,
@@ -107,6 +109,7 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
             aspects,
             depth,
             mudda: withMudda,
+            ...(withMudda ? { firstPeriod } : {}),
             yogini: withYogini,
             karakaScheme,
             texts: withTexts,

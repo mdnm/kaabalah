@@ -74,6 +74,10 @@ describe("dasha text data", () => {
       for (const remedy of text.remedies) {
         expect(DASHA_REMEDY_KINDS).toContain(remedy.kind);
         expect(remedy.items.length).toBeGreaterThan(0);
+        if (remedy.translationNote) {
+          expect(remedy.translationNote.en.trim().length).toBeGreaterThan(0);
+          expect(remedy.translationNote.pt.trim().length).toBeGreaterThan(0);
+        }
         for (const i of remedy.for ?? []) {
           expect(text.effects[i]).toBeDefined();
           expect(text.effects[i].tone).not.toBe("favorable");

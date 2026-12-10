@@ -17,6 +17,7 @@ import {
   isTajikaDay,
 } from "./tajika";
 import { SAHAM_DEFINITIONS, SAHAM_IDS, calculateSahams, sahamArithmetic } from "./tajika-sahams";
+import { normalizeDegrees } from "./frames";
 import { getVarga } from "./vargas";
 import { getVarshaphala } from "./varshaphala";
 
@@ -233,5 +234,17 @@ describe("getVarshaphala", () => {
     expect(lahiri.returnUtc).toEqual(tropical.returnUtc);
     expect(lahiri.chart.lagna).toBeLessThan(tropical.chart.lagna);
     expect(lahiri.chart.cusps[0]).toBeCloseTo(lahiri.chart.lagna, 6);
+  });
+
+  it("can put the cusp Sahams on equal houses from the ascendant degree", () => {
+    for (const signFrame of ["tropical", "lahiri"] as const) {
+      const equal = getVarshaphala({ ...input, signFrame, sahamCusps: "equal" });
+      expect(equal.sahamCusps).toBe("equal");
+      equal.chart.cusps.forEach((c, i) => expect(normalizeDegrees(c - equal.chart.lagna - 30 * i + 180) - 180).toBeCloseTo(0, 6));
+    }
+    const campanus = getVarshaphala(input);
+    const equal = getVarshaphala({ ...input, sahamCusps: "equal" });
+    expect(equal.sahams.punya.longitude).toBeCloseTo(campanus.sahams.punya.longitude, 9);
+    expect(() => getVarshaphala({ ...input, sahamCusps: "placidus" as "equal" })).toThrow();
   });
 });

@@ -4725,6 +4725,7 @@
   "--antar needs --maha.": {"en": "--antar needs --maha.", "pt": "--antar exige --maha."},
   "  [{0}, v. {1}] {2}": {"en": "  [{0}, v. {1}] {2}", "pt": "  [{0}, v. {1}] {2}"},
   "  remedy (v. {0}): {1}": {"en": "  remedy (v. {0}): {1}", "pt": "  remédio (v. {0}): {1}"},
+  "    translation: {0}": {"en": "    translation: {0}", "pt": "    tradução: {0}"},
   "{0} maha dasha": {"en": "{0} maha dasha", "pt": "maha dasha de {0}"},
   "{0} sub-period of the {1} period": {"en": "{0} sub-period of the {1} period", "pt": "subperíodo de {0} no período de {1}"},
   "\n  Note: {0}": {"en": "\n  Note: {0}", "pt": "\n  Nota: {0}"},

@@ -1297,7 +1297,11 @@
         },
         "for": [
           6
-        ]
+        ],
+        "translationNote": {
+          "en": "Santhanam's English translation gives \"Shat Chandi Path\" (reading a Durga text); the Sanskrit reads durgājapa, the japa of Durga, which this remedy follows.",
+          "pt": "A tradução inglesa de Santhanam traz \"Shat Chandi Path\" (a leitura de um texto de Durga); o sânscrito diz durgājapa, o japa de Durga, que este remédio segue."
+        }
       },
       {
         "kind": "dana",
@@ -8098,14 +8102,18 @@
         "items": [
           "durga-japa"
         ],
-        "verses": "36",
+        "verses": "35-36",
         "text": {
           "en": "Recite the mantra of the goddess Durga, for her grace.",
           "pt": "Recitar o mantra da deusa Durga, pela sua graça."
         },
         "for": [
           6
-        ]
+        ],
+        "translationNote": {
+          "en": "Santhanam's English translation gives \"Durga Saptashati Path\" (reading a Durga text); the Sanskrit reads durgādevījapa, the japa of the goddess Durga, which this remedy follows.",
+          "pt": "A tradução inglesa de Santhanam traz \"Durga Saptashati Path\" (a leitura de um texto de Durga); o sânscrito diz durgādevījapa, o japa da deusa Durga, que este remédio segue."
+        }
       },
       {
         "kind": "dana",
@@ -10659,6 +10667,10 @@
         "text": {
           "en": "Recite the mantras of the Goddess Durga and perform the Mrityunjaya japa.",
           "pt": "Recitar os mantras da Deusa Durga e fazer o japa de Mrityunjaya."
+        },
+        "translationNote": {
+          "en": "Santhanam's English translation gives \"Durga Saptashati Japa\" (reading a Durga text); the Sanskrit reads durgādevījapa, the japa of the goddess Durga, which this remedy follows.",
+          "pt": "A tradução inglesa de Santhanam traz \"Durga Saptashati Japa\" (a leitura de um texto de Durga); o sânscrito diz durgādevījapa, o japa da deusa Durga, que este remédio segue."
         }
       }
     ]
@@ -10845,6 +10857,10 @@
         "text": {
           "en": "Recite the mantras of the Goddess Durga.",
           "pt": "Recitar os mantras da Deusa Durga."
+        },
+        "translationNote": {
+          "en": "Santhanam's English translation gives \"Durga Path\" (reading a Durga text); the Sanskrit reads durgādevījapa, the japa of the goddess Durga, which this remedy follows.",
+          "pt": "A tradução inglesa de Santhanam traz \"Durga Path\" (a leitura de um texto de Durga); o sânscrito diz durgādevījapa, o japa da deusa Durga, que este remédio segue."
         }
       },
       {
@@ -11710,6 +11726,10 @@
         "text": {
           "en": "Recite the mantras of the Goddess Durga.",
           "pt": "Recitar os mantras da Deusa Durga."
+        },
+        "translationNote": {
+          "en": "Santhanam's English translation gives \"Durga Saptashati Path\" (reading a Durga text); the Sanskrit reads durgādevījapa, the japa of the goddess Durga, which this remedy follows.",
+          "pt": "A tradução inglesa de Santhanam traz \"Durga Saptashati Path\" (a leitura de um texto de Durga); o sânscrito diz durgādevījapa, o japa da deusa Durga, que este remédio segue."
         }
       }
     ]
@@ -12599,6 +12619,10 @@
         "text": {
           "en": "Recite the mantras of the Goddess Durga.",
           "pt": "Recitar os mantras da Deusa Durga."
+        },
+        "translationNote": {
+          "en": "Santhanam's English translation gives \"Durga Path\" (reading a Durga text); the Sanskrit reads durgājapa, the japa of Durga, which this remedy follows.",
+          "pt": "A tradução inglesa de Santhanam traz \"Durga Path\" (a leitura de um texto de Durga); o sânscrito diz durgājapa, o japa de Durga, que este remédio segue."
         }
       },
       {

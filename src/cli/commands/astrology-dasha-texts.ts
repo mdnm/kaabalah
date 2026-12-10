@@ -64,6 +64,7 @@ export function cmdAstrologyDashaTexts(flags: Flags, payload: InputPayload): voi
     }
     for (const r of text.remedies) {
       console.log(cliText("  remedy (v. {0}): {1}", [r.verses, say(r.text)]));
+      if (r.translationNote) console.log(cliText("    translation: {0}", [say(r.translationNote)]));
     }
   };
   if (result.maha) printText(cliText("{0} maha dasha", [cliValue(result.maha.lord)]), result.maha);

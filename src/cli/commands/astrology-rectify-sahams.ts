@@ -36,7 +36,7 @@ export async function cmdAstrologyRectifySahams(args: string[], flags: Flags, pa
     exitWithError("INVALID_ARGUMENT", cliText("--offset must be an integer number of minutes from 1 to 30, got \"{0}\".", [offset]), flags);
   }
   const firstPeriod = enumValue(stringOption(flags, payload, "first-period", "firstPeriod"), ["balance", "full"] as const, "first-period", flags) ?? "balance";
-  const sahamCusps = enumValue(stringOption(flags, payload, "saham-cusps", "sahamCusps"), ["sripati", "campanus"] as const, "saham-cusps", flags) ?? "campanus";
+  const sahamCusps = enumValue(stringOption(flags, payload, "saham-cusps", "sahamCusps"), ["campanus", "sripati", "equal"] as const, "saham-cusps", flags) ?? "campanus";
   const returnTarget = enumValue(stringOption(flags, payload, "return-target", "returnTarget"), ["exact", "arcsecond"] as const, "return-target", flags) ?? "exact";
   const natal = await parseSingleChartRequest(args, flags, payload, ctx);
   await withSwissEph(flags, ctx, async () => {

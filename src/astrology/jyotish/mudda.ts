@@ -55,7 +55,7 @@ export const MUDDA_METHOD = Object.freeze({
   firstPeriod: {
     balance:
       "Default. The first lord runs only the fraction of its period that the birth Moon had still to run in its nakshatra (the balance of the birth dasa); the elapsed fraction closes the year, so the first lord comes in two fragments.",
-    full: "The first lord runs its whole period from the solar return; the year ends with the lord before it.",
+    full: "The first lord runs its whole period from the solar return; the year ends with the lord before it. The other common reading: when Mudda dates from another calculation do not match, check which of the two it uses before anything else.",
   } satisfies Record<MuddaFirstPeriod, string>,
   subPeriods: "Proportional (parent length x lord years / 120), starting from the parent lord in the same order.",
   birthNakshatra: "The birth Moon's nakshatra in the chosen frame (Dhruva by default); the frame changes the balance.",

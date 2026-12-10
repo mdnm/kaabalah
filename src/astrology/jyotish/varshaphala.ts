@@ -72,8 +72,9 @@ export interface VarshaphalaInput {
   /** Rahu/Ketu convention (for the Muntha-Rahu reading). Default "mean". */
   node?: NodeConvention;
   /**
-   * Cusps for the cusp Sahams (2nd, 6th, 8th, 9th, 11th): `campanus` (default) or `sripati` (the bhava
-   * madhyas that trisect the quadrants, as the classical commentaries compute them).
+   * Cusps for the cusp Sahams (2nd, 6th, 8th, 9th, 11th): `campanus` (default), `sripati` (the bhava
+   * madhyas that trisect the quadrants, as the classical commentaries compute them) or `equal` (every
+   * 30 degrees from the ascendant's degree).
    */
   sahamCusps?: SahamCuspSystem;
   /** When the Muntha lord takes the year (see `getTajikaYearLord`). Default "winner". */
@@ -151,15 +152,17 @@ export interface Varshaphala {
   ephemerisUsage: EphemerisUsage;
 }
 
-export const SAHAM_CUSP_SYSTEMS = ["campanus", "sripati"] as const;
+export const SAHAM_CUSP_SYSTEMS = ["campanus", "sripati", "equal"] as const;
 export type SahamCuspSystem = (typeof SAHAM_CUSP_SYSTEMS)[number];
+
+const SAHAM_HOUSE_SYSTEMS: Record<SahamCuspSystem, HouseSystem> = { campanus: HouseSystem.CAMPANUS, sripati: HouseSystem.PORPHYRIUS, equal: HouseSystem.EQUAL };
 
 function annualChart(jd: number, latitude: number, longitude: number, frame: "tropical" | "lahiri", node: NodeConvention, strictEphemeris?: boolean, cuspSystem: SahamCuspSystem = "campanus") {
   const base = { date: julianDayToDate(jd), julianDayUt: jd, latitude, longitude, node, strictEphemeris };
   const dhruva = calculateDhruvaChart(base);
   const lahiri = calculateLahiriChart(base);
   const points = getFrameLongitudes({ dhruva, lahiri }, frame);
-  const houses = calculateHousesAtJulianDay(jd, latitude, longitude, cuspSystem === "campanus" ? HouseSystem.CAMPANUS : HouseSystem.PORPHYRIUS);
+  const houses = calculateHousesAtJulianDay(jd, latitude, longitude, SAHAM_HOUSE_SYSTEMS[cuspSystem]);
   const shift = frame === "lahiri" ? normalizeDegrees(houses.ascendant - points.lagna) : 0;
   const cusps = houses.houses.slice(1, 13).map((c) => normalizeDegrees(c - shift));
   const chart: VarshaphalaChart = {

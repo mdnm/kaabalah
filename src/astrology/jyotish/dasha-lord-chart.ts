@@ -36,6 +36,7 @@ import { readDeeperDashaTexts } from "./dasha-deeper-texts";
 import { rankAntardashas, type AntarRanking } from "./dasha-antar-ranking";
 import type { DashaTextLord } from "./dasha-texts";
 import { getGochara } from "./gochara";
+import type { MuddaFirstPeriod } from "./mudda";
 import type { DashaCastPoint, DashaDepth, DashaYearKind } from "./dasha";
 import { normalizeDegrees } from "./frames";
 import type { NakshatraFrame } from "./index";
@@ -246,6 +247,8 @@ export interface DashaLordReadoutsInput extends DashaLordChartInput {
   depth?: DashaDepth;
   /** Add the Mudda chain for `on`. Default false. */
   mudda?: boolean;
+  /** First period of the Mudda chain for `on` (`MUDDA_METHOD.firstPeriod`): "balance" (default) or "full". Also sets the period starts read for it. */
+  muddaFirstPeriod?: MuddaFirstPeriod;
   /** Add the Yogini chain for `on` (each yogini read as its planet). Default true. */
   yogini?: boolean;
   /** Nakshatra frame of the dashas for `on`. Default "dhruva". */
@@ -292,6 +295,8 @@ export interface DashaLordReadouts {
   /** Why the texts' strength checks are open (Shad Bala could not run). */
   textsNotice?: string;
   chainsOn?: DashaLordChainOnDate[];
+  /** With `on` and `mudda`: the Mudda first-period rule the chain was cast with. */
+  muddaFirstPeriod?: MuddaFirstPeriod;
   method: typeof DASHA_LORD_METHOD;
   startMethod: typeof DASHA_START_METHOD;
   ephemerisUsage: EphemerisUsage;
@@ -365,6 +370,7 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
       node: input.node,
       depth: input.depth ?? 3,
       mudda: input.mudda ?? false,
+      muddaFirstPeriod: input.muddaFirstPeriod ?? "balance",
       strictEphemeris: input.strictEphemeris,
       eclipses: true,
     });
@@ -401,6 +407,7 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
     ...(input.chain && input.chain.length > 0 && input.rankAntars ? { chainAntarRanking: rankAntardashas(rasi(), toBody(input.chain[0]) as DashaTextLord, { extras: rankExtras() }) } : {}),
     ...(textsNotice ? { textsNotice } : {}),
     ...(chainsOn ? { chainsOn } : {}),
+    ...(chainsOn && input.mudda ? { muddaFirstPeriod: input.muddaFirstPeriod ?? "balance" } : {}),
     method: DASHA_LORD_METHOD,
     startMethod: DASHA_START_METHOD,
     ephemerisUsage: mergeEphemerisUsage(...usages),
