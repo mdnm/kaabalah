@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 8.11.0 - 2026-12-10
 
 - Add `rankAntardashas` (`ANTAR_RANKING_METHOD`): the antars of a maha weighed by house from the
   lagna and the maha lord, company, dignity and their pair text, with the important sub-periods,
