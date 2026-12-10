@@ -116,8 +116,8 @@
     "chapter": 52,
     "verses": "4-14",
     "summary": {
-      "en": "In the Sun's period a Moon in an angle or trine, or exalted or in its own sign, brings marriage, happiness from the spouse, money, children, property and favour from authorities; in the 9th or 11th from the Sun, or in an angle from it with a benefic, it adds fortune and a rise to power. A waning or afflicted Moon, or a Moon in the 6th, 8th or 12th, brings family distress, illness, poverty and loss of position. Weak and in the 6th, 8th or 12th from the Sun it brings untimely meals and wandering.",
-      "pt": "No período do Sol, uma Lua num ângulo ou trígono, ou exaltada ou no próprio signo, traz casamento, felicidade com o cônjuge, dinheiro, filhos, propriedades e favor das autoridades; na casa 9 ou 11 a partir do Sol, ou num ângulo a partir dele com um benéfico, acrescenta sorte e ascensão ao poder. Uma Lua minguante ou aflita, ou na casa 6, 8 ou 12, traz aflição na família, doença, pobreza e perda de posição. Fraca e na casa 6, 8 ou 12 a partir do Sol, traz refeições fora de hora e andanças."
+      "en": "In the Sun's period a Moon in an angle or trine, or exalted or in its own sign, brings marriage, happiness from the spouse, money, children, property and favour from authorities; in the 9th, 11th or an angle from the Sun, joined with a benefic, it adds fortune and a rise to power. A waning or afflicted Moon, or a Moon in the 6th, 8th or 12th, brings family distress, illness, poverty and loss of position. Weak and in the 6th, 8th or 12th from the Sun it brings untimely meals and wandering.",
+      "pt": "No período do Sol, uma Lua num ângulo ou trígono, ou exaltada ou no próprio signo, traz casamento, felicidade com o cônjuge, dinheiro, filhos, propriedades e favor das autoridades; na casa 9, 11 ou num ângulo a partir do Sol, junto de um benéfico, acrescenta sorte e ascensão ao poder. Uma Lua minguante ou aflita, ou na casa 6, 8 ou 12, traz aflição na família, doença, pobreza e perda de posição. Fraca e na casa 6, 8 ou 12 a partir do Sol, traz refeições fora de hora e andanças."
     },
     "effects": [
       {
@@ -199,14 +199,7 @@
               "id": "from-maha",
               "houses": [
                 9,
-                11
-              ]
-            }
-          ],
-          [
-            {
-              "id": "from-maha",
-              "houses": [
+                11,
                 1,
                 4,
                 7,
@@ -481,8 +474,8 @@
     "chapter": 52,
     "verses": "23-31",
     "summary": {
-      "en": "Rahu in the Sun's period starts badly: even with Rahu in an angle or trine, the first two months bring loss and danger, and only then do comfort and favour come, if Rahu is joined with benefics or in a benefic navamsa. Rahu does better in an upachaya house, with a yogakaraka or well placed from the Sun. Weak and 6th, 8th or 12th from the Sun it brings imprisonment, illness and loss of home and position; in the 2nd or 7th joined with that house's lord it threatens life.",
-      "pt": "Rahu no período do Sol começa mal: mesmo com Rahu num ângulo ou trígono, os dois primeiros meses trazem perda e perigo, e só depois chegam conforto e favor, se Rahu estiver com benéficos ou num navamsa benéfico. Rahu se sai melhor numa casa upachaya, com um yogakaraka ou bem colocado a partir do Sol. Fraco e na casa 6, 8 ou 12 a partir do Sol, traz prisão, doença e perda de casa e de posição; na casa 2 ou 7 junto ao senhor dessa casa, ameaça a vida."
+      "en": "Rahu in the Sun's period starts badly: even with Rahu in an angle or trine, the first two months bring loss and danger, and only then do comfort and favour come, if Rahu is joined with benefics or in a benefic navamsa. Rahu does better in an upachaya house with a yogakaraka, or well placed from the Sun. Weak and 6th, 8th or 12th from the Sun it brings imprisonment, illness and loss of home and position; in the 2nd or 7th joined with that house's lord it threatens life.",
+      "pt": "Rahu no período do Sol começa mal: mesmo com Rahu num ângulo ou trígono, os dois primeiros meses trazem perda e perigo, e só depois chegam conforto e favor, se Rahu estiver com benéficos ou num navamsa benéfico. Rahu se sai melhor numa casa upachaya junto de um yogakaraka, ou bem colocado a partir do Sol. Fraco e na casa 6, 8 ou 12 a partir do Sol, traz prisão, doença e perda de casa e de posição; na casa 2 ou 7 junto ao senhor dessa casa, ameaça a vida."
     },
     "effects": [
       {
@@ -535,9 +528,7 @@
           [
             {
               "id": "upachaya"
-            }
-          ],
-          [
+            },
             {
               "id": "with-yogakaraka"
             }
@@ -1652,8 +1643,8 @@
     "chapter": 53,
     "verses": "7-12",
     "summary": {
-      "en": "Mars in the Moon's period is productive when Mars is in an angle or trine: fortune, recognition, success, good harvests and business profit, with great comfort if Mars is exalted or in its own sign. In the 6th, 8th or 12th, joined with malefics, or badly placed from the Moon, it brings bodily distress, losses at home and in business, conflict with employees and authorities, and harsh speech. As lord of the 2nd or 7th, or as 8th lord in the 8th, it calls for the worship of Brahmins.",
-      "pt": "Marte no período da Lua é produtivo quando Marte está num ângulo ou trígono: sorte, reconhecimento, sucesso, boas colheitas e lucro nos negócios, com grande conforto se Marte estiver exaltado ou no próprio signo. Na casa 6, 8 ou 12, junto a maléficos, ou mal colocado a partir da Lua, traz aflição no corpo, perdas em casa e nos negócios, conflito com empregados e autoridades, e fala dura. Como senhor da casa 2 ou 7, ou como senhor da casa 8 na casa 8, pede que se honrem os brâmanes."
+      "en": "Mars in the Moon's period is productive when Mars is in an angle or trine: fortune, recognition, success, good harvests and business profit, with great comfort if Mars is exalted or in its own sign. In the 6th, 8th or 12th joined with malefics, or badly placed from the Moon, it brings bodily distress, losses at home and in business, conflict with employees and authorities, and harsh speech. As lord of the 2nd or 7th, or as 8th lord in the 8th, it calls for the worship of Brahmins.",
+      "pt": "Marte no período da Lua é produtivo quando Marte está num ângulo ou trígono: sorte, reconhecimento, sucesso, boas colheitas e lucro nos negócios, com grande conforto se Marte estiver exaltado ou no próprio signo. Na casa 6, 8 ou 12 junto a maléficos, ou mal colocado a partir da Lua, traz aflição no corpo, perdas em casa e nos negócios, conflito com empregados e autoridades, e fala dura. Como senhor da casa 2 ou 7, ou como senhor da casa 8 na casa 8, pede que se honrem os brâmanes."
     },
     "effects": [
       {
@@ -1698,9 +1689,7 @@
           [
             {
               "id": "dusthana"
-            }
-          ],
-          [
+            },
             {
               "id": "with-malefics"
             }
@@ -2666,8 +2655,8 @@
     "chapter": 53,
     "verses": "53-64",
     "summary": {
-      "en": "Venus in the Moon's period is rich in comforts when Venus is in an angle, trine or the 11th, or exalted or in its own sign: position, vehicles, a new house, pleasures and good health. Joined with the Moon it adds land and a good name; joined with the 9th or 11th lord it raises fortune. Debilitated, combust or afflicted it costs land, family and cattle; 6th, 8th or 12th from the Moon, or with malefics, it brings life abroad, sorrow and danger, a 6/8 placement marking a crisis.",
-      "pt": "Vênus no período da Lua é rico em confortos quando Vênus está num ângulo, trígono ou na casa 11, ou exaltado ou no próprio signo: posição, veículos, casa nova, prazeres e boa saúde. Junto à Lua acrescenta terra e bom nome; junto ao senhor da casa 9 ou 11 aumenta a sorte. Debilitado, combusto ou aflito custa terra, família e gado; na casa 6, 8 ou 12 a partir da Lua, ou com maléficos, traz vida no exterior, tristeza e perigo, e uma posição 6/8 marca uma crise."
+      "en": "Venus in the Moon's period is rich in comforts when Venus is in an angle, trine or the 11th, or exalted or in its own sign: position, vehicles, a new house, pleasures and good health. Joined with the Moon it adds land and a good name; joined with the 9th or 11th lord it raises fortune. Debilitated, combust or afflicted it costs land, family and cattle; with malefics in the 6th, 8th or 12th from the Moon it brings life abroad, sorrow and danger, a 6/8 placement marking a crisis.",
+      "pt": "Vênus no período da Lua é rico em confortos quando Vênus está num ângulo, trígono ou na casa 11, ou exaltado ou no próprio signo: posição, veículos, casa nova, prazeres e boa saúde. Junto à Lua acrescenta terra e bom nome; junto ao senhor da casa 9 ou 11 aumenta a sorte. Debilitado, combusto ou aflito custa terra, família e gado; com maléficos na casa 6, 8 ou 12 a partir da Lua, traz vida no exterior, tristeza e perigo, e uma posição 6/8 marca uma crise."
     },
     "effects": [
       {
@@ -2839,9 +2828,7 @@
                 8,
                 12
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-malefics"
             }
@@ -3722,8 +3709,8 @@
     "chapter": 54,
     "verses": "36-47",
     "summary": {
-      "en": "In the Mars period, Mercury joined with Mars brings travel abroad, enemies, illness and quarrels. In an angle or trine from the lagna, Mercury favours holy company, diplomacy, vehicles and authority; in an angle or trine from Mars, or exalted, it fulfils ambitions and brings wealth, command and learning. Debilitated, combust or in the 6th, 8th or 12th it brings heart trouble and losses; 6th, 8th or 12th from Mars or with malefics, disgrace, harsh speech and danger on the road.",
-      "pt": "No período de Marte, Mercúrio junto a Marte traz viagens ao exterior, inimigos, doenças e brigas. Num ângulo ou trígono a partir do ascendente, Mercúrio favorece a companhia de pessoas santas, a diplomacia, veículos e autoridade; num ângulo ou trígono a partir de Marte, ou exaltado, realiza ambições e traz riqueza, comando e estudo. Debilitado, combusto ou na casa 6, 8 ou 12, traz problemas cardíacos e perdas; na 6, 8 ou 12 a partir de Marte ou com maléficos, descrédito, fala dura e perigo nas estradas."
+      "en": "In the Mars period, Mercury joined with Mars brings travel abroad, enemies, illness and quarrels. In an angle or trine from the lagna, Mercury favours holy company, diplomacy, vehicles and authority; in an angle or trine from Mars, or exalted, it fulfils ambitions and brings wealth, command and learning. Debilitated, combust or in the 6th, 8th or 12th it brings heart trouble and losses; with malefics in the 6th, 8th or 12th from Mars, disgrace, harsh speech and danger on the road.",
+      "pt": "No período de Marte, Mercúrio junto a Marte traz viagens ao exterior, inimigos, doenças e brigas. Num ângulo ou trígono a partir do ascendente, Mercúrio favorece a companhia de pessoas santas, a diplomacia, veículos e autoridade; num ângulo ou trígono a partir de Marte, ou exaltado, realiza ambições e traz riqueza, comando e estudo. Debilitado, combusto ou na casa 6, 8 ou 12, traz problemas cardíacos e perdas; com maléficos na 6, 8 ou 12 a partir de Marte, descrédito, fala dura e perigo nas estradas."
     },
     "effects": [
       {
@@ -3823,9 +3810,7 @@
                 8,
                 12
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-malefics"
             }
@@ -3891,8 +3876,8 @@
     "chapter": 54,
     "verses": "48-54",
     "summary": {
-      "en": "Ketu in the Mars period does well in an angle, trine, the 3rd or 11th, or with or aspected by benefics: favour from authorities, wealth, and some results early in the period with land and a son. If Ketu is itself a yogakaraka and strong, it brings command, reputation and prosperity. Ketu 6th, 8th or 12th from Mars, or with malefics, brings quarrels, fevers, skin and tooth trouble and family distress, a 6/8 placement marking a crisis; in the 2nd or 7th it brings illness, anguish and loss of money.",
-      "pt": "Ketu no período de Marte vai bem num ângulo, trígono, casa 3 ou 11, ou com benéficos ou com aspecto deles: favor das autoridades, riqueza e alguns resultados no início do período, com terra e um filho. Se o próprio Ketu for yogakaraka e estiver forte, traz comando, reputação e prosperidade. Ketu na casa 6, 8 ou 12 a partir de Marte, ou com maléficos, traz brigas, febres, problemas de pele e de dentes e aflição na família, e uma posição 6/8 marca uma crise; na casa 2 ou 7 traz doença, angústia e perda de dinheiro."
+      "en": "Ketu in the Mars period does well in an angle, trine, the 3rd or 11th with or aspected by benefics: favour from authorities, wealth, and some results early in the period with land and a son. If Ketu is itself a yogakaraka and strong, it brings command, reputation and prosperity. Ketu with malefics in the 6th, 8th or 12th from Mars brings quarrels, fevers, skin and tooth trouble and family distress, a 6/8 placement marking a crisis; in the 2nd or 7th it brings illness, anguish and loss of money.",
+      "pt": "Ketu no período de Marte vai bem num ângulo, trígono, casa 3 ou 11, com benéficos ou com aspecto deles: favor das autoridades, riqueza e alguns resultados no início do período, com terra e um filho. Se o próprio Ketu for yogakaraka e estiver forte, traz comando, reputação e prosperidade. Ketu com maléficos na casa 6, 8 ou 12 a partir de Marte traz brigas, febres, problemas de pele e de dentes e aflição na família, e uma posição 6/8 marca uma crise; na casa 2 ou 7 traz doença, angústia e perda de dinheiro."
     },
     "effects": [
       {
@@ -3912,14 +3897,25 @@
                 3,
                 11
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-benefics"
             }
           ],
           [
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                7,
+                10,
+                5,
+                9,
+                3,
+                11
+              ]
+            },
             {
               "id": "aspected-by-benefics"
             }
@@ -3960,9 +3956,7 @@
                 8,
                 12
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-malefics"
             }
@@ -3999,8 +3993,8 @@
     "chapter": 54,
     "verses": "55-63",
     "summary": {
-      "en": "Venus in the Mars period brings luxury and position when Venus is in an angle, trine or the 11th, exalted or in its own sign, or lord of the lagna, 5th or 9th; related to the lagna lord it adds family happiness, longer life and fortune. In an angle, trine, the 2nd or 11th from Mars it brings property, a son and gifts from employers, with music and dance late in the sub-period; joined with the 10th lord, holy bathing and charitable works. Venus 6th, 8th or 12th from Mars, or with malefics, brings sorrow, losses and family discord; as a maraka lord, bodily pain.",
-      "pt": "Vênus no período de Marte traz luxo e posição quando Vênus está num ângulo, trígono ou na casa 11, exaltado ou no próprio signo, ou é senhor do ascendente, da casa 5 ou 9; relacionado ao senhor do ascendente acrescenta felicidade familiar, vida mais longa e sorte. Num ângulo, trígono, casa 2 ou 11 a partir de Marte traz propriedades, um filho e presentes dos empregadores, com música e dança no fim do subperíodo; junto ao senhor da casa 10, banhos sagrados e obras de caridade. Vênus na casa 6, 8 ou 12 a partir de Marte, ou com maléficos, traz tristeza, perdas e discórdia na família; como senhor maraka, dores no corpo."
+      "en": "Venus in the Mars period brings luxury and position when Venus is in an angle, trine or the 11th, exalted or in its own sign, or lord of the lagna, 5th or 9th; related to the lagna lord it adds family happiness, longer life and fortune. In an angle, trine, the 2nd or 11th from Mars it brings property, a son and gifts from employers, with music and dance late in the sub-period; joined with the 10th lord, holy bathing and charitable works. Venus with malefics in the 6th, 8th or 12th from Mars brings sorrow, losses and family discord; as a maraka lord, bodily pain.",
+      "pt": "Vênus no período de Marte traz luxo e posição quando Vênus está num ângulo, trígono ou na casa 11, exaltado ou no próprio signo, ou é senhor do ascendente, da casa 5 ou 9; relacionado ao senhor do ascendente acrescenta felicidade familiar, vida mais longa e sorte. Num ângulo, trígono, casa 2 ou 11 a partir de Marte traz propriedades, um filho e presentes dos empregadores, com música e dança no fim do subperíodo; junto ao senhor da casa 10, banhos sagrados e obras de caridade. Vênus com maléficos na casa 6, 8 ou 12 a partir de Marte traz tristeza, perdas e discórdia na família; como senhor maraka, dores no corpo."
     },
     "effects": [
       {
@@ -4146,9 +4140,7 @@
                 8,
                 12
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-malefics"
             }
@@ -4201,8 +4193,8 @@
     "chapter": 54,
     "verses": "64-69",
     "summary": {
-      "en": "The Sun sub-period of the Mars period brings vehicles, reputation, a son, wealth, health and audience with those in power when the Sun is exalted, in its own sign, in an angle, its mulatrikona or the 11th, or joined with the lords of the 9th and 10th. The Sun 6th, 8th or 12th from Mars, or with malefics, brings bodily distress, failed ventures, fever and dysentery, a 6/8 placement marking a crisis. As a maraka lord it brings fever, danger from snakes and poison, and distress to a son.",
-      "pt": "O subperíodo do Sol no período de Marte traz veículos, reputação, um filho, riqueza, saúde e audiência com quem tem poder quando o Sol está exaltado, no próprio signo, num ângulo, no seu mulatrikona ou na casa 11, ou junto aos senhores das casas 9 e 10. O Sol na casa 6, 8 ou 12 a partir de Marte, ou com maléficos, traz aflição no corpo, empreendimentos fracassados, febre e disenteria, e uma posição 6/8 marca uma crise. Como senhor maraka, traz febre, perigo de cobras e veneno, e aflição para um filho."
+      "en": "The Sun sub-period of the Mars period brings vehicles, reputation, a son, wealth, health and audience with those in power when the Sun is exalted, in its own sign or its mulatrikona, or in an angle or the 11th joined with the lords of the 9th and 10th. The Sun with malefics in the 6th, 8th or 12th from Mars brings bodily distress, failed ventures, fever and dysentery, a 6/8 placement marking a crisis. As a maraka lord it brings fever, danger from snakes and poison, and distress to a son.",
+      "pt": "O subperíodo do Sol no período de Marte traz veículos, reputação, um filho, riqueza, saúde e audiência com quem tem poder quando o Sol está exaltado, no próprio signo ou no seu mulatrikona, ou num ângulo ou na casa 11 junto aos senhores das casas 9 e 10. O Sol com maléficos na casa 6, 8 ou 12 a partir de Marte traz aflição no corpo, empreendimentos fracassados, febre e disenteria, e uma posição 6/8 marca uma crise. Como senhor maraka, traz febre, perigo de cobras e veneno, e aflição para um filho."
     },
     "effects": [
       {
@@ -4221,6 +4213,11 @@
           ],
           [
             {
+              "id": "mulatrikona"
+            }
+          ],
+          [
+            {
               "id": "in-house",
               "houses": [
                 1,
@@ -4228,11 +4225,13 @@
                 7,
                 10
               ]
-            }
-          ],
-          [
+            },
             {
-              "id": "mulatrikona"
+              "id": "with-lord-of",
+              "houses": [
+                9,
+                10
+              ]
             }
           ],
           [
@@ -4241,9 +4240,7 @@
               "houses": [
                 11
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-lord-of",
               "houses": [
@@ -4270,9 +4267,7 @@
                 8,
                 12
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-malefics"
             }
@@ -4495,8 +4490,8 @@
     "chapter": 55,
     "verses": "1-7",
     "summary": {
-      "en": "Rahu's own sub-period depends on where Rahu stands. In Cancer, Scorpio, Virgo or Sagittarius it brings honour, vehicles and business gains; in an upachaya house, with or aspected by benefics, in a friend's navamsa, exalted, as lord of the 11th or joined with a yogakaraka, it raises status, property and family. In the 6th, 8th or 12th with malefic contact it brings thieves, wounds and family trouble; as lord of the 2nd or 7th, or placed in the 7th, constant illness.",
-      "pt": "O subperíodo de Rahu no período de Rahu depende de onde Rahu está. Em Câncer, Escorpião, Virgem ou Sagitário traz honras, veículos e ganhos nos negócios; numa casa upachaya, com benéficos ou aspectado por eles, em navamsa amigo, exaltado, como senhor da casa 11 ou junto de um yogakaraka, eleva a posição, os bens e a família. Na casa 6, 8 ou 12 em contato com maléficos traz ladrões, ferimentos e problemas na família; como senhor da casa 2 ou 7, ou posicionado na casa 7, doença constante."
+      "en": "Rahu's own sub-period depends on where Rahu stands. In Cancer, Scorpio, Virgo or Sagittarius it brings honour, vehicles and business gains; in an upachaya house with or aspected by benefics, in a friend's navamsa, exalted, as lord of the 11th or joined with a yogakaraka, it raises status, property and family. In the 6th, 8th or 12th with malefic contact it brings thieves, wounds and family trouble; as lord of the 2nd or 7th, or placed in the 7th, constant illness.",
+      "pt": "O subperíodo de Rahu no período de Rahu depende de onde Rahu está. Em Câncer, Escorpião, Virgem ou Sagitário traz honras, veículos e ganhos nos negócios; numa casa upachaya com benéficos ou aspectado por eles, em navamsa amigo, exaltado, como senhor da casa 11 ou junto de um yogakaraka, eleva a posição, os bens e a família. Na casa 6, 8 ou 12 em contato com maléficos traz ladrões, ferimentos e problemas na família; como senhor da casa 2 ou 7, ou posicionado na casa 7, doença constante."
     },
     "effects": [
       {
@@ -4527,14 +4522,15 @@
           [
             {
               "id": "upachaya"
-            }
-          ],
-          [
+            },
             {
               "id": "with-benefics"
             }
           ],
           [
+            {
+              "id": "upachaya"
+            },
             {
               "id": "aspected-by-benefics"
             }
@@ -6945,8 +6941,8 @@
     "chapter": 56,
     "verses": "58-64",
     "summary": {
-      "en": "The Moon in Jupiter's period is favourable when the Moon is full and strong, well placed from Jupiter, and in an angle, trine, the 11th or its own or exaltation sign: respect, prosperity, family growth and religious feeling. In a dusthana, with malefics, or weak in the 6th, 8th or 12th from Jupiter, it brings losses, wandering, danger from authorities and thieves, and trouble for the mother; as lord of the 2nd or 6th, bodily distress.",
-      "pt": "O subperíodo da Lua no período de Júpiter é favorável quando a Lua está cheia e forte, bem posicionada a partir de Júpiter e num ângulo, trígono, na casa 11 ou em seu signo próprio ou de exaltação: respeito, prosperidade, crescimento da família e sentimento religioso. Numa dusthana, com maléficos, ou fraca na casa 6, 8 ou 12 a partir de Júpiter, traz perdas, andanças, perigo de autoridades e ladrões e problemas para a mãe; como senhora da casa 2 ou 6, aflição física."
+      "en": "The Moon in Jupiter's period is favourable when the Moon is full and strong, well placed from Jupiter, and in an angle, trine, the 11th or its own or exaltation sign: respect, prosperity, family growth and religious feeling. With malefics in the 6th, 8th or 12th, or weak in the 6th, 8th or 12th from Jupiter, it brings losses, wandering, danger from authorities and thieves, and trouble for the mother; as lord of the 2nd or 6th, bodily distress.",
+      "pt": "O subperíodo da Lua no período de Júpiter é favorável quando a Lua está cheia e forte, bem posicionada a partir de Júpiter e num ângulo, trígono, na casa 11 ou em seu signo próprio ou de exaltação: respeito, prosperidade, crescimento da família e sentimento religioso. Com maléficos na casa 6, 8 ou 12, ou fraca na casa 6, 8 ou 12 a partir de Júpiter, traz perdas, andanças, perigo de autoridades e ladrões e problemas para a mãe; como senhora da casa 2 ou 6, aflição física."
     },
     "effects": [
       {
@@ -7025,9 +7021,7 @@
           [
             {
               "id": "dusthana"
-            }
-          ],
-          [
+            },
             {
               "id": "with-malefics"
             }
@@ -7425,8 +7419,8 @@
     "chapter": 57,
     "verses": "1-7",
     "summary": {
-      "en": "Saturn's own sub-period gives the full results of the Saturn/Venus sub-period, and it gets moving from its very start, without the usual time of transition. Read on its own, a Saturn in its mulatrikona, own sign or exaltation, in an angle, trine or the 11th, or joined with raja-yoga planets brings position, command and land. In the 6th, 8th or 12th, debilitated, or with malefics, it starts with danger and injury, brings worry and displacement in the middle, and turns good at the end.",
-      "pt": "O subperíodo de Saturno no período de Saturno dá todos os resultados do subperíodo Saturno/Vênus, e se põe em movimento desde o início, sem o tempo de transição habitual. Lido por si, um Saturno em seu mulatrikona, em signo próprio ou exaltado, num ângulo, trígono ou na casa 11, ou junto de planetas de raja yoga traz posição, comando e terras. Na casa 6, 8 ou 12, debilitado, ou com maléficos, começa com perigos e ferimentos, traz preocupação e afastamento no meio e fica bom no fim."
+      "en": "Saturn's own sub-period gives the full results of the Saturn/Venus sub-period, and it gets moving from its very start, without the usual time of transition. Read on its own, a Saturn in its mulatrikona, own sign or exaltation, or in an angle, trine or the 11th joined with raja-yoga planets brings position, command and land. In the 6th, 8th or 12th, debilitated, or with malefics, it starts with danger and injury, brings worry and displacement in the middle, and turns good at the end.",
+      "pt": "O subperíodo de Saturno no período de Saturno dá todos os resultados do subperíodo Saturno/Vênus, e se põe em movimento desde o início, sem o tempo de transição habitual. Lido por si, um Saturno em seu mulatrikona, em signo próprio ou exaltado, ou num ângulo, trígono ou na casa 11 junto de planetas de raja yoga traz posição, comando e terras. Na casa 6, 8 ou 12, debilitado, ou com maléficos, começa com perigos e ferimentos, traz preocupação e afastamento no meio e fica bom no fim."
     },
     "effects": [
       {
@@ -7451,6 +7445,9 @@
           [
             {
               "id": "kendra-trikona"
+            },
+            {
+              "id": "with-yogakaraka"
             }
           ],
           [
@@ -7459,9 +7456,7 @@
               "houses": [
                 11
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-yogakaraka"
             }
@@ -9563,8 +9558,8 @@
     "chapter": 58,
     "verses": "26-35",
     "summary": {
-      "en": "The Moon sub-period of the Mercury period is strongly favourable when the Moon is in an angle or trine, or dignified with Jupiter's contact, or a yogakaraka: marriage, a son, a new house, music, study and gifts from abroad. Placed well from Mercury, it opens with pilgrimages and money from abroad. Joined by malefics in the 6th, 8th or 12th from Mercury, it brings danger from authorities, fire and thieves, and losses through the spouse.",
-      "pt": "O subperíodo da Lua no período de Mercúrio é muito favorável quando a Lua está num ângulo ou trígono, ou dignificada e em contato com Júpiter, ou é um yogakaraka: casamento, um filho, casa nova, música, estudo e presentes do exterior. Bem colocada a partir de Mercúrio, começa com peregrinações e dinheiro do exterior. Junto de maléficos na 6, 8 ou 12 a partir de Mercúrio, traz perigo de autoridades, fogo e ladrões, e perdas por causa do cônjuge."
+      "en": "The Moon sub-period of the Mercury period is strongly favourable when the Moon is in an angle or trine, dignified, in contact with Jupiter, or a yogakaraka: marriage, a son, a new house, music, study and gifts from abroad. Placed well from Mercury, it opens with pilgrimages and money from abroad. Joined by malefics in the 6th, 8th or 12th from Mercury, it brings danger from authorities, fire and thieves, and losses through the spouse.",
+      "pt": "O subperíodo da Lua no período de Mercúrio é muito favorável quando a Lua está num ângulo ou trígono, dignificada, em contato com Júpiter, ou é um yogakaraka: casamento, um filho, casa nova, música, estudo e presentes do exterior. Bem colocada a partir de Mercúrio, começa com peregrinações e dinheiro do exterior. Junto de maléficos na 6, 8 ou 12 a partir de Mercúrio, traz perigo de autoridades, fogo e ladrões, e perdas por causa do cônjuge."
     },
     "effects": [
       {
@@ -9579,18 +9574,14 @@
           [
             {
               "id": "exalted"
-            },
-            {
-              "id": "with-or-aspected-by-bodies",
-              "bodies": [
-                "jupiter"
-              ]
             }
           ],
           [
             {
               "id": "own-sign"
-            },
+            }
+          ],
+          [
             {
               "id": "with-or-aspected-by-bodies",
               "bodies": [
@@ -9621,18 +9612,14 @@
           [
             {
               "id": "exalted"
-            },
-            {
-              "id": "with-or-aspected-by-bodies",
-              "bodies": [
-                "jupiter"
-              ]
             }
           ],
           [
             {
               "id": "own-sign"
-            },
+            }
+          ],
+          [
             {
               "id": "with-or-aspected-by-bodies",
               "bodies": [
@@ -9775,8 +9762,8 @@
     "chapter": 58,
     "verses": "36-46",
     "summary": {
-      "en": "The Mars sub-period of the Mercury period brings family comfort, property, a son, vehicles and land when Mars is dignified, in an angle or trine, or with the lagna lord. Debilitated, or afflicted by malefics in the 8th or 12th, it brings injuries, fevers, losses and obstacles in work. Joined by malefics in the 6th, 8th or 12th from Mercury, the sub-period starts and ends with trouble from authorities, with a better middle.",
-      "pt": "O subperíodo de Marte no período de Mercúrio traz conforto familiar, propriedades, um filho, veículos e terras quando Marte está dignificado, num ângulo ou trígono, ou com o senhor do ascendente. Debilitado, ou afligido por maléficos na 8 ou na 12, traz ferimentos, febres, perdas e obstáculos no trabalho. Junto de maléficos na 6, 8 ou 12 a partir de Mercúrio, o subperíodo começa e termina com problemas com autoridades, e o meio é melhor."
+      "en": "The Mars sub-period of the Mercury period brings family comfort, property, a son, vehicles and land when Mars is dignified, in an angle or trine, or with the lagna lord. Debilitated, in the 8th or 12th, or afflicted by malefics, it brings injuries, fevers, losses and obstacles in work. Joined by malefics in the 6th, 8th or 12th from Mercury, the sub-period starts and ends with trouble from authorities, with a better middle.",
+      "pt": "O subperíodo de Marte no período de Mercúrio traz conforto familiar, propriedades, um filho, veículos e terras quando Marte está dignificado, num ângulo ou trígono, ou com o senhor do ascendente. Debilitado, na 8 ou na 12, ou afligido por maléficos, traz ferimentos, febres, perdas e obstáculos no trabalho. Junto de maléficos na 6, 8 ou 12 a partir de Mercúrio, o subperíodo começa e termina com problemas com autoridades, e o meio é melhor."
     },
     "effects": [
       {
@@ -9823,9 +9810,6 @@
           ],
           [
             {
-              "id": "with-malefics"
-            },
-            {
               "id": "in-house",
               "houses": [
                 8,
@@ -9835,14 +9819,12 @@
           ],
           [
             {
-              "id": "aspected-by-malefics"
-            },
+              "id": "with-malefics"
+            }
+          ],
+          [
             {
-              "id": "in-house",
-              "houses": [
-                8,
-                12
-              ]
+              "id": "aspected-by-malefics"
             }
           ]
         ],
@@ -10233,8 +10215,8 @@
     "chapter": 58,
     "verses": "56-66",
     "summary": {
-      "en": "The Jupiter sub-period of the Mercury period brings health, money, favour from authorities, celebrations such as weddings, and devotion when Jupiter is dignified or in an angle, trine, the 2nd or the 11th. Debilitated, combust, in a dusthana or joined with Saturn, Mars or Rahu, it brings discord, legal penalties, loss of parents and land, and danger from snakes and poison. Strong and well placed from Mercury, it brings joy from relatives and a son.",
-      "pt": "O subperíodo de Júpiter no período de Mercúrio traz saúde, dinheiro, favor de autoridades, celebrações como casamentos e devoção quando Júpiter está dignificado ou num ângulo, trígono, na casa 2 ou na 11. Debilitado, combusto, numa casa difícil ou junto a Saturno, Marte ou Rahu, traz discórdia, penalidades legais, perda dos pais e de terras, e perigo de cobras e veneno. Forte e bem colocado a partir de Mercúrio, traz alegria com parentes e com um filho."
+      "en": "The Jupiter sub-period of the Mercury period brings health, money, favour from authorities, celebrations such as weddings, and devotion when Jupiter is dignified or in an angle, trine, the 2nd or the 11th. Debilitated, combust, or in a dusthana joined with Saturn, Mars or Rahu, it brings discord, legal penalties, loss of parents and land, and danger from snakes and poison. Strong and well placed from Mercury, it brings joy from relatives and a son.",
+      "pt": "O subperíodo de Júpiter no período de Mercúrio traz saúde, dinheiro, favor de autoridades, celebrações como casamentos e devoção quando Júpiter está dignificado ou num ângulo, trígono, na casa 2 ou na 11. Debilitado, combusto, ou numa casa difícil junto a Saturno, Marte ou Rahu, traz discórdia, penalidades legais, perda dos pais e de terras, e perigo de cobras e veneno. Forte e bem colocado a partir de Mercúrio, traz alegria com parentes e com um filho."
     },
     "effects": [
       {
@@ -10289,9 +10271,7 @@
           [
             {
               "id": "dusthana"
-            }
-          ],
-          [
+            },
             {
               "id": "with-bodies",
               "bodies": [
@@ -10532,8 +10512,8 @@
     "chapter": 59,
     "verses": "1-6",
     "summary": {
-      "en": "Ketu's own sub-period gives money, livestock, family joy, favour from authorities and land, though with mental unrest, when Ketu is in an angle, trine or the 11th, joined with the lord of the lagna or the 4th, or related to the lord of the 9th or 10th. Joined with a debilitated or combust planet, or in the 8th or 12th, it brings heart trouble, losses and an unsteady mind; related to the 2nd or 7th lord, or placed there, it brings illness and separation from relatives.",
-      "pt": "O subperíodo de Ketu no próprio período dá dinheiro, gado, alegria familiar, favor de autoridades e terras, mas com inquietação mental, quando Ketu está num ângulo, trígono ou na casa 11, com o senhor do ascendente ou da 4, ou ligado ao senhor da 9 ou da 10. Junto de um planeta debilitado ou combusto, ou na 8 ou na 12, traz problemas cardíacos, perdas e mente instável; ligado ao senhor da casa 2 ou 7, ou colocado nelas, traz doença e separação de parentes."
+      "en": "Ketu's own sub-period gives money, livestock, family joy, favour from authorities and land, though with mental unrest, when Ketu is in an angle, trine or the 11th and joined with the lord of the lagna or the 4th, or related to the lord of the 9th or 10th. Joined with a debilitated or combust planet, or in the 8th or 12th, it brings heart trouble, losses and an unsteady mind; related to the 2nd or 7th lord, or placed there, it brings illness and separation from relatives.",
+      "pt": "O subperíodo de Ketu no próprio período dá dinheiro, gado, alegria familiar, favor de autoridades e terras, mas com inquietação mental, quando Ketu está num ângulo, trígono ou na casa 11 e com o senhor do ascendente ou da 4, ou ligado ao senhor da 9 ou da 10. Junto de um planeta debilitado ou combusto, ou na 8 ou na 12, traz problemas cardíacos, perdas e mente instável; ligado ao senhor da casa 2 ou 7, ou colocado nelas, traz doença e separação de parentes."
     },
     "effects": [
       {
@@ -10552,9 +10532,7 @@
                 10,
                 11
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-lord-of",
               "houses": [
@@ -10564,6 +10542,18 @@
           ],
           [
             {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            },
+            {
               "id": "related-to-lord-of",
               "houses": [
                 9,
@@ -10572,6 +10562,18 @@
             }
           ],
           [
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            },
             {
               "id": "with-lord-of",
               "houses": [
@@ -10665,8 +10667,8 @@
     "chapter": 59,
     "verses": "7-15",
     "summary": {
-      "en": "The Venus sub-period of the Ketu period brings favour from authorities, recovery of a lost position, vehicles, land and pilgrimages when Venus is exalted, in its own sign, in an angle, trine or the 11th, or joined with the 10th lord, and a rise in fortune when it is joined with the 9th and 10th lords. Placed well from Ketu it gives health and comfort; with a malefic in the 6th, 8th or 12th from Ketu, or debilitated, it brings pointless quarrels, eye and head troubles and losses.",
-      "pt": "O subperíodo de Vênus no período de Ketu traz favor de autoridades, recuperação de uma posição perdida, veículos, terras e peregrinações quando Vênus está exaltado, no próprio signo, num ângulo, trígono ou na casa 11, ou com o senhor da 10, e ascensão da sorte quando está com os senhores da 9 e da 10. Bem colocado a partir de Ketu, dá saúde e conforto; com um maléfico na 6, 8 ou 12 a partir de Ketu, ou debilitado, traz brigas sem motivo, problemas nos olhos e na cabeça, e perdas."
+      "en": "The Venus sub-period of the Ketu period brings favour from authorities, recovery of a lost position, vehicles, land and pilgrimages when Venus is exalted, in its own sign, or in an angle, trine or the 11th joined with the 10th lord, and a rise in fortune when it is joined with the 9th and 10th lords. Placed well from Ketu it gives health and comfort; with a malefic in the 6th, 8th or 12th from Ketu, or debilitated, it brings pointless quarrels, eye and head troubles and losses.",
+      "pt": "O subperíodo de Vênus no período de Ketu traz favor de autoridades, recuperação de uma posição perdida, veículos, terras e peregrinações quando Vênus está exaltado, no próprio signo, ou num ângulo, trígono ou na casa 11 com o senhor da 10, e ascensão da sorte quando está com os senhores da 9 e da 10. Bem colocado a partir de Ketu, dá saúde e conforto; com um maléfico na 6, 8 ou 12 a partir de Ketu, ou debilitado, traz brigas sem motivo, problemas nos olhos e na cabeça, e perdas."
     },
     "effects": [
       {
@@ -10695,9 +10697,7 @@
                 10,
                 11
               ]
-            }
-          ],
-          [
+            },
             {
               "id": "with-lord-of",
               "houses": [
@@ -12987,8 +12987,8 @@
     "chapter": 60,
     "verses": "30-35",
     "summary": {
-      "en": "The Mars sub-period of the Venus period brings a high position, property, clothes, ornaments, land and the things one wants when Mars is dignified, in an angle, trine or the 11th, or joined with the lord of the lagna, 9th or 10th. In the 8th or 12th from the lagna or from Venus, it brings chills and fever, illness for parents, loss of position, quarrels with officials, heavy spending and loss of land.",
-      "pt": "O subperíodo de Marte no período de Vênus traz posição elevada, propriedades, roupas, ornamentos, terras e o que se deseja quando Marte está dignificado, num ângulo, trígono ou na casa 11, ou com o senhor do ascendente, da 9 ou da 10. Na casa 8 ou 12 a partir do ascendente ou de Vênus, traz calafrios e febre, doença para os pais, perda de posição, brigas com funcionários do governo, gastos pesados e perda de terras."
+      "en": "The Mars sub-period of the Venus period brings a high position, property, clothes, ornaments, land and the things one wants when Mars is dignified, strong in an angle, trine or the 11th, or joined with the lord of the lagna, 9th or 10th. In the 8th or 12th from the lagna or from Venus, it brings chills and fever, illness for parents, loss of position, quarrels with officials, heavy spending and loss of land.",
+      "pt": "O subperíodo de Marte no período de Vênus traz posição elevada, propriedades, roupas, ornamentos, terras e o que se deseja quando Marte está dignificado, forte num ângulo, trígono ou na casa 11, ou com o senhor do ascendente, da 9 ou da 10. Na casa 8 ou 12 a partir do ascendente ou de Vênus, traz calafrios e febre, doença para os pais, perda de posição, brigas com funcionários do governo, gastos pesados e perda de terras."
     },
     "effects": [
       {
@@ -13007,6 +13007,9 @@
                 10,
                 11
               ]
+            },
+            {
+              "id": "strong"
             }
           ],
           [

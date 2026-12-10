@@ -13,6 +13,7 @@ import {
   getDashaPairRelationship,
   getDashaPairChartRelationship,
   type DashaText,
+  type DashaTextExtras,
   type DashaTextLord,
 } from "./dasha-texts";
 import { YOGINI_LORDS } from "./dasha";
@@ -98,8 +99,9 @@ describe("dasha text data", () => {
 });
 
 describe("checkDashaCondition", () => {
-  const check = (id: string, lord: ReadoutBody, extra: Record<string, unknown> = {}, maha?: ReadoutBody, f = CHART) =>
-    checkDashaCondition({ id, ...extra } as never, { facts: f, lord, maha });
+  const check = (id: string, lord: ReadoutBody, extra: Record<string, unknown> = {}, maha?: ReadoutBody, f = CHART, extras?: DashaTextExtras) =>
+    checkDashaCondition({ id, ...extra } as never, { facts: f, lord, maha, extras });
+  const BPHS: DashaTextExtras = { nodeDignity: "bphs" };
 
   it("counts houses from the lagna and from the maha lord", () => {
     expect(check("kendra-trikona", "venus")).toBe(true);
@@ -112,23 +114,45 @@ describe("checkDashaCondition", () => {
     expect(check("from-maha", "mercury", { houses: [9] })).toBeNull();
   });
 
-  it("reads dignity for grahas, the BPHS node signs for Rahu and Ketu, and no friends for the nodes", () => {
+  it("reads dignity for grahas, the nodes through their sign lord (or the BPHS node signs), and no friends for the nodes", () => {
     expect(check("exalted", "sun")).toBe(true);
     expect(check("own-sign", "moon")).toBe(true);
     expect(check("debilitated", "saturn")).toBe(true);
-    expect(check("exalted", "rahu")).toBe(true); // Taurus
-    expect(check("exalted", "ketu")).toBe(true); // Scorpio
-    expect(check("own-sign", "ketu")).toBe(true); // Scorpio
-    expect(check("own-sign", "rahu", {}, undefined, facts({ ...CHART.signs, rahu: 10 }))).toBe(true); // Aquarius
-    expect(check("mulatrikona", "ketu", {}, undefined, facts({ ...CHART.signs, ketu: 8 }))).toBe(true); // Sagittarius
-    expect(check("mulatrikona", "rahu", {}, undefined, facts({ ...CHART.signs, rahu: 2 }))).toBe(true); // Gemini
-    expect(check("debilitated", "rahu")).toBe(false);
+    // Sign lord (default): Rahu in Taurus takes Venus in its mulatrikona (10 Libra); Ketu in Scorpio takes Mars exalted in Capricorn.
+    expect(check("mulatrikona", "rahu")).toBe(true);
+    expect(check("exalted", "rahu")).toBe(false);
+    expect(check("exalted", "ketu")).toBe(true);
+    expect(check("dignified", "rahu")).toBe(true);
+    // BPHS 47.35-36 signs.
+    expect(check("exalted", "rahu", {}, undefined, CHART, BPHS)).toBe(true); // Taurus
+    expect(check("exalted", "ketu", {}, undefined, CHART, BPHS)).toBe(true); // Scorpio
+    expect(check("own-sign", "ketu", {}, undefined, CHART, BPHS)).toBe(true); // Scorpio
+    expect(check("own-sign", "rahu", {}, undefined, facts({ ...CHART.signs, rahu: 10 }), BPHS)).toBe(true); // Aquarius
+    expect(check("mulatrikona", "ketu", {}, undefined, facts({ ...CHART.signs, ketu: 8 }), BPHS)).toBe(true); // Sagittarius
+    expect(check("mulatrikona", "rahu", {}, undefined, facts({ ...CHART.signs, rahu: 2 }), BPHS)).toBe(true); // Gemini
+    expect(check("debilitated", "rahu", {}, undefined, CHART, BPHS)).toBe(false);
+    expect(check("friend-sign", "rahu", {}, undefined, CHART, BPHS)).toBe(false);
     expect(check("with-friend", "ketu")).toBe(false);
-    expect(check("friend-sign", "rahu")).toBe(false);
+    // Natural relationship by default: Jupiter in Cancer is exalted; the Sun in Aries exalted; Mars in a
+    // natural friend's sign would be a friend whatever the temporary relation.
+    expect(check("friend-sign", "jupiter", {}, undefined, facts({ ...CHART.signs, jupiter: 4 }))).toBe(true); // Leo, the Sun a natural friend
+    expect(check("friend-sign", "jupiter", {}, undefined, facts({ ...CHART.signs, jupiter: 4 }), { relationships: "compound" })).toBe(false); // Sun in Aries is the 9th from Leo: temporary enemy
     expect(check("dignified", "venus")).toBe(true);
     expect(check("dignified", "mercury")).toBe(false);
     expect(check("exalted", "saturn", { not: true })).toBe(true);
     expect(check("debilitated", "saturn", { not: true })).toBe(false);
+  });
+
+  it("does not count the Sun as a malefic for Mercury unless asked", () => {
+    // Mercury and Venus with the Sun in Leo, nothing else there.
+    const leo = facts({ ...CHART.signs, sun: 4, mercury: 4, venus: 4, saturn: 9 });
+    expect(check("with-malefics", "mercury", {}, undefined, leo)).toBe(false);
+    expect(check("with-malefics", "mercury", {}, undefined, leo, { sunAfflictsMercury: true })).toBe(true);
+    // Venus's companion Mercury stays benefic beside the Sun.
+    expect(check("with-benefics", "venus", {}, undefined, leo)).toBe(true);
+    expect(check("with-benefics", "venus", {}, undefined, leo, { sunAfflictsMercury: true })).toBe(false);
+    // For any other lord the Sun is still a malefic.
+    expect(check("with-malefics", "venus", {}, undefined, leo)).toBe(true);
   });
 
   it("reads company, aspects, lordship and yogakarakas", () => {
@@ -142,10 +166,14 @@ describe("checkDashaCondition", () => {
     // The nodes cast no aspect: Rahu in Taurus would otherwise reach Scorpio.
     expect(check("aspected-by-bodies", "ketu", { bodies: ["rahu"] })).toBe(false);
     expect(check("lord-of", "venus", { houses: [2, 7] })).toBe(true);
-    expect(check("lord-of", "rahu", { houses: [2, 7] })).toBe(false);
-    // From an Aries lagna, Rahu rules the 11th (Aquarius) and Ketu the 8th (Scorpio).
-    expect(check("lord-of", "rahu", { houses: [11] })).toBe(true);
+    // Sign lord (default): Rahu in Taurus rules what Venus rules (2nd, 7th); Ketu in Scorpio what Mars rules (1st, 8th).
+    expect(check("lord-of", "rahu", { houses: [2, 7] })).toBe(true);
+    expect(check("lord-of", "rahu", { houses: [11] })).toBe(false);
     expect(check("lord-of", "ketu", { houses: [8] })).toBe(true);
+    // BPHS: from an Aries lagna, Rahu rules the 11th (Aquarius) and Ketu the 8th (Scorpio).
+    expect(check("lord-of", "rahu", { houses: [2, 7] }, undefined, CHART, BPHS)).toBe(false);
+    expect(check("lord-of", "rahu", { houses: [11] }, undefined, CHART, BPHS)).toBe(true);
+    expect(check("lord-of", "ketu", { houses: [8] }, undefined, CHART, BPHS)).toBe(true);
     expect(check("with-lord-of", "jupiter", { houses: [4] })).toBe(true); // the Moon rules Cancer
     // Aquarius lagna: Venus rules the 4th and 9th.
     const aquarius = facts({ ...CHART.signs, lagna: 10 });
@@ -171,9 +199,14 @@ describe("checkDashaCondition", () => {
     expect(check("combust", "sun")).toBe(false);
     expect(check("combust", "rahu")).toBe(false);
     expect(check("with-combust", "sun")).toBe(true);
-    // Strength and transits need their facts.
-    expect(check("strong", "sun")).toBeNull();
-    const ctx = (lord: ReadoutBody, maha?: ReadoutBody) => ({ facts: CHART, lord, maha, extras: { shadBalaRatio: { sun: 1.2, venus: 0.8 }, transitFavorable: { jupiter: true, saturn: false } } });
+    // Strength by dignity (default): the exalted Sun is strong, debilitated Saturn weak, Mercury in Pisces (past 15 degrees: a natural neutral's sign) neither.
+    expect(check("strong", "sun")).toBe(true);
+    expect(check("weak", "saturn")).toBe(true);
+    expect(check("strong", "mercury", {}, undefined, facts(CHART.signs, { degrees: { ...CHART.degrees, mercury: 20 } }))).toBe(false);
+    expect(check("weak", "mercury", {}, undefined, facts(CHART.signs, { degrees: { ...CHART.degrees, mercury: 20 } }))).toBe(false);
+    // Shad Bala strength and transits need their facts.
+    expect(check("strong", "sun", {}, undefined, CHART, { strength: "shadbala" })).toBeNull();
+    const ctx = (lord: ReadoutBody, maha?: ReadoutBody) => ({ facts: CHART, lord, maha, extras: { strength: "shadbala" as const, shadBalaRatio: { sun: 1.2, venus: 0.8 }, transitFavorable: { jupiter: true, saturn: false } } });
     expect(checkDashaCondition({ id: "strong" }, ctx("sun"))).toBe(true);
     expect(checkDashaCondition({ id: "weak" }, ctx("venus"))).toBe(true);
     // Rahu in Taurus takes Venus's strength.

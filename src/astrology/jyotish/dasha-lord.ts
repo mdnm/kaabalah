@@ -17,7 +17,7 @@ import { getSputaDrishti, hasGrahaDrishti } from "./drishti";
 import type { NashtaFact, PlanetaryWar, PrimeVerticalConditions } from "./prime-vertical";
 import { getBaladiAvastha, BALADI_RESULTS, type BaladiState, type JagradadiState } from "./avasthas";
 import { evaluateNeechaBhanga } from "./neecha-bhanga";
-import { GRAHAS, SIGN_LORDS, getCompoundRelationship, getDegreeDignity, getNaturalRelationship, type Graha } from "./relationships";
+import { GRAHAS, SIGN_LORDS, getCompoundRelationship, getDegreeDignity, getNaturalRelationship, isNaturalBenefic, type Graha } from "./relationships";
 
 export type ReadoutBody = Graha | "rahu" | "ketu";
 export const READOUT_BODIES: readonly ReadoutBody[] = Object.freeze([...GRAHAS, "rahu", "ketu"]);
@@ -695,10 +695,11 @@ export function readDashaChain(facts: DashaLordFacts, lords: readonly ReadoutBod
 
 export const DASHA_START_METHOD = Object.freeze({
   rule:
-    "BPHS 47.5-6: the period is favourable when its lord, as it opens, stands in the lagna, its exaltation, its own sign or a friend's sign; unfavourable in the 6th, 8th or 12th, its debilitation or an enemy's sign. The commentary on ch. 48 adds the angles and trines as auspicious, and asks that the birth and the opening placements be weighed together.",
+    "BPHS 48.8: a lord standing in a good place as its period opens gives good results, even a malefic; one in a bad place does not, even a benefic. The verse names no houses: the good places are read as the lagna, the angles and trines, the lord's exaltation, own sign or a friend's sign (47.5-6), the bad ones as the 6th, 8th and 12th, its debilitation or an enemy's sign; the 2nd, 3rd and 11th give a mixed, somewhat difficult start. An angle also makes the period eventful (`prominent`). The birth placement and the opening one are weighed together.",
   focus:
-    "The period focuses on the bhava the transiting lord joins as it opens (the whole-sign house from the natal lagna, and the natal bhavas whose cusp is in that sign); an important time for that bhava is the sub-period of the lord of the sign the transiting lord occupies. This also works in the vargas.",
-  dignity: "Exaltation, mulatrikona, own and debilitation by the transit sign and degree; otherwise the compound relationship toward the sign lord with the temporary part from the transit positions.",
+    "The period focuses on the bhava the transiting lord joins as it opens (the whole-sign house from the natal lagna, and the natal bhavas whose cusp is in that sign); an important time for that bhava is the sub-period of the lord of the sign the transiting lord occupies (`keySub`), whose own transit sign, house and dignity in the same chart add the detail (debilitated: a stressful but still important time). Planets joining the transiting lord shade the period: a malefic, above all Saturn or Rahu, brings problems to get through first, a benefic helps, and each one's own sub-period brings what it adds. A lord back in its natal sign gives more focus to that house; natal bodies in the transit sign tie the period to what they stand for (`natalJoined`). The sub-period of the lord's natal sign lord (`natalKeySubLord`) is also an important time. The same reading applies at every level and in the vargas.",
+  dignity:
+    "Exaltation, mulatrikona, own and debilitation by the transit sign and degree; otherwise the natural relationship toward the sign lord (`relationships: \"compound\"` adds the temporary part from the transit positions). Rahu and Ketu take the dignity of their transit sign lord, and Rahu does better in the 3rd, 6th, 10th and 11th from the lagna and from the Moon (`upachaya`).",
 });
 
 export interface DashaStartInput {
@@ -706,14 +707,32 @@ export interface DashaStartInput {
   /** The transit positions when the period opens: sign index (in the chart read) and degree in the sign of every body. */
   transitSigns: Readonly<Record<ReadoutBody, number>>;
   transitDegrees: Readonly<Record<ReadoutBody, number>>;
-  /** Temporary relationships of the transit (rasi signs of the transiting grahas). Default: `transitSigns`. */
+  /** Temporary relationships of the transit (rasi signs of the transiting grahas), for `relationships: "compound"`. Default: `transitSigns`. */
   transitRasiSigns?: Readonly<Record<Graha, number>>;
   /** Natal lagna and cusps in the chart read. */
   natalLagnaSign: number;
   natalCuspSigns?: readonly number[];
+  /** Natal signs (chart read) of the bodies: the natal Moon for Rahu's upachaya, the lord's own natal sign. */
+  natalSigns?: Readonly<Partial<Record<ReadoutBody, number>>>;
+  /** Friend and enemy signs: "natural" (default) or "compound". */
+  relationships?: "natural" | "compound";
+  /** Count the Sun as a malefic for Mercury. Default false. */
+  sunAfflictsMercury?: boolean;
 }
 
-export type DashaStartFactor = "in-lagna" | "exalted" | "own" | "friend" | "angle" | "trine" | "dusthana" | "debilitated" | "enemy";
+export type DashaStartFactor =
+  | "in-lagna" | "exalted" | "own" | "friend" | "angle" | "trine" | "dusthana" | "debilitated" | "enemy" | "mixed-house"
+  | "with-malefic" | "with-benefic";
+
+export interface DashaStartPosition {
+  body: ReadoutBody;
+  signIndex: number;
+  degree: number;
+  /** Whole-sign house from the natal lagna. */
+  placement: HousePlacement;
+  /** A node's is its sign lord's. */
+  dignity: ReadoutDignity;
+}
 
 export interface DashaStartReadout {
   lord: ReadoutBody;
@@ -721,14 +740,45 @@ export interface DashaStartReadout {
   degree: number;
   /** Whole-sign house from the natal lagna. */
   placement: HousePlacement;
-  /** Grahas only. */
-  dignity: ReadoutDignity | null;
+  /** For Rahu and Ketu, the dignity of their sign lord in the transit. */
+  dignity: ReadoutDignity;
+  /** Rahu and Ketu: the sign lord whose dignity they take. */
+  dignityVia?: Graha;
   favourable: DashaStartFactor[];
   unfavourable: DashaStartFactor[];
+  /** Neither: the 2nd, 3rd or 11th from the lagna. */
+  mixed: DashaStartFactor[];
+  /** In an angle: an eventful period. */
+  prominent: boolean;
+  /** The bodies joining the lord in the transit sign, each benefic or malefic. */
+  joined: { body: ReadoutBody; nature: "benefic" | "malefic" }[];
+  /** The lord transits its own natal sign (needs `natalSigns`). */
+  inNatalSign?: boolean;
+  /** Natal bodies in the transit sign: the period connects with what they stand for (needs `natalSigns`). */
+  natalJoined?: ReadoutBody[];
+  /** Rahu only: in the 3rd, 6th, 10th or 11th from the natal lagna and from the natal Moon. */
+  upachaya?: { fromLagna: boolean; fromMoon: boolean | null };
   /** The bhavas the period focuses on: the whole-sign house and the natal bhavas whose cusp is in the transit sign. */
   focusHouses: number[];
   /** The lord of the transit sign: its sub-period is an important time for the focus bhavas. */
   keySubLord: Graha;
+  /** Where that lord stands in the same transit. */
+  keySub: DashaStartPosition;
+  /** The lord of the dasha lord's natal sign: its sub-period is an important time (needs `natalSigns`). */
+  natalKeySubLord?: Graha;
+}
+
+function startDignity(body: Graha, input: DashaStartInput): ReadoutDignity {
+  const sign = input.transitSigns[body];
+  const special = getDegreeDignity(body, sign * 30 + input.transitDegrees[body]);
+  if (special) return special;
+  const lord = SIGN_LORDS[sign];
+  if (lord === body) return "own";
+  if ((input.relationships ?? "natural") === "compound") {
+    const temporal = input.transitRasiSigns ?? (Object.fromEntries(GRAHAS.map((g) => [g, input.transitSigns[g]])) as Record<Graha, number>);
+    return getCompoundRelationship(body, lord, temporal);
+  }
+  return getNaturalRelationship(body, lord);
 }
 
 /** The lord's transit position as its period opens (pure). */
@@ -738,14 +788,11 @@ export function readDashaStart(input: DashaStartInput): DashaStartReadout {
   const sign = input.transitSigns[lord];
   const degree = input.transitDegrees[lord];
   const placement = getHousePlacement(houseFrom(input.natalLagnaSign, sign));
-  let dignity: ReadoutDignity | null = null;
-  if (isGrahaBody(lord)) {
-    const special = getDegreeDignity(lord, sign * 30 + degree);
-    const temporal = input.transitRasiSigns ?? (Object.fromEntries(GRAHAS.map((g) => [g, input.transitSigns[g]])) as Record<Graha, number>);
-    dignity = special ?? getCompoundRelationship(lord, SIGN_LORDS[sign], temporal);
-  }
+  const signLord = SIGN_LORDS[sign];
+  const dignity = startDignity(isGrahaBody(lord) ? lord : signLord, input);
   const favourable: DashaStartFactor[] = [];
   const unfavourable: DashaStartFactor[] = [];
+  const mixed: DashaStartFactor[] = [];
   if (placement.house === 1) favourable.push("in-lagna");
   if (dignity === "exalted") favourable.push("exalted");
   if (dignity === "own" || dignity === "mulatrikona") favourable.push("own");
@@ -753,19 +800,54 @@ export function readDashaStart(input: DashaStartInput): DashaStartReadout {
   if (placement.qualities.includes("angle")) favourable.push("angle");
   if (placement.qualities.includes("trine")) favourable.push("trine");
   if (placement.qualities.includes("dusthana")) unfavourable.push("dusthana");
+  if ([2, 3, 11].includes(placement.house)) mixed.push("mixed-house");
   if (dignity === "debilitated") unfavourable.push("debilitated");
   if (dignity === "enemy" || dignity === "great-enemy") unfavourable.push("enemy");
+  const longitudes = Object.fromEntries(READOUT_BODIES.map((b) => [b, input.transitSigns[b] * 30 + input.transitDegrees[b]]));
+  const spare = !input.sunAfflictsMercury;
+  const natureOf = (body: ReadoutBody): "benefic" | "malefic" => {
+    if (!isGrahaBody(body)) return "malefic";
+    // The Sun is no malefic to Mercury (and does not make Mercury one) unless asked.
+    if (spare && body === "sun" && lord === "mercury") return "benefic";
+    if (spare && body === "mercury") {
+      const { sun: _sun, ...rest } = longitudes;
+      return isNaturalBenefic(body, { longitudes: rest }) ? "benefic" : "malefic";
+    }
+    return isNaturalBenefic(body, { longitudes }) ? "benefic" : "malefic";
+  };
+  const joined = READOUT_BODIES.filter((b) => b !== lord && input.transitSigns[b] === sign).map((body) => ({ body, nature: natureOf(body) }));
+  if (joined.some((j) => j.nature === "malefic")) unfavourable.push("with-malefic");
+  if (joined.some((j) => j.nature === "benefic")) favourable.push("with-benefic");
   const cuspHouses = (input.natalCuspSigns ?? []).flatMap((s, i) => (s === sign ? [i + 1] : []));
+  const keySign = input.transitSigns[signLord];
+  const natalSign = input.natalSigns?.[lord];
+  const natalMoon = input.natalSigns?.moon;
+  const upachayaFrom = (ref: number) => [3, 6, 10, 11].includes(houseFrom(ref, sign));
   return {
     lord,
     signIndex: sign,
     degree,
     placement,
     dignity,
+    ...(isGrahaBody(lord) ? {} : { dignityVia: signLord }),
     favourable,
     unfavourable,
+    mixed,
+    prominent: placement.qualities.includes("angle"),
+    joined,
+    ...(natalSign === undefined ? {} : { inNatalSign: natalSign === sign }),
+    ...(input.natalSigns ? { natalJoined: READOUT_BODIES.filter((b) => b !== lord && input.natalSigns![b] === sign) } : {}),
+    ...(lord === "rahu" ? { upachaya: { fromLagna: upachayaFrom(input.natalLagnaSign), fromMoon: natalMoon === undefined ? null : upachayaFrom(natalMoon) } } : {}),
     focusHouses: uniqueSorted([placement.house, ...cuspHouses]),
-    keySubLord: SIGN_LORDS[sign],
+    keySubLord: signLord,
+    keySub: {
+      body: signLord,
+      signIndex: keySign,
+      degree: input.transitDegrees[signLord],
+      placement: getHousePlacement(houseFrom(input.natalLagnaSign, keySign)),
+      dignity: startDignity(signLord, input),
+    },
+    ...(natalSign === undefined ? {} : { natalKeySubLord: SIGN_LORDS[natalSign] }),
   };
 }
 

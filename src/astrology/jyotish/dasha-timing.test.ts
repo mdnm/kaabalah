@@ -213,6 +213,32 @@ describe("getDashasOnDates", () => {
 
   const input = { birth, latitude: 48.856, longitude: 2.352 };
 
+  it("gives each period's birth-time margin and the eclipses inside the Rahu and Ketu periods", () => {
+    const dates = Array.from({ length: 120 }, (_, i) => new Date(Date.UTC(2020, i, 15, 12)));
+    const r = getDashasOnDates({ ...input, dates, depth: 3, mudda: false, eclipses: true });
+    expect(r.birthTime.daysPerMinute).toBeGreaterThan(0);
+    let seen = 0;
+    for (const entry of r.entries) {
+      const jd = dateToJulianDay(entry.date);
+      for (const p of [...entry.vimshottari, ...entry.yogini]) {
+        const near = Math.min(jd - dateToJulianDay(p.start), dateToJulianDay(p.end) - jd);
+        expect(p.marginMinutes).toBeCloseTo(near / r.birthTime.daysPerMinute, 6);
+        const node = p.lord === "rahu" || p.lord === "sankata" ? "rahu" : p.lord === "ketu" ? "ketu" : null;
+        if (!node || p.end.getTime() - p.start.getTime() > 3 * 365.25 * 86400000) {
+          expect(p.eclipses).toBeUndefined();
+          continue;
+        }
+        for (const e of p.eclipses!) {
+          seen++;
+          expect(e.instant >= p.start && e.instant < p.end).toBe(true);
+          expect(e.sameNode).toBe(e.nearNode === node);
+          expect(e.beforeDate).toBe(e.instant <= entry.date);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it("gives each clock's running periods on each date", () => {
     const dates = [new Date("2025-12-15T12:00:00Z"), new Date("2026-02-26T12:00:00Z")];
     const r = getDashasOnDates({ ...input, dates, depth: 4 });

@@ -11,6 +11,8 @@ import yoginiData from "./yogini-names.json";
 import pairNotes from "./dasha-pair-notes.json";
 import { YOGINI_LORDS, YOGINI_YEARS } from "./dasha";
 import { READOUT_BODIES, YOGINI_PLANETS, readDashaLord, type DashaLordFacts, type ReadoutBody } from "./dasha-lord";
+import { readBhavaLordDasha, type BhavaLordReading } from "./dasha-bhava-lords";
+import type { DeeperDashaTextReading } from "./dasha-deeper-texts";
 import { hasGrahaDrishti } from "./drishti";
 import { NASHTA_ORBS } from "./prime-vertical";
 import { getVarga } from "./vargas";
@@ -141,6 +143,31 @@ export interface DashaRemedy {
 export interface DashaRemedyReading extends DashaRemedy {
   /** One of the effects it answers holds (true), none can (false), or none holds but one is open (null). */
   indicated: boolean | null;
+  /** Not in the text: the general remedy (propitiating the sub-period's lord) given when the pair has none. */
+  fallback?: true;
+}
+
+const PLANET_PT: Record<string, string> = {
+  sun: "o Sol", moon: "a Lua", mars: "Marte", mercury: "Mercúrio", jupiter: "Júpiter", venus: "Vênus", saturn: "Saturno", rahu: "Rahu", ketu: "Ketu",
+};
+const PLANET_EN: Record<string, string> = {
+  sun: "the Sun", moon: "the Moon", mars: "Mars", mercury: "Mercury", jupiter: "Jupiter", venus: "Venus", saturn: "Saturn", rahu: "Rahu", ketu: "Ketu",
+};
+
+/** The general remedy for a sub-period whose pair text gives none: propitiate its lord. */
+function fallbackRemedy(antar: DashaTextLord, effects: readonly { tone: string; holds: boolean | null }[]): DashaRemedyReading {
+  const bad = effects.filter((e) => e.tone === "unfavorable");
+  return {
+    kind: "worship",
+    items: [`${antar}-propitiation`],
+    verses: "",
+    text: {
+      en: `Propitiate ${PLANET_EN[antar]}, the lord of the sub-period, with its worship and charity.`,
+      pt: `Propiciar ${PLANET_PT[antar]}, senhor do subperíodo, com o seu culto e caridade.`,
+    },
+    indicated: bad.some((e) => e.holds === true) ? true : bad.some((e) => e.holds === null) ? null : false,
+    fallback: true,
+  };
 }
 
 export interface DashaText {
@@ -196,17 +223,28 @@ export const ANTARDASHA_CHAPTERS: Readonly<Record<DashaTextLord, number>> = Obje
   venus: 60,
 });
 
+export type DashaNodeDignity = "sign-lord" | "bphs";
+export type DashaTextRelationships = "natural" | "compound";
+export type DashaTextStrength = "dignity" | "shadbala";
+export const DASHA_TEXT_DEFAULTS = Object.freeze({
+  nodeDignity: "sign-lord" as DashaNodeDignity,
+  relationships: "natural" as DashaTextRelationships,
+  strength: "dignity" as DashaTextStrength,
+  sunAfflictsMercury: false,
+});
+
 export const DASHA_TEXT_METHOD = Object.freeze({
   source:
     "Maha dasha effects from BPHS ch. 47; maha/antar effects and remedies from chs. 52-60 (Santhanam's chapter and verse numbers), in our own words, checked verse by verse against the Sanskrit; where editions differ the data follows the reading the evidence supports (meter, the author's parallel formulas, grammar and sense, and what the rest of the text says), not the count of editions. Summaries fold in what a 2/12 or 6/8 position usually brings; the lords' friendship is data (`relationship`), not prose.",
   conditions:
     "Every effect lists the conditions the text attaches to it as alternative groups: the effect follows when every condition of one group holds; `not` negates a condition. The lord is the period's own lord: the maha lord in a maha text, the antar lord in a pair text. Houses are whole signs from the lagna; `from-maha` counts from the maha lord's sign.",
   evaluation:
-    "readDashaTexts checks every condition on the rasi facts. Dignity as in the dasha-lord readout (degree dignity for the Moon and Mercury, else the compound relationship to the sign lord); friend and enemy signs include the great ones; `dignified` is exalted, mulatrikona, own or a friend's sign. Rahu and Ketu are read with the signs BPHS 47.35-36 gives them (Rahu exalted Taurus, debilitated Scorpio, mulatrikona Gemini, own Aquarius; Ketu exalted Scorpio, debilitated Taurus, mulatrikona Sagittarius, own Scorpio; `NODE_SIGN_DIGNITY`), only to check these texts; they have no friends or enemies, so friend and enemy conditions are false for them. Joined is the same sign; aspects are whole-sign graha drishti (the nodes cast none); related is joined, an aspect either way, or a sign exchange. Benefics are Jupiter, Venus, the waxing Moon and Mercury unless it joins a malefic; malefics the Sun, Mars, Saturn, Rahu, Ketu and the waning Moon; a malefic sign or navamsa is ruled by the Sun, Mars or Saturn, a benefic navamsa by the others. The full Moon is the Purnima tithi (168 to 180 degrees from the Sun). Combust is the prime-vertical Nashta when the facts carry it, else the same orbs on the ecliptic (retrograde Mercury and Venus exempt); the nodes are never combust. A yogakaraka rules an angle and a trine other than the lagna. A node rules the house of its own sign (`lord-of` only): Rahu Aquarius and Ketu Scorpio, which BPHS gives them as co-lords with Saturn and Mars. Navamsa conditions read the D9 sign; `own-varga` is the own sign in the D2, D3, D9, D12 or D30. Strong is a Shad Bala total at or above the required minimum (a node takes its sign lord's), weak below it, from `extras.shadBalaRatio`; `transit-favorable` reads `extras.transitFavorable` (gochara from the natal Moon, favourable and unobstructed). Without those facts, or without the maha lord for `from-maha`, a check stays open (null).",
+    "readDashaTexts checks every condition on the rasi facts. Exaltation, mulatrikona, own sign and debilitation by sign and degree (the Moon and Mercury only in part of their signs, `getDegreeDignity`); otherwise the natural relationship to the sign lord (`relationships: \"compound\"` uses the compound one, as the dasha-lord readout does): for interpreting dashas the natural friendship counts. Friend and enemy signs include the great ones; `dignified` is exalted, mulatrikona, own or a friend's sign. Rahu and Ketu have no dignity of their own: by default (`nodeDignity: \"sign-lord\"`) a node is read through the lord of its sign, whose dignity, lordships and varga positions stand for the node's (so 'Rahu exalted' holds when Rahu's sign lord is exalted). `nodeDignity: \"bphs\"` reads the signs BPHS 47.35-36 gives them instead (Rahu exalted Taurus, debilitated Scorpio, mulatrikona Gemini, own Aquarius; Ketu exalted Scorpio, debilitated Taurus, mulatrikona Sagittarius, own Scorpio; `NODE_SIGN_DIGNITY`), with the co-lordship of Aquarius and Scorpio for `lord-of`. The nodes have no friends, so `with-friend` is false for them. Joined is the same sign; aspects are whole-sign graha drishti (the nodes cast none); related is joined, an aspect either way, or a sign exchange. Benefics are Jupiter, Venus, the waxing Moon and Mercury unless it joins a malefic; malefics the Sun, Mars, Saturn, Rahu, Ketu and the waning Moon; a malefic sign or navamsa is ruled by the Sun, Mars or Saturn, a benefic navamsa by the others. The Sun is no malefic to Mercury: Mercury with the Sun stays benefic and the Sun's company or aspect does not afflict it (`sunAfflictsMercury: true` follows BPHS ch. 3 instead). The full Moon is the Purnima tithi (168 to 180 degrees from the Sun). Combust is the prime-vertical Nashta when the facts carry it, else the same orbs on the ecliptic (retrograde Mercury and Venus exempt); the nodes are never combust. A yogakaraka rules an angle and a trine other than the lagna. Navamsa conditions read the D9 sign; `own-varga` is the own sign in the D2, D3, D9, D12 or D30. Strong and weak are read from dignity by default: strong in exaltation, mulatrikona, own or a friend's sign, weak in an enemy's sign or debilitation (a node takes its sign lord's); `strength: \"shadbala\"` reads a Shad Bala total at or above the required minimum as strong and below it as weak, from `extras.shadBalaRatio`; `transit-favorable` reads `extras.transitFavorable` (gochara from the natal Moon, favourable and unobstructed). Without those facts, or without the maha lord for `from-maha`, a check stays open (null).",
+  defaults: DASHA_TEXT_DEFAULTS,
   relationship:
     "`relationship` gives the two lords' natural relationship both ways (BPHS ch. 3) and its kind: friends (friendly at least one way and hostile neither way: the antar lord helps the maha lord's aims), enemies (hostile at least one way and friendly neither way: it works against them, the stronger one's matters prevailing), mixed, or neutral; null for the same lord and for the nodes. In a chart it adds the compound relationships, the antar lord's house from the maha lord with the 2/12 (limits and delays) or 6/8 (crisis and change) position, and the antar lord's relationship to the lagna lord (an enemy hinders the life's purpose).",
   remedies:
-    "Remedies are listed for the pair as the text gives them. `for` names (by index) the effects a remedy answers when the text ties it to them, most often the effect of the antar lord ruling the 2nd or 7th; without `for` it answers every unfavorable effect. A remedy's `indicated` is true when one of those effects holds, null when one could not be checked and none holds.",
+    "Remedies are listed for the pair as the text gives them; where a pair gives none, a reading carries the general remedy of propitiating the sub-period's lord (`fallback`). `for` names (by index) the effects a remedy answers when the text ties it to them, most often the effect of the antar lord ruling the 2nd or 7th; without `for` it answers every unfavorable effect. A remedy's `indicated` is true when one of those effects holds, null when one could not be checked and none holds.",
   yogini:
     "The yoginis and their planets and years follow BPHS 46.195-199. A yogini's period reads as its planet's maha dasha; the meanings gloss the names.",
 });
@@ -368,12 +406,16 @@ export interface DashaTextReading {
   note?: DashaPairNote;
   /** For an antar: the two lords' relationship in the chart. */
   relationship?: DashaPairChartRelationship;
+  /** The distinctive effects (BPHS ch. 48): the lord's lordships, grade and the relations that hold. */
+  distinctive: BhavaLordReading;
 }
 
 export interface DashaTextsReading {
   maha: DashaTextReading;
   /** The antar dasha read inside the maha, when an antar lord is given. */
   antar?: DashaTextReading;
+  /** The pratyantar, sookshma and prana texts of a longer chain (BPHS chs. 61-63). */
+  deeper?: DeeperDashaTextReading[];
   method: typeof DASHA_TEXT_METHOD;
 }
 
@@ -383,7 +425,20 @@ export interface DashaTextExtras {
   shadBalaRatio?: Readonly<Partial<Record<Graha, number>>>;
   /** Gochara from the natal Moon on the date read: true when the planet's transit is favourable and unobstructed. */
   transitFavorable?: Readonly<Partial<Record<Graha, boolean>>>;
+  /**
+   * Rahu and Ketu's dignity: "sign-lord" (default) reads a node through the lord of its sign (its
+   * dignity, the houses it rules, its vargas); "bphs" uses the node signs of BPHS 47.35-36
+   * (`NODE_SIGN_DIGNITY`) and the co-lordship of Aquarius and Scorpio.
+   */
+  nodeDignity?: DashaNodeDignity;
+  /** Friend and enemy signs: "natural" (default) or "compound" (natural plus temporary from the rasi). */
+  relationships?: DashaTextRelationships;
+  /** "strong" and "weak": "dignity" (default) or "shadbala" (needs `shadBalaRatio`). */
+  strength?: DashaTextStrength;
+  /** Count the Sun as a malefic for Mercury (BPHS ch. 3). Default false: Mercury with the Sun stays benefic and is not afflicted by it. */
+  sunAfflictsMercury?: boolean;
 }
+
 
 /**
  * BPHS 47.35-36: the signs of Rahu and Ketu (0 = Aries); read only to check the texts' own
@@ -420,13 +475,20 @@ function longitudes(facts: DashaLordFacts): Record<ReadoutBody, number> {
   return Object.fromEntries(READOUT_BODIES.map((b) => [b, facts.signs[b] * 30 + facts.degrees[b]])) as Record<ReadoutBody, number>;
 }
 
-function isBenefic(body: ReadoutBody, facts: DashaLordFacts): boolean {
+const sunSpares = (extras?: DashaTextExtras) => !(extras?.sunAfflictsMercury ?? DASHA_TEXT_DEFAULTS.sunAfflictsMercury);
+
+function isBenefic(body: ReadoutBody, facts: DashaLordFacts, extras?: DashaTextExtras): boolean {
   if (isNodeBody(body)) return false;
   if (body === "moon") return facts.moonWaxing;
-  return isNaturalBenefic(body, { longitudes: longitudes(facts) });
+  const lon: Partial<Record<ReadoutBody, number>> = longitudes(facts);
+  // The Sun does not make Mercury malefic by default.
+  if (body === "mercury" && sunSpares(extras)) delete lon.sun;
+  return isNaturalBenefic(body, { longitudes: lon });
 }
 
-function isMalefic(body: ReadoutBody, facts: DashaLordFacts): boolean {
+/** Malefic toward `toward`: the Sun is no malefic to Mercury by default. */
+function isMalefic(body: ReadoutBody, facts: DashaLordFacts, toward?: ReadoutBody, extras?: DashaTextExtras): boolean {
+  if (body === "sun" && toward === "mercury" && sunSpares(extras)) return false;
   if (MALEFIC_BODIES.includes(body)) return true;
   if (body === "moon") return !facts.moonWaxing;
   return false;
@@ -477,37 +539,65 @@ function navamsaSign(body: ReadoutBody, facts: DashaLordFacts, division = 9): nu
   return getVarga(longitudes(facts)[body], division).signIndex;
 }
 
-/** The sign dignity a condition reads: the readout's for grahas, BPHS 47.35-36 for the nodes. */
-function signState(body: ReadoutBody, facts: DashaLordFacts): string {
+const nodeMode = (extras?: DashaTextExtras) => extras?.nodeDignity ?? DASHA_TEXT_DEFAULTS.nodeDignity;
+/** The graha a body is read as: itself, or for a node in "sign-lord" mode the lord of its sign. */
+const proxyOf = (body: ReadoutBody, facts: DashaLordFacts, extras?: DashaTextExtras): ReadoutBody =>
+  isNodeBody(body) && nodeMode(extras) === "sign-lord" ? SIGN_LORDS[facts.signs[body]] : body;
+
+/**
+ * The sign dignity a condition reads: exaltation, mulatrikona, own and debilitation by sign and
+ * degree (`getDegreeDignity`), else the natural (default) or compound relationship to the sign lord.
+ * A node reads its sign lord's ("sign-lord") or the signs of BPHS 47.35-36 ("bphs").
+ */
+function signState(body: ReadoutBody, facts: DashaLordFacts, extras?: DashaTextExtras): string {
   if (isNodeBody(body)) {
+    if (nodeMode(extras) === "sign-lord") return signState(SIGN_LORDS[facts.signs[body]], facts, extras);
     const t = NODE_SIGN_DIGNITY[body];
     const s = facts.signs[body];
     return s === t.exalted ? "exalted" : s === t.debilitated ? "debilitated" : t.mulatrikona.includes(s) ? "mulatrikona" : s === t.own ? "own" : "none";
   }
-  return readDashaLord(facts, body).condition?.dignity ?? "neutral";
+  if ((extras?.relationships ?? DASHA_TEXT_DEFAULTS.relationships) === "compound") return readDashaLord(facts, body).condition?.dignity ?? "neutral";
+  const sign = facts.signs[body];
+  return getDegreeDignity(body, sign * 30 + facts.degrees[body]) ?? (SIGN_LORDS[sign] === body ? "own" : getNaturalRelationship(body, SIGN_LORDS[sign]));
 }
 
 function ownsSign(body: ReadoutBody, sign: number): boolean {
   return isNodeBody(body) ? NODE_SIGN_DIGNITY[body].own === sign : SIGN_LORDS[sign] === body;
 }
 
-/** Shad Bala ratio of a body; a node reads its sign lord's. */
+/**
+ * Strength: "dignity" (default) is 1 for exalted, mulatrikona, own or a friend's sign, 0 for an
+ * enemy's sign or debilitation, 0.5 otherwise; "shadbala" is the Shad Bala ratio (null without it).
+ * A node reads its sign lord's.
+ */
 function strength(body: ReadoutBody, facts: DashaLordFacts, extras?: DashaTextExtras): number | null {
+  if ((extras?.strength ?? DASHA_TEXT_DEFAULTS.strength) === "dignity") {
+    const state = signState(isNodeBody(body) ? SIGN_LORDS[facts.signs[body]] : body, facts, extras);
+    return ["exalted", "mulatrikona", "own", "great-friend", "friend"].includes(state) ? 1 : ["enemy", "great-enemy", "debilitated"].includes(state) ? 0 : 0.5;
+  }
   const graha = isNodeBody(body) ? SIGN_LORDS[facts.signs[body]] : body;
   return extras?.shadBalaRatio?.[graha] ?? null;
 }
+
+/** Below this strength a lord is weak: an enemy's sign or debilitation by dignity, under the minimum by Shad Bala. */
+const weakBelow = (extras?: DashaTextExtras) => ((extras?.strength ?? DASHA_TEXT_DEFAULTS.strength) === "dignity" ? 0.5 : 1);
 
 function checkPositive(condition: DashaTextCondition, context: EvalContext): boolean | null {
   const { facts, lord, maha, extras } = context;
   const lagna = facts.signs.lagna;
   const sign = facts.signs[lord];
   const house = houseFrom(lagna, sign);
-  const isNode = isNodeBody(lord);
+  // In "sign-lord" mode a node is read through its sign lord for dignity, lordship and vargas.
+  const isNode = isNodeBody(lord) && nodeMode(extras) === "bphs";
+  const self = proxyOf(lord, facts, extras);
   const houses = condition.houses ?? [];
   const bodies = condition.bodies ?? [];
   const joined = others(lord).filter((b) => facts.signs[b] === sign);
   const aspecting = others(lord).filter((b) => aspects(b, facts, sign));
-  const state = () => signState(lord, facts);
+  const state = () => signState(lord, facts, extras);
+  // A node in "sign-lord" mode takes, in a varga, the lord of the sign it occupies there.
+  const vargaSelf = (division: number): ReadoutBody =>
+    isNodeBody(lord) && !isNode ? SIGN_LORDS[navamsaSign(lord, facts, division)] : lord;
 
   switch (condition.id) {
     case "kendra-trikona":
@@ -519,13 +609,13 @@ function checkPositive(condition: DashaTextCondition, context: EvalContext): boo
     case "dusthana":
       return [6, 8, 12].includes(house);
     case "exalted":
-      return isNode ? sign === NODE_SIGN_DIGNITY[lord].exalted : state() === "exalted";
+      return isNode ? sign === NODE_SIGN_DIGNITY[lord as "rahu" | "ketu"].exalted : state() === "exalted";
     case "own-sign":
-      return isNode ? sign === NODE_SIGN_DIGNITY[lord].own : state() === "own";
+      return isNode ? sign === NODE_SIGN_DIGNITY[lord as "rahu" | "ketu"].own : state() === "own";
     case "mulatrikona":
-      return isNode ? NODE_SIGN_DIGNITY[lord].mulatrikona.includes(sign) : state() === "mulatrikona";
+      return isNode ? NODE_SIGN_DIGNITY[lord as "rahu" | "ketu"].mulatrikona.includes(sign) : state() === "mulatrikona";
     case "debilitated":
-      return isNode ? sign === NODE_SIGN_DIGNITY[lord].debilitated : state() === "debilitated";
+      return isNode ? sign === NODE_SIGN_DIGNITY[lord as "rahu" | "ketu"].debilitated : state() === "debilitated";
     case "friend-sign":
       return ["friend", "great-friend"].includes(state());
     case "enemy-sign":
@@ -537,18 +627,19 @@ function checkPositive(condition: DashaTextCondition, context: EvalContext): boo
     case "with-combust":
       return joined.some((b) => isCombust(b, facts));
     case "with-malefics":
-      return joined.some((b) => isMalefic(b, facts));
+      return joined.some((b) => isMalefic(b, facts, lord, extras));
     case "with-benefics":
-      return joined.some((b) => isBenefic(b, facts));
+      return joined.some((b) => isBenefic(b, facts, extras));
     case "aspected-by-malefics":
-      return aspecting.some((b) => isMalefic(b, facts));
+      return aspecting.some((b) => isMalefic(b, facts, lord, extras));
     case "aspected-by-benefics":
-      return aspecting.some((b) => isBenefic(b, facts));
+      return aspecting.some((b) => isBenefic(b, facts, extras));
     case "not-aspected-by-benefics":
-      return !aspecting.some((b) => isBenefic(b, facts));
+      return !aspecting.some((b) => isBenefic(b, facts, extras));
     case "lord-of":
       // A node rules the house of its own sign (Rahu Aquarius, Ketu Scorpio), as co-lord with Saturn or Mars.
-      return isNode ? houses.includes(houseFrom(lagna, NODE_SIGN_DIGNITY[lord].own)) : rulesHouses(lord, lagna).some((h) => houses.includes(h));
+      if (isNode) return houses.includes(houseFrom(lagna, NODE_SIGN_DIGNITY[lord as "rahu" | "ketu"].own));
+      return rulesHouses(self as Graha, lagna).some((h) => houses.includes(h));
     case "with-lord-of":
       return lordsOf(houses, lagna).some((g) => g !== lord && facts.signs[g] === sign);
     case "aspected-by-lord-of":
@@ -560,7 +651,7 @@ function checkPositive(condition: DashaTextCondition, context: EvalContext): boo
     case "related-to-yogakaraka":
       return GRAHAS.some((g) => isYogakaraka(g, lagna) && related(lord, g, facts));
     case "is-yogakaraka":
-      return isNode ? false : isYogakaraka(lord, lagna);
+      return isNode ? false : isYogakaraka(self as Graha, lagna);
     case "from-maha":
       return maha === undefined ? null : houses.includes(houseFrom(facts.signs[maha], sign));
     case "well-placed-from-maha":
@@ -568,7 +659,7 @@ function checkPositive(condition: DashaTextCondition, context: EvalContext): boo
     case "benefics-from-maha": {
       if (maha === undefined) return null;
       const ref = facts.signs[maha];
-      return others(maha).some((b) => isBenefic(b, facts) && houses.includes(houseFrom(ref, facts.signs[b])));
+      return others(maha).some((b) => isBenefic(b, facts, extras) && houses.includes(houseFrom(ref, facts.signs[b])));
     }
     case "moon-waxing":
       return facts.moonWaxing;
@@ -592,24 +683,27 @@ function checkPositive(condition: DashaTextCondition, context: EvalContext): boo
       return bodies.some((b) => b !== lord && (facts.signs[b] === sign || aspects(b, facts, sign)));
     case "with-friend":
       // Rahu and Ketu have no friends.
-      return isNode ? false : joined.some((b) => !isNodeBody(b) && getNaturalRelationship(lord, b) === "friend");
+      return isNodeBody(lord) ? false : joined.some((b) => !isNodeBody(b) && getNaturalRelationship(lord, b) === "friend");
     case "with-debilitated":
-      return joined.some((b) => signState(b, facts) === "debilitated");
+      return joined.some((b) => signState(b, facts, extras) === "debilitated");
     case "own-navamsa":
-      return ownsSign(lord, navamsaSign(lord, facts));
+      return ownsSign(vargaSelf(9), navamsaSign(vargaSelf(9), facts));
     case "own-varga":
-      return OWN_VARGA_DIVISIONS.some((n) => ownsSign(lord, navamsaSign(lord, facts, n)));
+      return OWN_VARGA_DIVISIONS.some((n) => ownsSign(vargaSelf(n), navamsaSign(vargaSelf(n), facts, n)));
     case "exalted-navamsa": {
-      const n = navamsaSign(lord, facts);
-      return isNode ? n === NODE_SIGN_DIGNITY[lord].exalted : isExaltationSign(lord, n);
+      const body = vargaSelf(9);
+      const n = navamsaSign(body, facts);
+      return isNodeBody(body) ? n === NODE_SIGN_DIGNITY[body].exalted : isExaltationSign(body, n);
     }
     case "debilitated-navamsa": {
-      const n = navamsaSign(lord, facts);
-      return isNode ? n === NODE_SIGN_DIGNITY[lord].debilitated : isDebilitationSign(lord, n);
+      const body = vargaSelf(9);
+      const n = navamsaSign(body, facts);
+      return isNodeBody(body) ? n === NODE_SIGN_DIGNITY[body].debilitated : isDebilitationSign(body, n);
     }
     case "friend-navamsa": {
-      const ruler = SIGN_LORDS[navamsaSign(lord, facts)];
-      return isNode || ruler === lord ? false : getNaturalRelationship(lord, ruler) === "friend";
+      const body = vargaSelf(9);
+      const ruler = SIGN_LORDS[navamsaSign(body, facts)];
+      return isNodeBody(body) || ruler === body ? false : getNaturalRelationship(body, ruler) === "friend";
     }
     case "malefic-navamsa":
       return NATURAL_MALEFIC_LORDS.includes(SIGN_LORDS[navamsaSign(lord, facts)]);
@@ -621,13 +715,13 @@ function checkPositive(condition: DashaTextCondition, context: EvalContext): boo
     }
     case "weak": {
       const r = strength(lord, facts, extras);
-      return r === null ? null : r < 1;
+      return r === null ? null : r < weakBelow(extras);
     }
     case "maha-strong":
     case "maha-weak": {
       if (maha === undefined) return null;
       const r = strength(maha, facts, extras);
-      return r === null ? null : condition.id === "maha-strong" ? r >= 1 : r < 1;
+      return r === null ? null : condition.id === "maha-strong" ? r >= 1 : r < weakBelow(extras);
     }
     case "transit-favorable": {
       const known = bodies.filter((b): b is Graha => !isNodeBody(b)).map((b) => extras?.transitFavorable?.[b]);
@@ -642,7 +736,7 @@ export function checkDashaCondition(condition: DashaTextCondition, context: Eval
   return result === null || !condition.not ? result : !result;
 }
 
-function readText(text: DashaText, context: EvalContext): Omit<DashaTextReading, "lord" | "maha" | "note" | "relationship"> {
+function readText(text: DashaText, context: EvalContext): Omit<DashaTextReading, "lord" | "maha" | "note" | "relationship" | "distinctive"> {
   const effects = text.effects.map((effect): DashaEffectReading => {
     const checks = effect.when.map((group) => group.map((c) => ({ ...c, holds: checkDashaCondition(c, context) })));
     const groupHolds = checks.map((group) =>
@@ -670,17 +764,23 @@ function readText(text: DashaText, context: EvalContext): Omit<DashaTextReading,
 export function readDashaTexts(facts: DashaLordFacts, maha: DashaTextLord, antar?: DashaTextLord, extras?: DashaTextExtras): DashaTextsReading {
   const mahaText = getMahadashaText(maha);
   const reading: DashaTextsReading = {
-    maha: { lord: maha, ...readText(mahaText, { facts, lord: maha, extras }) },
+    maha: { lord: maha, ...readText(mahaText, { facts, lord: maha, extras }), distinctive: readBhavaLordDasha(facts, maha, extras) },
     method: DASHA_TEXT_METHOD,
   };
   if (antar !== undefined) {
     const pair = getAntardashaText(maha, antar);
+    const read = readText(pair, { facts, lord: antar, maha, extras });
+    if (read.remedies.length === 0) {
+      read.remedies = [fallbackRemedy(antar, read.effects)];
+      read.remediesIndicated = read.remedies[0].indicated;
+    }
     reading.antar = {
       lord: antar,
       maha,
-      ...readText(pair, { facts, lord: antar, maha, extras }),
+      ...read,
       ...(pair.note ? { note: pair.note } : {}),
       relationship: getDashaPairChartRelationship(facts, maha, antar),
+      distinctive: readBhavaLordDasha(facts, antar, extras),
     };
   }
   return reading;

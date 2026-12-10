@@ -4,7 +4,8 @@
  *
  * Pure arithmetic, no ephemeris. Conventions (all explicit, none fitted):
  *
- *  - Birth balance: the Moon's nakshatra lord's maha began
+ *  - Birth balance: the nakshatra lord of the starting point (the Moon by
+ *    default; the lagna or the Sun with `from`) began its maha
  *    `elapsedFraction * mahaYears * yearLengthDays` days BEFORE birth. That
  *    pre-birth start is kept as the first maha's `start` (`startsBeforeBirth`).
  *  - `yearLengthDays` is mandatory per call. Documented reference
@@ -46,6 +47,37 @@ export const DASHA_YEAR_LENGTH_REFERENCES = Object.freeze({
   /** The saved Lahiri comparison. A reference configuration, not a universal claim. */
   lahiriReference: 365.25,
 });
+
+/**
+ * Named dasha years. Each is 360 "days" of some kind, so a dasha year of 360 units is measured in
+ * that unit. `saura` (360 days of one degree of the Sun's tropical motion, the tropical year) is the
+ * Dhruva default; `julian` is the Lahiri reference configuration. The others are options.
+ */
+export const DASHA_YEAR_KINDS = Object.freeze({
+  saura: { days: 365.2422, definition: "360 solar days, each one degree of the Sun's tropical motion: the tropical year." },
+  sidereal: { days: 365.25636, definition: "The Sun's return to the same star (the sidereal year)." },
+  savana: { days: 360, definition: "360 civil days, sunrise to sunrise." },
+  nakshatra: {
+    days: 359.01704,
+    definition: "360 nakshatra days, each one rotation of the Earth against the stars (a sidereal day of 0.99726957 days).",
+  },
+  lunar: { days: 354.36706, definition: "360 tithis: twelve synodic months of 29.530588 days." },
+  julian: { days: 365.25, definition: "The Julian year, kept as the Lahiri reference configuration." },
+});
+export type DashaYearKind = keyof typeof DASHA_YEAR_KINDS;
+export const DASHA_YEAR_KIND_IDS = Object.keys(DASHA_YEAR_KINDS) as DashaYearKind[];
+
+/** The named year whose length is `days` (to a millionth of a day), or "custom". */
+export function dashaYearKindOf(days: number): DashaYearKind | "custom" {
+  return DASHA_YEAR_KIND_IDS.find((kind) => Math.abs(DASHA_YEAR_KINDS[kind].days - days) < 1e-6) ?? "custom";
+}
+
+/**
+ * The point whose nakshatra starts the dasha: the Moon (default), the lagna, or the Sun. The lagna
+ * moves a nakshatra in about an hour, so casting from it needs a birth time accurate to the second.
+ */
+export type DashaCastPoint = "moon" | "lagna" | "sun";
+export const DASHA_CAST_POINTS: readonly DashaCastPoint[] = ["moon", "lagna", "sun"];
 
 const MS_PER_DAY = 86400000;
 const UNIX_EPOCH_JD = 2440587.5;
@@ -122,10 +154,15 @@ export interface DashaScheduleInput {
   birth: Date;
   /** Overrides `birth` with an explicit UT Julian day (sub-millisecond precision). */
   birthJulianDayUt?: number;
-  /** 0-based nakshatra index of the Moon in the SELECTED frame (Dhruva or Lahiri). */
+  /**
+   * 0-based nakshatra index of the starting point in the SELECTED frame (Dhruva or Lahiri): the
+   * Moon unless `from` says otherwise.
+   */
   moonNakshatraIndex: number;
-  /** Moon's elapsed fraction in that nakshatra, [0, 1). */
+  /** The starting point's elapsed fraction in that nakshatra, [0, 1). */
   moonElapsedFraction: number;
+  /** The point the nakshatra belongs to, echoed in the schedule. Default "moon". */
+  from?: DashaCastPoint;
   /** Mandatory length of a dasha year in days. */
   yearLengthDays: number;
   /** Exclusive end of generation. Default: birth + one full cycle (120 / 36 years). */
@@ -145,6 +182,9 @@ export interface DashaSchedule {
   /** Levels stored in `mahas`. */
   depth: DashaDepth;
   birthJd: number;
+  /** The point the dasha is cast from. */
+  from: DashaCastPoint;
+  /** Nakshatra of the starting point (`from`; the name is kept from when it was always the Moon). */
   moonNakshatra: { index: number; id: string; elapsedFraction: number };
   balance: DashaBalance;
   mahas: DashaPeriod[];
@@ -267,6 +307,7 @@ export function generateDashaSchedule(input: DashaScheduleInput): DashaSchedule 
     totalYears: def.totalYears,
     depth,
     birthJd,
+    from: input.from ?? "moon",
     moonNakshatra: {
       index: input.moonNakshatraIndex,
       id: NAKSHATRA_IDS[input.moonNakshatraIndex],

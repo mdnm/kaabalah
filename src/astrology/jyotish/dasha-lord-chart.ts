@@ -32,8 +32,11 @@ import {
 } from "./dasha-lord";
 import { getDashasOnDates, type DashaLookupPeriod } from "./dasha-lookup";
 import { readDashaTexts, type DashaTextExtras, type DashaTextsReading } from "./dasha-texts";
+import { readDeeperDashaTexts } from "./dasha-deeper-texts";
+import { rankAntardashas, type AntarRanking } from "./dasha-antar-ranking";
+import type { DashaTextLord } from "./dasha-texts";
 import { getGochara } from "./gochara";
-import type { DashaDepth } from "./dasha";
+import type { DashaCastPoint, DashaDepth, DashaYearKind } from "./dasha";
 import { normalizeDegrees } from "./frames";
 import type { NakshatraFrame } from "./index";
 import { calculateLahiriAyanamsa } from "./lahiri";
@@ -190,7 +193,7 @@ export function getDashaLordFacts(input: DashaLordChartInput): DashaLordChartFac
 
 /** The transit of a lord as a period opens, read against the natal lagna and cusps. */
 export function getDashaStartReadout(
-  input: DashaLordChartInput & { lord: ReadoutBody; start: Date; natal: DashaLordFacts }
+  input: DashaLordChartInput & { lord: ReadoutBody; start: Date; natal: DashaLordFacts; relationships?: "natural" | "compound"; sunAfflictsMercury?: boolean }
 ): DashaStartReadout {
   const { frame, division } = validate(input);
   const ephemeris = input.ephemeris ?? "swiss";
@@ -213,6 +216,9 @@ export function getDashaStartReadout(
     transitRasiSigns,
     natalLagnaSign: input.natal.signs.lagna,
     natalCuspSigns: input.natal.cuspSigns,
+    natalSigns: input.natal.signs,
+    relationships: input.relationships,
+    sunAfflictsMercury: input.sunAfflictsMercury,
   });
 }
 
@@ -227,6 +233,8 @@ export interface DashaLordChainOnDate {
   starts: DashaStartReadout[];
   /** With `texts`: the maha and antar texts read on the rasi (Vimshottari and Mudda chains only). */
   texts?: DashaTextsReading;
+  /** With `rankAntars` (Vimshottari only): the antars of the running maha, weighed and ranked, with each antar lord's opening transit. */
+  antarRanking?: AntarRanking;
 }
 
 export interface DashaLordReadoutsInput extends DashaLordChartInput {
@@ -242,8 +250,30 @@ export interface DashaLordReadoutsInput extends DashaLordChartInput {
   yogini?: boolean;
   /** Nakshatra frame of the dashas for `on`. Default "dhruva". */
   nakshatraFrame?: NakshatraFrame;
+  /** Point the Vimshottari and Yogini dashas for `on` are cast from. Default "moon". */
+  dashaFrom?: DashaCastPoint;
+  /** Named year of the Vimshottari and Yogini dashas for `on`. */
+  dashaYear?: DashaYearKind;
+  /** Year length in days for `on`; overrides `dashaYear`. */
+  yearLengthDays?: number;
   /** Read the maha and antar texts (BPHS chs. 47, 52-60) of `chain` and of the Vimshottari and Mudda chains on `on` against the rasi. Default false. */
   texts?: boolean;
+  /** Friend and enemy signs in the texts and at each period's start: "natural" (default) or "compound". */
+  relationships?: "natural" | "compound";
+  /** Rahu and Ketu in the texts: "sign-lord" (default) or "bphs" (BPHS 47.35-36 node signs). */
+  nodeDignity?: DashaTextExtras["nodeDignity"];
+  /** "strong" and "weak" in the texts: "dignity" (default) or "shadbala". */
+  strength?: DashaTextExtras["strength"];
+  /**
+   * Chart the texts, the ch. 48 readings and the antar ranking are read on: 1 (the rasi, default) or
+   * the varga of the matter asked about (D9 marriage, D10 work, D7 children...). Houses, company,
+   * dignity and lordship are then read in that varga.
+   */
+  textsVarga?: VargaDivision;
+  /** Count the Sun as a malefic for Mercury in the texts, the ranking and the period starts. Default false. */
+  sunAfflictsMercury?: boolean;
+  /** Rank the antars of the maha of `chain` and of the Vimshottari maha running on each `on` date. Default false. */
+  rankAntars?: boolean;
 }
 
 export interface DashaLordReadouts {
@@ -257,6 +287,8 @@ export interface DashaLordReadouts {
   chain?: DashaChainReadout;
   /** With `texts` and `chain`: its first two lords' texts read on the rasi. */
   chainTexts?: DashaTextsReading;
+  /** With `rankAntars` and `chain`: the antars of its maha (natal facts only, no transits). */
+  chainAntarRanking?: AntarRanking;
   /** Why the texts' strength checks are open (Shad Bala could not run). */
   textsNotice?: string;
   chainsOn?: DashaLordChainOnDate[];
@@ -270,19 +302,20 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
   const { ephemerisUsage, ...facts } = getDashaLordFacts(input);
   const options = { aspects: input.aspects ?? "rasi" } as const;
   const usages = [ephemerisUsage];
-  // The texts' conditions are read on the rasi, whatever varga the readout reads.
+  // The texts' conditions are read on the rasi (or on `textsVarga`), whatever varga the readout reads.
   let rasiFacts: DashaLordFacts | undefined;
+  const textsVarga = input.textsVarga ?? 1;
   const rasi = (): DashaLordFacts => {
     if (rasiFacts) return rasiFacts;
-    if ((input.varga ?? 1) === 1) return (rasiFacts = facts.facts);
-    const { ephemerisUsage: usage, facts: f } = getDashaLordFacts({ ...input, varga: 1 });
+    if ((input.varga ?? 1) === textsVarga) return (rasiFacts = facts.facts);
+    const { ephemerisUsage: usage, facts: f } = getDashaLordFacts({ ...input, varga: textsVarga });
     usages.push(usage);
     return (rasiFacts = f);
   };
-  // Strength for the texts: natal Shad Bala over the required minimum (left open when it cannot run).
+  // With `strength: "shadbala"`: natal Shad Bala over the required minimum (left open when it cannot run).
   let shadBalaRatio: DashaTextExtras["shadBalaRatio"];
   let textsNotice: string | undefined;
-  if (input.texts) {
+  if (input.texts && input.strength === "shadbala") {
     try {
       const sb = getShadBala({ date: input.date, latitude: input.latitude, longitude: input.longitude, frame: input.frame ?? "tropical", node: input.node, ephemeris: input.ephemeris, yuddha: "prime-vertical", yuddhaBrightness: input.warBrightness });
       shadBalaRatio = Object.fromEntries(GRAHAS.map((g) => [g, sb.planets[g].ratio])) as Record<Graha, number>;
@@ -295,15 +328,28 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
     const g = getGochara({ natal: { date: input.date, latitude: input.latitude, longitude: input.longitude }, date, rasiFrame: input.frame ?? "tropical", ephemeris: input.ephemeris, strictEphemeris: input.strictEphemeris });
     return Object.fromEntries(Object.entries(g.planets).map(([p, r]) => [p, r.result === "favorable"]));
   };
-  const textsOf = (chain: readonly ReadoutBody[], date?: Date): DashaTextsReading | undefined =>
-    input.texts && chain.length > 0
-      ? readDashaTexts(rasi(), chain[0], chain[1], { shadBalaRatio, ...(date ? { transitFavorable: transitsOn(date) } : {}) })
-      : undefined;
+  const textsOf = (chain: readonly ReadoutBody[], date?: Date): DashaTextsReading | undefined => {
+    if (!input.texts || chain.length === 0) return undefined;
+    const extras = { nodeDignity: input.nodeDignity, relationships: input.relationships, strength: input.strength, sunAfflictsMercury: input.sunAfflictsMercury, shadBalaRatio, ...(date ? { transitFavorable: transitsOn(date) } : {}) };
+    const reading = readDashaTexts(rasi(), chain[0], chain[1], extras);
+    return chain.length > 2 ? { ...reading, deeper: readDeeperDashaTexts(rasi(), chain, extras) } : reading;
+  };
   const lords = Object.fromEntries(READOUT_BODIES.map((b) => [b, readDashaLord(facts.facts, b, options)])) as Record<ReadoutBody, DashaLordReadout>;
   const toBody = (lord: string): ReadoutBody => {
     const body = (READOUT_BODIES as readonly string[]).includes(lord) ? (lord as ReadoutBody) : YOGINI_PLANETS[lord];
     if (!body) throw new Error(`Not a dasha lord the readout can read: ${lord}`);
     return body;
+  };
+  const rankExtras = (): DashaTextExtras => ({ nodeDignity: input.nodeDignity, relationships: input.relationships, strength: input.strength, sunAfflictsMercury: input.sunAfflictsMercury, shadBalaRatio });
+  // The antars of a running maha, each with its lord's transit as the antar opens.
+  const rankOn = (maha: DashaLookupPeriod, lord: ReadoutBody): AntarRanking => {
+    const plain = rankAntardashas(rasi(), lord as DashaTextLord, { extras: rankExtras() });
+    const span = maha.end.getTime() - maha.start.getTime();
+    const mahaStart = getDashaStartReadout({ ...input, lord, start: maha.start, natal: facts.facts });
+    const antarStarts = Object.fromEntries(
+      plain.antars.map((a) => [a.antar, getDashaStartReadout({ ...input, lord: a.antar, start: new Date(maha.start.getTime() + a.from * span), natal: facts.facts })])
+    );
+    return rankAntardashas(rasi(), lord as DashaTextLord, { extras: rankExtras(), mahaStart, antarStarts });
   };
   let chainsOn: DashaLordChainOnDate[] | undefined;
   if (input.on && input.on.length > 0) {
@@ -313,10 +359,14 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
       longitude: input.longitude,
       dates: input.on,
       nakshatraFrame: input.nakshatraFrame,
+      dashaFrom: input.dashaFrom,
+      dashaYear: input.dashaYear,
+      yearLengthDays: input.yearLengthDays,
       node: input.node,
       depth: input.depth ?? 3,
       mudda: input.mudda ?? false,
       strictEphemeris: input.strictEphemeris,
+      eclipses: true,
     });
     chainsOn = [];
     const add = (date: Date, system: DashaLordChainOnDate["system"], periods: DashaLookupPeriod[]) => {
@@ -330,6 +380,7 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
         readout: readDashaChain(facts.facts, chain, options),
         starts: periods.map((p, i) => getDashaStartReadout({ ...input, lord: chain[i], start: p.start, natal: facts.facts })),
         ...(system !== "yogini" && input.texts ? { texts: textsOf(chain, date) } : {}),
+        ...(system === "vimshottari" && input.rankAntars ? { antarRanking: rankOn(periods[0], chain[0]) } : {}),
       });
     };
     for (const entry of lookup.entries) {
@@ -347,6 +398,7 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
     lords,
     ...(input.chain && input.chain.length > 0 ? { chain: readDashaChain(facts.facts, input.chain.map(toBody), options) } : {}),
     ...(input.chain && input.chain.length > 0 && input.texts ? { chainTexts: textsOf(input.chain.map(toBody)) } : {}),
+    ...(input.chain && input.chain.length > 0 && input.rankAntars ? { chainAntarRanking: rankAntardashas(rasi(), toBody(input.chain[0]) as DashaTextLord, { extras: rankExtras() }) } : {}),
     ...(textsNotice ? { textsNotice } : {}),
     ...(chainsOn ? { chainsOn } : {}),
     method: DASHA_LORD_METHOD,

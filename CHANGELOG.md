@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+- Add `rankAntardashas` (`ANTAR_RANKING_METHOD`): the antars of a maha weighed by house from the
+  lagna and the maha lord, company, dignity and their pair text, with the important sub-periods,
+  the maha's thirds and phases, and a ranking; `getDashaLordReadouts({ rankAntars })` and
+  `astrology:dasha-lords --rank-antars` add it, with each antar lord's opening transit on dates.
+  `textsVarga` / `--texts-varga` read the texts and the ranking on a varga.
+- Add birth-time margins and eclipses to `getDashasOnDates`: `birthTime.daysPerMinute`, each
+  period's `marginMinutes`, and with `eclipses: true` (`astrology:dashas --eclipses`; always on in
+  the dasha-lord chains) the eclipses inside Rahu and Ketu periods (`DASHA_LOOKUP_METHOD`).
+- A pair text without a remedy now carries the general remedy of propitiating the sub-period's
+  lord (`fallback: true`).
+- Add the distinctive dasha effects of BPHS ch. 48 (`dasha-bhava-lords.ts`, en and pt):
+  `getBhavaLordText`, `listBhavaLordRules` and `readBhavaLordDasha` (the dasha of the lord of each
+  bhava, the relations with the other bhava lords that turn it good or bad, and a dignity/house
+  grade). `readDashaTexts` adds it to the maha and antar readings as `distinctive`.
+- Add the pratyantar, sookshma and prana texts (BPHS chs. 61-63, 81 pairs each, checked against
+  the Sanskrit): `getDeeperDashaText`, `listDeeperDashaTexts`, `readDeeperDashaTexts` and
+  `getDeeperDashaMitigation`. Chains of three or more lords read with `texts` carry `deeper`;
+  `astrology:dasha-texts` takes `--level`, `--upper`, `--lower` and `--bhava`.
+- Change the dasha text checks' defaults (`DASHA_TEXT_DEFAULTS`): friend and enemy signs use the
+  natural relationship, strong and weak are read from dignity, and Rahu and Ketu are read through
+  the lord of their sign. The previous readings stay as options (`relationships: "compound"`,
+  `strength: "shadbala"`, `nodeDignity: "bphs"`; CLI `--friendship`, `--strength`, `--node-dignity`
+  on `astrology:dasha-lords`). The jupiter/moon effect of BPHS 56.61 now needs malefics in the
+  6th, 8th or 12th together (as in the parallel 59.22), and an audit of every "or" in chs. 52-60
+  against its parallels changed the conditions of 18 more effects the same way. The Sun no longer
+  counts as a malefic for Mercury in the texts, the antar ranking and the period starts
+  (`sunAfflictsMercury: true` / `--sun-afflicts-mercury` restores the BPHS ch. 3 reading).
+- Extend the dasa-start readout (`readDashaStart`, now citing BPHS 48.8): natural friendship by
+  default, a `mixed` class for the 2nd, 3rd and 11th, `prominent` for an angle, the bodies
+  `joined` with the lord (benefic or malefic) and `natalJoined`, `inNatalSign`, the key sub-lord's
+  own position (`keySub`), `natalKeySubLord`, nodes through their sign lord (`dignityVia`) and
+  Rahu's `upachaya`. `dignity` is no longer null for the nodes.
+- Add the dasha starting point and named dasha years: `getJyotishChart({ dashaFrom, dashaYear })`
+  casts the Vimshottari and Yogini dashas from the Moon (default), the lagna or the Sun
+  (`DASHA_CAST_POINTS`), and `DASHA_YEAR_KINDS` names the year (saura 365.2422, the Dhruva
+  default; sidereal; savana 360; nakshatra 359.017; lunar 354.367; julian 365.25, the Lahiri
+  reference). The chart echoes `dashaFrom` and `dashaYear` ("custom" when `yearLengthDays` is
+  given), schedules echo `from`; the Mudda dasa still counts from the birth Moon.
+  `getDashasOnDates` and `getDashaLordReadouts` take them too, and `astrology:jyotish`,
+  `astrology:dashas` and `astrology:dasha-lords` take `--dasha-from` and `--dasha-year`
+  (`astrology:dasha-lords` also `--year-length-days`, which it ignored before).
 - Add the dasha texts (`dasha-texts.ts`, en and pt; checked verse by verse against the Sanskrit of
   three editions, following the reading the evidence supports where they differ): `getMahadashaText` (BPHS ch. 47),
   `getAntardashaText` and `listAntardashaTexts` (all 81 maha/antar pairs, BPHS chs. 52-60, with

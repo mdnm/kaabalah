@@ -8,7 +8,7 @@ import { outputJson } from "../runtime/output";
 import type { Flags, InputPayload } from "../runtime/types";
 import { exitWithError } from "../runtime/errors";
 import { parseSingleChartRequest, withSwissEph } from "./astrology";
-import { parseDates } from "./astrology-dashas";
+import { parseDashaClockOptions, parseDates } from "./astrology-dashas";
 
 const LORDS = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu", "ketu"] as const;
 const DEPTHS = ["1", "2", "3", "4", "5"] as const;
@@ -41,6 +41,14 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
   const withMudda = !booleanOption(flags, payload, "no-mudda", "noMudda");
   const withYogini = !booleanOption(flags, payload, "no-yogini", "noYogini");
   const withTexts = booleanOption(flags, payload, "texts", "texts");
+  const clock = parseDashaClockOptions(flags, payload);
+  const rankAntars = booleanOption(flags, payload, "rank-antars", "rankAntars");
+  const sunAfflictsMercury = booleanOption(flags, payload, "sun-afflicts-mercury", "sunAfflictsMercury");
+  const textsVargaRaw = numberOption(flags, payload, "texts-varga", "textsVarga");
+  const textsVarga = Number(enumValue(textsVargaRaw === undefined ? undefined : String(textsVargaRaw), VARGAS, "texts-varga", flags) ?? "1");
+  const relationships = enumValue(stringOption(flags, payload, "friendship", "friendship"), ["natural", "compound"] as const, "friendship", flags) ?? "natural";
+  const nodeDignity = enumValue(stringOption(flags, payload, "node-dignity", "nodeDignity"), ["sign-lord", "bphs"] as const, "node-dignity", flags) ?? "sign-lord";
+  const strength = enumValue(stringOption(flags, payload, "strength", "strength"), ["dignity", "shadbala"] as const, "strength", flags) ?? "dignity";
   const karakaSchemeRaw = numberOption(flags, payload, "karaka-scheme", "karakaScheme");
   const karakaScheme = Number(enumValue(karakaSchemeRaw === undefined ? undefined : String(karakaSchemeRaw), ["7", "8"] as const, "karaka-scheme", flags) ?? "7") as 7 | 8;
   const chain = parseLords(payloadValue(payload, "lords") ?? stringOption(flags, payload, "lords", "lords"), flags);
@@ -68,6 +76,13 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
       yogini: withYogini,
       karakaScheme,
       nakshatraFrame,
+      ...clock,
+      relationships,
+      nodeDignity,
+      strength,
+      rankAntars,
+      sunAfflictsMercury,
+      textsVarga: textsVarga as never,
       texts: withTexts,
       strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
     });
@@ -83,6 +98,9 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
             timeNotice: natal.timeNotice,
             signFrame,
             nakshatraFrame,
+            dashaFrom: clock.dashaFrom,
+            ...(clock.dashaYear ? { dashaYear: clock.dashaYear } : {}),
+            ...(clock.yearLengthDays ? { yearLengthDays: clock.yearLengthDays } : {}),
             node,
             varga,
             cusps,
@@ -92,6 +110,12 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
             yogini: withYogini,
             karakaScheme,
             texts: withTexts,
+            friendship: relationships,
+            rankAntars,
+            textsVarga,
+            sunAfflictsMercury,
+            nodeDignity,
+            strength,
             ...(chain ? { lords: chain } : {}),
             dates: "UTC; a bare date is 12:00 UTC",
           },

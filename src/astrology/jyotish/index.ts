@@ -18,7 +18,17 @@ import {
   KarakaScheme,
   calculateCharaKarakas,
 } from "./karakas";
-import { DASHA_YEAR_LENGTH_REFERENCES, DashaSchedule, generateDashaSchedule, type DashaDepth } from "./dasha";
+import {
+  DASHA_CAST_POINTS,
+  DASHA_YEAR_KINDS,
+  DASHA_YEAR_LENGTH_REFERENCES,
+  DashaSchedule,
+  dashaYearKindOf,
+  generateDashaSchedule,
+  type DashaCastPoint,
+  type DashaDepth,
+  type DashaYearKind,
+} from "./dasha";
 import { mergeEphemerisUsage, type EphemerisUsage, type JyotishEphemeris, type NodeConvention } from "./bodies";
 
 export * from "./frames";
@@ -31,6 +41,9 @@ export * from "./dasha-timing";
 export * from "./dasha-lookup";
 export * from "./dasha-lord";
 export * from "./dasha-texts";
+export * from "./dasha-bhava-lords";
+export * from "./dasha-deeper-texts";
+export * from "./dasha-antar-ranking";
 export * from "./dasha-lord-chart";
 export * from "./node-readout";
 export * from "./node-readout-chart";
@@ -148,6 +161,10 @@ export const JYOTISH_METHODS = Object.freeze({
     parivartana: "Mutual exchange of signs between two of the seven classical planets by traditional rulership.",
   },
   dashas: {
+    from:
+      "Cast from the Moon's nakshatra by default; `dashaFrom` casts from the lagna's or the Sun's nakshatra in the same frame (balance = that point's elapsed fraction). The lagna changes nakshatra in about an hour, so it needs a birth time accurate to the second. The Mudda dasa always counts from the birth Moon.",
+    years:
+      "A dasha year is 360 days of some kind (`DASHA_YEAR_KINDS`): saura (tropical year, 365.2422, the Dhruva default and the year the old texts mean), sidereal (365.25636), savana (360 civil days), nakshatra (360 sidereal days, 359.017), lunar (360 tithis, 354.367), julian (365.25, the Lahiri reference). `dashaYear` names one; `yearLengthDays` overrides both.",
     vimshottari: "120 years; lord sequence ketu venus sun moon mars rahu jupiter saturn mercury.",
     yogini: "36 years; chosen '(nakshatraNumber + 3) mod 8' convention; not matched to another program's Yogini output.",
     intervals: "half-open [start, end); first maha keeps its pre-birth start",
@@ -174,8 +191,12 @@ export interface JyotishChartInput {
   nakshatraFrame?: NakshatraFrame;
   /** Node convention for Rahu/Ketu and the 8-karaka scheme. Default "mean". */
   node?: NodeConvention;
-  /** Dasha year length in days. Default 365.2422 (dhruva) or 365.25 (lahiri reference). */
+  /** Dasha year length in days; overrides `dashaYear`. Default 365.2422 (dhruva) or 365.25 (lahiri reference). */
   yearLengthDays?: number;
+  /** Named dasha year (`DASHA_YEAR_KINDS`). Default "saura" (dhruva) or "julian" (lahiri reference). */
+  dashaYear?: DashaYearKind;
+  /** Point whose nakshatra starts the Vimshottari and Yogini dashas. Default "moon". */
+  dashaFrom?: DashaCastPoint;
   /** 7 (default) or 8. */
   karakaScheme?: KarakaScheme;
   /** Frame of the karaka degrees. Default: tropical for dhruva, sidereal for lahiri. */
@@ -206,6 +227,10 @@ export interface JyotishChart {
   vimshottari?: DashaSchedule;
   yogini?: DashaSchedule;
   yearLengthDays: number;
+  /** The named year of `yearLengthDays`, or "custom". */
+  dashaYear: DashaYearKind | "custom";
+  /** The point the dashas are cast from. */
+  dashaFrom: DashaCastPoint;
   /** Ephemeris actually used by both frames combined (see `EphemerisUsage`). */
   ephemerisUsage: EphemerisUsage;
   /** Atmakaraka (same scheme) ranked on each frame's degrees; tropical and Lahiri can disagree. Timed charts only. */
@@ -261,8 +286,14 @@ export function getJyotishChart(input: JyotishChartInput): JyotishChart {
   const node = input.node ?? "mean";
   const timed = input.timed !== false;
   const ephemeris = input.ephemeris ?? "swiss";
+  const dashaFrom = input.dashaFrom ?? "moon";
+  if (!DASHA_CAST_POINTS.includes(dashaFrom)) throw new Error(`Unknown dasha starting point: ${String(dashaFrom)}`);
+  if (input.dashaYear !== undefined && !(input.dashaYear in DASHA_YEAR_KINDS)) {
+    throw new Error(`Unknown dasha year: ${String(input.dashaYear)}`);
+  }
   const yearLengthDays =
     input.yearLengthDays ??
+    (input.dashaYear ? DASHA_YEAR_KINDS[input.dashaYear].days : undefined) ??
     (nakshatraFrame === "dhruva" ? DASHA_YEAR_LENGTH_REFERENCES.dhruva : DASHA_YEAR_LENGTH_REFERENCES.lahiriReference);
   const base = {
     date: input.date,
@@ -283,6 +314,8 @@ export function getJyotishChart(input: JyotishChartInput): JyotishChart {
     dhruva,
     lahiri,
     yearLengthDays,
+    dashaYear: dashaYearKindOf(yearLengthDays),
+    dashaFrom,
     ephemerisUsage: mergeEphemerisUsage(dhruva.ephemerisUsage, lahiri.ephemerisUsage),
   };
   if (!timed) return result;
@@ -294,12 +327,18 @@ export function getJyotishChart(input: JyotishChartInput): JyotishChart {
   const atmakarakaOf = (frame: VargaFrame) => getKarakasInFrame(result, frame, scheme).entries.find((e) => e.rank === 1)!.body;
   result.atmakarakaByFrame = { tropical: atmakarakaOf("tropical"), lahiri: atmakarakaOf("lahiri"), dhruva: atmakarakaOf("dhruva") };
 
-  const moon = nakshatraFrame === "dhruva" ? dhruva.points.moon : lahiri.points.moon;
-  if (moon) {
+  const start =
+    nakshatraFrame === "dhruva"
+      ? dhruva.points[dashaFrom]
+      : dashaFrom === "lagna"
+        ? lahiri.ascendant
+        : lahiri.points[dashaFrom];
+  if (start) {
     const common = {
       birth: input.date,
-      moonNakshatraIndex: moon.nakshatraIndex,
-      moonElapsedFraction: moon.elapsedFraction,
+      moonNakshatraIndex: start.nakshatraIndex,
+      moonElapsedFraction: start.elapsedFraction,
+      from: dashaFrom,
       yearLengthDays,
       through: input.through,
       depth: input.dashaDepth,

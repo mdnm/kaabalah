@@ -36,6 +36,7 @@ import { MAX_MANIFEST_BYTES, readStdin } from "../runtime/stdin";
 import { COMMANDS, GLOBAL_FLAGS, VERSION } from "../contract";
 import { parseCivilDateInput, parseHouseSystem, parseTimeValue } from "../runtime/validation";
 import { parseCivilDate, type CivilDate } from "../../civil-date";
+import { parseDashaClockOptions } from "./astrology-dashas";
 import type { Flags, InputPayload } from "../runtime/types";
 import {
   buildBirthChartOptions,
@@ -329,10 +330,7 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
   const natal = await readNatal(args, flags, payload, ctx);
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), NAKSHATRA_FRAME_NAMES, "frame", flags);
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
-  const yearLengthDays = numberOption(flags, payload, "year-length-days", "yearLengthDays");
-  if (yearLengthDays !== undefined && yearLengthDays <= 0) {
-    exitWithError("INVALID_ARGUMENT", cliText("--year-length-days must be a positive number, got \"{0}\".", [yearLengthDays]), flags);
-  }
+  const { yearLengthDays, dashaYear, dashaFrom } = parseDashaClockOptions(flags, payload);
   const schemeRaw = stringOption(flags, payload, "karaka-scheme", "karakaScheme") ?? (typeof payloadValue(payload, "karakaScheme") === "number" ? String(payloadValue(payload, "karakaScheme")) : undefined);
   const scheme = enumValue(schemeRaw, ["7", "8"] as const, "karaka-scheme", flags);
   const untimed = booleanOption(flags, payload, "untimed", "untimed");
@@ -385,6 +383,8 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
       nakshatraFrame: frame,
       node,
       yearLengthDays,
+      dashaYear,
+      dashaFrom,
       karakaScheme: scheme ? (Number(scheme) as 7 | 8) : undefined,
       timed: !untimed,
       through: throughCivil ? civilToUtcDate(throughCivil) : undefined,

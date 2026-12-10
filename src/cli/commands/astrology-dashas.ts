@@ -31,13 +31,26 @@ export function parseDates(raw: unknown, name: string, flags: Flags): Date[] | u
   });
 }
 
-export async function cmdAstrologyDashas(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
-  const frame = enumValue(stringOption(flags, payload, "frame", "frame"), ["dhruva", "lahiri"] as const, "frame", flags) ?? "dhruva";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+const DASHA_FROM_NAMES = ["moon", "lagna", "sun"] as const;
+const DASHA_YEAR_NAMES = ["saura", "sidereal", "savana", "nakshatra", "lunar", "julian"] as const;
+
+/** `--dasha-from`, `--dasha-year` and `--year-length-days`, shared by the commands that build dashas. */
+export function parseDashaClockOptions(flags: Flags, payload: InputPayload) {
   const yearLengthDays = numberOption(flags, payload, "year-length-days", "yearLengthDays");
   if (yearLengthDays !== undefined && !(yearLengthDays > 0)) {
     exitWithError("INVALID_ARGUMENT", cliText("--year-length-days must be a positive number, got \"{0}\".", [yearLengthDays]), flags);
   }
+  return {
+    yearLengthDays,
+    dashaYear: enumValue(stringOption(flags, payload, "dasha-year", "dashaYear"), DASHA_YEAR_NAMES, "dasha-year", flags),
+    dashaFrom: enumValue(stringOption(flags, payload, "dasha-from", "dashaFrom"), DASHA_FROM_NAMES, "dasha-from", flags) ?? "moon",
+  };
+}
+
+export async function cmdAstrologyDashas(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
+  const frame = enumValue(stringOption(flags, payload, "frame", "frame"), ["dhruva", "lahiri"] as const, "frame", flags) ?? "dhruva";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const { yearLengthDays, dashaYear, dashaFrom } = parseDashaClockOptions(flags, payload);
   const depthRaw = numberOption(flags, payload, "depth", "depth");
   const depth = Number(enumValue(depthRaw === undefined ? undefined : String(depthRaw), DEPTHS, "depth", flags) ?? "3") as 1 | 2 | 3 | 4 | 5;
   const ageDepthRaw = numberOption(flags, payload, "age-depth", "ageDepth");
@@ -45,6 +58,7 @@ export async function cmdAstrologyDashas(args: string[], flags: Flags, payload: 
   const firstPeriod = enumValue(stringOption(flags, payload, "first-period", "firstPeriod"), ["balance", "full"] as const, "first-period", flags) ?? "balance";
   const returnTarget = enumValue(stringOption(flags, payload, "return-target", "returnTarget"), ["exact", "arcsecond"] as const, "return-target", flags) ?? "exact";
   const withMudda = !booleanOption(flags, payload, "no-mudda", "noMudda");
+  const withEclipses = booleanOption(flags, payload, "eclipses", "eclipses");
   const resolutionDays = numberOption(flags, payload, "resolution-days", "resolutionDays") ?? 0.5;
   if (!(resolutionDays >= 0) || resolutionDays > 366) {
     exitWithError("INVALID_ARGUMENT", cliText("--resolution-days must be a number from 0 to 366, got \"{0}\".", [resolutionDays]), flags);
@@ -79,6 +93,8 @@ export async function cmdAstrologyDashas(args: string[], flags: Flags, payload: 
       nakshatraFrame: frame,
       node,
       yearLengthDays,
+      dashaYear,
+      dashaFrom,
       dashaDepth: ageDepth,
       through: new Date(latest),
       strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
@@ -98,8 +114,11 @@ export async function cmdAstrologyDashas(args: string[], flags: Flags, payload: 
           nakshatraFrame: frame,
           node,
           yearLengthDays,
+          dashaYear,
+          dashaFrom,
           depth,
           mudda: withMudda,
+          eclipses: withEclipses,
           muddaFirstPeriod: firstPeriod,
           returnTarget,
           strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
@@ -140,11 +159,13 @@ export async function cmdAstrologyDashas(args: string[], flags: Flags, payload: 
         {
           nakshatraFrame: chart.nakshatraFrame,
           yearLengthDays: chart.yearLengthDays,
+          dashaYear: chart.dashaYear,
+          dashaFrom: chart.dashaFrom,
           moonNakshatra: schedules.vimshottari.moonNakshatra,
           ages,
-          ...(lookup ? { on: lookup.entries } : {}),
+          ...(lookup ? { on: lookup.entries, birthTime: lookup.birthTime } : {}),
           ...(matches ? { events: { ...matches, summary } } : {}),
-          method: { timing: jyotish.DASHA_TIMING_METHOD, dashas: jyotish.JYOTISH_METHODS.dashas },
+          method: { timing: jyotish.DASHA_TIMING_METHOD, dashas: jyotish.JYOTISH_METHODS.dashas, lookup: jyotish.DASHA_LOOKUP_METHOD },
           input: {
             natal: { date: natal.dateStr, time: natal.timeStr, lat: natal.latitude, lon: natal.longitude },
             birthUtc: birth.toISOString(),

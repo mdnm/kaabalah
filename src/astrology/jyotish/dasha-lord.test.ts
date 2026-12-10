@@ -282,6 +282,32 @@ describe("readDashaStart", () => {
     expect(readDashaStart({ lord: "rahu", transitSigns, transitDegrees, natalLagnaSign: 4 }).favourable).toContain("in-lagna");
   });
 
+  it("reads natural friendship, the key sub-lord's position, company, nodes through their lord and the mixed houses", () => {
+    // Jupiter in Leo: the Sun is its natural friend whatever the temporary relation.
+    const signs = { ...transitSigns, jupiter: 4, sun: 0, saturn: 4, venus: 6, moon: 0, rahu: 2, ketu: 8 };
+    const j = readDashaStart({ lord: "jupiter", transitSigns: signs, transitDegrees, natalLagnaSign: 0, natalSigns: { jupiter: 4, moon: 4, venus: 1 } });
+    expect(j.dignity).toBe("friend");
+    expect(j.favourable).toContain("friend");
+    // Saturn joins it: a malefic.
+    expect(j.joined).toEqual([{ body: "saturn", nature: "malefic" }]);
+    expect(j.unfavourable).toContain("with-malefic");
+    // The key sub-lord is the Sun, exalted in Aries in the 1st.
+    expect(j.keySub).toMatchObject({ body: "sun", signIndex: 0, dignity: "exalted" });
+    expect(j.keySub.placement.house).toBe(1);
+    expect(j.inNatalSign).toBe(true);
+    expect(j.natalJoined).toEqual(["moon"]);
+    expect(j.natalKeySubLord).toBe("sun");
+    expect(j.prominent).toBe(false);
+    // The 11th is a mixed start.
+    expect(readDashaStart({ lord: "venus", transitSigns: { ...signs, venus: 10 }, transitDegrees, natalLagnaSign: 0 }).mixed).toEqual(["mixed-house"]);
+    // Rahu in Scorpio takes Mars's dignity (Mars in Capricorn: exalted), and stands 11th from a Capricorn Moon.
+    const r = readDashaStart({ lord: "rahu", transitSigns: { ...signs, rahu: 7, mars: 9 }, transitDegrees, natalLagnaSign: 1, natalSigns: { moon: 9 } });
+    expect(r.dignityVia).toBe("mars");
+    expect(r.dignity).toBe("exalted");
+    expect(r.upachaya).toEqual({ fromLagna: false, fromMoon: true });
+    expect(r.prominent).toBe(true);
+  });
+
   it("maps the yoginis to their planets", () => {
     expect(Object.keys(YOGINI_PLANETS)).toHaveLength(8);
     expect(YOGINI_PLANETS.sankata).toBe("rahu");

@@ -27,6 +27,7 @@ import {
   dhruvaLagnaFromAscendant,
   dhruvaPlacementFromRightAscension,
   ecliptic0ToDeclination,
+  DASHA_YEAR_KINDS,
   ecliptic0ToRightAscension,
   findActiveDasha,
   generateDashaSchedule,
@@ -476,6 +477,33 @@ describe("ephemeris-backed Jyotish", () => {
     expect(d.method.dhruva.notEquivalentTo).toContain("Swiss sidereal mode 36");
     expect(getJyotishChart({ date, latitude: lat, longitude: lon, yearLengthDays: 360 }).yogini!.yearLengthDays).toBe(360);
     expect(findActiveDasha(d.vimshottari!, date)!.maha.lord).toBe(d.dhruva.points.moon!.lord);
+  });
+
+  it("getJyotishChart: casts the dashas from the lagna or the Sun, and names the dasha year", () => {
+    const d = getJyotishChart({ date, latitude: lat, longitude: lon });
+    expect(d.dashaFrom).toBe("moon");
+    expect(d.vimshottari!.from).toBe("moon");
+    expect(d.dashaYear).toBe("saura");
+    expect(getJyotishChart({ date, latitude: lat, longitude: lon, nakshatraFrame: "lahiri" }).dashaYear).toBe("julian");
+    for (const point of ["lagna", "sun"] as const) {
+      const c = getJyotishChart({ date, latitude: lat, longitude: lon, dashaFrom: point });
+      const seed = c.dhruva.points[point]!;
+      expect(c.dashaFrom).toBe(point);
+      expect(c.vimshottari!.from).toBe(point);
+      expect(c.vimshottari!.moonNakshatra.index).toBe(seed.nakshatraIndex);
+      expect(c.vimshottari!.balance.lord).toBe(seed.lord);
+      expect(c.yogini!.moonNakshatra.elapsedFraction).toBe(seed.elapsedFraction);
+    }
+    const l = getJyotishChart({ date, latitude: lat, longitude: lon, nakshatraFrame: "lahiri", dashaFrom: "lagna" });
+    expect(l.vimshottari!.moonNakshatra.index).toBe(l.lahiri.ascendant!.nakshatraIndex);
+    const lunar = getJyotishChart({ date, latitude: lat, longitude: lon, dashaYear: "lunar" });
+    expect(lunar.yearLengthDays).toBe(DASHA_YEAR_KINDS.lunar.days);
+    expect(lunar.dashaYear).toBe("lunar");
+    const custom = getJyotishChart({ date, latitude: lat, longitude: lon, dashaYear: "lunar", yearLengthDays: 361 });
+    expect(custom.yearLengthDays).toBe(361);
+    expect(custom.dashaYear).toBe("custom");
+    expect(() => getJyotishChart({ date, latitude: lat, longitude: lon, dashaFrom: "mars" as never })).toThrow();
+    expect(() => getJyotishChart({ date, latitude: lat, longitude: lon, dashaYear: "solar" as never })).toThrow();
   });
 
   it("rejects invalid coordinates", () => {

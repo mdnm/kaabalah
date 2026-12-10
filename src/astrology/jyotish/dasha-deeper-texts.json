@@ -1,0 +1,3181 @@
+{
+  "pratyantar": {
+    "sun/sun": {
+      "verse": "2",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Unrest, heavy trouble over money and the spouse, headaches and a dispute with a Brahmin.",
+            "pt": "Inquietação, sérios problemas com dinheiro e com o cônjuge, dores de cabeça e uma disputa com um brâmane."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/moon": {
+      "verse": "3",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Unrest, quarrels and a troubled mind; property is taken away and gems or pearls are lost.",
+            "pt": "Inquietação, brigas e mente perturbada; bens são tirados e joias ou pérolas se perdem."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/mars": {
+      "verse": "4",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Danger from authorities and from weapons, confinement, many hardships and harm from enemies and fire.",
+            "pt": "Perigo vindo das autoridades e de armas, confinamento, muitas dificuldades e danos por inimigos e fogo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/rahu": {
+      "verse": "5",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Phlegm ailments, danger from weapons, loss of money, great fear, a fall from position and alarm.",
+            "pt": "Doenças de fleuma, perigo de armas, perda de dinheiro, grande medo, queda de posição e sobressalto."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/jupiter": {
+      "verse": "6",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Enemies fall, victory and growth; clothes, gold ornaments, horses and vehicles, and cattle are gained.",
+            "pt": "Inimigos caem, vitória e crescimento; ganham-se roupas, joias de ouro, cavalos e veículos, e gado."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/saturn": {
+      "verse": "7",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of money, trouble with animals, deep anxiety and serious illness; things go badly on every side.",
+            "pt": "Perda de dinheiro, problemas com os animais, grande ansiedade e doença séria; tudo vai mal por todos os lados."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/mercury": {
+      "verse": "8",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gains in learning, time with relatives, good food, money coming in, religious merit and honour from those in power.",
+            "pt": "Ganhos nos estudos, convívio com parentes, boa comida, dinheiro entrando, mérito religioso e honra vinda dos poderosos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/ketu": {
+      "verse": "9",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear for one's life, heavy loss, danger from authorities, conflict and a bitter dispute with an enemy.",
+            "pt": "Medo pela própria vida, grande perda, perigo vindo das autoridades, conflito e uma disputa amarga com um inimigo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/venus": {
+      "verse": "10",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "The days pass evenly, with small gains and a modest share of comfort and happiness.",
+            "pt": "Os dias passam iguais, com pequenos ganhos e uma parcela modesta de conforto e felicidade."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/moon": {
+      "verse": "11",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Land, food and money come in, with honour from those in power, great happiness, large gains and joy in love life.",
+            "pt": "Chegam terras, comida e dinheiro, com honra vinda dos poderosos, grande felicidade, grandes ganhos e alegria na vida amorosa."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/mars": {
+      "verse": "12",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Sharper judgment, high esteem, happy times with relatives and income, but fear of enemies.",
+            "pt": "Juízo mais afiado, grande estima, bons momentos com parentes e renda, mas medo de inimigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/rahu": {
+      "verse": "13",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Welfare and prosperity, with money from those in power.",
+            "pt": "Bem-estar e prosperidade, com dinheiro vindo dos poderosos."
+          },
+          "when": []
+        },
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "A brush with death.",
+            "pt": "Um roçar com a morte."
+          },
+          "when": [
+            [
+              {
+                "id": "with-malefics"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "moon/jupiter": {
+      "verse": "14",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "New clothes, great radiance, spiritual knowledge from a true teacher, and high position with fine ornaments.",
+            "pt": "Roupas novas, grande brilho, conhecimento espiritual vindo de um verdadeiro mestre, e posição elevada com belos ornamentos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/saturn": {
+      "verse": "15",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Hard days bring pain, mostly from wind and bile disorders, and losses of money, grain and reputation.",
+            "pt": "Dias difíceis trazem dor, sobretudo por distúrbios de vento e bile, e perdas de dinheiro, grãos e reputação."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/mercury": {
+      "verse": "16",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Birth of a son, a horse gained, success in study, great progress, and white clothes and food.",
+            "pt": "Nascimento de um filho, ganho de um cavalo, sucesso nos estudos, grande progresso, e roupas brancas e comida."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/ketu": {
+      "verse": "17",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "A fight with a Brahmin, danger of untimely death, loss of happiness and trouble everywhere.",
+            "pt": "Uma briga com um brâmane, perigo de morte prematura, perda da felicidade e problemas por toda parte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/venus": {
+      "verse": "18",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Money and great happiness, birth of a daughter, good meals and goodwill from everyone.",
+            "pt": "Dinheiro e grande felicidade, nascimento de uma filha, boas refeições e a boa vontade de todos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/sun": {
+      "verse": "19",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Food and clothes come in, enemies decline, happiness arrives and victory comes everywhere.",
+            "pt": "Chegam comida e roupas, os inimigos declinam, a felicidade chega e a vitória vem em toda parte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/mars": {
+      "verse": "20",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of enemies, fierce quarrels, sudden fright, bleeding and danger of untimely death.",
+            "pt": "Medo de inimigos, brigas violentas, susto repentino, sangramentos e perigo de morte prematura."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/rahu": {
+      "verse": "21",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Confinement, a fall from position, loss of money, poor food and constant quarrels with enemies.",
+            "pt": "Confinamento, queda de posição, perda de dinheiro, comida ruim e brigas constantes com inimigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/jupiter": {
+      "verse": "22",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Poor judgment, sorrow, torment and quarrels; every plan comes to nothing.",
+            "pt": "Juízo fraco, tristeza, tormento e brigas; todo plano dá em nada."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/saturn": {
+      "verse": "23",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of one's employer or patron, pain, loss of money, great fear, agitation, quarrels and alarm.",
+            "pt": "Perda do empregador ou protetor, dor, perda de dinheiro, grande medo, agitação, brigas e sobressalto."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/mercury": {
+      "verse": "24",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Judgment fails, money is lost, fever strikes, and clothes, food and friends are lost.",
+            "pt": "O juízo falha, perde-se dinheiro, vem a febre, e perdem-se roupas, comida e amigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/ketu": {
+      "verse": "25",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Lethargy, headaches, serious illness, danger of untimely death, danger from authorities and weapon wounds.",
+            "pt": "Letargia, dores de cabeça, doença séria, perigo de morte prematura, perigo vindo das autoridades e ferimentos por armas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/venus": {
+      "verse": "26",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Trouble and fright from lawless people, danger from authorities and weapons, diarrhoea and vomiting.",
+            "pt": "Problemas e sustos causados por gente sem lei, perigo vindo das autoridades e de armas, diarreia e vômitos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/sun": {
+      "verse": "27",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Land and wealth gained, contentment, the company of friends and happiness everywhere.",
+            "pt": "Ganho de terras e riqueza, contentamento, a companhia de amigos e felicidade em toda parte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/moon": {
+      "verse": "28",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gains from the south, white clothes and ornaments, and success in every undertaking.",
+            "pt": "Ganhos vindos do sul, roupas brancas e ornamentos, e sucesso em todo empreendimento."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/rahu": {
+      "verse": "29",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Confinement, repeated illness, an injury to the arm, fear even of friends, sudden misfortunes and danger from water and fire.",
+            "pt": "Confinamento, doenças repetidas, ferimento no braço, medo até dos amigos, desgraças repentinas e perigo de água e fogo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/jupiter": {
+      "verse": "30",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gains on every side, elephants, horses and money, with honour and high office from those in power.",
+            "pt": "Ganhos por todos os lados, elefantes, cavalos e dinheiro, com honra e alto cargo vindos dos poderosos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/saturn": {
+      "verse": "31",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Harsh confinement, loss of comforts, great fear and daily pains from wind disorders.",
+            "pt": "Confinamento severo, perda de confortos, grande medo e dores diárias por distúrbios de vento."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/mercury": {
+      "verse": "32",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gains of many kinds on every side, notably through women, and success in foreign places.",
+            "pt": "Ganhos de muitos tipos por todos os lados, sobretudo por meio de mulheres, e sucesso em terras estrangeiras."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/ketu": {
+      "verse": "33",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Poor judgment, fear, obstacles, loss of money, great fear, and quarrels and anxiety everywhere.",
+            "pt": "Juízo fraco, medo, obstáculos, perda de dinheiro, grande medo, e brigas e ansiedade por toda parte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/venus": {
+      "verse": "34",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of sorceresses, loss of horses or vehicles, poor food, loss of the spouse and grief in the family.",
+            "pt": "Medo de feiticeiras, perda de cavalos ou veículos, comida ruim, perda do cônjuge e luto na família."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/sun": {
+      "verse": "35",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fever, great fear, trouble for children and grandchildren, a brush with death and careless mistakes.",
+            "pt": "Febre, grande medo, problemas para filhos e netos, um roçar com a morte e erros por descuido."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/moon": {
+      "verse": "36",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Anxiety, quarrels, worry, loss of honour, great fear and illness of the father.",
+            "pt": "Ansiedade, brigas, preocupação, perda de honra, grande medo e doença do pai."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/mars": {
+      "verse": "37",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Pain from an anal fistula, bleeding disorders, loss of money and deep anxiety.",
+            "pt": "Dor por fístula anal, distúrbios de sangramento, perda de dinheiro e grande ansiedade."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/jupiter": {
+      "verse": "38",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gold gained, more grain, well-being, plans bearing fruit, and good fortune and growth at home.",
+            "pt": "Ganho de ouro, mais grãos, bem-estar, planos dando frutos, e boa sorte e crescimento no lar."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/saturn": {
+      "verse": "39",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Cattle, land and horses gained, comforts everywhere and stores of food and drink.",
+            "pt": "Ganho de gado, terras e cavalos, confortos em toda parte e reservas de comida e bebida."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/mercury": {
+      "verse": "40",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gains in learning, clothes, knowledge and pearls, with friends' company and affection.",
+            "pt": "Ganhos nos estudos, em roupas, conhecimento e pérolas, com a companhia e o afeto dos amigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/ketu": {
+      "verse": "41",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Danger from water, theft, confinement, quarrels, a brush with death and great fear.",
+            "pt": "Perigo de água, roubo, confinamento, brigas, um roçar com a morte e grande medo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/venus": {
+      "verse": "42",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Many kinds of learning and wealth, gold, clothes and ornaments, with well-being and contentment.",
+            "pt": "Muitos tipos de saber e riqueza, ouro, roupas e ornamentos, com bem-estar e contentamento."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/sun": {
+      "verse": "43",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gains from those in power, from friends and from father and mother, and honour everywhere.",
+            "pt": "Ganhos vindos dos poderosos, de amigos e do pai e da mãe, e honra em toda parte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/moon": {
+      "verse": "44",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Release from all sorrows, pearls and a horse gained, and every task succeeds.",
+            "pt": "Libertação de todas as tristezas, ganho de pérolas e de um cavalo, e toda tarefa dá certo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/mars": {
+      "verse": "45",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Danger from weapons, pain in the anus, weak digestion and indigestion, and much harm from enemies.",
+            "pt": "Perigo de armas, dor no ânus, digestão fraca e indigestão, e muitos danos por inimigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/rahu": {
+      "verse": "46",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Conflict with lawless people and fear of them, being gripped by desire, and trouble from illness and enemies.",
+            "pt": "Conflito com gente sem lei e medo dela, ser dominado pelo desejo, e problemas por doença e inimigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/saturn": {
+      "verse": "47",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Bodily pain, fear of quarrels, danger from low people, travel abroad and sorrow.",
+            "pt": "Dor no corpo, medo de brigas, perigo vindo de gente baixa, viagem ao exterior e tristeza."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/mercury": {
+      "verse": "48",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Poor judgment, fear of quarrels, loss of food and drink, loss of money and fear of enemies.",
+            "pt": "Juízo fraco, medo de brigas, perda de comida e bebida, perda de dinheiro e medo de inimigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/ketu": {
+      "verse": "49",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Captivity in an enemy's house, loss of complexion and standing, hunger, worry, fear and alarm.",
+            "pt": "Cativeiro na casa de um inimigo, perda de cor e de posição, fome, preocupação, medo e sobressalto."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/venus": {
+      "verse": "50",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "What one wishes for comes true, one's own people do well, and gains come from human effort.",
+            "pt": "O que se deseja se realiza, os seus vão bem, e os ganhos vêm do esforço humano."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/sun": {
+      "verse": "51",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Authority and standing from those in power, but quarrels at home and fevers or other illness.",
+            "pt": "Autoridade e prestígio vindos dos poderosos, mas brigas em casa e febres ou outras doenças."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/moon": {
+      "verse": "52",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "A growing intellect and large new undertakings, but dimmed radiance, heavy spending and pleasures with many women.",
+            "pt": "Intelecto em expansão e grandes empreendimentos novos, mas brilho apagado, gastos pesados e prazeres com muitas mulheres."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/mars": {
+      "verse": "53",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of vigour, harm to a son, danger from fire and enemies, and wind and bile disorders.",
+            "pt": "Perda de vigor, dano a um filho, perigo de fogo e de inimigos, e distúrbios de vento e bile."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/rahu": {
+      "verse": "54",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of money, clothes and land, fear, travel abroad and danger of death.",
+            "pt": "Perda de dinheiro, roupas e terras, medo, viagem ao exterior e perigo de morte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/jupiter": {
+      "verse": "55",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "A breach at home caused by a woman that one cannot see or check, or else quarrels and anxiety.",
+            "pt": "Uma brecha no lar causada por uma mulher que não se consegue ver nem conter, ou então brigas e ansiedade."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/mercury": {
+      "verse": "56",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gains in intelligence, learning and money, clothes, great happiness, and gold and other wealth.",
+            "pt": "Ganhos em inteligência, estudos e dinheiro, roupas, grande felicidade, e ouro e outras riquezas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/ketu": {
+      "verse": "57",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Coarse food, stomach illness, jaundice and bleeding disorders.",
+            "pt": "Comida grosseira, doença do estômago, icterícia e distúrbios de sangramento."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/venus": {
+      "verse": "58",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Gains from the north and great satisfaction from office, but losses through livestock.",
+            "pt": "Ganhos vindos do norte e grande satisfação com o cargo, mas perdas por meio dos animais."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/sun": {
+      "verse": "59",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of radiance, illness, bodily pain with weak digestion and a disturbed mind.",
+            "pt": "Perda de brilho, doença, dor no corpo com digestão fraca e mente perturbada."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/moon": {
+      "verse": "60",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Marriage, wealth, the birth of a daughter, large sums of money and happiness on every side.",
+            "pt": "Casamento, riqueza, nascimento de uma filha, grandes somas de dinheiro e felicidade por todos os lados."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/mars": {
+      "verse": "61",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "A religious turn of mind, money and red clothes gained, but trouble from thieves and fire and wounds from weapons.",
+            "pt": "Inclinação religiosa, ganho de dinheiro e roupas vermelhas, mas problemas com ladrões e fogo e ferimentos por armas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/rahu": {
+      "verse": "62",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Quarrels with women, sudden fear and danger from authorities and weapons.",
+            "pt": "Brigas com mulheres, medo repentino e perigo vindo das autoridades e de armas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/jupiter": {
+      "verse": "63",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "High office or authority, honour from those in power, and learning.",
+            "pt": "Alto cargo ou autoridade, honra vinda dos poderosos, e saber."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/saturn": {
+      "verse": "64",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Severe wind and bile disorders, bodily injuries and loss of money.",
+            "pt": "Distúrbios graves de vento e bile, ferimentos no corpo e perda de dinheiro."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/ketu": {
+      "verse": "65",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Sudden trouble from water, travel to another country, loss of money and a brush with death.",
+            "pt": "Problemas repentinos com água, viagem a outro país, perda de dinheiro e um roçar com a morte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/venus": {
+      "verse": "66",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of foreigners or loss of money, eye trouble, headaches and loss of livestock.",
+            "pt": "Medo de estrangeiros ou perda de dinheiro, problemas nos olhos, dores de cabeça e perda de animais."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/sun": {
+      "verse": "67",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Opposition from friends, a brush with death, defeat, confused judgment and disputes.",
+            "pt": "Oposição de amigos, um roçar com a morte, derrota, juízo confuso e disputas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/moon": {
+      "verse": "68",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of food and reputation, bodily pain, confusion and worsening rheumatic and digestive ailments.",
+            "pt": "Perda de comida e de reputação, dor no corpo, confusão e piora de males reumáticos e digestivos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/mars": {
+      "verse": "69",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Injury from weapons or a fall, harm from fire, danger from low people and fear of enemies.",
+            "pt": "Ferimento por armas ou queda, dano por fogo, perigo vindo de gente baixa e medo de inimigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/rahu": {
+      "verse": "70",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Danger from women, enmities arising and fear even of people of little account.",
+            "pt": "Perigo vindo de mulheres, inimizades surgindo e medo até de gente sem importância."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/jupiter": {
+      "verse": "71",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of money, great calamities, loss of clothes and friends, and trouble everywhere.",
+            "pt": "Perda de dinheiro, grandes calamidades, perda de roupas e amigos, e problemas por toda parte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/saturn": {
+      "verse": "72",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Death of cows and buffaloes, bodily pain, the loss of a friend and only the smallest gains.",
+            "pt": "Morte de vacas e búfalos, dor no corpo, a perda de um amigo e apenas os menores ganhos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/mercury": {
+      "verse": "73",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Poor judgment, deep anxiety, setbacks in learning, great fear and no task succeeds.",
+            "pt": "Juízo fraco, grande ansiedade, retrocessos nos estudos, grande medo e nenhuma tarefa dá certo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/venus": {
+      "verse": "74",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "White horses, clothes, pearls, gold and gems, and a beautiful partner.",
+            "pt": "Cavalos brancos, roupas, pérolas, ouro e pedras preciosas, e uma bela companheira."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/sun": {
+      "verse": "75",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Wind fevers, headaches and trouble from authorities and enemies, with some small gains.",
+            "pt": "Febres de vento, dores de cabeça e problemas com autoridades e inimigos, com alguns pequenos ganhos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/moon": {
+      "verse": "76",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Birth of a daughter, gains from those in power with clothes and ornaments, and a post of authority.",
+            "pt": "Nascimento de uma filha, ganhos vindos dos poderosos com roupas e ornamentos, e um cargo de autoridade."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/mars": {
+      "verse": "77",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Bleeding and bile disorders, quarrels, blows and great distress.",
+            "pt": "Distúrbios de sangue e bile, brigas, agressões e grande aflição."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/rahu": {
+      "verse": "78",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Quarrels with women, sudden fear and trouble from authorities and enemies.",
+            "pt": "Brigas com mulheres, medo repentino e problemas com autoridades e inimigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/jupiter": {
+      "verse": "79",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Great wealth and a high position, clothes, pearls and ornaments, and elephants, horses and rank.",
+            "pt": "Grande riqueza e posição elevada, roupas, pérolas e ornamentos, e elefantes, cavalos e posto."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/saturn": {
+      "verse": "80",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Donkeys, camels and goats, iron, black gram and sesame are gained, with some minor pains.",
+            "pt": "Ganham-se burros, camelos e cabras, ferro, feijão-preto e gergelim, com algumas dores leves."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/mercury": {
+      "verse": "81",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Wealth, knowledge and large gains, authority from those in power and money from deposits.",
+            "pt": "Riqueza, conhecimento e grandes ganhos, autoridade vinda dos poderosos e dinheiro de depósitos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/ketu": {
+      "verse": "82",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "A brush with death, great hardship and moving from place to place, with gains now and then.",
+            "pt": "Um roçar com a morte, grande sofrimento e mudança de lugar em lugar, com ganhos de vez em quando."
+          },
+          "when": []
+        }
+      ]
+    }
+  },
+  "sookshma": {
+    "sun/sun": {
+      "verse": "2",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Leaving one's land, danger to life, loss of position and heavy losses.",
+            "pt": "Deixar a própria terra, perigo de vida, perda de posição e grandes perdas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/moon": {
+      "verse": "3",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Devotion to gods and priests, care for daily religious duties and warm ties with all friends.",
+            "pt": "Devoção aos deuses e aos sacerdotes, cuidado com os deveres religiosos diários e laços calorosos com todos os amigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/mars": {
+      "verse": "4",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "A taste for cruel deeds, harassment by fierce enemies, and bleeding or similar ailments.",
+            "pt": "Gosto por atos cruéis, perseguição de inimigos ferozes e sangramentos ou males semelhantes."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/rahu": {
+      "verse": "5",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of thieves, fire and poison, defeat in conflict, and neglect of charity and religious duty.",
+            "pt": "Medo de ladrões, fogo e veneno, derrota em conflitos e descuido da caridade e dos deveres religiosos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/jupiter": {
+      "verse": "6",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Honours from those in power, a place in their favour, respect from attendants and a calm mind.",
+            "pt": "Honras de quem tem poder, um lugar no seu favor, respeito dos auxiliares e mente calma."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/saturn": {
+      "verse": "7",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Theft and rash acts that harm gods and priests, loss of position and sorrow.",
+            "pt": "Roubos e atos imprudentes que ofendem deuses e sacerdotes, perda de posição e tristeza."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/mercury": {
+      "verse": "8",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Fine clothes, pleasure with an attractive partner and unexpected success.",
+            "pt": "Roupas finas, prazer com um parceiro atraente e sucesso inesperado."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/ketu": {
+      "verse": "9",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Relief from a heavy trouble tied to employees and the spouse, and now and then dealings with those who serve.",
+            "pt": "Alívio de um problema grave ligado a empregados e ao cônjuge, e de vez em quando tratos com quem presta serviço."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/venus": {
+      "verse": "10",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Happiness from children, friends and spouse, and wealth of many kinds.",
+            "pt": "Felicidade com filhos, amigos e cônjuge, e riquezas de muitos tipos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/moon": {
+      "verse": "11",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Jewellery, land, honour and recognition from authorities, with a heavy, darker mood and a sense of importance.",
+            "pt": "Joias, terra, honra e reconhecimento das autoridades, com um humor pesado e sombrio e um ar de importância."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/mars": {
+      "verse": "12",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Sorrow, conflict with enemies, belly trouble, the death of the father, and disorders of wind, bile and phlegm.",
+            "pt": "Tristeza, conflito com inimigos, problemas no ventre, morte do pai e distúrbios de vento, bile e fleuma."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/rahu": {
+      "verse": "13",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Anger with friends and relatives, leaving one's country, loss of money and confinement abroad.",
+            "pt": "Raiva de amigos e parentes, deixar o próprio país, perda de dinheiro e prisão no exterior."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/jupiter": {
+      "verse": "14",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Splendour with the marks of high rank, blessings through children and happiness everywhere.",
+            "pt": "Esplendor com as insígnias de alta posição, bênçãos por meio dos filhos e felicidade em toda parte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/saturn": {
+      "verse": "15",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Trouble and loss through the authorities, money lost in business, theft and fear from priests.",
+            "pt": "Problemas e perdas por causa das autoridades, dinheiro perdido nos negócios, roubo e medo vindo de sacerdotes."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/mercury": {
+      "verse": "16",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Honour from authorities, gains of goods, vehicles from abroad and growth through children and grandchildren.",
+            "pt": "Honra das autoridades, ganho de bens, veículos vindos do exterior e prosperidade por filhos e netos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/ketu": {
+      "verse": "17",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Livelihood harmed through crops and cattle, and danger from fire and the heat of the sun.",
+            "pt": "Sustento prejudicado por meio das colheitas e do gado, e perigo do fogo e do calor do sol."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/venus": {
+      "verse": "18",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Marriage, land, clothes, jewellery and splendour, a rise to power and fame.",
+            "pt": "Casamento, terra, roupas, joias e esplendor, ascensão ao poder e fama."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/sun": {
+      "verse": "19",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Trouble upon trouble, ventures failing, loss of cattle, grain and money, and poor bodily health.",
+            "pt": "Problema após problema, empreendimentos fracassados, perda de gado, grãos e dinheiro, e saúde do corpo abalada."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/mars": {
+      "verse": "20",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of land, dejection, fits of epilepsy, keeping close to relatives, unrest in one's town and anguish.",
+            "pt": "Perda de terra, desânimo, crises de epilepsia, convívio próximo com parentes, agitação na cidade e angústia."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/rahu": {
+      "verse": "21",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "A bodily ailment, fear of people, harm to the spouse and the family line, and serious danger from fire and snakes.",
+            "pt": "Um mal no corpo, medo das pessoas, dano ao cônjuge e à descendência, e grave perigo de fogo e cobras."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/jupiter": {
+      "verse": "22",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Devotion to worship, dedication to mantra practice and its success, public respect and joy.",
+            "pt": "Devoção ao culto, dedicação à prática de mantras e ao seu êxito, respeito público e alegria."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/saturn": {
+      "verse": "23",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Release from confinement, money, grain and belongings, many servants and much wealth, and prosperity.",
+            "pt": "Libertação da prisão, dinheiro, grãos e bens, muitos empregados e muita riqueza, e prosperidade."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/mercury": {
+      "verse": "24",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Vehicles and the comforts of high rank, along with coughs and breathing trouble.",
+            "pt": "Veículos e os confortos de uma alta posição, junto com tosse e problemas respiratórios."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/ketu": {
+      "verse": "25",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Acting on others' prompting, blame from all sides and lack of cleanliness at all times.",
+            "pt": "Agir por instigação dos outros, críticas de todos os lados e falta de asseio o tempo todo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/venus": {
+      "verse": "26",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Pleasure with the partner one desires, wealth, the food one likes and the things one wants.",
+            "pt": "Prazer com o parceiro desejado, riqueza, a comida de que se gosta e as coisas que se quer."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/sun": {
+      "verse": "27",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Hostility from authorities, trouble from priests, deceit that spoils one's plans, and public blame.",
+            "pt": "Hostilidade das autoridades, problemas com sacerdotes, enganos que estragam os planos e censura pública."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/moon": {
+      "verse": "28",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Purity, gains of money and devotion to gods and priests, but illness wears one down.",
+            "pt": "Pureza, ganhos de dinheiro e devoção aos deuses e aos sacerdotes, mas a doença desgasta."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/rahu": {
+      "verse": "29",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "A mind bent on stirring trouble among people, confusion in one's own work, a sense of emptiness and a troubled mind.",
+            "pt": "Mente voltada a criar confusão entre as pessoas, desorientação no próprio trabalho, sensação de vazio e mente perturbada."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/jupiter": {
+      "verse": "30",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Long illness and poverty, yet one is liked by all, devoted to charity and religious duty, and praised.",
+            "pt": "Doença longa e pobreza, mas a pessoa é querida por todos, dedicada à caridade e aos deveres religiosos, e elogiada."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/saturn": {
+      "verse": "31",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Wrong ways that bring contempt, a harsh and wicked temper, serving others, bad company and foolishness.",
+            "pt": "Caminhos errados que trazem desprezo, temperamento duro e maldoso, servir aos outros, más companhias e tolice."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/mercury": {
+      "verse": "32",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Strong sexual desire, eloquence, public esteem, hunger and bodily weakness.",
+            "pt": "Forte desejo sexual, eloquência, estima pública, fome e fraqueza no corpo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/ketu": {
+      "verse": "33",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Sweet manners, but loss of honour, confinement, harshness and harm to life.",
+            "pt": "Modos gentis, mas perda de honra, prisão, aspereza e dano à vida."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/venus": {
+      "verse": "34",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Release from confinement, a build-up of position, honour and wealth, and money gained through some particular cause.",
+            "pt": "Libertação da prisão, acúmulo de posição, honra e riqueza, e dinheiro obtido por alguma causa específica."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/sun": {
+      "verse": "35",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Piles and abdominal swellings, but a calmer temper and every comfort of vehicles and the like.",
+            "pt": "Hemorroidas e inchaços abdominais, mas temperamento mais calmo e todo o conforto de veículos e afins."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/moon": {
+      "verse": "36",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gems, jewels and money, a habit of study and devotion, and loving worship of the gods.",
+            "pt": "Pedras preciosas, joias e dinheiro, hábito de estudo e devoção, e culto amoroso aos deuses."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/mars": {
+      "verse": "37",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Defeat and flight, anger at people, confinement and a constant pull toward theft.",
+            "pt": "Derrota e fuga, raiva das pessoas, prisão e uma inclinação constante ao roubo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/jupiter": {
+      "verse": "38",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "An end to sorrow, plenty of money, fire rituals and worship of Shiva, and vehicles with the marks of high rank.",
+            "pt": "Fim da tristeza, dinheiro em abundância, rituais do fogo e culto a Shiva, e veículos com as insígnias de alta posição."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/saturn": {
+      "verse": "39",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Broken vows and fasts, money lost abroad, conflict and loss of wealth.",
+            "pt": "Votos e jejuns quebrados, dinheiro perdido no exterior, conflitos e perda de riqueza."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/mercury": {
+      "verse": "40",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Growth in learning, honour and income, with happiness and celebrations at home.",
+            "pt": "Crescimento no saber, honra e renda, com felicidade e festas em casa."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/ketu": {
+      "verse": "41",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Knowledge, wealth and scholarship, listening to the sacred texts, worship of Shiva, fire rituals and devotion to one's teacher.",
+            "pt": "Conhecimento, riqueza e erudição, ouvir os textos sagrados, culto a Shiva, rituais do fogo e devoção ao mestre."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/venus": {
+      "verse": "42",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Recovery from illness, comfort and enjoyment, money and grain, and happiness from children and spouse.",
+            "pt": "Cura de doenças, conforto e prazer, dinheiro e grãos, e felicidade com filhos e cônjuge."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/sun": {
+      "verse": "43",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Wind and bile aggravated, a heavy excess of phlegm, and colic from a disorder of the body fluids.",
+            "pt": "Vento e bile agravados, forte excesso de fleuma e cólicas por um distúrbio dos fluidos do corpo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/moon": {
+      "verse": "44",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Splendour with the marks of high rank and blessings through children, with pain in the eyes and belly.",
+            "pt": "Esplendor com as insígnias de alta posição e bênçãos por meio dos filhos, com dores nos olhos e no ventre."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/mars": {
+      "verse": "45",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Poisoning through women, confinement and harsh restraint, travel to distant places and confusion.",
+            "pt": "Envenenamento por meio de mulheres, prisão e repressão severa, viagens a lugares distantes e confusão."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/rahu": {
+      "verse": "46",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Worn down by illness, money stolen by thieves, and snake or scorpion bites.",
+            "pt": "Desgaste por doenças, dinheiro roubado por ladrões e picadas de cobra ou escorpião."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/saturn": {
+      "verse": "47",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of money, serious illness, wind disorders, ruin in the family, eating apart from one's family and deep sorrow.",
+            "pt": "Perda de dinheiro, doença grave, distúrbios de vento, ruína na família, comer separado da família e grande tristeza."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/mercury": {
+      "verse": "48",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Profit from trade, learning and prosperity, gain through a woman or marriage, and land.",
+            "pt": "Lucro no comércio, saber e prosperidade, ganho por meio de uma mulher ou casamento, e terra."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/ketu": {
+      "verse": "49",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Trouble from thieves, leprosy or other skin disease, loss of livelihood and entanglements, aches in every limb and illness.",
+            "pt": "Problemas com ladrões, lepra ou outra doença de pele, perda do sustento e complicações, dores em todos os membros e doença."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/venus": {
+      "verse": "50",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Power and prosperity, weapons training, the birth of a son, installation in a high office, good health, wealth and wishes met.",
+            "pt": "Poder e prosperidade, treino com armas, nascimento de um filho, posse num alto cargo, boa saúde, riqueza e desejos realizados."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/sun": {
+      "verse": "51",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Friction with authorities, quarrels at home and some bodily pain.",
+            "pt": "Atrito com as autoridades, brigas em casa e alguma dor no corpo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/moon": {
+      "verse": "52",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "A broader mind and a big undertaking, but dimmed vigour and heavy spending, with happiness shared with spouse and children.",
+            "pt": "Mente mais ampla e um grande empreendimento, mas vigor reduzido e gastos altos, com felicidade junto ao cônjuge e aos filhos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/mars": {
+      "verse": "53",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of vigour, great agitation, weak digestion, confusion, quarrels, and wind and bile disorders.",
+            "pt": "Perda de vigor, grande agitação, digestão fraca, confusão, brigas e distúrbios de vento e bile."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/rahu": {
+      "verse": "54",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of father or mother, sorrow, heavy spending and failure on every side.",
+            "pt": "Perda do pai ou da mãe, tristeza, gastos pesados e fracasso por todos os lados."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/jupiter": {
+      "verse": "55",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Enjoyment of good money and honour, more wealth and grain, and the marks of high rank.",
+            "pt": "Gozo de bom dinheiro e honra, mais riqueza e grãos, e as insígnias de alta posição."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/mercury": {
+      "verse": "56",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Good fortune, honour from authorities, money, grain and other wealth, and goodwill from everyone.",
+            "pt": "Boa sorte, honra das autoridades, dinheiro, grãos e outras riquezas, e a simpatia de todos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/ketu": {
+      "verse": "57",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Children's ailments and danger from fire, trouble from a woman's illness, wrong ways and poor food.",
+            "pt": "Males das crianças e perigo de fogo, problemas pela doença de uma mulher, maus caminhos e comida ruim."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/venus": {
+      "verse": "58",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Vehicles, wealth, gains from grain grown in water and other goods, a good name and much enjoyment.",
+            "pt": "Veículos, riqueza, ganhos com grãos cultivados na água e outros bens, bom nome e muito prazer."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/sun": {
+      "verse": "59",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Blows or punishment, hostility from authorities, lapses of judgement, illness, loss and public blame.",
+            "pt": "Golpes ou castigos, hostilidade das autoridades, lapsos de juízo, doença, perdas e censura pública."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/moon": {
+      "verse": "60",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Good fortune, a steady mind, honour and wealth from authorities, and friends and a teacher's guidance.",
+            "pt": "Boa sorte, mente estável, honra e riqueza vindas das autoridades, e amigos e a orientação de um mestre."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/mars": {
+      "verse": "61",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Burns, poison, dullness, poverty, confusion and great agitation.",
+            "pt": "Queimaduras, veneno, embotamento, pobreza, confusão e grande agitação."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/rahu": {
+      "verse": "62",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Danger from fire, snakes and authorities, enemies overcome only with difficulty, and confusion as if possessed.",
+            "pt": "Perigo de fogo, cobras e autoridades, inimigos vencidos só com dificuldade, e confusão como se estivesse possuído."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/jupiter": {
+      "verse": "63",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Fine things for the home, generosity, enjoyment and splendour, and wealth through the favour of those in power.",
+            "pt": "Belos objetos para a casa, generosidade, prazer e esplendor, e riqueza pelo favor de quem tem poder."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/saturn": {
+      "verse": "64",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Profit from trade, learning and prosperity, gain through a woman or marriage, and a wide reach in one's affairs.",
+            "pt": "Lucro no comércio, saber e prosperidade, ganho por meio de uma mulher ou casamento, e amplo alcance nos negócios."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/ketu": {
+      "verse": "65",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Sorrow through children and spouse, poor bodily health, and poverty that leads to begging.",
+            "pt": "Tristeza por causa dos filhos e do cônjuge, saúde abalada e pobreza que leva a mendigar."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/venus": {
+      "verse": "66",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Recovery from illness, gains of money, devotion to teachers and priests, and reunion with one's own people.",
+            "pt": "Cura de doenças, ganhos de dinheiro, devoção a mestres e sacerdotes, e reencontro com os seus."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/sun": {
+      "verse": "67",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fights, loss of land, living away from one's country, misfortune for friends and distress.",
+            "pt": "Brigas, perda de terra, viver longe do próprio país, infortúnio para os amigos e aflição."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/moon": {
+      "verse": "68",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "More servants and helpers, gains and victory in conflict, and a pleasing reputation.",
+            "pt": "Mais empregados e ajudantes, ganhos e vitória em conflitos, e uma reputação agradável."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/mars": {
+      "verse": "69",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Danger of a fall from a horse or other mount, trouble from thieves and wicked people, abdominal swelling and head pain.",
+            "pt": "Perigo de queda de cavalo ou outra montaria, problemas com ladrões e pessoas más, inchaço abdominal e dor de cabeça."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/rahu": {
+      "verse": "70",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Harm to the women and elders of the family, disgrace through a bad relationship, vomiting, and blood and bile disorders.",
+            "pt": "Danos às mulheres e aos mais velhos da família, descrédito por uma má relação, vômitos e distúrbios do sangue e da bile."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/jupiter": {
+      "verse": "71",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Conflict with enemies, sudden wealth and the splendour of high rank, and distress from losing livestock and fields.",
+            "pt": "Conflito com inimigos, riqueza repentina e o esplendor de uma alta posição, e aflição pela perda de animais e campos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/saturn": {
+      "verse": "72",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Needless suffering, the birth of a weak child, forced fasting, conflict with the spouse and a slide into untruth.",
+            "pt": "Sofrimento sem motivo, nascimento de um filho fraco, jejum forçado, conflito com o cônjuge e queda na falsidade."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/mercury": {
+      "verse": "73",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Meeting and parting with many kinds of people, trouble with enemies, and growth of money and property.",
+            "pt": "Encontros e separações com muitos tipos de pessoas, problemas com inimigos e aumento de dinheiro e bens."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/venus": {
+      "verse": "74",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Enemies defeated, great happiness, and the building of a Shiva temple, ponds or wells.",
+            "pt": "Inimigos vencidos, grande felicidade e a construção de um templo de Shiva, de lagos ou de poços."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/sun": {
+      "verse": "75",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Chest pain, confusion, much coming and going, with gains at some times and losses at others.",
+            "pt": "Dor no peito, confusão, muitas idas e vindas, com ganhos em alguns momentos e perdas em outros."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/moon": {
+      "verse": "76",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Good health, wealth, success through travel, and growth in learning and intelligence.",
+            "pt": "Boa saúde, riqueza, sucesso por meio de viagens e crescimento no saber e na inteligência."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/mars": {
+      "verse": "77",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Dullness, hostile enemies, loss of one's homeland, great fear, and illness and sorrow.",
+            "pt": "Embotamento, inimigos hostis, perda da terra natal, grande medo, e doença e tristeza."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/rahu": {
+      "verse": "78",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Danger from authorities, fire and snakes, loss of relatives, suffering for elders, loss of position and great fear.",
+            "pt": "Perigo vindo das autoridades, do fogo e de cobras, perda de parentes, sofrimento para os mais velhos, perda de posição e grande medo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/jupiter": {
+      "verse": "79",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Success in every task, growth of land, money and splendour, and large gains from trade.",
+            "pt": "Sucesso em todas as tarefas, aumento de terras, dinheiro e esplendor, e grandes ganhos no comércio."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/saturn": {
+      "verse": "80",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Trouble from enemies, deep sorrow, loss of livestock, and losses among one's clan and elders.",
+            "pt": "Problemas com inimigos, grande tristeza, perda de animais, e perdas no próprio clã e entre os mais velhos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/mercury": {
+      "verse": "81",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Prosperity among relatives, business, growing wealth and happiness from children and spouse.",
+            "pt": "Prosperidade entre os parentes, negócios, riqueza crescente e felicidade com filhos e cônjuge."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/ketu": {
+      "verse": "82",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Digestive illness, great pain, aches in the mouth, eyes and head, and trouble for one's savings and oneself.",
+            "pt": "Doença digestiva, grande dor, dores na boca, nos olhos e na cabeça, e problemas para as economias e para a própria pessoa."
+          },
+          "when": []
+        }
+      ]
+    }
+  },
+  "prana": {
+    "sun/sun": {
+      "verse": "2",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loose sexual conduct, trouble from poison, theft, eye trouble, and hardship that can threaten life.",
+            "pt": "Conduta sexual desregrada, problemas com veneno, roubo, problemas nos olhos e dificuldades que podem ameaçar a vida."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/moon": {
+      "verse": "3",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Comfort, good food, refinement, and a splendor like that of the powerful through the kindness of generous people.",
+            "pt": "Conforto, boa comida, refinamento e um esplendor como o dos poderosos, graças à bondade de pessoas generosas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/mars": {
+      "verse": "4",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Trouble from authorities on account of others, loss of goods, great fear and heavy losses.",
+            "pt": "Problemas com as autoridades por causa de outras pessoas, perda de bens, grande medo e perdas pesadas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/rahu": {
+      "verse": "5",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Serious illness from food, poisoning above all, and trouble through money, fire and those in power.",
+            "pt": "Doença séria causada pela comida, sobretudo envenenamento, e problemas por dinheiro, fogo e pessoas no poder."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/jupiter": {
+      "verse": "6",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Learning in many subjects, wealth, and gains in work through coming and going.",
+            "pt": "Aprendizado em muitas matérias, riqueza e ganhos no trabalho por meio de idas e vindas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/saturn": {
+      "verse": "7",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Confinement, danger to life, mental agitation, many obstacles and heavy loss.",
+            "pt": "Confinamento, perigo de vida, agitação mental, muitos obstáculos e grande perda."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/mercury": {
+      "verse": "8",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Steady enjoyment of the table of those in power, a post with official insignia, and personal contentment.",
+            "pt": "Desfrute constante da mesa dos poderosos, um cargo com insígnias oficiais e satisfação pessoal."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/ketu": {
+      "verse": "9",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Quarrels with one another, loss of money, defeat, and harm to teachers, the spouse and relatives.",
+            "pt": "Brigas entre as pessoas, perda de dinheiro, derrota e prejuízo a mestres, ao cônjuge e aos parentes."
+          },
+          "when": []
+        }
+      ]
+    },
+    "sun/venus": {
+      "verse": "10",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Honor from those in power, more money, joy from spouse and children, and good food and drink.",
+            "pt": "Honra da parte dos poderosos, mais dinheiro, alegria com o cônjuge e os filhos, e boa comida e bebida."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/moon": {
+      "verse": "11",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Practice of yoga and deep meditation, and standing as a teacher or guide.",
+            "pt": "Prática de yoga e meditação profunda, e a posição de mestre ou guia."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/mars": {
+      "verse": "12",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Wasting disease, skin disease such as leprosy, loss of relatives, great danger from bleeding, and disturbance by spirits.",
+            "pt": "Doença consumptiva, doença de pele como a lepra, perda de parentes, grande perigo por sangramento e perturbação por espíritos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/rahu": {
+      "verse": "13",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of snakes above all, constant trouble from spirits, eye trouble and confusion of mind.",
+            "pt": "Medo de cobras acima de tudo, problemas constantes com espíritos, problemas nos olhos e confusão mental."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/jupiter": {
+      "verse": "14",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "A growing sense of duty, patience, worship of gods and Brahmins, good fortune, and the sight of loved ones.",
+            "pt": "Senso de dever crescente, paciência, culto aos deuses e aos brâmanes, boa sorte e a presença de pessoas queridas."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/saturn": {
+      "verse": "15",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Sudden bodily collapse, pain from attacks by enemies, eye trouble that can reach blindness, and a gain of money.",
+            "pt": "Colapso físico súbito, dor por ataques de inimigos, problemas nos olhos que podem chegar à cegueira, e um ganho de dinheiro."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/mercury": {
+      "verse": "16",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Marks of rank and a domain of authority from those in power, and an even mind toward all beings.",
+            "pt": "Sinais de posição e um domínio de autoridade concedidos pelos poderosos, e uma mente serena diante de todos os seres."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/ketu": {
+      "verse": "17",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Harm from weapons, fire and enemies, poison, belly disease, and separation from children and spouse.",
+            "pt": "Dano por armas, fogo e inimigos, veneno, doença no ventre e separação dos filhos e do cônjuge."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/venus": {
+      "verse": "18",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gain of children, friends and a spouse, money from abroad, comfort and wealth.",
+            "pt": "Ganho de filhos, amigos e cônjuge, dinheiro do exterior, conforto e riqueza."
+          },
+          "when": []
+        }
+      ]
+    },
+    "moon/sun": {
+      "verse": "19",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Harsh faults and ill will, danger to life, mental distress, leaving one's country, and great fear.",
+            "pt": "Defeitos graves e má vontade, perigo de vida, aflição mental, saída do próprio país e grande medo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/mars": {
+      "verse": "20",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Capture by enemies in a fight or by their weapons, and danger of death.",
+            "pt": "Captura por inimigos em luta ou por suas armas, e perigo de morte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/rahu": {
+      "verse": "21",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Separation from children and spouse, trouble caused by relatives, and danger to life through poison.",
+            "pt": "Separação dos filhos e do cônjuge, problemas causados por parentes e perigo de vida por veneno."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/jupiter": {
+      "verse": "22",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Devotion to worship, prosperity, dedication to mantra practice, and joy from children and grandchildren.",
+            "pt": "Devoção ao culto, prosperidade, dedicação à prática de mantras e alegria com filhos e netos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/saturn": {
+      "verse": "23",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Trouble from fire, danger of death, loss of money and of position, yet closeness with relatives.",
+            "pt": "Problemas com fogo, perigo de morte, perda de dinheiro e de posição, mas proximidade com os parentes."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/mercury": {
+      "verse": "24",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Fine clothes, fine ornaments, and union with a beautiful partner.",
+            "pt": "Roupas finas, ornamentos finos e união com uma parceira bela."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/ketu": {
+      "verse": "25",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Falls and accidents, eye trouble, great fear, and losses brought by snakes.",
+            "pt": "Quedas e acidentes, problemas nos olhos, grande medo e perdas causadas por cobras."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/venus": {
+      "verse": "26",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Wealth and grain, public honor that brings happiness, but illness from too many pleasures.",
+            "pt": "Riqueza e grãos, honra pública que traz felicidade, mas doença pelo excesso de prazeres."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/sun": {
+      "verse": "27",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fever, madness, loss of money, falling out with authorities, long illness and poverty.",
+            "pt": "Febre, loucura, perda de dinheiro, ruptura com as autoridades, doença longa e pobreza."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mars/moon": {
+      "verse": "28",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Pleasure in food, the clothes and ornaments one wants, and illness from cold and heat.",
+            "pt": "Prazer na comida, as roupas e os ornamentos desejados, e doença por frio e calor."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/rahu": {
+      "verse": "29",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of appetite, fear of poison, and loss of money through rash action.",
+            "pt": "Perda do apetite, medo de veneno e perda de dinheiro por ação imprudente."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/jupiter": {
+      "verse": "30",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Bodily ease, fearlessness and vehicles, but quarrels with low people.",
+            "pt": "Bem-estar físico, destemor e veículos, mas brigas com pessoas vis."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/saturn": {
+      "verse": "31",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fire in the house or to the body, money stolen by low people, illness and confinement.",
+            "pt": "Fogo na casa ou no corpo, dinheiro roubado por pessoas vis, doença e confinamento."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/mercury": {
+      "verse": "32",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Wealth through a teacher's guidance, more honor paid to the teacher, and good qualities and conduct.",
+            "pt": "Riqueza por meio da orientação de um mestre, mais honra prestada ao mestre, e boas qualidades e conduta."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/ketu": {
+      "verse": "33",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Conflict with spouse and children, leaving home, and loss in work through rashness.",
+            "pt": "Conflito com o cônjuge e os filhos, saída de casa e perda no trabalho por imprudência."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/venus": {
+      "verse": "34",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Status symbols and vehicles, gains of every kind, worship of Shiva, and starting to build a house.",
+            "pt": "Símbolos de status e veículos, ganhos de todo tipo, culto a Shiva e início da construção de uma casa."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/sun": {
+      "verse": "35",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of piles and similar ailments, trouble from the state, and loss of livestock.",
+            "pt": "Medo de hemorroidas e males parecidos, problemas com o Estado e perda de animais de criação."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/moon": {
+      "verse": "36",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Cheerfulness, sound judgment, honor, meeting a teacher, a healthy fear of wrongdoing, and peace of mind.",
+            "pt": "Bom humor, juízo sensato, honra, encontro com um mestre, um saudável temor de errar e paz de espírito."
+          },
+          "when": []
+        }
+      ]
+    },
+    "rahu/mars": {
+      "verse": "37",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of outcasts and of fire, loss of position, calamities, squalor and a menial livelihood.",
+            "pt": "Medo de párias e de fogo, perda de posição, calamidades, miséria e um sustento servil."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/jupiter": {
+      "verse": "38",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "End of grief, more wealth, fire rites, worship of Shiva, and a vehicle with status symbols.",
+            "pt": "Fim da tristeza, mais riqueza, ritos do fogo, culto a Shiva e um veículo com símbolos de status."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/saturn": {
+      "verse": "39",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Broken religious vows, loss of money abroad, and conflict.",
+            "pt": "Votos religiosos quebrados, perda de dinheiro no exterior e conflito."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/mercury": {
+      "verse": "40",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Love of learning, public reputation, income, and happiness from spouse and children.",
+            "pt": "Amor ao estudo, reputação pública, renda e felicidade com o cônjuge e os filhos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/ketu": {
+      "verse": "41",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Knowledge, prosperity, learning, study of scripture, worship of Shiva, fire rites, and devotion to one's teacher.",
+            "pt": "Conhecimento, prosperidade, erudição, estudo das escrituras, culto a Shiva, ritos do fogo e devoção ao próprio mestre."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/venus": {
+      "verse": "42",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Recovery from illness, comfort, enjoyment, wealth and grain, and joy from children and spouse.",
+            "pt": "Recuperação de doenças, conforto, desfrute, riqueza e grãos, e alegria com os filhos e o cônjuge."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/sun": {
+      "verse": "43",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Aggravated wind and bile, a severe excess of phlegm, and colic from disordered body fluids.",
+            "pt": "Vento e bile agravados, grave excesso de fleuma e cólicas por desordem dos fluidos do corpo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/moon": {
+      "verse": "44",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Status symbols and splendor, wealth through children, but eye and belly pain.",
+            "pt": "Símbolos de status e esplendor, riqueza por meio dos filhos, mas dor nos olhos e no ventre."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/mars": {
+      "verse": "45",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Poison through women, confinement and harsh restraint, travel abroad and confusion.",
+            "pt": "Veneno por meio de mulheres, confinamento e restrição severa, viagem ao exterior e confusão."
+          },
+          "when": []
+        }
+      ]
+    },
+    "jupiter/rahu": {
+      "verse": "46",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Being worn down by illness, money stolen by thieves, and bites of snakes or scorpions.",
+            "pt": "Desgaste por doenças, dinheiro roubado por ladrões e picadas de cobras ou escorpiões."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/saturn": {
+      "verse": "47",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fever that dulls one's glow, leprosy and belly disorders, and danger of death by water or fire.",
+            "pt": "Febre que apaga o brilho da pessoa, lepra e males do ventre, e perigo de morte pela água ou pelo fogo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/mercury": {
+      "verse": "48",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Money, grain, auspicious events, respect in business, and devotion to gods and Brahmins.",
+            "pt": "Dinheiro, grãos, acontecimentos auspiciosos, respeito nos negócios e devoção aos deuses e aos brâmanes."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/ketu": {
+      "verse": "49",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Pain like that of dying, trouble from spirits, and falling under the sway of another man's wife.",
+            "pt": "Dor como a da morte, problemas com espíritos e cair sob o domínio da esposa de outro homem."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/venus": {
+      "verse": "50",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Comfort from children, money and prosperity, happiness through land and honor, fire rites and marriage.",
+            "pt": "Conforto com os filhos, dinheiro e prosperidade, felicidade por terras e honra, ritos do fogo e casamento."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/sun": {
+      "verse": "51",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Eye pain, head disease, fear of snakes and enemies, loss of money and great distress.",
+            "pt": "Dor nos olhos, doença na cabeça, medo de cobras e de inimigos, perda de dinheiro e grande aflição."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/moon": {
+      "verse": "52",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Good health, birth of a son, more rites for peace and strength, and devotion to gods and Brahmins.",
+            "pt": "Boa saúde, nascimento de um filho, mais ritos de paz e de fortalecimento, e devoção aos deuses e aos brâmanes."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/mars": {
+      "verse": "53",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "An abdominal tumor, fear of enemies, danger to life while hunting, and fear of snakes, fire and enemies.",
+            "pt": "Um tumor abdominal, medo de inimigos, perigo de vida durante a caça, e medo de cobras, fogo e inimigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/rahu": {
+      "verse": "54",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Leaving one's country, fear of authorities, delusion, taking poison, and pain from wind and bile.",
+            "pt": "Saída do próprio país, medo das autoridades, ilusão, ingestão de veneno e dor causada por vento e bile."
+          },
+          "when": []
+        }
+      ]
+    },
+    "saturn/jupiter": {
+      "verse": "55",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Command of troops, gain of land, reunion with one's own people, dignity, and honor from those in power.",
+            "pt": "Comando de tropas, ganho de terras, reencontro com a própria gente, dignidade e honra da parte dos poderosos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/mercury": {
+      "verse": "56",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Health, comfort, wealth, the means to carry out one's duties, and an even mind toward all beings.",
+            "pt": "Saúde, conforto, riqueza, os meios de cumprir os próprios deveres e uma mente serena diante de todos os seres."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/ketu": {
+      "verse": "57",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Burns, wounds from thieves, deep distress from poison, and suffering close to death.",
+            "pt": "Queimaduras, ferimentos por ladrões, aflição profunda por veneno e sofrimento próximo da morte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/venus": {
+      "verse": "58",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Authority, wealth, fame, religious merit, worship of Shiva, and joy from spouse and children.",
+            "pt": "Autoridade, riqueza, fama, mérito religioso, culto a Shiva e alegria com o cônjuge e os filhos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/sun": {
+      "verse": "59",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Inner burning, fever and madness, affection with relatives and a woman, and wealth from wrongdoing and theft.",
+            "pt": "Ardor interno, febre e loucura, afeto com os parentes e com uma mulher, e riqueza vinda de malfeitos e roubo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/moon": {
+      "verse": "60",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Gain of a spouse, money and property, birth of a daughter, income, and comfort from every side.",
+            "pt": "Ganho de cônjuge, dinheiro e bens, nascimento de uma filha, renda e conforto de todos os lados."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/mars": {
+      "verse": "61",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "A fall in standing, belly disease, tooth and eye pain, piles, and danger to life.",
+            "pt": "Uma queda de posição, doença no ventre, dor nos dentes e nos olhos, hemorroidas e perigo de vida."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/rahu": {
+      "verse": "62",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Clothes and ornaments, but separation, enmity with Brahmins, and illness from a fever of all three humors.",
+            "pt": "Roupas e ornamentos, mas separação, inimizade com brâmanes e doença por uma febre dos três humores."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/jupiter": {
+      "verse": "63",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Importance, wealth, learning, good qualities, and good profit from business.",
+            "pt": "Importância, riqueza, erudição, boas qualidades e bom lucro nos negócios."
+          },
+          "when": []
+        }
+      ]
+    },
+    "mercury/saturn": {
+      "verse": "64",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Death or ruin through theft, loss of money, poverty and begging.",
+            "pt": "Morte ou ruína por roubo, perda de dinheiro, pobreza e mendicância."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/ketu": {
+      "verse": "65",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Injury from a fall from a horse, slipping and falling, and a thoughtless act that causes harm.",
+            "pt": "Ferimento por queda de cavalo, escorregões e quedas, e um ato impensado que causa dano."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/venus": {
+      "verse": "66",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Land, defeat of enemies, a horse or vehicle, peace of mind, and gain of livestock, fields and money.",
+            "pt": "Terras, derrota dos inimigos, um cavalo ou veículo, paz de espírito e ganho de animais, campos e dinheiro."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/sun": {
+      "verse": "67",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of theft, fire and enemies, injury, confinement, and hardship close to death.",
+            "pt": "Medo de roubo, fogo e inimigos, ferimentos, confinamento e dificuldades próximas da morte."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/moon": {
+      "verse": "68",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Worship of gods, Brahmins and teachers, a long journey, money and comfort, but throat and eye trouble.",
+            "pt": "Culto aos deuses, aos brâmanes e aos mestres, uma longa viagem, dinheiro e conforto, mas problemas na garganta e nos olhos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/mars": {
+      "verse": "69",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Severe illness, a swelling, confusion from a fever of all three humors, and ill will with relatives.",
+            "pt": "Doença grave, um inchaço, confusão por uma febre dos três humores e má vontade com os parentes."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/rahu": {
+      "verse": "70",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Conflict with spouse and children, leaving home, and loss in work through one's own rashness.",
+            "pt": "Conflito com o cônjuge e os filhos, saída de casa e perda no trabalho pela própria imprudência."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/jupiter": {
+      "verse": "71",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Weapon wounds, serious illness, heart pain, and separation from children and spouse.",
+            "pt": "Ferimentos por armas, doença grave, dor no coração e separação dos filhos e do cônjuge."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/saturn": {
+      "verse": "72",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "A confused mind, harshness, a bent for cruel acts, and confinement and sorrow through vice.",
+            "pt": "Mente confusa, dureza, inclinação a atos cruéis, e confinamento e tristeza por causa de vícios."
+          },
+          "when": []
+        }
+      ]
+    },
+    "ketu/mercury": {
+      "verse": "73",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Flowers, a fine bed, ornaments, fragrant ointments, good food and pleasure of every kind.",
+            "pt": "Flores, uma boa cama, ornamentos, unguentos perfumados, boa comida e prazer de todo tipo."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/venus": {
+      "verse": "74",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Knowledge, devotion to God, contentment, restorative remedies, and thriving children and grandchildren.",
+            "pt": "Conhecimento, devoção a Deus, contentamento, remédios restauradores, e filhos e netos prósperos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/sun": {
+      "verse": "75",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Public renown, but little joy from children, and illness from heat.",
+            "pt": "Renome público, mas pouca alegria com os filhos, e doença causada pelo calor."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/moon": {
+      "verse": "76",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Delight in worship, care in pleasing the deity through mantras, and wealth, good fortune and prosperity.",
+            "pt": "Prazer no culto, empenho em agradar a divindade com mantras, e riqueza, boa sorte e prosperidade."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/mars": {
+      "verse": "77",
+      "effects": [
+        {
+          "tone": "mixed",
+          "text": {
+            "en": "Fever, pox, boils, itching and rashes, along with worship of gods and Brahmins.",
+            "pt": "Febre, varíola, furúnculos, coceira e erupções, junto com culto aos deuses e aos brâmanes."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/rahu": {
+      "verse": "78",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Constant trouble from enemies, eye and belly ailments, and conflict and pain with friends.",
+            "pt": "Problemas constantes com inimigos, males nos olhos e no ventre, e conflito e sofrimento com amigos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/jupiter": {
+      "verse": "79",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Long life, health, power, wealth with children and spouse, and status symbols and vehicles.",
+            "pt": "Vida longa, saúde, poder, riqueza com filhos e cônjuge, e símbolos de status e veículos."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/saturn": {
+      "verse": "80",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Fear of trouble from authorities, loss of comfort, serious illness, and disputes with low people.",
+            "pt": "Medo de problemas com as autoridades, perda de conforto, doença grave e disputas com pessoas vis."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/mercury": {
+      "verse": "81",
+      "effects": [
+        {
+          "tone": "favorable",
+          "text": {
+            "en": "Contentment, honor from those in power, land and wealth from many directions, and ever-growing drive.",
+            "pt": "Contentamento, honra da parte dos poderosos, terras e riqueza vindas de muitas direções, e ânimo sempre crescente."
+          },
+          "when": []
+        }
+      ]
+    },
+    "venus/ketu": {
+      "verse": "82",
+      "effects": [
+        {
+          "tone": "unfavorable",
+          "text": {
+            "en": "Loss of life, of spirit and of reputation, and of money, grain and belongings; what wealth remains goes to giving and to daily needs.",
+            "pt": "Perda da vida, do ânimo e da reputação, e de dinheiro, grãos e bens; a riqueza que resta vai para doações e para as necessidades do dia a dia."
+          },
+          "when": []
+        }
+      ]
+    }
+  }
+}
