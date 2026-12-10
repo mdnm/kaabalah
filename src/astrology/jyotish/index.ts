@@ -30,6 +30,7 @@ export * from "./dasha";
 export * from "./dasha-timing";
 export * from "./dasha-lookup";
 export * from "./dasha-lord";
+export * from "./dasha-texts";
 export * from "./dasha-lord-chart";
 export * from "./node-readout";
 export * from "./node-readout-chart";

@@ -1,4 +1,4 @@
-import { cliText } from "../runtime/language";
+import { cliText, currentCliLanguage } from "../runtime/language";
 import { cliValue } from "../runtime/content";
 import { getFlagBool, isJsonMode } from "../runtime/args";
 import type { ExecutionContext } from "../runtime/execution";
@@ -40,6 +40,7 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
   const depth = Number(enumValue(depthRaw === undefined ? undefined : String(depthRaw), DEPTHS, "depth", flags) ?? "3") as 1 | 2 | 3 | 4 | 5;
   const withMudda = !booleanOption(flags, payload, "no-mudda", "noMudda");
   const withYogini = !booleanOption(flags, payload, "no-yogini", "noYogini");
+  const withTexts = booleanOption(flags, payload, "texts", "texts");
   const karakaSchemeRaw = numberOption(flags, payload, "karaka-scheme", "karakaScheme");
   const karakaScheme = Number(enumValue(karakaSchemeRaw === undefined ? undefined : String(karakaSchemeRaw), ["7", "8"] as const, "karaka-scheme", flags) ?? "7") as 7 | 8;
   const chain = parseLords(payloadValue(payload, "lords") ?? stringOption(flags, payload, "lords", "lords"), flags);
@@ -67,6 +68,7 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
       yogini: withYogini,
       karakaScheme,
       nakshatraFrame,
+      texts: withTexts,
       strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
     });
     ctx.throwIfInterrupted();
@@ -89,6 +91,7 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
             mudda: withMudda,
             yogini: withYogini,
             karakaScheme,
+            texts: withTexts,
             ...(chain ? { lords: chain } : {}),
             dates: "UTC; a bare date is 12:00 UTC",
           },
@@ -130,7 +133,26 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
       }
       console.log(cliText("    shared agenda: {0} (core {1})", [list(c.sharedHouses), list(c.sharedCoreHouses)]));
     };
+    const pt = currentCliLanguage()?.startsWith("pt");
+    const printTexts = (t: (typeof r)["chainTexts"]) => {
+      if (!t) return;
+      for (const level of [t.maha, t.antar]) {
+        if (!level) continue;
+        console.log(`    ${pt ? level.summary.pt : level.summary.en}`);
+        if (level.relationship) {
+          const rel = level.relationship;
+          console.log(cliText("      relationship: {0} (compound {1}); antar {2} from the maha{3}", [cliValue(rel.kind ?? "-"), cliValue(rel.compoundKind ?? "-"), rel.antarFromMaha, rel.position ? ` (${rel.position})` : ""]));
+        }
+        for (const e of level.effects.filter((x) => x.holds === true)) {
+          console.log(cliText("      holds ({0}, v. {1}): {2}", [cliValue(e.tone), e.verses, pt ? e.text.pt : e.text.en]));
+        }
+        for (const rem of level.remedies.filter((x) => x.indicated !== false)) {
+          console.log(cliText("      remedy (v. {0}): {1}", [rem.verses, pt ? rem.text.pt : rem.text.en]));
+        }
+      }
+    };
     if (r.chain) printChain(r.chain.lords.map((l) => cliValue(l.lord)).join("/"), r.chain);
+    printTexts(r.chainTexts);
     for (const c of r.chainsOn ?? []) {
       printChain(`${c.date.toISOString().slice(0, 10)} ${cliValue(c.system)} ${c.periods.map((p) => cliValue(p.lord)).join("/")}`, c.readout);
       c.starts.forEach((s, i) => {
@@ -146,6 +168,7 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
           ])
         );
       });
+      printTexts(c.texts);
     }
     console.log();
   });

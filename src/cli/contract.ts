@@ -1314,6 +1314,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "no-mudda", type: "boolean", default: false, description: "Leave the Mudda chain out of --on" },
       { name: "no-yogini", type: "boolean", default: false, description: "Leave the Yogini chain (each yogini read as its planet, BPHS 46.195-199) out of --on" },
       { name: "karaka-scheme", type: "number", default: 7, description: "Chara karakas: 7 (Sun to Saturn, the MK also the PuK) or 8 (the lagna as the eighth factor)" },
+      { name: "texts", type: "boolean", default: false, description: "Add the maha and antar texts (BPHS chs. 47, 52-60) of --lords and of the Vimshottari and Mudda chains on --on, each effect checked against the rasi (holds true, false, or null when a condition cannot be checked), with the pair's remedies" },
       { name: "sign-frame", type: "string", default: "tropical", description: "Frame of the signs, houses and vargas: tropical or lahiri" },
       { name: "frame", type: "string", default: "dhruva", description: "Frame of the birth Moon's nakshatra for --on: dhruva or lahiri" },
       { name: "varga", type: "number", default: 1, description: "Chart read: 1 (rasi) or a varga (2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60); combustion and war stay physical" },
@@ -1326,6 +1327,22 @@ export const COMMANDS: CommandSchema[] = [
       "kaabalah astrology:dasha-lords 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=lords.saturn",
       "kaabalah astrology:dasha-lords 1990-06-15 14:30 --lat=48.856 --lon=2.352 --lords=saturn,mercury --json --compact --fields=chain",
       "kaabalah astrology:dasha-lords 1990-06-15 14:30 --lat=48.856 --lon=2.352 --on=2026-12-09 --depth=3 --json --compact --fields=chainsOn",
+      "kaabalah astrology:dasha-lords 1990-06-15 14:30 --lat=48.856 --lon=2.352 --lords=saturn,mars --texts --json --compact --fields=chainTexts",
+    ],
+  },
+  {
+    name: "astrology:dasha-texts",
+    description: "Vimshottari texts without a chart: what a maha dasha lord brings (BPHS ch. 47), what an antar dasha brings inside a maha (BPHS chs. 52-60) with the conditions each effect depends on and the remedies given for the pair, and a yogini's planet, years and name (BPHS 46.195-199) with its planet's maha text. Texts in en and pt",
+    args: [],
+    flags: [
+      { name: "maha", type: "string", description: "Maha dasha lord: sun, moon, mars, rahu, jupiter, saturn, mercury, ketu or venus" },
+      { name: "antar", type: "string", description: "Antar dasha lord (needs --maha)" },
+      { name: "yogini", type: "string", description: "A yogini: mangala, pingala, dhanya, bhramari, bhadrika, ulka, siddha or sankata" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:dasha-texts --maha=saturn --antar=mars --json --compact --fields=antar.summary,antar.remedies",
+      "kaabalah astrology:dasha-texts --yogini=ulka --json --compact",
     ],
   },
   {

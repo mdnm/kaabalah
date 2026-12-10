@@ -1,0 +1,1360 @@
+{
+  "sun": {
+    "chapter": 47,
+    "verses": "7-15",
+    "summary": {
+      "en": "The Sun's period turns life toward self-esteem, status and recognition, the father, health and vitality. It is the time to find one's place and to express oneself at one's best, or to lose standing when the Sun is weak.",
+      "pt": "O período do Sol volta a vida para a autoestima, o status e o reconhecimento, o pai, a saúde e a vitalidade. É a hora de encontrar o próprio lugar e de se expressar no seu melhor, ou de perder posição quando o Sol está fraco."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "7-11",
+        "when": [
+          [
+            {
+              "id": "mulatrikona"
+            }
+          ],
+          [
+            {
+              "id": "own-sign"
+            }
+          ],
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            }
+          ],
+          [
+            {
+              "id": "with-lord-of",
+              "houses": [
+                9,
+                10
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Wealth, contentment and honours from authorities, with rank, clothes, property and vehicles; the Sun gives this when it is in its mulatrikona, own or exaltation sign, in an angle, a trine or the 11th, joined with the 9th or 10th lord, and strong in its own vargas.",
+          "pt": "Riqueza, contentamento e honras vindas de autoridades, com posição, roupas, bens e veículos; o Sol dá isso quando está em seu mulatrikona, signo próprio ou de exaltação, num ângulo, num trígono ou na 11ª, junto ao senhor da 9ª ou da 10ª, e forte em suas próprias vargas."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "9",
+        "when": [
+          [
+            {
+              "id": "with-lord-of",
+              "houses": [
+                5
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "The birth of a son.",
+          "pt": "O nascimento de um filho."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "10",
+        "when": [
+          [
+            {
+              "id": "related-to-lord-of",
+              "houses": [
+                2
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Gains of wealth.",
+          "pt": "Ganhos de riqueza."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "10",
+        "when": [
+          [
+            {
+              "id": "related-to-lord-of",
+              "houses": [
+                4
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Comfort from vehicles.",
+          "pt": "Conforto vindo de veículos."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "12-15",
+        "when": [
+          [
+            {
+              "id": "debilitated"
+            }
+          ],
+          [
+            {
+              "id": "dusthana"
+            }
+          ],
+          [
+            {
+              "id": "weak"
+            }
+          ],
+          [
+            {
+              "id": "with-malefics"
+            }
+          ],
+          [
+            {
+              "id": "with-bodies",
+              "bodies": [
+                "rahu",
+                "ketu"
+              ]
+            }
+          ],
+          [
+            {
+              "id": "with-lord-of",
+              "houses": [
+                6,
+                8,
+                12
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Great suffering, loss of money and grain, the anger and penalties of authorities, exile or travel away from home, fever, loss of fame, opposition from relatives and friends, fear for the father's life, misfortune at home, distress among the father's relatives and the hostility of people; this follows a Sun that is debilitated, in the 6th, 8th or 12th, weak, joined with malefics or with Rahu or Ketu, or joined with the 6th, 8th or 12th lord.",
+          "pt": "Grande sofrimento, perda de dinheiro e de grãos, a ira e as punições de autoridades, exílio ou viagem para longe de casa, febre, perda da fama, oposição de parentes e amigos, medo pela vida do pai, infortúnio em casa, aflição entre os parentes do pai e a hostilidade das pessoas; isso vem de um Sol debilitado, na 6ª, 8ª ou 12ª, fraco, junto a maléficos ou a Rahu ou Ketu, ou junto ao senhor da 6ª, 8ª ou 12ª."
+        }
+      },
+      {
+        "tone": "mixed",
+        "verses": "15",
+        "when": [
+          [
+            {
+              "id": "aspected-by-benefics"
+            }
+          ]
+        ],
+        "text": {
+          "en": "A benefic aspect brings some happiness in the middle of the period; a malefic aspect keeps the results evil.",
+          "pt": "Um aspecto benéfico traz alguma felicidade no meio do período; um aspecto maléfico mantém os resultados ruins."
+        },
+        "timing": "middle"
+      }
+    ],
+    "remedies": []
+  },
+  "moon": {
+    "chapter": 47,
+    "verses": "16-26",
+    "summary": {
+      "en": "The Moon's period is about happiness and comfort, with oneself and with others, or about discontent and low moods. The mother comes into focus, life turns social, and there is room to enjoy.",
+      "pt": "O período da Lua fala de felicidade e conforto, consigo e com os outros, ou de descontentamento e desânimo. A mãe entra em foco, a vida fica mais social e há espaço para desfrutar."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "16-22",
+        "when": [
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "own-sign"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            }
+          ],
+          [
+            {
+              "id": "with-benefics"
+            }
+          ],
+          [
+            {
+              "id": "moon-waxing"
+            },
+            {
+              "id": "strong"
+            }
+          ],
+          [
+            {
+              "id": "lord-of",
+              "houses": [
+                9,
+                10
+              ]
+            }
+          ],
+          [
+            {
+              "id": "with-lord-of",
+              "houses": [
+                4
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Prosperity, good fortune, money, celebrations at home, a high position, vehicles, clothes and children, when the Moon is exalted or in its own sign, in an angle, a trine or the 11th, joined with benefics, waxing and strong, the lord of the 10th or 9th, or with a strong 4th lord; the good lasts from the start of the period to its end.",
+          "pt": "Prosperidade, boa sorte, dinheiro, celebrações em casa, uma posição elevada, veículos, roupas e filhos, quando a Lua está exaltada ou em seu signo próprio, num ângulo, num trígono ou na 11ª, junto a benéficos, crescente e forte, é a senhora da 10ª ou da 9ª, ou está com um senhor da 4ª forte; o bem dura do início ao fim do período."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "21-22",
+        "when": [
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                2
+              ]
+            },
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                2
+              ]
+            },
+            {
+              "id": "own-sign"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Many gains of money, including deposited wealth, growing fortune, great happiness, honour from authorities and gains in learning, when the Moon is in the 2nd, exalted or in its own sign.",
+          "pt": "Muitos ganhos de dinheiro, inclusive de bens depositados, sorte crescente, grande felicidade, honra de autoridades e ganhos no aprendizado, quando a Lua está na 2ª, exaltada ou em seu signo próprio."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "23",
+        "when": [
+          [
+            {
+              "id": "moon-waning"
+            }
+          ],
+          [
+            {
+              "id": "debilitated"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Loss of money; the same if the Moon is debilitated.",
+          "pt": "Perda de dinheiro; o mesmo se a Lua estiver debilitada."
+        }
+      },
+      {
+        "tone": "mixed",
+        "verses": "23",
+        "when": [
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                3
+              ]
+            },
+            {
+              "id": "strong"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Happiness at times and money at times, when a strong Moon is in the 3rd.",
+          "pt": "Felicidade em alguns momentos e dinheiro em outros, quando uma Lua forte está na 3ª."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "24",
+        "when": [
+          [
+            {
+              "id": "weak"
+            },
+            {
+              "id": "with-malefics"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Sluggishness of body, mental illness, trouble from servants, loss of money and harm among the mother's relatives, when the Moon is weak and joined with malefics.",
+          "pt": "Lentidão do corpo, doença mental, problemas com empregados, perda de dinheiro e danos entre os parentes da mãe, quando a Lua está fraca e junto a maléficos."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "25-26",
+        "when": [
+          [
+            {
+              "id": "dusthana"
+            },
+            {
+              "id": "weak"
+            },
+            {
+              "id": "with-malefics"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Conflict with authorities, sorrow, loss of money and grain, distress for the mother, mental anguish, sluggishness of body and mental illness, when a weak Moon is in the 6th, 8th or 12th and joined with malefics.",
+          "pt": "Conflito com autoridades, tristeza, perda de dinheiro e de grãos, sofrimento para a mãe, angústia mental, lentidão do corpo e doença mental, quando uma Lua fraca está na 6ª, 8ª ou 12ª e junto a maléficos."
+        }
+      },
+      {
+        "tone": "mixed",
+        "verses": "26",
+        "when": [
+          [
+            {
+              "id": "strong"
+            },
+            {
+              "id": "dusthana"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Troubles alternating with good times.",
+          "pt": "Problemas alternando com bons momentos."
+        }
+      }
+    ],
+    "remedies": []
+  },
+  "mars": {
+    "chapter": 47,
+    "verses": "27-33",
+    "summary": {
+      "en": "Mars's period brings gain or loss through effort and struggle. Siblings and teammates matter, will and strength are used well or badly, and quarrels and accidents are more likely.",
+      "pt": "O período de Marte traz ganho ou perda pelo esforço e pela luta. Irmãos e companheiros de equipe importam, a vontade e a força são bem ou mal usadas, e brigas e acidentes ficam mais prováveis."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "27-30",
+        "when": [
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "mulatrikona"
+            }
+          ],
+          [
+            {
+              "id": "own-sign"
+            }
+          ],
+          [
+            {
+              "id": "kendra-trikona"
+            }
+          ],
+          [
+            {
+              "id": "strong"
+            },
+            {
+              "id": "in-house",
+              "houses": [
+                11,
+                2
+              ]
+            }
+          ],
+          [
+            {
+              "id": "benefic-navamsa"
+            },
+            {
+              "id": "aspected-by-benefics"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Power, land, money and grain, more honour from authorities, vehicles, clothes and jewels, a position gained abroad, and happiness from siblings, when Mars is exalted, in its mulatrikona or own sign, in an angle or trine, with full strength in the 11th or 2nd, or aspected by a benefic in a benefic navamsa.",
+          "pt": "Poder, terras, dinheiro e grãos, mais honra de autoridades, veículos, roupas e joias, uma posição conquistada no exterior, e felicidade com os irmãos, quando Marte está exaltado, em seu mulatrikona ou signo próprio, num ângulo ou trígono, com força plena na 11ª ou na 2ª, ou aspectado por um benéfico num navamsa benéfico."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "31-32",
+        "when": [
+          [
+            {
+              "id": "strong"
+            },
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                7,
+                10,
+                3
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Money earned through courage, victory over opponents in conflict, happiness from spouse and children and honour from authorities, at the start of the period.",
+          "pt": "Dinheiro ganho pela coragem, vitória sobre os adversários na luta, felicidade com o cônjuge e os filhos e honra de autoridades, no início do período."
+        },
+        "timing": "start"
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "32",
+        "timing": "end",
+        "when": [
+          [
+            {
+              "id": "strong"
+            },
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                7,
+                10,
+                3
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Trouble at the end of the period.",
+          "pt": "Dificuldades no fim do período."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "33",
+        "when": [
+          [
+            {
+              "id": "debilitated"
+            }
+          ],
+          [
+            {
+              "id": "weak"
+            }
+          ],
+          [
+            {
+              "id": "dusthana"
+            }
+          ],
+          [
+            {
+              "id": "with-malefics"
+            }
+          ],
+          [
+            {
+              "id": "aspected-by-malefics"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Loss of money and distress; the same when Mars is weak, badly placed, or joined or aspected by malefics.",
+          "pt": "Perda de dinheiro e sofrimento; o mesmo quando Marte está fraco, mal colocado, ou junto ou aspectado por maléficos."
+        }
+      }
+    ],
+    "remedies": []
+  },
+  "rahu": {
+    "chapter": 47,
+    "verses": "34-43",
+    "summary": {
+      "en": "Rahu's period stirs interest in what is foreign and strange, intense desires and restlessness. Direction can be lost and the search for something intangible leads to unfamiliar places; it is also where the karmically weak areas of life get their lessons and a chance to come into balance.",
+      "pt": "O período de Rahu desperta o interesse pelo estrangeiro e pelo estranho, desejos intensos e inquietação. A direção pode se perder e a busca por algo intangível leva a lugares desconhecidos; é também quando as áreas carmicamente fracas da vida recebem suas lições e a chance de se equilibrar."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "34-37",
+        "when": [
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "mulatrikona"
+            }
+          ],
+          [
+            {
+              "id": "own-sign"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Great happiness from money and crops, vehicles through friends and authorities, sons, a new house, a religious turn and festivities, honour from foreign authorities, and clothes and ornaments, when Rahu is exalted, in its mulatrikona or in its own sign.",
+          "pt": "Grande felicidade com dinheiro e colheitas, veículos por meio de amigos e autoridades, filhos, uma casa nova, uma inclinação religiosa e festas, honra de autoridades estrangeiras, e roupas e ornamentos, quando Rahu está exaltado, em seu mulatrikona ou em seu signo próprio."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "38-39.5",
+        "when": [
+          [
+            {
+              "id": "with-benefics"
+            },
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                3,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            }
+          ],
+          [
+            {
+              "id": "aspected-by-benefics"
+            },
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                3,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            }
+          ],
+          [
+            {
+              "id": "with-yogakaraka"
+            },
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                3,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            }
+          ],
+          [
+            {
+              "id": "with-benefics"
+            },
+            {
+              "id": "malefic-sign",
+              "not": true
+            }
+          ],
+          [
+            {
+              "id": "aspected-by-benefics"
+            },
+            {
+              "id": "malefic-sign",
+              "not": true
+            }
+          ],
+          [
+            {
+              "id": "with-yogakaraka"
+            },
+            {
+              "id": "malefic-sign",
+              "not": true
+            }
+          ]
+        ],
+        "text": {
+          "en": "Every kind of wealth and comfort through the favour of a great ruler, honour from a foreign ruler, and welfare at home, when Rahu is joined or aspected by benefics or joined with a yogakaraka, and is in an angle, a trine, the 11th or the 3rd, or in a benefic sign.",
+          "pt": "Toda espécie de riqueza e conforto pelo favor de um grande governante, honra de um governante estrangeiro e bem-estar em casa, quando Rahu está junto a benéficos ou aspectado por eles, ou junto a um yogakaraka, e está num ângulo, num trígono, na 11ª ou na 3ª, ou num signo benéfico."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "40",
+        "when": [
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                8,
+                12
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Troubles and distress of every kind.",
+          "pt": "Problemas e aflições de todo tipo."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "41-42",
+        "when": [
+          [
+            {
+              "id": "with-malefics"
+            }
+          ],
+          [
+            {
+              "id": "with-lord-of",
+              "houses": [
+                2,
+                7
+              ]
+            }
+          ],
+          [
+            {
+              "id": "debilitated"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Loss of position, damage to one's home, anguish, trouble for spouse and children, and poor food; the same when Rahu is with a maraka or debilitated.",
+          "pt": "Perda de posição, danos à própria casa, angústia, problemas para o cônjuge e os filhos, e comida ruim; o mesmo quando Rahu está com um maraka ou debilitado."
+        }
+      },
+      {
+        "tone": "mixed",
+        "verses": "42-43",
+        "timing": "start-middle-end",
+        "when": [],
+        "text": {
+          "en": "Bodily pain and loss of money and grain at the start, happiness and gain of money in one's own country in the middle, and trouble, loss of position and anguish at the end.",
+          "pt": "Dor no corpo e perda de dinheiro e de grãos no início, felicidade e ganho de dinheiro no próprio país no meio, e dificuldades, perda de posição e angústia no fim."
+        }
+      }
+    ],
+    "remedies": []
+  },
+  "jupiter": {
+    "chapter": 47,
+    "verses": "45-51",
+    "summary": {
+      "en": "Jupiter's period asks for a good heart and good will, and turns the mind toward what is right and toward the spirit. It favours study and hearing teachings, practice, a belief that gives life meaning, and matters of children.",
+      "pt": "O período de Júpiter pede um bom coração e boa vontade, e volta a mente para o que é certo e para o espírito. Favorece o estudo e ouvir ensinamentos, a prática, uma crença que dê sentido à vida, e as questões dos filhos."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "45-48",
+        "when": [
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "own-sign"
+            }
+          ],
+          [
+            {
+              "id": "mulatrikona"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            }
+          ],
+          [
+            {
+              "id": "own-navamsa"
+            }
+          ],
+          [
+            {
+              "id": "exalted-navamsa"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Power and great contentment, recognition from authorities, vehicles and clothes, devotion, happiness with spouse and children, and success in rites, when Jupiter is exalted, in its own sign or mulatrikona, in an angle, a trine or the 11th, or in its own or exaltation navamsa.",
+          "pt": "Poder e grande contentamento, reconhecimento de autoridades, veículos e roupas, devoção, felicidade com o cônjuge e os filhos, e sucesso nos ritos, quando Júpiter está exaltado, em seu signo próprio ou mulatrikona, num ângulo, num trígono ou na 11ª, ou em seu navamsa próprio ou de exaltação."
+        }
+      },
+      {
+        "tone": "mixed",
+        "verses": "49-51",
+        "when": [
+          [
+            {
+              "id": "debilitated"
+            }
+          ],
+          [
+            {
+              "id": "combust"
+            }
+          ],
+          [
+            {
+              "id": "with-malefics"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                8,
+                12
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Loss of position, mental distress, trouble for the children, great fear, loss of livestock and money, and pilgrimages, when Jupiter is debilitated, combust, with malefics or in the 8th or 12th; trouble comes at the start, with some gain of livestock, and the middle and end bring happiness, honour and wealth.",
+          "pt": "Perda de posição, aflição mental, problemas para os filhos, grande medo, perda de rebanhos e de dinheiro, e peregrinações, quando Júpiter está debilitado, combusto, com maléficos ou na 8ª ou 12ª; as dificuldades vêm no início, com algum ganho de rebanhos, e o meio e o fim trazem felicidade, honra e riqueza."
+        }
+      }
+    ],
+    "remedies": []
+  },
+  "saturn": {
+    "chapter": 47,
+    "verses": "52-60",
+    "summary": {
+      "en": "Saturn's period confronts fears and insecurities and the limiting frames of the mind. Isolation and inertia, karmic burdens and the wish for security earned through hard work mark it.",
+      "pt": "O período de Saturno confronta medos e inseguranças e as estruturas que limitam a mente. Isolamento e inércia, fardos cármicos e o desejo de uma segurança conquistada com esforço o marcam."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "53-56",
+        "when": [
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "own-sign"
+            }
+          ],
+          [
+            {
+              "id": "mulatrikona"
+            }
+          ],
+          [
+            {
+              "id": "friend-sign"
+            }
+          ],
+          [
+            {
+              "id": "own-navamsa"
+            }
+          ],
+          [
+            {
+              "id": "exalted-navamsa"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                3,
+                9,
+                11
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Recognition, prosperity, fame, success in study, vehicles and jewels, money, a position of command, property and children, when Saturn is exalted, in its own, mulatrikona or a friend's sign, in its own or exaltation navamsa, or in the 3rd, 9th or 11th.",
+          "pt": "Reconhecimento, prosperidade, fama, sucesso nos estudos, veículos e joias, dinheiro, uma posição de comando, bens e filhos, quando Saturno está exaltado, em seu signo próprio, mulatrikona ou de amigo, em seu navamsa próprio ou de exaltação, ou na 3ª, 9ª ou 11ª."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "57-58",
+        "when": [
+          [
+            {
+              "id": "dusthana"
+            }
+          ],
+          [
+            {
+              "id": "debilitated"
+            }
+          ],
+          [
+            {
+              "id": "combust"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Harm from poison or weapons, loss of position, great fear, separation from father and mother, trouble for spouse and children, misfortune through conflict with authorities, and confinement; the same when Saturn is debilitated or combust.",
+          "pt": "Danos por veneno ou armas, perda de posição, grande medo, separação do pai e da mãe, problemas para o cônjuge e os filhos, infortúnios por conflito com autoridades, e confinamento; o mesmo quando Saturno está debilitado ou combusto."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "59-60",
+        "when": [
+          [
+            {
+              "id": "aspected-by-benefics"
+            }
+          ],
+          [
+            {
+              "id": "with-benefics"
+            }
+          ],
+          [
+            {
+              "id": "with-yogakaraka"
+            }
+          ],
+          [
+            {
+              "id": "kendra-trikona"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                11
+              ]
+            }
+          ],
+          [
+            {
+              "id": "in-sign",
+              "signs": [
+                "sagittarius",
+                "pisces"
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Power, great enthusiasm, and plenty of vehicles and clothes when Saturn has benefic aspect or company, is joined with a yogakaraka, sits in an angle, a trine or the 11th, or is in Sagittarius or Pisces.",
+          "pt": "Poder, grande entusiasmo e fartura de veículos e roupas quando Saturno tem aspecto ou companhia benéfica, está junto a um yogakaraka, está num ângulo, num trígono ou na 11ª, ou em Sagitário ou Peixes."
+        }
+      }
+    ],
+    "remedies": []
+  },
+  "mercury": {
+    "chapter": 47,
+    "verses": "61-70",
+    "summary": {
+      "en": "Mercury's period brings contentment and the wish to do good work. Friendship, ease in getting things, freshness and the wish for a balanced life; skill and intelligence lead to security and attainment.",
+      "pt": "O período de Mercúrio traz contentamento e o desejo de fazer um bom trabalho. Amizade, facilidade para obter as coisas, frescor e o desejo de uma vida equilibrada; habilidade e inteligência levam à segurança e às conquistas."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "62-64",
+        "when": [
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "own-sign"
+            }
+          ],
+          [
+            {
+              "id": "friend-sign"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                5,
+                7,
+                9,
+                10,
+                11
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Money, reputation, growth in knowledge, goodwill from authorities, celebrations, happiness with spouse and children, good health, good food and profit in business, when Mercury is exalted, in its own or a friend's sign, or in an angle, a trine or the 11th.",
+          "pt": "Dinheiro, reputação, crescimento no conhecimento, boa vontade das autoridades, celebrações, felicidade com o cônjuge e os filhos, boa saúde, boa comida e lucro nos negócios, quando Mercúrio está exaltado, em seu signo próprio ou de amigo, ou num ângulo, num trígono ou na 11ª."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "65",
+        "when": [
+          [
+            {
+              "id": "aspected-by-benefics"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                9
+              ]
+            }
+          ],
+          [
+            {
+              "id": "lord-of",
+              "houses": [
+                10
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "These results come in full, also when Mercury is in the 9th or rules the 10th.",
+          "pt": "Esses resultados vêm por inteiro, também quando Mercúrio está na 9ª ou rege a 10ª."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "66-67",
+        "when": [
+          [
+            {
+              "id": "with-malefics"
+            }
+          ],
+          [
+            {
+              "id": "aspected-by-malefics"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Ill will from authorities, mental distress, friction with relatives, travel abroad, working under others, quarrels and great fear from urinary trouble, when Mercury is joined or aspected by malefics.",
+          "pt": "Má vontade das autoridades, aflição mental, atritos com parentes, viagem ao exterior, trabalho sob as ordens de outros, brigas e grande medo de problemas urinários, quando Mercúrio está junto a maléficos ou aspectado por eles."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "67-68",
+        "when": [
+          [
+            {
+              "id": "dusthana"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Loss of gains, comforts and money, wind disorders and jaundice, fear from authorities, thieves and fire, and loss of crops, cattle and land.",
+          "pt": "Perda de ganhos, confortos e dinheiro, distúrbios de vento e icterícia, medo de autoridades, ladrões e fogo, e perda de lavouras, gado e terras."
+        }
+      },
+      {
+        "tone": "mixed",
+        "verses": "69-70",
+        "timing": "start-middle-end",
+        "when": [],
+        "text": {
+          "en": "Money, study, children and happiness at the start, recognition in the middle, and distress in the last part.",
+          "pt": "Dinheiro, estudos, filhos e felicidade no início, reconhecimento no meio e aflição na parte final."
+        }
+      }
+    ],
+    "remedies": []
+  },
+  "ketu": {
+    "chapter": 47,
+    "verses": "71-77",
+    "summary": {
+      "en": "Ketu's period can bring destructive tendencies, strange illnesses and deep discontent, and also spiritual longing, deep insight and success in spiritual work. Strong past karma is enjoyed or suffered, and what is completed leaves one freer.",
+      "pt": "O período de Ketu pode trazer tendências destrutivas, doenças estranhas e um descontentamento profundo, e também anseio espiritual, compreensão profunda e sucesso no trabalho espiritual. Um carma passado forte é desfrutado ou sofrido, e o que se completa deixa a pessoa mais livre."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "72-74",
+        "when": [
+          [
+            {
+              "id": "kendra-trikona"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                11
+              ]
+            }
+          ],
+          [
+            {
+              "id": "malefic-sign",
+              "not": true
+            },
+            {
+              "id": "aspected-by-benefics"
+            }
+          ],
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "benefic-navamsa"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Favour of authorities, lordship of a region or village, vehicles, the birth of children, travel to other countries and happiness there, happiness from spouse and children and gain of livestock, when Ketu is in an angle, a trine or the 11th, in a benefic sign aspected by a benefic, exalted, or in a benefic varga.",
+          "pt": "Favor de autoridades, domínio sobre uma região ou aldeia, veículos, nascimento de filhos, viagens a outros países e felicidade lá, felicidade com o cônjuge e os filhos e ganho de rebanhos, quando Ketu está num ângulo, num trígono ou na 11ª, num signo benéfico aspectado por um benéfico, exaltado, ou numa varga benéfica."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "74-75",
+        "when": [
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                3,
+                6,
+                11
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Power, good friendships and chances to gain status.",
+          "pt": "Poder, boas amizades e chances de ganhar status."
+        }
+      },
+      {
+        "tone": "mixed",
+        "verses": "75-76",
+        "timing": "start-middle-end",
+        "when": [],
+        "text": {
+          "en": "Success at the start, fear in the middle, and illness and long journeys in the last part.",
+          "pt": "Sucesso no início, medo no meio, e doenças e longas viagens na parte final."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "76-77",
+        "when": [
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                2,
+                8,
+                12
+              ]
+            },
+            {
+              "id": "with-malefics"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                2,
+                8,
+                12
+              ]
+            },
+            {
+              "id": "aspected-by-malefics"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Confinement, loss among relatives and of one's position, worry, low company and many illnesses, when Ketu is in the 2nd, 8th or 12th and joined or aspected by malefics.",
+          "pt": "Confinamento, perdas entre os parentes e da própria posição, preocupação, más companhias e muitas doenças, quando Ketu está na 2ª, 8ª ou 12ª e junto a maléficos ou aspectado por eles."
+        }
+      }
+    ],
+    "remedies": []
+  },
+  "venus": {
+    "chapter": 47,
+    "verses": "78-89",
+    "summary": {
+      "en": "Venus's period awakens the desire for comfort, luxury and love, for sharing and company. One enjoys the world or finds no way to enjoy it, gains what one values, and turns more toward music and the arts.",
+      "pt": "O período de Vênus desperta o desejo de conforto, luxo e amor, de partilha e companhia. A pessoa desfruta do mundo ou não encontra como desfrutá-lo, conquista o que valoriza e se volta mais para a música e as artes."
+    },
+    "effects": [
+      {
+        "tone": "favorable",
+        "verses": "79-81",
+        "when": [
+          [
+            {
+              "id": "exalted"
+            }
+          ],
+          [
+            {
+              "id": "own-sign"
+            }
+          ],
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4,
+                7,
+                10
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Being raised to rule, vehicles, clothes and jewels, elephants, horses and cattle, sweet food every day, lordship of a whole region, honour and wealth from authorities, the sound of drums and music, and prosperity at home, when Venus is deeply exalted, exalted or in its own sign, or in an angle.",
+          "pt": "Ser elevado ao poder, veículos, roupas e joias, elefantes, cavalos e gado, comida doce todos os dias, domínio sobre uma região inteira, honra e riqueza de autoridades, o som de tambores e música, e prosperidade em casa, quando Vênus está em exaltação profunda, exaltado ou em seu signo próprio, ou num ângulo."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "81-83",
+        "when": [
+          [
+            {
+              "id": "own-sign"
+            },
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                5,
+                9
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Power, a house, children and grandchildren, a marriage in the family, a high position, visits from friends, lost wealth or position regained, and cattle gathered at home, when Venus is in its own sign in a trine.",
+          "pt": "Poder, uma casa, filhos e netos, um casamento na família, uma posição elevada, visitas de amigos, riqueza ou posição perdida recuperada, e gado reunido em casa, quando Vênus está em seu signo próprio num trígono."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "83-85",
+        "when": [
+          [
+            {
+              "id": "dusthana"
+            }
+          ],
+          [
+            {
+              "id": "debilitated"
+            }
+          ]
+        ],
+        "text": {
+          "en": "Friction with relatives, trouble for spouse and children, business losses, loss of livestock and separation from relations, when Venus is in the 6th, 8th or 12th or debilitated.",
+          "pt": "Atritos com parentes, problemas para o cônjuge e os filhos, perdas nos negócios, perda de rebanhos e separação de parentes, quando Vênus está na 6ª, 8ª ou 12ª ou debilitado."
+        }
+      },
+      {
+        "tone": "favorable",
+        "verses": "85-87",
+        "when": [
+          [
+            {
+              "id": "in-house",
+              "houses": [
+                1,
+                4
+              ]
+            },
+            {
+              "id": "lord-of",
+              "houses": [
+                9,
+                10
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Leadership of a place, pious works and charity, good food, energy for work, fame, and happiness with spouse and children, when Venus rules the 9th or 10th and is in the lagna or the 4th.",
+          "pt": "Liderança de um lugar, obras piedosas e caridade, boa comida, energia para o trabalho, fama, e felicidade com o cônjuge e os filhos, quando Vênus rege a 9ª ou a 10ª e está no lagna ou na 4ª."
+        }
+      },
+      {
+        "tone": "mixed",
+        "verses": "88",
+        "when": [],
+        "text": {
+          "en": "In its own sub-period Venus gives these results; in the other sub-periods the results follow their strength.",
+          "pt": "Em seu próprio subperíodo Vênus dá esses resultados; nos outros subperíodos os resultados seguem a força deles."
+        }
+      },
+      {
+        "tone": "unfavorable",
+        "verses": "88-89",
+        "when": [
+          [
+            {
+              "id": "lord-of",
+              "houses": [
+                2,
+                7
+              ]
+            }
+          ]
+        ],
+        "text": {
+          "en": "Bodily pain when Venus rules the 2nd or 7th.",
+          "pt": "Dor no corpo quando Vênus rege a 2ª ou a 7ª."
+        }
+      }
+    ],
+    "remedies": [
+      {
+        "kind": "japa",
+        "items": [
+          "shatarudriya",
+          "mrityunjaya-japa"
+        ],
+        "verses": "89",
+        "text": {
+          "en": "Recite the Rudra hymn (Shatarudriya) or the Tryambaka (Mrityunjaya) mantra.",
+          "pt": "Recitar o hino a Rudra (Shatarudriya) ou o mantra Tryambaka (Mrityunjaya)."
+        },
+        "for": [
+          5
+        ]
+      },
+      {
+        "kind": "dana",
+        "items": [
+          "white-cow",
+          "female-buffalo"
+        ],
+        "verses": "89",
+        "text": {
+          "en": "Give a white cow and a female buffalo in charity; health follows.",
+          "pt": "Doar uma vaca branca e uma búfala em caridade; a saúde vem em seguida."
+        },
+        "for": [
+          5
+        ]
+      }
+    ]
+  }
+}

@@ -2221,3 +2221,56 @@ export function buildKaabalisticMapData(input: BuildKaabalisticMapDataInput, lan
     },
   };
 }
+
+// ---------------------------------------------------------------------------
+// Rahu and Ketu: not on the tree
+// ---------------------------------------------------------------------------
+
+export interface LunarNodeTreeNote {
+  body: "rahu" | "ketu";
+  /** The nodes have no sphere or path of their own. */
+  onTree: false;
+  /** They act through the lord of the sign they occupy, and secondarily as this planet. */
+  secondary: "saturn" | "mars";
+  text: { en: string; pt: string };
+}
+
+const LUNAR_NODE_ALIASES: Readonly<Record<string, "rahu" | "ketu">> = Object.freeze({
+  rahu: "rahu",
+  "north node": "rahu",
+  "dragon's head": "rahu",
+  "dragons head": "rahu",
+  "caput draconis": "rahu",
+  "nodo norte": "rahu",
+  "cabeça do dragão": "rahu",
+  "cabeca do dragao": "rahu",
+  ketu: "ketu",
+  "south node": "ketu",
+  "dragon's tail": "ketu",
+  "dragons tail": "ketu",
+  "cauda draconis": "ketu",
+  "nodo sul": "ketu",
+  "cauda do dragão": "ketu",
+  "cauda do dragao": "ketu",
+});
+
+const LUNAR_NODE_NOTES: Readonly<Record<"rahu" | "ketu", LunarNodeTreeNote["text"]>> = Object.freeze({
+  rahu: {
+    en: "Rahu has no sphere or path on the tree. It acts through the lord of the sign it occupies and the planets joined with it, and secondarily as Saturn: read those planets' places on the tree.",
+    pt: "Rahu não tem esfera nem caminho na árvore. Ele age pelo senhor do signo que ocupa e pelos planetas junto dele, e secundariamente como Saturno: leia os lugares desses planetas na árvore.",
+  },
+  ketu: {
+    en: "Ketu has no sphere or path on the tree. It acts through the lord of the sign it occupies and the planets joined with it, and secondarily as Mars: read those planets' places on the tree.",
+    pt: "Ketu não tem esfera nem caminho na árvore. Ele age pelo senhor do signo que ocupa e pelos planetas junto dele, e secundariamente como Marte: leia os lugares desses planetas na árvore.",
+  },
+});
+
+/**
+ * Rahu and Ketu (and their other names) are not on the tree: a note saying how to read them
+ * instead, or undefined when the query names neither node.
+ */
+export function getLunarNodeTreeNote(query: string): LunarNodeTreeNote | undefined {
+  const body = LUNAR_NODE_ALIASES[normalizeLookupKey(query).replace(/\s+/g, " ")];
+  if (!body) return undefined;
+  return { body, onTree: false, secondary: body === "rahu" ? "saturn" : "mars", text: LUNAR_NODE_NOTES[body] };
+}

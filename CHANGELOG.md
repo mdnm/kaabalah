@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Add the dasha texts (`dasha-texts.ts`, en and pt; checked verse by verse against the Sanskrit of
+  three editions, following the reading the evidence supports where they differ): `getMahadashaText` (BPHS ch. 47),
+  `getAntardashaText` and `listAntardashaTexts` (all 81 maha/antar pairs, BPHS chs. 52-60, with
+  the remedies given for each pair as typed items with their verses), `getYoginiProfile` and
+  `listYoginiProfiles` (planet, years, name and its meaning), `getDashaPairRelationship` and
+  `getDashaPairChartRelationship` (the lords' natural and compound relationship, the antar's house
+  from the maha and the 2/12 or 6/8 position), and `readDashaTexts` / `checkDashaCondition`, which
+  check each effect's conditions against the rasi with the natal Shad Bala and the gochara of the
+  date (`holds` true, false, or null when a fact is missing) and mark each remedy `indicated` by
+  the effects it answers (`for`).
+  `getDashaLordReadouts({ texts: true })` and `astrology:dasha-lords --texts` add them to the
+  chains read; the new CLI command `astrology:dasha-texts` (`--maha`, `--antar`, `--yogini`) looks
+  them up without a chart.
+- Add `getLunarNodeTreeNote` (`kaabalah/semantic`): Rahu and Ketu have no node on the tree, and
+  `tree:find rahu` (or ketu, the north or south node, the dragon's head or tail) now returns a
+  `note` saying how to read them instead.
 - Add the dasha-lord readout: `readDashaLord`, `relateDashaLords`, `readDashaChain` and
   `readDashaStart` (pure), `getDashaLordReadouts`, `getDashaLordFacts` and `getDashaStartReadout`
   (ephemeris), with `DASHA_LORD_METHOD`, `DASHA_START_METHOD`, `NATURAL_KARAKAS`,

@@ -4,6 +4,7 @@ import { cmdAstrologyAdityas, cmdAstrologyLunarNewYear } from "./commands/astrol
 import { cmdAstrologyMudda } from "./commands/astrology-mudda";
 import { cmdAstrologyDashas } from "./commands/astrology-dashas";
 import { cmdAstrologyDashaLords } from "./commands/astrology-dasha-lords";
+import { cmdAstrologyDashaTexts } from "./commands/astrology-dasha-texts";
 import { cmdAstrologyNodes } from "./commands/astrology-nodes";
 import { cmdAstrologyVarshaphala } from "./commands/astrology-varshaphala";
 import { cmdAstrologyRectifySahams } from "./commands/astrology-rectify-sahams";
@@ -442,6 +443,9 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
         return;
       case "astrology:dashas":
         await cmdAstrologyDashas(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:dasha-texts":
+        cmdAstrologyDashaTexts(flags, inputPayload);
         return;
       case "astrology:dasha-lords":
         await cmdAstrologyDashaLords(args.slice(1), flags, inputPayload, execution);

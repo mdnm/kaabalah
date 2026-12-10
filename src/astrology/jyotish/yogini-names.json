@@ -1,0 +1,58 @@
+{
+  "mangala": {
+    "iast": "Maṅgalā",
+    "meaning": {
+      "en": "the auspicious one",
+      "pt": "a auspiciosa"
+    }
+  },
+  "pingala": {
+    "iast": "Piṅgalā",
+    "meaning": {
+      "en": "the tawny one, reddish brown like fire",
+      "pt": "a fulva, castanho-avermelhada como o fogo"
+    }
+  },
+  "dhanya": {
+    "iast": "Dhanyā",
+    "meaning": {
+      "en": "the fortunate one, rich as a full harvest",
+      "pt": "a afortunada, rica como uma colheita farta"
+    }
+  },
+  "bhramari": {
+    "iast": "Bhrāmarī",
+    "meaning": {
+      "en": "the bee, the one who whirls and wanders",
+      "pt": "a abelha, a que gira e vagueia"
+    }
+  },
+  "bhadrika": {
+    "iast": "Bhadrikā",
+    "meaning": {
+      "en": "the good, gracious one",
+      "pt": "a boa, a graciosa"
+    }
+  },
+  "ulka": {
+    "iast": "Ulkā",
+    "meaning": {
+      "en": "the meteor, a falling firebrand",
+      "pt": "o meteoro, uma tocha que cai"
+    }
+  },
+  "siddha": {
+    "iast": "Siddhā",
+    "meaning": {
+      "en": "the accomplished one, the one who attains",
+      "pt": "a realizada, a que alcança"
+    }
+  },
+  "sankata": {
+    "iast": "Saṅkaṭā",
+    "meaning": {
+      "en": "the narrow pass, straits and danger",
+      "pt": "a passagem estreita, o aperto e o perigo"
+    }
+  }
+}

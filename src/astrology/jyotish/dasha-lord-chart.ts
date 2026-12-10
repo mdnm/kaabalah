@@ -31,6 +31,8 @@ import {
   type ReadoutBody,
 } from "./dasha-lord";
 import { getDashasOnDates, type DashaLookupPeriod } from "./dasha-lookup";
+import { readDashaTexts, type DashaTextExtras, type DashaTextsReading } from "./dasha-texts";
+import { getGochara } from "./gochara";
 import type { DashaDepth } from "./dasha";
 import { normalizeDegrees } from "./frames";
 import type { NakshatraFrame } from "./index";
@@ -223,6 +225,8 @@ export interface DashaLordChainOnDate {
   readout: DashaChainReadout;
   /** Each level's lord as its period opened. */
   starts: DashaStartReadout[];
+  /** With `texts`: the maha and antar texts read on the rasi (Vimshottari and Mudda chains only). */
+  texts?: DashaTextsReading;
 }
 
 export interface DashaLordReadoutsInput extends DashaLordChartInput {
@@ -238,6 +242,8 @@ export interface DashaLordReadoutsInput extends DashaLordChartInput {
   yogini?: boolean;
   /** Nakshatra frame of the dashas for `on`. Default "dhruva". */
   nakshatraFrame?: NakshatraFrame;
+  /** Read the maha and antar texts (BPHS chs. 47, 52-60) of `chain` and of the Vimshottari and Mudda chains on `on` against the rasi. Default false. */
+  texts?: boolean;
 }
 
 export interface DashaLordReadouts {
@@ -249,6 +255,10 @@ export interface DashaLordReadouts {
   /** Every lord read from the lagna. */
   lords: Record<ReadoutBody, DashaLordReadout>;
   chain?: DashaChainReadout;
+  /** With `texts` and `chain`: its first two lords' texts read on the rasi. */
+  chainTexts?: DashaTextsReading;
+  /** Why the texts' strength checks are open (Shad Bala could not run). */
+  textsNotice?: string;
   chainsOn?: DashaLordChainOnDate[];
   method: typeof DASHA_LORD_METHOD;
   startMethod: typeof DASHA_START_METHOD;
@@ -259,6 +269,36 @@ export interface DashaLordReadouts {
 export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordReadouts {
   const { ephemerisUsage, ...facts } = getDashaLordFacts(input);
   const options = { aspects: input.aspects ?? "rasi" } as const;
+  const usages = [ephemerisUsage];
+  // The texts' conditions are read on the rasi, whatever varga the readout reads.
+  let rasiFacts: DashaLordFacts | undefined;
+  const rasi = (): DashaLordFacts => {
+    if (rasiFacts) return rasiFacts;
+    if ((input.varga ?? 1) === 1) return (rasiFacts = facts.facts);
+    const { ephemerisUsage: usage, facts: f } = getDashaLordFacts({ ...input, varga: 1 });
+    usages.push(usage);
+    return (rasiFacts = f);
+  };
+  // Strength for the texts: natal Shad Bala over the required minimum (left open when it cannot run).
+  let shadBalaRatio: DashaTextExtras["shadBalaRatio"];
+  let textsNotice: string | undefined;
+  if (input.texts) {
+    try {
+      const sb = getShadBala({ date: input.date, latitude: input.latitude, longitude: input.longitude, frame: input.frame ?? "tropical", node: input.node, ephemeris: input.ephemeris, yuddha: "prime-vertical", yuddhaBrightness: input.warBrightness });
+      shadBalaRatio = Object.fromEntries(GRAHAS.map((g) => [g, sb.planets[g].ratio])) as Record<Graha, number>;
+    } catch (error) {
+      textsNotice = error instanceof Error ? error.message : String(error);
+    }
+  }
+  // Transits for the texts: gochara from the natal Moon on the date read (favourable and unobstructed).
+  const transitsOn = (date: Date): DashaTextExtras["transitFavorable"] => {
+    const g = getGochara({ natal: { date: input.date, latitude: input.latitude, longitude: input.longitude }, date, rasiFrame: input.frame ?? "tropical", ephemeris: input.ephemeris, strictEphemeris: input.strictEphemeris });
+    return Object.fromEntries(Object.entries(g.planets).map(([p, r]) => [p, r.result === "favorable"]));
+  };
+  const textsOf = (chain: readonly ReadoutBody[], date?: Date): DashaTextsReading | undefined =>
+    input.texts && chain.length > 0
+      ? readDashaTexts(rasi(), chain[0], chain[1], { shadBalaRatio, ...(date ? { transitFavorable: transitsOn(date) } : {}) })
+      : undefined;
   const lords = Object.fromEntries(READOUT_BODIES.map((b) => [b, readDashaLord(facts.facts, b, options)])) as Record<ReadoutBody, DashaLordReadout>;
   const toBody = (lord: string): ReadoutBody => {
     const body = (READOUT_BODIES as readonly string[]).includes(lord) ? (lord as ReadoutBody) : YOGINI_PLANETS[lord];
@@ -289,6 +329,7 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
         lords: chain,
         readout: readDashaChain(facts.facts, chain, options),
         starts: periods.map((p, i) => getDashaStartReadout({ ...input, lord: chain[i], start: p.start, natal: facts.facts })),
+        ...(system !== "yogini" && input.texts ? { texts: textsOf(chain, date) } : {}),
       });
     };
     for (const entry of lookup.entries) {
@@ -305,9 +346,11 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
     facts,
     lords,
     ...(input.chain && input.chain.length > 0 ? { chain: readDashaChain(facts.facts, input.chain.map(toBody), options) } : {}),
+    ...(input.chain && input.chain.length > 0 && input.texts ? { chainTexts: textsOf(input.chain.map(toBody)) } : {}),
+    ...(textsNotice ? { textsNotice } : {}),
     ...(chainsOn ? { chainsOn } : {}),
     method: DASHA_LORD_METHOD,
     startMethod: DASHA_START_METHOD,
-    ephemerisUsage: mergeEphemerisUsage(ephemerisUsage),
+    ephemerisUsage: mergeEphemerisUsage(...usages),
   };
 }

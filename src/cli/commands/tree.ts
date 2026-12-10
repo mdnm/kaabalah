@@ -1,4 +1,5 @@
-import { cliText } from "../runtime/language";
+import { cliText, currentCliLanguage } from "../runtime/language";
+import { getLunarNodeTreeNote } from "../../semantic/kaabalistic";
 import { cliValue } from "../runtime/content";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -829,6 +830,7 @@ export function cmdTreeFind(query: string | undefined, flags: Flags): void {
     type: (typeFilter as NodeType | undefined) ?? undefined,
   });
   const limitedMatches = matches.slice(0, Math.max(1, limit));
+  const nodeNote = search ? getLunarNodeTreeNote(search) : undefined;
 
   if (isJsonMode(flags)) {
     outputJson(
@@ -839,6 +841,7 @@ export function cmdTreeFind(query: string | undefined, flags: Flags): void {
         totalMatches: matches.length,
         returnedMatches: limitedMatches.length,
         matches: limitedMatches.map(serializeNode),
+        ...(nodeNote ? { note: nodeNote } : {}),
       },
       flags
     );
@@ -853,6 +856,9 @@ export function cmdTreeFind(query: string | undefined, flags: Flags): void {
     console.log(cliText("  Type: {0}", [typeFilter]));
   }
   console.log(cliText("  Matches: {0}\n", [matches.length]));
+  if (nodeNote) {
+    console.log(`  ${currentCliLanguage()?.startsWith("pt") ? nodeNote.text.pt : nodeNote.text.en}\n`);
+  }
 
   for (const match of limitedMatches) {
     const label = humanLabel(match);

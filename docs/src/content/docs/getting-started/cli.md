@@ -61,7 +61,8 @@ npx kaabalah help
 | `astrology:avasthas <date> [time]` | Lajjitaadi avasthas (weighted by Shad Bala or virupas, or BPHS), Baladi, Jagradadi and Deeptadi |
 | `astrology:tara <date> [time]` | Tara, Chandra Ashtama and Chandra Avastha of a moment, counted from the natal Moon |
 | `astrology:dashas <date> [time]` | Vimshottari and Yogini ages, the periods running on dates (`--on`) down to the prana with the Mudda year, and an event matcher (`--events`) |
-| `astrology:dasha-lords <date> [time]` | Each dasha lord's agenda, house quality, rasi welfare and keep-or-lose conditions, and chains of lords read from the lord above (`--lords`, `--on`) |
+| `astrology:dasha-lords <date> [time]` | Each dasha lord's agenda, house quality, rasi welfare and keep-or-lose conditions, and chains of lords read from the lord above (`--lords`, `--on`, `--texts`) |
+| `astrology:dasha-texts` | Maha, maha/antar and yogini texts with their conditions and remedies, without a chart (`--maha`, `--antar`, `--yogini`) |
 | `astrology:nodes <date> [time]` | Rahu and Ketu through their lords: lord from the lagna and from the node, joined grahas, important sub-periods, vargas to examine, completion or development |
 | `astrology:mudda <date> [time]` | Mudda dasa of a solar-return year (`--year`), each lord read in the annual D1, D60, D45 and D40 |
 | `astrology:rectify-sahams <date> [time]` | Birth-time rectification: scores minute offsets by the Mudda periods at known events against the Sahams' activators |
@@ -1225,6 +1226,8 @@ kaabalah tree:node path:1 --type=hebrewLetter --json
 
 Find tree nodes by ID, name, or type. Useful for discovering valid node IDs.
 
+Rahu and Ketu have no node on the tree: a search for either (or for the north or south node, the dragon's head or tail) returns no matches and a `note` saying to read them through the lord of their sign, the grahas joined with them, and Saturn (Rahu) or Mars (Ketu).
+
 ```bash
 kaabalah tree:find magician --json
 kaabalah tree:find --type=planet --json
@@ -1509,6 +1512,19 @@ kaabalah astrology:dashas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --events=200
 ```bash
 kaabalah astrology:dasha-lords 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=lords.saturn
 kaabalah astrology:dasha-lords 1991-04-12 14:30 --lat=48.856 --lon=2.352 --on=2026-12-09 --json --compact --fields=chainsOn
+```
+
+`--texts` adds the maha and antar texts (BPHS chs. 47, 52-60) of `--lords` (`chainTexts`) and of the Vimshottari and Mudda chains on `--on` (`texts`), each effect checked against the rasi (`holds`: true, false, or null when a fact is missing: strength without Shad Bala, transits for `--lords`, which has no date), each remedy marked `indicated`, and the antar's `relationship` to the maha (natural and compound, its house from the maha, the 2/12 or 6/8 position).
+
+```bash
+kaabalah astrology:dasha-lords 1991-04-12 14:30 --lat=48.856 --lon=2.352 --lords=saturn,mars --texts --json --compact --fields=chainTexts
+```
+
+`astrology:dasha-texts` needs no chart: `--maha=<lord>` gives what that maha dasha brings, `--antar=<lord>` (with `--maha`) what the pair brings with the conditions of each effect and the remedies, and `--yogini=<name>` a yogini's planet, years, name and its planet's maha text.
+
+```bash
+kaabalah astrology:dasha-texts --maha=saturn --antar=mars --json --compact --fields=antar.summary,antar.remedies
+kaabalah astrology:dasha-texts --yogini=ulka --json --compact
 ```
 
 `astrology:nodes <YYYY-MM-DD> [HH:MM] --lat --lon` reads Rahu and Ketu through their lords: for each node its `role` (`develops`, `completes`), house and the cusps in its sign, its `lord` (with its Lajjitaadi states) counted from the lagna (`lordFromLagna`) and from the node (`lordFromNode` with its meaning), the grahas `joined` with it by distance, `secondary` (Saturn for Rahu, Mars for Ketu), the grahas 4th and 10th from it (`balancing`), the `importantSubPeriods` of its dasha (the other node's included) and the `vargas` to examine with the bhavas and the varga karakas that bring each in. For the pair it gives `emphasis` (completion or development), `harmony` and `sides` (the grahas moving towards Rahu or towards Ketu, and which side has more). `--no-lajjitadi` skips the Lajjitaadi states (they need Shad Bala); `--varga`, `--cusps`, `--aspects`, `--sign-frame`, `--karaka-scheme` and `--node` work as in `astrology:dasha-lords`.

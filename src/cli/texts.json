@@ -4713,5 +4713,16 @@
   "      vargas: {0}": {"en": "      vargas: {0}", "pt": "      vargas: {0}"},
   "\n  emphasis: {0} ({1}); harmony: {2}": {"en": "\n  emphasis: {0} ({1}); harmony: {2}", "pt": "\n  ênfase: {0} ({1}); harmonia: {2}"},
   "  Rahu's side: {0}; Ketu's side: {1}; leaning {2}": {"en": "  Rahu's side: {0}; Ketu's side: {1}; leaning {2}", "pt": "  lado de Rahu: {0}; lado de Ketu: {1}; inclina para {2}"},
-  "  Lajjitaadi not computed: {0}": {"en": "  Lajjitaadi not computed: {0}", "pt": "  Lajjitaadi não calculado: {0}"}
+  "  Lajjitaadi not computed: {0}": {"en": "  Lajjitaadi not computed: {0}", "pt": "  Lajjitaadi não calculado: {0}"},
+  "      holds ({0}, v. {1}): {2}": {"en": "      holds ({0}, v. {1}): {2}", "pt": "      vale ({0}, v. {1}): {2}"},
+  "      remedy (v. {0}): {1}": {"en": "      remedy (v. {0}): {1}", "pt": "      remédio (v. {0}): {1}"},
+  "Give --maha (with or without --antar) or --yogini.": {"en": "Give --maha (with or without --antar) or --yogini.", "pt": "Informe --maha (com ou sem --antar) ou --yogini."},
+  "--antar needs --maha.": {"en": "--antar needs --maha.", "pt": "--antar exige --maha."},
+  "  [{0}, v. {1}] {2}": {"en": "  [{0}, v. {1}] {2}", "pt": "  [{0}, v. {1}] {2}"},
+  "  remedy (v. {0}): {1}": {"en": "  remedy (v. {0}): {1}", "pt": "  remédio (v. {0}): {1}"},
+  "{0} maha dasha": {"en": "{0} maha dasha", "pt": "maha dasha de {0}"},
+  "{0} sub-period of the {1} period": {"en": "{0} sub-period of the {1} period", "pt": "subperíodo de {0} no período de {1}"},
+  "\n  Note: {0}": {"en": "\n  Note: {0}", "pt": "\n  Nota: {0}"},
+  "\n{0} ({1}): {2}; planet {3}, {4} years": {"en": "\n{0} ({1}): {2}; planet {3}, {4} years", "pt": "\n{0} ({1}): {2}; planeta {3}, {4} anos"},
+  "      relationship: {0} (compound {1}); antar {2} from the maha{3}": {"en": "      relationship: {0} (compound {1}); antar {2} from the maha{3}", "pt": "      relação: {0} (composta {1}); antar na {2} a partir do maha{3}"}
 }

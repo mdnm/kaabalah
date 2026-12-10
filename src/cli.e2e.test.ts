@@ -185,6 +185,7 @@ describe("CLI contract", () => {
       "astrology:adityas",
       "astrology:dashas",
       "astrology:dasha-lords",
+      "astrology:dasha-texts",
       "astrology:nodes",
       "astrology:mudda",
       "astrology:varshaphala",
@@ -2666,6 +2667,34 @@ describe("chart facts commands", () => {
     cliError(["astrology:dasha-lords", ...BR, "--lords=pluto"], "INVALID_ARGUMENT");
     cliError(["astrology:dasha-lords", ...BR, "--varga=5"], "INVALID_ARGUMENT");
     cliError(["astrology:dasha-lords", ...BR, "--on=1980-01-01"], "INVALID_DATE");
+  });
+
+  it("astrology:dasha-lords --texts checks the maha and antar texts on the rasi", () => {
+    const out = cli(["astrology:dasha-lords", ...BR, "--lords=saturn,mars", "--on=2026-02-26", "--depth=2", "--varga=9", "--texts", "--fields=chainTexts,chainsOn,input.texts"]);
+    expect(out.input.texts).toBe(true);
+    expect(out.chainTexts.maha.lord).toBe("saturn");
+    expect(out.chainTexts.antar).toMatchObject({ lord: "mars", maha: "saturn" });
+    for (const e of out.chainTexts.antar.effects) expect([true, false, null]).toContain(e.holds);
+    const withTexts = out.chainsOn.filter((c: { texts?: unknown }) => c.texts).map((c: { system: string }) => c.system);
+    expect(withTexts).toEqual(["vimshottari", "mudda"]);
+    const plain = cli(["astrology:dasha-lords", ...BR, "--lords=saturn", "--fields=chainTexts"]);
+    expect(plain.chainTexts).toBeUndefined();
+  });
+
+  it("astrology:dasha-texts looks up maha, pair and yogini texts without a chart", () => {
+    const out = cli(["astrology:dasha-texts", "--maha=saturn", "--antar=mars"]);
+    expect(out.maha.lord).toBe("saturn");
+    expect(out.antar).toMatchObject({ maha: "saturn", antar: "mars", chapter: 57 });
+    expect(Array.isArray(out.antar.remedies)).toBe(true);
+    const y = cli(["astrology:dasha-texts", "--yogini=ulka"]);
+    expect(y.yogini).toMatchObject({ yogini: "ulka", planet: "saturn", years: 6 });
+    expect(y.maha).toBeUndefined();
+    cliError(["astrology:dasha-texts"], "MISSING_ARGUMENT");
+    cliError(["astrology:dasha-texts", "--antar=mars"], "MISSING_ARGUMENT");
+    cliError(["astrology:dasha-texts", "--maha=pluto"], "INVALID_ARGUMENT");
+    const tree = cli(["tree:find", "rahu"]);
+    expect(tree.note).toMatchObject({ body: "rahu", onTree: false, secondary: "saturn" });
+    expect(cli(["tree:find", "tiphareth"]).note).toBeUndefined();
   });
 
   it("astrology:nodes reads Rahu and Ketu through their lords", () => {
