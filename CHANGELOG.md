@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 8.12.0 - 2026-12-10
 
 - `astrology:dasha-lords --first-period=balance|full` and `getDashaLordReadouts({ muddaFirstPeriod })`
   cast the Mudda chain on `--on` dates (and its period starts) with either first-period rule, as
