@@ -53,7 +53,10 @@ export type BhavaLordRuleId =
   | "ninth-in-tenth"
   | "sixth-seventh-lord-in-tenth"
   | "with-sixth-seventh-lord-in-tenth"
-  | "with-second-seventh-lord-in-fourth";
+  | "with-second-seventh-lord-in-fourth"
+  | "fourth-with-tenth-lord"
+  | "tenth-with-fourth-lord"
+  | "fifth-in-lagna";
 
 export interface BhavaLordRule {
   verses: string;
@@ -64,6 +67,11 @@ export interface BhavaLordRule {
   recension?: "khemaraj";
   /** Printed only in the Khemaraj prints, not in the shorter Ganesh Datta text of that recension. */
   printsOnly?: boolean;
+  /** The reading needs a one-letter emendation of the printed text. */
+  emended?: boolean;
+  /** Rules of the other recension that can hold at the same time and pull the other way; both stand. */
+  counter?: BhavaLordRuleId[];
+  note?: BhavaLordString;
   text: BhavaLordString;
 }
 
@@ -75,7 +83,7 @@ const DATA = data as unknown as {
 
 export const BHAVA_LORD_DASHA_METHOD = Object.freeze({
   source:
-    "BPHS ch. 48 (Santhanam's numbering; the Sanskrit of 48.1-20 checked against the Khemaraj recension, which has these lines inside the maha chapter): 48.2-7 the dasha of the lord of each bhava, 48.8 the placement as the period opens (read by the dasha-start readout), 48.9-20 the relations that make a lord's period good or bad. The strength rule (a strong lord gives its houses' results in full, one in an enemy's sign or debilitation the adverse side) is the Khemaraj recension's, and so are the rules marked `recension: \"khemaraj\"` (its maha chapter, K 94-108: the 9th lord with the 5th lord, the 5th with the 10th, the 4th/10th exchange, the lords of the 4th, 5th, 9th and 10th together, the 10th lord in the 4th and the planets it and the 5th lord reach there, the 5th and 9th lords in the 10th, and two rules on a single lord of the 6th and 7th in the 10th or of the 2nd and 7th in the 4th, `printsOnly`). They are listed by default (`khemaraj: false` leaves them out); where one meets a rule of the other recension both are listed. `variant` gives that recension's reading of a lord's line where it differs in substance. Texts in our own words.",
+    "BPHS ch. 48 (Santhanam's numbering; the Sanskrit of 48.1-20 checked against the Khemaraj recension, which has these lines inside the maha chapter): 48.2-7 the dasha of the lord of each bhava, 48.8 the placement as the period opens (read by the dasha-start readout), 48.9-20 the relations that make a lord's period good or bad. The strength rule (a strong lord gives its houses' results in full, one in an enemy's sign or debilitation the adverse side) is the Khemaraj recension's, and so are the rules marked `recension: \"khemaraj\"` (its maha chapter, K 94-108: the 9th lord with the 5th lord, the 5th with the 10th, the 4th/10th exchange, the lords of the 4th, 5th, 9th and 10th together, the 10th lord in the 4th and the planets it and the 5th lord reach there, the 5th and 9th lords in the 10th, and two rules on a single lord of the 6th and 7th in the 10th or of the 2nd and 7th in the 4th, `printsOnly`). It also gives the 4th and 10th lords joined (good in either lord's period; the 10th lord's form reads a one-letter emendation, `emended`) and the 5th lord in the 1st. They are listed by default (`khemaraj: false` leaves them out). Where one of them meets a rule of the other recension that pulls the other way (`counter`: the 2nd/7th and 3rd/6th/11th rules) both are listed: the recensions never rank the two, and the dasha texts themselves let a good period and the 2nd/7th lords' harm stand together. The recension's sign-dasha verse (a lord in or aspecting its own sign) belongs to the sign dashas and is not read here. `variant` gives that recension's reading of a lord's line where it differs in substance. Texts in our own words.",
   lords:
     "A lord's houses are the signs it rules counted from the lagna (whole signs). Rahu and Ketu rule nothing: by default they give the results of the houses their sign lord rules (`nodeDignity: \"sign-lord\"`); with `\"bphs\"` Rahu stands for Aquarius and Ketu for Scorpio, which BPHS gives them as co-lords.",
   rules:
@@ -256,6 +264,15 @@ export function readBhavaLordDasha(facts: DashaLordFacts, lord: ReadoutBody, opt
       if (!isNode && lord === sixSeven) add("sixth-seventh-lord-in-tenth");
       else if (facts.signs[lord] === facts.signs[sixSeven]) add("with-sixth-seventh-lord-in-tenth", [sixSeven]);
     }
+    if (!isNode && rulesAny(4)) {
+      const w10 = joinedLordOf(10);
+      if (w10.length) add("fourth-with-tenth-lord", w10);
+    }
+    if (!isNode && rulesAny(10)) {
+      const w4 = joinedLordOf(4);
+      if (w4.length) add("tenth-with-fourth-lord", w4);
+    }
+    if (!isNode && rulesAny(5) && house === 1) add("fifth-in-lagna");
     const twoSeven = rulerOfBoth(2, 7);
     if (twoSeven && twoSeven !== lord && houseOf(twoSeven) === 4 && facts.signs[lord] === facts.signs[twoSeven]) {
       add("with-second-seventh-lord-in-fourth", [twoSeven]);

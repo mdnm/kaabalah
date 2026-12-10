@@ -26,8 +26,8 @@ describe("bhava-lord texts", () => {
     }
     expect(() => getBhavaLordText(13)).toThrow();
     const rules = listBhavaLordRules();
-    expect(rules.length).toBe(28);
-    expect(rules.filter((r) => r.recension === "khemaraj")).toHaveLength(12);
+    expect(rules.length).toBe(31);
+    expect(rules.filter((r) => r.recension === "khemaraj")).toHaveLength(15);
     for (const r of rules) expect(r.text.en && r.text.pt).toBeTruthy();
   });
 });
@@ -83,5 +83,14 @@ describe("readBhavaLordDasha", () => {
     const z = facts({ lagna: 4, sun: 0, moon: 3, mars: 2, mercury: 5, jupiter: 6, venus: 1, saturn: 1, rahu: 8, ketu: 2 });
     expect(ids("saturn", z)).toContain("sixth-seventh-lord-in-tenth");
     expect(ids("venus", z)).toContain("with-sixth-seventh-lord-in-tenth");
+    // Both readings stand: Venus is also joined with a 7th lord, so the 2nd/7th rule holds too, linked as a counter.
+    const venus = readBhavaLordDasha(z, "venus").rules;
+    expect(venus.map((r) => r.id)).toContain("in-or-with-maraka-or-8");
+    expect(venus.find((r) => r.id === "with-sixth-seventh-lord-in-tenth")!.counter).toContain("in-or-with-maraka-or-8");
+    // The 4th and 10th lords joined, from either lord, and the 5th lord in the 1st.
+    expect(ids("moon", y)).toContain("fourth-with-tenth-lord");
+    expect(ids("saturn", y)).toContain("tenth-with-fourth-lord");
+    const w = facts({ lagna: 0, sun: 0, moon: 3, mars: 9, mercury: 11, jupiter: 3, venus: 6, saturn: 2, rahu: 1, ketu: 7 });
+    expect(ids("sun", w)).toContain("fifth-in-lagna");
   });
 });

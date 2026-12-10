@@ -32,8 +32,10 @@
 - The antar lord's place from the maha lord no longer pairs the 2nd with the 12th:
   `relationship.position` is `6/8`, `12th` or `2nd/11th`, with `positionEffect` (obstruction, sudden
   change, loss, support).
-- `readBhavaLordDasha` adds the twelve ch. 48 rules only the Khemaraj recension has (`recension:
-  "khemaraj"`, `khemaraj: false` to leave them out).
+- `readBhavaLordDasha` adds the fifteen ch. 48 rules only the Khemaraj recension has (`recension:
+  "khemaraj"`, `khemaraj: false` to leave them out; `counter` links a rule to the other
+  recension's rule it meets), and the antar ranking marks the 9th lord's sub-period in the 5th lord's
+  period.
 - Deeper readings carry `vargas`: the sookshma lord in the D16, D20 and D24 and the prana lord in
   the D1 to D12, with its dignity there (`getDeeperDashaVargas`, `DEEPER_DASHA_VARGAS`).
 - Extend the dasa-start readout (`readDashaStart`, now citing BPHS 48.8): natural friendship by

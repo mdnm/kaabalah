@@ -14,7 +14,7 @@ import { SIGN_LORDS } from "./relationships";
 
 export const ANTAR_RANKING_METHOD = Object.freeze({
   factors:
-    "Each antar lord is weighed on the rasi: difficult in the 6th, 8th or 12th from the lagna or from the maha lord, joined with a malefic (the Sun, Mars, Saturn, Rahu, Ketu, the waning Moon; the Sun not for Mercury unless `sunAfflictsMercury`), or debilitated; good in an angle or trine from the lagna or from the maha lord, exalted, or in its mulatrikona, own or a natural friend's sign (Rahu and Ketu take their sign lord's dignity). The maha lord's own sub-period is not counted from itself. `verdict` is good (good factors only), difficult (bad only), mixed (both) or medium (neither); `score` is good minus bad.",
+    "Each antar lord is weighed on the rasi: difficult in the 6th, 8th or 12th from the lagna or from the maha lord, joined with a malefic (the Sun, Mars, Saturn, Rahu, Ketu, the waning Moon; the Sun not for Mercury unless `sunAfflictsMercury`), or debilitated; good in an angle or trine from the lagna or from the maha lord, exalted, or in its mulatrikona, own or a natural friend's sign (Rahu and Ketu take their sign lord's dignity); the 9th lord's sub-period in the 5th lord's period is good too (one recension's maha chapter, K 94). The maha lord's own sub-period is not counted from itself. `verdict` is good (good factors only), difficult (bad only), mixed (both) or medium (neither); `score` is good minus bad.",
   texts:
     "Each antar's pair text (BPHS chs. 52-60) is checked too and can override the general factors: `text` counts the favourable and unfavourable effects that hold.",
   important:
@@ -26,7 +26,7 @@ export const ANTAR_RANKING_METHOD = Object.freeze({
 
 export type AntarFactor =
   | "dusthana-from-lagna" | "dusthana-from-maha" | "with-malefic" | "debilitated"
-  | "kendra-trikona-from-lagna" | "kendra-trikona-from-maha" | "exalted" | "dignified";
+  | "kendra-trikona-from-lagna" | "kendra-trikona-from-maha" | "exalted" | "dignified" | "ninth-antar-in-fifth-maha";
 
 export interface RankedAntar {
   antar: DashaTextLord;
@@ -109,6 +109,9 @@ export function rankAntardashas(facts: DashaLordFacts, maha: DashaTextLord, opti
     if (antar !== maha && GOOD_HOUSES.includes(fromMaha)) good.push("kendra-trikona-from-maha");
     if (dignity === "exalted") good.push("exalted");
     if (["mulatrikona", "own", "friend", "great-friend"].includes(dignity)) good.push("dignified");
+    // The 9th lord's sub-period in the 5th lord's period (one recension's maha chapter, K 94): very good.
+    const rules = (g: string, h: number) => SIGN_LORDS[(lagna + h - 1) % 12] === g;
+    if (antar !== maha && rules(maha, 5) && rules(antar, 9)) good.push("ninth-antar-in-fifth-maha");
     const pair = readDashaTexts(facts, maha, antar, options.extras).antar!;
     const text = { favorable: 0, unfavorable: 0, mixed: 0, open: 0 };
     for (const e of pair.effects) {

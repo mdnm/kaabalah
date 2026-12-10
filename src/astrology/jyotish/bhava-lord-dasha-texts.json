@@ -291,7 +291,7 @@
       }
     },
     "ninth-with-fifth-lord": {
-      "verses": "K 94, 95, 98",
+      "verses": "K 95, 98 (very: the shorter print's K 94)",
       "tone": "favorable",
       "recension": "khemaraj",
       "very": true,
@@ -390,6 +390,14 @@
       "text": {
         "en": "Joined with the planet that rules both the 6th and the 7th while it stands in the 10th: a good period.",
         "pt": "Junto do planeta que rege as casas 6 e 7 enquanto está na casa 10: um bom período."
+      },
+      "counter": [
+        "in-or-with-maraka-or-8",
+        "in-or-with-3-6-11"
+      ],
+      "note": {
+        "en": "The rule on the 2nd and 7th lords also holds here: the period goes well, while that rule's side (health, distress) can still show.",
+        "pt": "A regra dos senhores das casas 2 e 7 também vale aqui: o período corre bem, mas o lado dessa regra (saúde, aflição) ainda pode aparecer."
       }
     },
     "with-second-seventh-lord-in-fourth": {
@@ -400,6 +408,44 @@
       "text": {
         "en": "Joined with the planet that rules both the 2nd and the 7th while it stands in the 4th: a good period.",
         "pt": "Junto do planeta que rege as casas 2 e 7 enquanto está na casa 4: um bom período."
+      },
+      "counter": [
+        "in-or-with-maraka-or-8"
+      ],
+      "note": {
+        "en": "The rule on the 2nd and 7th lords also holds here: the period goes well, while that rule's side (health, distress) can still show.",
+        "pt": "A regra dos senhores das casas 2 e 7 também vale aqui: o período corre bem, mas o lado dessa regra (saúde, aflição) ainda pode aparecer."
+      }
+    },
+    "fourth-with-tenth-lord": {
+      "verses": "K 95",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "printsOnly": true,
+      "text": {
+        "en": "The 4th lord joined with the 10th lord: a good period.",
+        "pt": "O senhor da casa 4 junto do senhor da casa 10: um bom período."
+      }
+    },
+    "tenth-with-fourth-lord": {
+      "verses": "K 100",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "printsOnly": true,
+      "emended": true,
+      "text": {
+        "en": "The 10th lord joined with the 4th lord: a period of comfort.",
+        "pt": "O senhor da casa 10 junto do senhor da casa 4: um período de conforto."
+      }
+    },
+    "fifth-in-lagna": {
+      "verses": "K 97",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "printsOnly": true,
+      "text": {
+        "en": "The 5th lord in the 1st: a period of power and position.",
+        "pt": "O senhor da casa 5 na casa 1: um período de poder e posição."
       }
     }
   }

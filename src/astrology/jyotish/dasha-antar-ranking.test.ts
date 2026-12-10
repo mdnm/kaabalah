@@ -46,6 +46,13 @@ describe("rankAntardashas", () => {
     expect(venus.start).toEqual({ favourable: 0, unfavourable: 1 });
   });
 
+  it("marks the 9th lord's sub-period in the 5th lord's period", () => {
+    // Aries lagna: the Sun rules the 5th, Jupiter the 9th.
+    const r = rankAntardashas(CHART, "sun");
+    expect(r.antars.find((a) => a.antar === "jupiter")!.good).toContain("ninth-antar-in-fifth-maha");
+    expect(rankAntardashas(CHART, "jupiter").antars.find((a) => a.antar === "sun")!.good).not.toContain("ninth-antar-in-fifth-maha");
+  });
+
   it("places the maha text's timed effects in their third", () => {
     const r = rankAntardashas(CHART, "mars");
     for (const p of r.phases) expect([1, 2, 3]).toContain(p.third);
