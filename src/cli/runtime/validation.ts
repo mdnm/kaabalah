@@ -37,6 +37,8 @@ export interface ParsedTime {
   timeStr: string;
   hour: number;
   minute: number;
+  /** 0 when the time was given as HH:MM. */
+  second: number;
 }
 
 export interface ParsedCoordinates {
@@ -114,18 +116,19 @@ export function parseOffsetTimestamp(value: unknown): Date | null {
 }
 
 export function parseTimeValue(timeStr: string, flags: Flags, messages: TimeMessages): ParsedTime {
-  const timeMatch = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+  const timeMatch = timeStr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
   if (!timeMatch) {
     exitWithError("INVALID_ARGUMENT", messages.invalidFormat(timeStr), flags);
   }
 
   const hour = Number.parseInt(timeMatch[1], 10);
   const minute = Number.parseInt(timeMatch[2], 10);
-  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+  const second = timeMatch[3] === undefined ? 0 : Number.parseInt(timeMatch[3], 10);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second > 59) {
     exitWithError("INVALID_ARGUMENT", messages.invalidValue(timeStr), flags);
   }
 
-  return { timeStr, hour, minute };
+  return { timeStr, hour, minute, second };
 }
 
 export function parseCoordinates(
@@ -164,11 +167,11 @@ export function parseHouseSystem(
 }
 
 /** Local birth instant for an already validated YYYY-MM-DD string (full year, including 0001-0099). */
-export function buildBirthDate(dateStr: string, hour: number, minute: number): Date {
+export function buildBirthDate(dateStr: string, hour: number, minute: number, second = 0): Date {
   const civil = parseCivilDate(dateStr);
   if (!civil) throw new RangeError(`Invalid civil date: ${dateStr}`);
   const date = civilDateToLocalNoon(civil);
-  date.setHours(hour, minute, 0, 0);
+  date.setHours(hour, minute, second, 0);
   return date;
 }
 
@@ -184,9 +187,9 @@ export function parseChartInput(
   }
   validateDateString(dateStr, flags);
 
-  const { timeStr, hour, minute } = parseTimeValue((input.time as string) ?? "12:00", flags, {
-    invalidFormat: (value) => cliText("{0}: Invalid time format \"{1}\". Use HH:MM.", [label, value]),
-    invalidValue: (value) => cliText("{0}: Invalid time \"{1}\". Hours 0-23, minutes 0-59.", [label, value]),
+  const { timeStr, hour, minute, second } = parseTimeValue((input.time as string) ?? "12:00", flags, {
+    invalidFormat: (value) => cliText("{0}: Invalid time format \"{1}\". Use HH:MM or HH:MM:SS.", [label, value]),
+    invalidValue: (value) => cliText("{0}: Invalid time \"{1}\". Hours 0-23, minutes and seconds 0-59.", [label, value]),
   });
 
   const { latitude, longitude } = parseCoordinates(
@@ -210,7 +213,7 @@ export function parseChartInput(
   const timeZoneSettings = timezoneStr ? { timeZone: timezoneStr } : { autoTimeZone: true };
 
   return {
-    birthDate: buildBirthDate(dateStr, hour, minute),
+    birthDate: buildBirthDate(dateStr, hour, minute, second),
     latitude,
     longitude,
     houseSystem,

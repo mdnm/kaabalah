@@ -1,0 +1,140 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeSwissEph, getSwissEph } from "../swisseph";
+import type { DashaLordFacts, ReadoutBody } from "./dasha-lord";
+import { getVargaBhavas, getVargasForBhava, readNodes } from "./node-readout";
+import { getNodeReadout } from "./node-readout-chart";
+import type { Graha } from "./relationships";
+
+// Sign indices: Aries 0 ... Pisces 11. Invented placements, not anyone's chart.
+type Signs = Record<ReadoutBody | "lagna", number>;
+const baseSigns: Signs = { sun: 0, moon: 3, mars: 9, mercury: 11, jupiter: 3, venus: 1, saturn: 10, rahu: 4, ketu: 10, lagna: 0 };
+const facts = (signs: Partial<Signs> = {}, degrees: Partial<Record<ReadoutBody, number>> = {}, cuspSigns?: number[]): DashaLordFacts => ({
+  signs: { ...baseSigns, ...signs },
+  degrees: { sun: 15, moon: 15, mars: 15, mercury: 15, jupiter: 15, venus: 15, saturn: 15, rahu: 15, ketu: 15, ...degrees },
+  cuspSigns,
+  moonWaxing: true,
+  retrograde: { sun: false, moon: false, mars: false, mercury: false, jupiter: false, venus: false, saturn: false },
+});
+
+describe("getVargaBhavas", () => {
+  it("derives the primary and secondary bhavas from the varga number", () => {
+    expect(getVargaBhavas(1)).toEqual({ division: 1, primary: 1, reduction: null, addition: 1, squareRoot: 1, square: 1 });
+    expect(getVargaBhavas(4)).toEqual({ division: 4, primary: 4, reduction: null, addition: 1, squareRoot: 2, square: 7 });
+    expect(getVargaBhavas(12)).toEqual({ division: 12, primary: 12, reduction: 3, addition: 6, squareRoot: null, square: 9 });
+    expect(getVargaBhavas(16)).toEqual({ division: 16, primary: 4, reduction: 7, addition: 1, squareRoot: 4, square: 4 });
+    expect(getVargaBhavas(40)).toEqual({ division: 40, primary: 4, reduction: 4, addition: 1, squareRoot: null, square: 7 });
+    expect(getVargaBhavas(60)).toEqual({ division: 60, primary: 12, reduction: 6, addition: 3, squareRoot: null, square: 9 });
+  });
+
+  it("rejects a bad division", () => {
+    expect(() => getVargaBhavas(0)).toThrow();
+    expect(() => getVargaBhavas(2.5)).toThrow();
+  });
+});
+
+describe("getVargasForBhava", () => {
+  it("lists the vargas relating to a bhava, primary first", () => {
+    const third = getVargasForBhava(3);
+    expect(third.filter((v) => v.relations.includes("primary")).map((v) => v.varga)).toEqual([3, 27]);
+    expect(third.map((v) => v.varga)).toEqual(expect.arrayContaining([2, 9, 12]));
+    expect(third.find((v) => v.varga === 9)!.relations).toEqual(["square-root"]);
+    expect(third.findIndex((v) => v.varga === 27)).toBeLessThan(third.findIndex((v) => v.varga === 2));
+  });
+
+  it("finds no varga for a bhava no number reaches", () => {
+    expect(getVargasForBhava(11)).toEqual([]);
+    expect(() => getVargasForBhava(13)).toThrow();
+  });
+});
+
+describe("readNodes", () => {
+  it("reads each node's lord from the lagna and from the node", () => {
+    const r = readNodes(facts());
+    expect(r.rahu.role).toBe("develops");
+    expect(r.ketu.role).toBe("completes");
+    expect(r.rahu.lord.body).toBe("sun");
+    expect(r.rahu.lordFromLagna.house).toBe(1);
+    expect(r.rahu.lordFromNode).toEqual({ house: 9, meaning: "effortless" });
+    expect(r.ketu.lord.body).toBe("saturn");
+    expect(r.ketu.lordFromNode).toEqual({ house: 1, meaning: "exclusive-focus" });
+    expect(r.ketu.lordWithNode).toBe(true);
+  });
+
+  it("weighs completion or development by where the lords stand", () => {
+    expect(readNodes(facts())).toMatchObject({ emphasis: "completion", emphasisReasons: ["ketu-lord-with-ketu"] });
+    // Saturn (Ketu's lord) with Rahu in Leo, the Sun (Rahu's lord) with Rahu too.
+    const dev = readNodes(facts({ saturn: 4, sun: 4 }));
+    expect(dev.emphasis).toBe("development");
+    expect(dev.emphasisReasons).toEqual(["rahu-lord-with-rahu", "ketu-lord-with-rahu"]);
+    expect(dev.harmony).toEqual(expect.arrayContaining(["lord-with-other-node", "lords-together"]));
+    expect(readNodes(facts({ saturn: 4, sun: 10 })).emphasis).toBe("both");
+    expect(readNodes(facts({ saturn: 2, sun: 2 })).emphasis).toBe("even");
+  });
+
+  it("flags the important sub-periods", () => {
+    const r = readNodes(facts());
+    expect(r.rahu.importantSubPeriods).toEqual([
+      { lord: "sun", reasons: ["node-lord"] },
+      { lord: "saturn", reasons: ["rahu-gives-saturn"] },
+      { lord: "venus", reasons: ["life-changing"] },
+      { lord: "ketu", reasons: ["other-node"] },
+    ]);
+    expect(r.ketu.importantSubPeriods).toEqual([
+      { lord: "saturn", reasons: ["node-lord", "joined"] },
+      { lord: "mars", reasons: ["ketu-gives-mars"] },
+      { lord: "jupiter", reasons: ["enlightening"] },
+      { lord: "rahu", reasons: ["other-node"] },
+    ]);
+  });
+
+  it("lists the joined grahas by distance and the grahas 4th and 10th from a node", () => {
+    const r = readNodes(facts({ moon: 4, mercury: 4 }, { moon: 20, mercury: 13 }));
+    expect(r.rahu.joined.map((j) => [j.body, j.distance])).toEqual([["mercury", 2], ["moon", 5]]);
+    expect(r.rahu.balancing).toEqual([{ house: 4, bodies: [] }, { house: 10, bodies: ["venus"] }]);
+  });
+
+  it("collects the vargas from the bhavas the node stands for", () => {
+    const r = readNodes(facts({}, {}, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]));
+    expect(r.ketu.cusps).toEqual([11]);
+    const d4 = r.ketu.vargas.find((v) => v.varga === 4)!;
+    expect(d4.always).toBe(true);
+    // Saturn with Ketu rules the 10th and the 11th: the D10 relates primarily to the 10th.
+    const d10 = r.ketu.vargas.find((v) => v.varga === 10)!;
+    expect(d10.primary).toBe(true);
+    expect(d10.bhavas.find((b) => b.house === 10)).toMatchObject({ relations: ["primary"], via: ["saturn"] });
+    expect(r.rahu.vargas.filter((v) => v.always).map((v) => v.varga)).toEqual([7, 9]);
+    // Saturn is a karaka of the D10, D30 and D60.
+    expect(r.ketu.vargas.filter((v) => v.karakas.length > 0).map((v) => v.varga)).toEqual([10, 30, 60]);
+    expect(d10.karakas).toEqual([{ body: "saturn", as: "saturn" }]);
+  });
+
+  it("splits the grahas by the side of the nodal axis they move towards", () => {
+    const r = readNodes(facts());
+    expect(r.rahu.agenda.lord).toBe("rahu");
+    expect(r.sides).toEqual({ rahu: ["sun", "moon", "mercury", "jupiter", "venus"], ketu: ["mars"], leaning: "rahu" });
+  });
+
+  it("passes the Lajjitaadi states through when given", () => {
+    const states = { saturn: { planet: "saturn" as Graha, avasthas: [] } };
+    expect(readNodes(facts(), { lajjitadi: states }).ketu.lord.lajjitadi).toEqual(states.saturn);
+    expect(readNodes(facts()).ketu.lord.lajjitadi).toBeNull();
+  });
+});
+
+describe("getNodeReadout", () => {
+  beforeAll(async () => {
+    await getSwissEph({ ephePath: EPHE_PATH, wasmPath: WASM_PATH });
+  });
+  afterAll(() => closeSwissEph());
+
+  it("reads both nodes from the ephemeris with the Lajjitaadi states", () => {
+    const r = getNodeReadout({ date: new Date(Date.UTC(1990, 5, 15, 12, 30)), latitude: 48.856, longitude: 2.352 });
+    expect(r.rahu.signIndex).toBe((r.ketu.signIndex + 6) % 12);
+    expect(r.rahu.lord.lajjitadi).not.toBeNull();
+    expect(r.lajjitadiNotice).toBeUndefined();
+    expect(r.ketu.vargas.some((v) => v.varga === 4 && v.always)).toBe(true);
+    const d9 = getNodeReadout({ date: new Date(Date.UTC(1990, 5, 15, 12, 30)), latitude: 48.856, longitude: 2.352, varga: 9 });
+    expect(d9.varga).toBe(9);
+    expect(d9.rahu.lord.lajjitadi).not.toBeNull();
+  });
+});

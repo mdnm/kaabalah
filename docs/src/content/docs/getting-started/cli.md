@@ -60,6 +60,12 @@ npx kaabalah help
 | `astrology:drishti <date> [time]` | Sputa drishti: degree-graded aspects (0-60 virupas) among the planets, nodes and lagna |
 | `astrology:avasthas <date> [time]` | Lajjitaadi avasthas (weighted by Shad Bala or virupas, or BPHS), Baladi, Jagradadi and Deeptadi |
 | `astrology:tara <date> [time]` | Tara, Chandra Ashtama and Chandra Avastha of a moment, counted from the natal Moon |
+| `astrology:dashas <date> [time]` | Vimshottari and Yogini ages, the periods running on dates (`--on`) down to the prana with the Mudda year, and an event matcher (`--events`) |
+| `astrology:dasha-lords <date> [time]` | Each dasha lord's agenda, house quality, rasi welfare and keep-or-lose conditions, and chains of lords read from the lord above (`--lords`, `--on`) |
+| `astrology:nodes <date> [time]` | Rahu and Ketu through their lords: lord from the lagna and from the node, joined grahas, important sub-periods, vargas to examine, completion or development |
+| `astrology:mudda <date> [time]` | Mudda dasa of a solar-return year (`--year`), each lord read in the annual D1, D60, D45 and D40 |
+| `astrology:rectify-sahams <date> [time]` | Birth-time rectification: scores minute offsets by the Mudda periods at known events against the Sahams' activators |
+| `astrology:varshaphala <date> [time]` | Tajika annual chart (`--year`): Muntha, office-bearers and year lord, Panchavargiya and Harsha Bala, the Sahams with their Mudda activators |
 | `astrology:compatibility` (alias `kuta`) | Vedic relationship compatibility of two charts: the eight kutas on the Moon and Venus, Rajju, Vedha, Mahendra, Stri Dirgha, Kuja dosha, navamsa links and a verdict |
 | `astrology:panchanga <date> [time]` | Panchanga of a day at a place: vara, tithi, nakshatra, yoga, karana, masa, samvatsara, Rahu Kala, muhurtas and Sarvartha Siddhi. `--current` shows only the periods active at that minute, with the local planetary hour, Hora, Nadika and Tithyamsa |
 | `astrology:hora [date] [time]` | Yamakoti Hora schedule (UTC) and ruler descriptions. Use `--reference` for the weekly table. |
@@ -106,7 +112,7 @@ Every command is a pure calculation except these:
 
 - `tarot` (random draw), `tarot:spread --spread-id ...` (random draw or random shuffle for `--method=conscious`) and `iching:cast` (random coins).
 - `astrology --location`, `--sr-location` (network geocoding).
-- Commands that default to "today" when you omit a date or year: `numerology`, `numerology:cycles`, `numerology:fibonacci` and the `numerology:snapshot` family (`--as-of`), `astrology:transits` (`--transit-date`), `astrology:progressions` and `astrology:solar-arc` (`--target-date`, today in UTC), `astrology:solar-return`, `astrology:profections` and `astrology:profections:monthly` (`--year`), and `astrology:firdaria` (`--target-date`). Pass the value explicitly for reproducible output.
+- Commands that default to "today" when you omit a date or year: `numerology`, `numerology:cycles`, `numerology:fibonacci` and the `numerology:snapshot` family (`--as-of`), `astrology:transits` (`--transit-date`), `astrology:progressions` and `astrology:solar-arc` (`--target-date`, today in UTC), `astrology:solar-return`, `astrology:mudda`, `astrology:varshaphala`, `astrology:profections` and `astrology:profections:monthly` (`--year`), and `astrology:firdaria` (`--target-date`). Pass the value explicitly for reproducible output.
 
 ## Examples
 
@@ -196,6 +202,8 @@ Unknown config keys exit with `INVALID_ARGUMENT`; a malformed file exits with `I
 ## Dates
 
 Dates are `YYYY-MM-DD` real Gregorian calendar days with years `0001`-`9999`. The CLI validates the calendar day before doing anything else, so impossible dates are rejected rather than rolled over: `2026-02-30`, `2026-04-31`, and `1900-02-29` exit with `INVALID_DATE` ("the date does not exist in the calendar"), while `2000-02-29` and `2024-02-29` are accepted. Years `0001`-`0099` keep their full year. This applies to every date input: positional dates, `--transit-date`, `--from`, `--to`, `--target-date`, and `date` fields inside `--input-json`. Dates are read as a calendar day at local noon, so the result does not shift with the timezone of the machine.
+
+Birth and transit times are `HH:MM` or `HH:MM:SS` (seconds matter for annual charts: the ascendant moves about a degree every four minutes, which moves the D60 lagna). Every chart echoes the resolved UTC instant (`dateUtc`; `birthUtc` on the Jyotish commands). For a local chart time during daylight saving time or a skipped/repeated clock hour, the CLI warns on stderr and echoes the resolved zone, offset and clock status in `input.timeNotice`. `--quiet` and `--silent` suppress the warning. Pass `--timezone=UTC` with a UTC time to avoid local clock rules.
 
 ## Detailed Command Reference
 
@@ -376,7 +384,7 @@ kaabalah astrology:synastry --input-json='{"chartA":{"date":"1990-01-15","time":
 kaabalah astrology:synastry --input-json=- --json --compact < synastry.json
 ```
 
-Each chart object accepts: `date` (YYYY-MM-DD, required), `time` (HH:MM, default `12:00`), `lat`/`lon` (required), `timezone` (IANA, optional), `houseSystem` (optional). An optional top-level `aspectSpecs` array can override default aspect orbs.
+Each chart object accepts: `date` (YYYY-MM-DD, required), `time` (HH:MM or HH:MM:SS, default `12:00`), `lat`/`lon` (required), `timezone` (IANA, optional), `houseSystem` (optional). An optional top-level `aspectSpecs` array can override default aspect orbs.
 
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
@@ -453,6 +461,8 @@ Positional args are natal date/time. Transit date is specified via `--transit-da
 ### astrology:solar-return
 
 Calculate a Solar Return chart — the exact moment the transiting Sun returns to its natal longitude in a given year. The SR chart is cast at that moment for the specified (or natal) location.
+
+In JSON the return instant is `exactReturnDate` (with `exactReturnJd` and `residualDegrees`), and the full annual chart, planets and houses cast at the exact instant with no rounding to the minute, is `solarReturnChart` (its `dateUtc` equals `exactReturnDate`); the natal chart is `natalChart`.
 
 ```bash
 # Basic solar return for year 2025
@@ -637,11 +647,14 @@ kaabalah astrology:rulers --rulers=modern --json --compact --fields=table
 
 ### astrology:varga
 
-Jyotish divisional charts (`getVargaChart`) on tropical longitudes by default, with the lagna and the whole-sign house of each point counted from the varga lagna. `--division` takes any supported division (1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60) or `all`. `--frame=lahiri` uses Lahiri sidereal longitudes and `--frame=dhruva` the position on the Dhruva nakshatra circle (`getFrameLongitudes`). When D9 is included the output also carries `karakamsha` (`getKarakamsha`, with the Atmakaraka ranked on the same frame; `astrology:jyotish` reports it for every frame in `atmakarakaByFrame`) and `karakamsha.houses`, the house of each point counted from the Karakamsha.
+Jyotish divisional charts (`getVargaChart`) on tropical longitudes by default, with the lagna and the whole-sign house of each point counted from the varga lagna. `--division` takes any supported division (1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60), a comma-separated list (`60,45,40`) or `all`. Each placement's `degree` is its position inside the varga sign, scaled to 0-30 (what the dead-degree and Baladi rules read in a varga). `--frame=lahiri` uses Lahiri sidereal longitudes and `--frame=dhruva` the position on the Dhruva nakshatra circle (`getFrameLongitudes`). When D9 is included the output also carries `karakamsha` (`getKarakamsha`, with the Atmakaraka ranked on the same frame; `astrology:jyotish` reports it for every frame in `atmakarakaByFrame`) and `karakamsha.houses`, the house of each point counted from the Karakamsha.
+
+Add `--deities` to return each placement's `deity`, `deityLord`, `deitySource`, and `deityConfidence`. `--deity-rule=santhanam` selects the alternate D9 sequence. `--deity-rule=bphs` also selects the BPHS D30 deity names. The equal D30 variant has no verified deity mapping.
 
 ```bash
 kaabalah astrology:varga 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --division=9 --json --compact --fields=vargas,karakamsha
 kaabalah astrology:varga 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --division=all --json --compact --fields=vargas
+kaabalah astrology:varga 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --division=60,45,40 --json --compact --fields=vargas
 ```
 
 | Flag | Type | Default | Description |
@@ -672,6 +685,7 @@ kaabalah astrology:shadbala 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --jso
 |------|------|---------|-------------|
 | `--frame` | string | tropical | Frame for signs, vargas and houses: `tropical` or `lahiri` |
 | `--node` | string | mean | Rahu/Ketu node convention (used to classify Mercury as benefic or malefic) |
+| `--yuddha` | string | prime-vertical | Planetary war: `prime-vertical` (within 1 degree of apparent longitude from the place) or `ecliptic` (within 1 degree of longitude); Venus always wins, otherwise the northern declination |
 
 ### astrology:drishti
 
@@ -701,6 +715,7 @@ kaabalah astrology:avasthas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --fri
 | `--frame` | string | tropical | Frame for signs and houses: `tropical` or `lahiri` |
 | `--mode` | string | weighted | `weighted` (by Shad Bala) or `bphs` |
 | `--weights` | string | shad-bala | Weighted mode: `shad-bala` or `virupa` (60 per sign or conjunction, the aspect's virupas) |
+| `--lajjitadi-rules` | string | masters | Weighted mode: `masters` or `heart` (the Sun joining gives only Kshobhita; aspect Kshobhita needs all three cruel planets and an enemy) |
 | `--friendships` | string | | `natural` or `compound` for every set |
 | `--aspects` | string | sputa (weighted), sign (bphs) | Aspect model for Lajjitaadi |
 | `--special-aspects` | string | curve | `curve`, `additive` or `none` |
@@ -720,15 +735,45 @@ kaabalah astrology:tara 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --target-
 
 `astrology:ashtakavarga` prints the natal Ashtakavarga (`--variant`, `--rasi-frame`, `--sodhana`); `astrology:gochara` the transits from the natal Moon for `--target-date`/`--target-time` with Vedha, bindus and the lineups (`--min-planets`).
 
-`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), tropical by default (`--frame=lahiri|dhruva`, `--node=mean|true`). `--main-aditya` adds the heuristic ranking (`--special-weight`, `--health=states|net|none`, `--karaka-scheme`); `--structure` adds the rasi structure of each occupied Aditya; `--forces` adds the beings each body carries in the hora and the trimsamsa, the planets per being and, in the tropical or Lahiri frame, each planet's Lajjitaadi states.
+`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), tropical by default (`--frame=lahiri|dhruva`, `--node=mean|true`), and `lagnaAditya`: the lagna's Aditya and Rishi, the bodies in that sign and the lagna lord's Aditya. `--karaka-scheme=7|8` picks the Atmakaraka scheme. `--lajjitadi-rules=masters|heart` picks the weighted Lajjitaadi rule set of the forces (also on `astrology:avasthas`); `--structure` adds the rasi structure of each occupied Aditya; `--forces` adds the beings each body carries in the hora and the trimsamsa, the planets per being and, in the tropical or Lahiri frame, each planet's Lajjitaadi states.
+
+In JSON, `month.name` is the solar month and `month.lunarApprox` is the approximate lunar label. Each placement gives its direction and nearest cardinal turning point where applicable. The direction summary counts the seven classical planets.
 
 ```bash
-kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --main-aditya --json --compact --fields=bySign,mainAditya.main
+kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --forces --json --compact --fields=lagnaAditya,forces.strongest
+```
+
+`astrology:mudda <YYYY-MM-DD> [HH:MM] --lat --lon --year=YYYY` prints the Mudda dasa of the solar-return year that opens in `--year` (default: the current year): each period with its lord in the annual D1 and D60, and each antar's house from the maha lord in the D60 with its D45 and D40 dignity. `--first-period=balance|full` (default `balance`) chooses whether the first lord runs the birth balance and closes the year with the rest, or runs whole from the return; `--frame=dhruva|lahiri` picks the birth nakshatra's frame, which changes the balance; `--sign-frame=tropical|lahiri` the annual chart's signs; `--depth=1|2|3`; `--sr-lat`/`--sr-lon` move the annual chart. The JSON echoes `returnUtc`, `nextReturnUtc` and `yearLengthDays`.
+
+```bash
+kaabalah astrology:mudda 1990-06-15 14:30 --lat=48.856 --lon=2.352 --year=2026 --first-period=full --json --compact --fields=firstLord,periods
+```
+
+`astrology:varshaphala <YYYY-MM-DD> [HH:MM] --lat --lon --year=YYYY` prints the Tajika reading of the solar-return year that opens in `--year` (default: the current year): day or night, the Muntha (house, natal house, building or inward year), the five office-bearers with Panchavargiya Bala, aspect on the lagna and score, the year lord, the Panchavargiya and Harsha Bala of the seven grahas, and the Sahams (Tajika Nilakanthi's fifty plus Roga and Labha from later tables) with their lord and D60 activator. The JSON adds the house cusps, the aspects on the lagna and Muntha and every Saham's D45 and D40 activators. `--sensitivity=N` (0-30) recomputes the lagna and Sahams with the birth time moved by -N..N minutes and reports each D60 sign; `--saham-cusps=campanus|sripati` picks the cusps of the cusp Sahams (Campanus by default, or the Sripati bhava madhyas); `--return-target=exact|arcsecond` solves the return for the natal Sun as computed (default) or floored to the arcsecond (also on `astrology:mudda`); `--muntha-fallback=winner|all` chooses when the Muntha lord takes the year (a weak or tied winner, the default, or only when all five are weak or tie); `--sign-frame=lahiri`, `--sr-lat`/`--sr-lon` and `--node` work as on `astrology:mudda`.
+
+```bash
+kaabalah astrology:varshaphala 1990-06-15 14:30 --lat=48.856 --lon=2.352 --year=2026 --sensitivity=2 --json --compact --fields=yearLord,muntha,sensitivity
+```
+
+`astrology:varshaphala` also prints the houses in focus, the Sahams working this year, the Tajika yogas, and the Patyayini and Hadda dasas; the JSON adds the Dvadashavargi Bala of each graha and each Saham's `effectiveness`. `--patyayini-timing=days|sun` and `--hadda-timing=sun|days` choose how the dasa shares become dates (civil days of `--year-length`, default 365.2422, or the Sun's motion from the return); `--navamsa-enemy=1.5|1.25` sets the Panchavargiya points of an enemy navamsa lord.
+
+`astrology:rectify-sahams <YYYY-MM-DD> [HH:MM] --lat --lon --events=YYYY-MM-DD[THH:MM]:saham,... --offset=N` tries the birth time moved by -N..N minutes and scores each offset by how many events fall in a Mudda maha led by the Saham's D60 activators (`*`) and an antar led by its D45 or D40 activators (`+`); `best` lists the top offsets. Event dates are UTC.
+
+```bash
+kaabalah astrology:rectify-sahams 1990-06-15 14:30 --lat=48.856 --lon=2.352 --events=2015-06-20:vivaha,2019-03-01:karma --offset=3 --json --compact --fields=best,rows
 ```
 
 `astrology:avasthas --readings` and `astrology:tara --readings` add `{ en, pt }` interpretations of each state under `readings` (off by default to keep the JSON small).
 
 `astrology:avasthas` takes `--name-value=1..5` (the value of the first sound of the name) or `--name=Tom` (a guess from spelling, echoed in `nameGuess`) and then adds each body's Shayanadi sub-state (`drishti`, `cheshta`, `vicheshta`) to `shayanadi.planets`.
+
+### astrology:lunar-new-year
+
+Finds the last geocentric Sun–Moon conjunction strictly before the chosen solar ingress. The default `--basis=aditya` uses 0° tropical Pisces. `hindu-tropical` and `hindu-sidereal` use 0° Aries in the tropical and Lahiri frames, respectively. All instants are UTC. Supply both `--lat` and `--lon` to add a mundane chart.
+
+```bash
+kaabalah astrology:lunar-new-year --year=2026 --json --compact
+```
 
 ### astrology:compatibility
 
@@ -1448,9 +1493,30 @@ kaabalah astrology:firdaria:timeline 1991-04-12 14:30 --lat=48.856 --lon=2.352 -
 kaabalah astrology:jyotish 1991-04-12 14:30 --lat=48.856 --lon=2.352 --frame=lahiri --node=true --karaka-scheme=8 --as-of=2026-03-01 --json --compact --fields=activeDasha.vimshottari.maha.lord,karakas.scheme
 ```
 
-Both frames (`dhruva`, `lahiri`) are always computed; `--frame` selects the one used for karakas and dashas, so mixed-frame comparisons need one call. Options: `--node mean|true`, `--year-length-days`, `--karaka-scheme 7|8`, `--untimed` (no Moon, lagna, karakas or dashas), `--through` (exclusive end of dasha generation) and `--as-of` (adds `activeDasha` for Vimshottari and Yogini at 12:00 UTC of that day).
+Both frames (`dhruva`, `lahiri`) are always computed; `--frame` selects the one used for karakas and dashas, so mixed-frame comparisons need one call. Options: `--node mean|true`, `--year-length-days`, `--karaka-scheme 7|8`, `--untimed` (no Moon, lagna, karakas or dashas), `--through` (exclusive end of dasha generation), `--depth=1|2|3|4` (levels stored in the schedules: maha, antar, pratyantar, sookshma; default 2) and `--as-of` (adds `activeDasha` for Vimshottari and Yogini at 12:00 UTC of that day, maha down to prana).
 
 `--robustness` adds `robustness` for an untimed or uncertain birth time: over the civil day of the birth date (or `--time-range=HH:MM-HH:MM`, local time) the Moon's longitude range, the signs, nakshatras and padas it crosses, whether each chara karaka holds for the whole window, and the lagna's signs, each with the instants where it changes. The output always includes `neechaBhanga`: for each debilitated planet, which of the cancellation rules of Phaladeepika 7.26-30 hold (signs tropical, or Lahiri with `--frame=lahiri`).
+
+`astrology:dashas <YYYY-MM-DD> [HH:MM] --lat --lon` gives the age at every Vimshottari and Yogini maha start over 120 years (`--age-depth=2` adds the antars). `--on=DATE,...` adds the periods running on each date down to `--depth` (1-5, default 3) and the Mudda dasa of the solar-return year holding it (`--no-mudda` leaves it out; `--first-period` and `--return-target` as on `astrology:mudda`). `--events=DATE,...` matches known events against the boundaries of each level of Vimshottari, Yogini and the Mudda years laid end to end (Mudda down to the pratyantar; `--no-mudda` leaves it out): the nearest boundary, the distance in days, the chance that a random date falls as close, and `combinedChance` per level (Fisher's method). `events.summary` gives the smallest combined chance adjusted for the number read (Bonferroni). The chance is measured from `--range-start` (default birth; start it where the events could begin) to `--range-end` (default one year after the last event); `--resolution-days` (default 0.5) is the precision of the dates. Dates are `YYYY-MM-DD` (12:00 UTC) or `YYYY-MM-DDTHH:MM` (UTC), at most 200 per list; `--frame`, `--node` and `--year-length-days` work as on `astrology:jyotish`.
+
+```bash
+kaabalah astrology:dashas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --on=2025-12-15,2026-02-26 --depth=5 --json --compact --fields=on
+kaabalah astrology:dashas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --events=2008-09-01,2014-03-10,2021-11-20 --json --compact --fields=events.yogini.levels
+```
+
+`astrology:dasha-lords <YYYY-MM-DD> [HH:MM] --lat --lon` reads the nine dasha lords: each lord's house from the lagna and its quality, its agenda (`agenda` items with their `source`, `agendaHouses`, `coreHouses`), its influence kind, the welfare of every rasi it rules, its `condition` (dignity, Jagradadi, Baladi, Nashta and Piidita on the prime vertical, joined trik lords, the 10th, neecha bhanga, parivartana) and the `welfaring` and `lost` factors. `--lords=saturn,mercury` reads a chain (maha first, up to 5), each lord from the one above it, with the agenda houses they share; `--on=DATE,...` reads the Vimshottari, Yogini (each yogini as its planet; `--no-yogini` leaves it out) and Mudda chains (`--no-mudda` leaves it out) running on each date down to `--depth` (1-5, default 3), and each period's lord as it opened (`starts`: favourable and unfavourable placements, the bhavas it focuses on, the key sub-period). Each graha's `bhavas` read the cusps it rules by exact aspect in virupas. `--karaka-scheme=8` ranks eight chara karakas with the lagna as the eighth. `--varga` reads a divisional chart, `--cusps campanus|sripati|none` sets the cusp agenda, `--aspects rasi|graha` the aspects, `--sign-frame tropical|lahiri` the signs, and `--frame` the nakshatra frame of the dashas.
+
+```bash
+kaabalah astrology:dasha-lords 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=lords.saturn
+kaabalah astrology:dasha-lords 1991-04-12 14:30 --lat=48.856 --lon=2.352 --on=2026-12-09 --json --compact --fields=chainsOn
+```
+
+`astrology:nodes <YYYY-MM-DD> [HH:MM] --lat --lon` reads Rahu and Ketu through their lords: for each node its `role` (`develops`, `completes`), house and the cusps in its sign, its `lord` (with its Lajjitaadi states) counted from the lagna (`lordFromLagna`) and from the node (`lordFromNode` with its meaning), the grahas `joined` with it by distance, `secondary` (Saturn for Rahu, Mars for Ketu), the grahas 4th and 10th from it (`balancing`), the `importantSubPeriods` of its dasha (the other node's included) and the `vargas` to examine with the bhavas and the varga karakas that bring each in. For the pair it gives `emphasis` (completion or development), `harmony` and `sides` (the grahas moving towards Rahu or towards Ketu, and which side has more). `--no-lajjitadi` skips the Lajjitaadi states (they need Shad Bala); `--varga`, `--cusps`, `--aspects`, `--sign-frame`, `--karaka-scheme` and `--node` work as in `astrology:dasha-lords`.
+
+```bash
+kaabalah astrology:nodes 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=emphasis,rahu.lordFromNode,ketu.lordFromNode
+kaabalah astrology:nodes 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=rahu.importantSubPeriods,rahu.vargas
+```
 
 ```bash
 kaabalah astrology:jyotish 1991-04-12 12:00 --lat=48.856 --lon=2.352 --untimed --robustness --json --compact --fields=robustness.moon.nakshatras,robustness.karakas.roles

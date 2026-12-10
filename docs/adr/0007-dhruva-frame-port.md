@@ -1,6 +1,6 @@
 # Dhruva nakshatra frame: a TypeScript port, not an ayanamsa
 
-The Ernst Wilhelm / Kala Dhruva nakshatra method was supplied as a confirmed Python/Astropy implementation. The library ports it to browser-safe TypeScript (`src/astrology/jyotish/frames.ts`, `dhruva.ts`) and offers the conventional Lahiri sidereal comparison next to it.
+The Dhruva nakshatra method was supplied as a confirmed Python/Astropy implementation. The library ports it to browser-safe TypeScript (`src/astrology/jyotish/frames.ts`, `dhruva.ts`) and offers the conventional Lahiri sidereal comparison next to it.
 
 ## Context
 
@@ -14,7 +14,7 @@ The method measures 27 equal sectors of 40/3 degrees on the **celestial equator*
 - The mixed mean (anchor) / apparent (bodies) frame is reproduced as the reference does it, not "corrected".
 - The Lahiri comparison uses Swiss sidereal mode 1 with the true ayanamsa inside the same engine call. Swiss's sidereal mode is process-wide, so it is only set inside synchronous scopes that restore the defaults.
 - Dasha year length is explicit per call (Dhruva 365.2422, the saved Lahiri comparison 365.25). Intervals are half-open and the first maha keeps its pre-birth start.
-- The method, constants and validation statement are data (`JYOTISH_METHODS`, `DHRUVA_CONSTANTS`): placement labels reproduce 18/18 on two user-transcribed fixtures; first-major start dates keep residuals of -2.368444 and -11.501848 days under the supplied Moshier settings; no constant was fitted, exact Kala date parity is not claimed, the source PDFs were not inspected, and the Yogini convention was not matched to a Kala export.
+- The method, constants and validation statement are data (`JYOTISH_METHODS`, `DHRUVA_CONSTANTS`): placement labels reproduce 18/18 on two user-transcribed fixtures; first-major start dates keep residuals of -2.368444 and -11.501848 days under the supplied Moshier settings; no constant was fitted, exact date parity with other software is not claimed, the source PDFs were not inspected, and the Yogini convention was not matched to another program's output.
 
 ## Consequences
 

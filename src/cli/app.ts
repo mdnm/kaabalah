@@ -1,6 +1,12 @@
 import { cmdAstrologyAvasthas, cmdAstrologyCompatibility, cmdAstrologyDrishti, cmdAstrologyShadBala, cmdAstrologyTara } from "./commands/astrology-strength";
 import { cmdAstrologyAshtakavarga, cmdAstrologyGochara } from "./commands/astrology-gochara";
-import { cmdAstrologyAdityas } from "./commands/astrology-adityas";
+import { cmdAstrologyAdityas, cmdAstrologyLunarNewYear } from "./commands/astrology-adityas";
+import { cmdAstrologyMudda } from "./commands/astrology-mudda";
+import { cmdAstrologyDashas } from "./commands/astrology-dashas";
+import { cmdAstrologyDashaLords } from "./commands/astrology-dasha-lords";
+import { cmdAstrologyNodes } from "./commands/astrology-nodes";
+import { cmdAstrologyVarshaphala } from "./commands/astrology-varshaphala";
+import { cmdAstrologyRectifySahams } from "./commands/astrology-rectify-sahams";
 import { cmdAstrologyMuhurtaChecks } from "./commands/astrology-muhurta-checks";
 import { withCliLanguage, cliLanguageFromArgv } from "./runtime/language";
 import { cliText } from "./runtime/language";
@@ -428,8 +434,29 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
       case "astrology:gochara":
         await cmdAstrologyGochara(args.slice(1), flags, inputPayload, execution);
         return;
+      case "astrology:lunar-new-year":
+        await cmdAstrologyLunarNewYear(flags, inputPayload, execution);
+        return;
       case "astrology:adityas":
         await cmdAstrologyAdityas(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:dashas":
+        await cmdAstrologyDashas(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:dasha-lords":
+        await cmdAstrologyDashaLords(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:nodes":
+        await cmdAstrologyNodes(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:mudda":
+        await cmdAstrologyMudda(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:rectify-sahams":
+        await cmdAstrologyRectifySahams(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:varshaphala":
+        await cmdAstrologyVarshaphala(args.slice(1), flags, inputPayload, execution);
         return;
       case "astrology:compatibility":
       case "kuta":

@@ -25,6 +25,11 @@ const VARA_BASES = ["local", "yamakoti"] as const;
 const ISHTA_KASHTA_FORMULAS = ["average", "geometric"] as const;
 
 /** `--vara-basis=local|yamakoti` (default local). */
+/** `--yuddha=ecliptic|prime-vertical` for the planetary war in Shad Bala. */
+function readYuddha(flags: Flags, payload: InputPayload): "ecliptic" | "prime-vertical" {
+  return enumValue(stringOption(flags, payload, "yuddha", "yuddha"), ["ecliptic", "prime-vertical"] as const, "yuddha", flags) ?? "prime-vertical";
+}
+
 function readVaraBasis(flags: Flags, payload: InputPayload): "local" | "yamakoti" {
   return enumValue(stringOption(flags, payload, "vara-basis", "varaBasis"), VARA_BASES, "vara-basis", flags) ?? "local";
 }
@@ -66,17 +71,18 @@ export async function cmdAstrologyShadBala(args: string[], flags: Flags, payload
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), STRENGTH_FRAMES, "frame", flags) ?? "tropical";
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
   const varaBasis = readVaraBasis(flags, payload);
+  const yuddha = readYuddha(flags, payload);
   const ishtaKashta = enumValue(stringOption(flags, payload, "ishta-kashta", "ishtaKashta"), ISHTA_KASHTA_FORMULAS, "ishta-kashta", flags) ?? "average";
   const natal = await readNatal(args, flags, payload, ctx);
   await withSwissEph(flags, ctx, async (astro) => {
     const date = await birthUtc(natal);
     const result = astro.getShadBala({
-      date, latitude: natal.latitude, longitude: natal.longitude, frame, node, varaBasis, ishtaKashta, strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
+      date, latitude: natal.latitude, longitude: natal.longitude, frame, node, varaBasis, ishtaKashta, yuddha, strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
     });
     ctx.throwIfInterrupted();
     if (isJsonMode(flags)) {
       const { facts: _facts, ...rest } = result;
-      outputJson({ ...rest, input: { natal: natalEcho(natal), birthUtc: date.toISOString(), frame, varaBasis, ishtaKashta } }, flags);
+      outputJson({ ...rest, input: { natal: natalEcho(natal), birthUtc: date.toISOString(), frame, varaBasis, ishtaKashta, yuddha } }, flags);
       return;
     }
     console.log(cliText("\nShad Bala ({0} frame), virupas\n", [frame]));
@@ -134,6 +140,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
   const mode = enumValue(stringOption(flags, payload, "mode", "mode"), LAJJITADI_MODES, "mode", flags) ?? "weighted";
   const weights = enumValue(stringOption(flags, payload, "weights", "weights"), LAJJITADI_WEIGHTS, "weights", flags) ?? "shad-bala";
+  const lajjitadiRules = enumValue(stringOption(flags, payload, "lajjitadi-rules", "lajjitadiRules"), ["masters", "heart"] as const, "lajjitadi-rules", flags) ?? "masters";
   const friendships = enumValue(stringOption(flags, payload, "friendships", "friendships"), FRIENDSHIP_NAMES, "friendships", flags);
   const aspects = enumValue(stringOption(flags, payload, "aspects", "aspects"), ASPECT_MODELS, "aspects", flags);
   const special = readSpecialAspects(flags, payload);
@@ -141,6 +148,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
   const shayanadiAmsa = enumValue(stringOption(flags, payload, "shayanadi-amsa", "shayanadiAmsa"), SHAYANADI_AMSAS, "shayanadi-amsa", flags);
   const withAvasthaReadings = booleanOption(flags, payload, "readings", "readings") === true;
   const varaBasis = readVaraBasis(flags, payload);
+  const yuddha = readYuddha(flags, payload);
   const varga = readLajjitadiVarga(flags, payload);
   if (varga !== 1 && aspects === "sputa") {
     exitWithError("INVALID_ARGUMENT", cliText("--aspects=sputa needs the rasi; aspects in a varga are by sign (drop --aspects or use --varga=1)."), flags);
@@ -174,6 +182,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
       node,
       mode,
       weights,
+      lajjitadiRules,
       relationships: friendships,
       aspects,
       specialAspects: special === "none" ? false : special,
@@ -183,6 +192,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
       jagradadiRelationships: friendships,
       deeptadiRelationships: friendships,
       varaBasis,
+      yuddha,
       varga,
       strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
     });
@@ -202,7 +212,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
           relationships: result.relationships,
           ephemerisUsage: result.ephemerisUsage,
           input: {
-            natal: natalEcho(natal), birthUtc: date.toISOString(), frame, mode, weights: mode === "weighted" ? weights : null, friendships: friendships ?? null, aspects: result.lajjitadi.aspects, varaBasis, varga,
+            natal: natalEcho(natal), birthUtc: date.toISOString(), frame, mode, weights: mode === "weighted" ? weights : null, lajjitadiRules: mode === "weighted" ? lajjitadiRules : null, friendships: friendships ?? null, aspects: result.lajjitadi.aspects, varaBasis, varga,
           },
         },
         flags

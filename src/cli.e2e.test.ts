@@ -181,7 +181,14 @@ describe("CLI contract", () => {
       "astrology:tara",
       "astrology:ashtakavarga",
       "astrology:gochara",
+      "astrology:lunar-new-year",
       "astrology:adityas",
+      "astrology:dashas",
+      "astrology:dasha-lords",
+      "astrology:nodes",
+      "astrology:mudda",
+      "astrology:varshaphala",
+      "astrology:rectify-sahams",
       "astrology:compatibility",
       "astrology:panchanga",
       "astrology:muhurta-checks",
@@ -2528,6 +2535,181 @@ describe("chart facts commands", () => {
       expect(d9).toEqual({ frame, karakamsha: { atmakaraka: jyotish.atmakarakaByFrame[frame] } });
     }
     cliError(["astrology:varga", ...BR, "--frame=fagan"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:varga takes a list of divisions", () => {
+    const out = cli(["astrology:varga", ...BR, "--division=60,45,40", "--fields=vargas,input.divisions"]);
+    expect(out.input.divisions).toEqual([60, 45, 40]);
+    expect(out.vargas.map((v: { division: number }) => v.division)).toEqual([60, 45, 40]);
+    expect(out.vargas[0].placements.sun.degree).toEqual(expect.any(Number));
+    cliError(["astrology:varga", ...BR, "--division=60,5"], "INVALID_ARGUMENT");
+  });
+
+  it("birth times accept seconds", () => {
+    const withSeconds = cli(["astrology", "1990-05-17", "14:30:45", "--lat=-23.5505", "--lon=-46.6333", "--timezone=UTC", "--fields=dateUtc"]);
+    expect(withSeconds.dateUtc).toBe("1990-05-17T14:30:45.000Z");
+    cliError(["astrology", "1990-05-17", "14:30:60", "--lat=-23.5505", "--lon=-46.6333"], "INVALID_ARGUMENT");
+    cliError(["astrology", "1990-05-17", "14:30:5", "--lat=-23.5505", "--lon=-46.6333"], "INVALID_ARGUMENT");
+  });
+
+  it("warns on historical DST without adding a second JSON document", () => {
+    const args = ["astrology", "1991-12-06", "09:45", "--lat=-22.74", "--lon=-47.33", "--json", "--compact"];
+    const result = runCli(args);
+    assertSuccess(result, "historical DST");
+    const chart = assertStrictJsonStdout(result, "historical DST") as { dateUtc: string; input: { timeNotice: { timeZone: string; utcOffsetMinutes: number; isDst: boolean } } };
+    expect(chart.dateUtc).toBe("1991-12-06T11:45:00.000Z");
+    expect(chart.input.timeNotice).toMatchObject({ timeZone: "America/Sao_Paulo", utcOffsetMinutes: -120, isDst: true });
+    expect(result.stderr).toContain("historical clock rule");
+    const quiet = runCli([...args, "--quiet"]);
+    assertSuccess(quiet, "quiet historical DST");
+    expect(quiet.stderr).toBe("");
+    const utc = runCli([...args, "--timezone=UTC"]);
+    assertSuccess(utc, "UTC chart");
+    expect(utc.stderr).not.toContain("historical clock rule");
+  });
+
+  it("astrology:varshaphala reads the Tajika year", () => {
+    const out = cli(["astrology:varshaphala", ...BR, "--year=2026", "--sensitivity=1", "--fields=yearLord,muntha,sahams,sensitivity,chart.cusps,input.sensitivity"]);
+    expect(out.yearLord.officeBearers).toHaveLength(5);
+    expect(out.muntha.signIndex).toEqual(expect.any(Number));
+    expect(Object.keys(out.sahams)).toHaveLength(52);
+    expect(out.sahams.punya.activators.antar.map((a: { division: number }) => a.division)).toEqual([45, 40]);
+    expect(out.chart.cusps).toHaveLength(12);
+    expect(out.sensitivity.map((r: { offsetMinutes: number }) => r.offsetMinutes)).toEqual([-1, 0, 1]);
+    expect(out.input.sensitivity).toBe(1);
+    cliError(["astrology:varshaphala", ...BR, "--year=2026", "--sensitivity=31"], "INVALID_ARGUMENT");
+    cliError(["astrology:varshaphala", ...BR, "--year=2026", "--sign-frame=dhruva"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:varshaphala adds the yogas, dasas, focus and twelve-division strength", () => {
+    const out = cli(["astrology:varshaphala", ...BR, "--year=2026", "--hadda-timing=days", "--navamsa-enemy=1.25", "--saham-cusps=sripati", "--fields=dasas,yogas.yogas,focusHouses,dvadashavargi.sun,sahams.punya.effectiveness,input"]);
+    expect(out.dasas.patyayini.timing).toBe("days");
+    expect(out.dasas.hadda.timing).toBe("days");
+    expect(out.dasas.patyayini.periods).toHaveLength(8);
+    expect(out.dvadashavargi.sun.divisions).toHaveLength(12);
+    expect(out.sahams.punya.effectiveness).toMatchObject({ reasons: expect.any(Array), canProduce: expect.any(Boolean) });
+    expect(out.input).toMatchObject({ navamsaEnemy: 1.25, sahamCusps: "sripati", haddaTiming: "days" });
+    cliError(["astrology:varshaphala", ...BR, "--year=2026", "--navamsa-enemy=1"], "INVALID_ARGUMENT");
+    cliError(["astrology:varshaphala", ...BR, "--year=2026", "--patyayini-timing=moon"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:rectify-sahams scores birth-time offsets", () => {
+    const out = cli(["astrology:rectify-sahams", ...BR, "--events=2015-06-20:vivaha,2019-03-01T08:00:karma", "--offset=1", "--fields=rows,best"]);
+    expect(out.rows.map((r: { offsetMinutes: number }) => r.offsetMinutes)).toEqual([-1, 0, 1]);
+    expect(out.rows[1].events.map((e: { saham: string }) => e.saham)).toEqual(["vivaha", "karma"]);
+    expect(out.best.length).toBeGreaterThan(0);
+    cliError(["astrology:rectify-sahams", ...BR, "--events=2015-06-20:nothing"], "INVALID_ARGUMENT");
+    cliError(["astrology:rectify-sahams", ...BR, "--events=2015-13-20:vivaha"], "INVALID_DATE");
+    cliError(["astrology:rectify-sahams", ...BR], "MISSING_ARGUMENT");
+  });
+
+  it("astrology:dashas gives ages, periods on dates and event matches", () => {
+    const out = cli(["astrology:dashas", ...BR, "--on=2025-12-15,2026-02-26T06:00", "--events=2010-05-01,2018-09-01", "--depth=4", "--fields=ages,on,events,input.depth"]);
+    expect(out.input.depth).toBe(4);
+    expect(out.ages.vimshottari[0].level).toBe("maha");
+    expect(out.ages.yogini.every((r: { level: string }) => r.level === "maha")).toBe(true);
+    expect(out.on).toHaveLength(2);
+    expect(out.on[1].date).toBe("2026-02-26T06:00:00.000Z");
+    for (const entry of out.on) {
+      expect(entry.vimshottari.map((p: { level: string }) => p.level)).toEqual(["maha", "antar", "pratyantar", "sookshma"]);
+      expect(entry.yogini).toHaveLength(4);
+      expect(entry.mudda.periods.map((p: { level: string }) => p.level)).toEqual(["maha", "antar", "pratyantar"]);
+    }
+    expect(out.events.mudda.levels.map((l: { level: string }) => l.level)).toEqual(["maha", "antar", "pratyantar"]);
+    expect(out.events.mudda.firstPeriod).toBe("balance");
+    expect(out.events.summary.tests).toBe(11);
+    expect(out.events.summary.adjustedChance).toBeCloseTo(Math.min(1, out.events.summary.best.combinedChance * 11), 12);
+    const adult = cli(["astrology:dashas", ...BR, "--events=2010-05-01,2018-09-01", "--range-start=2008-01-01", "--range-end=2020-01-01", "--no-mudda", "--fields=events.yogini.range,input.rangeStart"]);
+    expect(adult.events.yogini.range.from).toBe("2008-01-01T12:00:00.000Z");
+    expect(adult.input.rangeStart).toBe("2008-01-01T12:00:00.000Z");
+    cliError(["astrology:dashas", ...BR, "--events=2010-05-01", "--range-start=2011-01-01"], "INVALID_DATE");
+    for (const system of ["vimshottari", "yogini", "mudda"]) {
+      if (system !== "mudda") expect(out.events[system].levels.map((l: { level: string }) => l.level)).toEqual(["maha", "antar", "pratyantar", "sookshma"]);
+      for (const level of out.events[system].levels) {
+        expect(level.events).toHaveLength(2);
+        expect(level.combinedChance).toBeGreaterThan(0);
+        expect(level.combinedChance).toBeLessThanOrEqual(1);
+      }
+    }
+    const antarAges = cli(["astrology:dashas", ...BR, "--age-depth=2", "--no-mudda", "--on=2026-01-01", "--events=2020-01-01", "--fields=ages.yogini,on,events"]);
+    expect(antarAges.events.mudda).toBeUndefined();
+    expect(antarAges.ages.yogini.some((r: { level: string }) => r.level === "antar")).toBe(true);
+    expect(antarAges.on[0].mudda).toBeUndefined();
+    cliError(["astrology:dashas", ...BR, "--depth=6"], "INVALID_ARGUMENT");
+    cliError(["astrology:dashas", ...BR, "--on=2026-02-30"], "INVALID_DATE");
+    cliError(["astrology:dashas", ...BR, "--events=1980-01-01"], "INVALID_DATE");
+    cliError(["astrology:dashas", ...BR, "--events=2010-01-01", "--range-end=2005-01-01"], "INVALID_DATE");
+  });
+
+  it("astrology:dasha-lords reads every lord and the chains asked for", () => {
+    const out = cli(["astrology:dasha-lords", ...BR, "--lords=saturn,mercury", "--on=2026-02-26", "--depth=2", "--fields=lords,chain,chainsOn,input,method"]);
+    expect(Object.keys(out.lords)).toHaveLength(9);
+    expect(out.lords.rahu.condition).toBeNull();
+    expect(out.lords.sun.condition.primeVerticalComputed).toBe(true);
+    expect(out.chain.lords.map((l: { lord: string }) => l.lord)).toEqual(["saturn", "mercury"]);
+    expect(out.chain.relations).toHaveLength(1);
+    const systems = out.chainsOn.map((c: { system: string }) => c.system);
+    expect(systems).toEqual(["vimshottari", "yogini", "mudda"]);
+    expect(out.chainsOn[0].periods).toHaveLength(2);
+    expect(out.input).toMatchObject({ signFrame: "tropical", varga: 1, cusps: "campanus", aspects: "rasi", depth: 2, lords: ["saturn", "mercury"] });
+    expect(typeof out.method.nashta).toBe("string");
+    const d9 = cli(["astrology:dasha-lords", ...BR, "--varga=9", "--cusps=none", "--aspects=graha", "--no-mudda", "--on=2026-02-26", "--fields=lords.jupiter.rulesCusps,chainsOn,input.varga"]);
+    expect(d9.input.varga).toBe(9);
+    expect(d9.lords.jupiter.rulesCusps).toEqual([]);
+    expect(d9.chainsOn.map((c: { system: string }) => c.system)).toEqual(["vimshottari", "yogini"]);
+    expect(out.chainsOn[0].starts).toHaveLength(2);
+    const noYogini = cli(["astrology:dasha-lords", ...BR, "--no-yogini", "--no-mudda", "--on=2026-02-26", "--fields=chainsOn"]);
+    expect(noYogini.chainsOn.map((c: { system: string }) => c.system)).toEqual(["vimshottari"]);
+    const sb = cli(["astrology:shadbala", ...BR, "--yuddha=prime-vertical", "--fields=wars,input.yuddha"]);
+    expect(sb.input.yuddha).toBe("prime-vertical");
+    cliError(["astrology:shadbala", ...BR, "--yuddha=zodiac"], "INVALID_ARGUMENT");
+    cliError(["astrology:dasha-lords", ...BR, "--lords=pluto"], "INVALID_ARGUMENT");
+    cliError(["astrology:dasha-lords", ...BR, "--varga=5"], "INVALID_ARGUMENT");
+    cliError(["astrology:dasha-lords", ...BR, "--on=1980-01-01"], "INVALID_DATE");
+  });
+
+  it("astrology:nodes reads Rahu and Ketu through their lords", () => {
+    const out = cli(["astrology:nodes", ...BR, "--fields=rahu,ketu,emphasis,harmony,sides,input,method"]);
+    expect(out.rahu.role).toBe("develops");
+    expect(out.ketu.role).toBe("completes");
+    expect(out.rahu.signIndex).toBe((out.ketu.signIndex + 6) % 12);
+    expect(out.rahu.lord.lajjitadi).not.toBeNull();
+    expect(out.rahu.importantSubPeriods.map((s: { lord: string }) => s.lord)).toEqual(expect.arrayContaining(["saturn", "venus"]));
+    expect(out.ketu.vargas.some((v: { varga: number; always: boolean }) => v.varga === 4 && v.always)).toBe(true);
+    expect(["completion", "development", "both", "even"]).toContain(out.emphasis);
+    expect(out.sides.rahu.length + out.sides.ketu.length).toBeLessThanOrEqual(7);
+    expect(out.rahu.importantSubPeriods.map((s: { lord: string }) => s.lord)).toContain("ketu");
+    expect(out.input).toMatchObject({ signFrame: "tropical", varga: 1, cusps: "campanus", lajjitadi: true });
+    expect(typeof out.method.lordFromNode).toBe("string");
+    const bare = cli(["astrology:nodes", ...BR, "--no-lajjitadi", "--varga=9", "--fields=rahu.lord.lajjitadi,input.varga"]);
+    expect(bare.rahu.lord.lajjitadi).toBeNull();
+    expect(bare.input.varga).toBe(9);
+    cliError(["astrology:nodes", ...BR, "--varga=5"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:jyotish --depth stores lower levels and --as-of reaches the prana", () => {
+    const out = cli(["astrology:jyotish", ...BR, "--depth=3", "--as-of=2026-02-26", "--fields=vimshottari.depth,vimshottari.mahas,activeDasha"]);
+    expect(out.vimshottari.depth).toBe(3);
+    expect(out.vimshottari.mahas[1].antars[0].subPeriods).toHaveLength(9);
+    expect(out.activeDasha.vimshottari.prana.level).toBe("prana");
+    expect(out.activeDasha.yogini.sookshma.level).toBe("sookshma");
+    cliError(["astrology:jyotish", ...BR, "--depth=5"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:mudda reads one solar-return year", () => {
+    const balance = cli(["astrology:mudda", ...BR, "--year=2026", "--fields=firstLord,firstPeriod,completedYears,periods,returnJd,nextReturnJd,birthNakshatra"]);
+    expect(balance).toMatchObject({ firstPeriod: "balance", completedYears: 36 });
+    expect(balance.birthNakshatra.frame).toBe("dhruva");
+    expect(balance.periods[0]).toMatchObject({ lord: balance.firstLord, fragment: "opening" });
+    expect(balance.periods.at(-1)).toMatchObject({ lord: balance.firstLord, fragment: "closing" });
+    expect(balance.periods[1].periods[0].fromMaha).toMatchObject({ d60HouseFromMaha: 1, comfort: "comfortable" });
+    const full = cli(["astrology:mudda", ...BR, "--year=2026", "--first-period=full", "--depth=1", "--sr-lat=48.856", "--sr-lon=2.352", "--fields=periods,annualChart.latitude,input.depth"]);
+    expect(full.periods).toHaveLength(9);
+    expect(full.periods[0].periods).toBeUndefined();
+    expect(full).toMatchObject({ annualChart: { latitude: 48.856 }, input: { depth: 1 } });
+    cliError(["astrology:mudda", ...BR, "--year=2026", "--first-period=half"], "INVALID_ARGUMENT");
+    cliError(["astrology:mudda", ...BR, "--year=1980"], "INVALID_DATE");
+    cliError(["astrology:mudda", ...BR, "--year=2026", "--sr-lat=10"], "MISSING_ARGUMENT");
   });
 
   it("astrology:shadbala, astrology:drishti and astrology:avasthas share one chart", () => {

@@ -15,11 +15,12 @@ import {
   getHoraDeity,
   getTrimsamsaDeity,
   getAdityaRasiStructure,
-  getMainAditya,
+  getAdityaReading,
+  getLagnaAditya,
   groupByAditya,
   type AdityaBody,
 } from "./adityas";
-import { getLajjitadiAvasthas, type LajjitadiResult } from "./avasthas";
+import { getLajjitadiAvasthas } from "./avasthas";
 import { getVarga } from "./vargas";
 import { EXALTATION, MULATRIKONA, SIGN_LORDS } from "./relationships";
 
@@ -111,98 +112,6 @@ describe("groupByAditya", () => {
   });
 });
 
-/** Longitudes for the main-Aditya rule; lagna in Aries unless overridden. */
-function chartOf(signs: Partial<Record<AdityaBody, number>>, atmakaraka: "sun" | "moon" | "mars" | "mercury" | "jupiter" | "venus" | "saturn" = "saturn") {
-  const defaults: Record<AdityaBody, number> = { lagna: ARI, sun: CAN, moon: LEO, mars: VIR, mercury: LIB, jupiter: SCO, venus: SAG, saturn: CAP, rahu: GEM, ketu: SAG };
-  const merged = { ...defaults, ...signs };
-  const longitudes = Object.fromEntries(Object.entries(merged).map(([b, s]) => [b, at(s, b === "ketu" || b === "rahu" ? 20 : 10)])) as Record<AdityaBody, number>;
-  return { longitudes, atmakaraka };
-}
-
-describe("getMainAditya", () => {
-  it("picks the Aditya with the most planets and ranks every occupied one", () => {
-    const r = getMainAditya(chartOf({ sun: LIB, mercury: LIB }, "mercury"));
-    expect(r.method).toBe("heuristic");
-    expect(r.main.signIndex).toBe(LIB);
-    expect(r.main).toMatchObject({ count: 2, includesSun: true, includesAK: true, weightedScore: 4 });
-    expect(r.decidedBy).toBe("count");
-    expect(r.ranking.map((e) => e.count)).toEqual([2, 1, 1, 1, 1, 1]);
-    expect(r.ranking.flatMap((e) => e.planets).sort()).toEqual(["jupiter", "mars", "mercury", "moon", "saturn", "sun", "venus"]);
-    expect(r.nodesExcluded).toBe(true);
-  });
-
-  it("counts a body that is both Atmakaraka and Sun once at the special weight", () => {
-    const r = getMainAditya(chartOf({ sun: TAU, mercury: TAU }, "sun"));
-    expect(r.main.weightedScore).toBe(3);
-  });
-
-  it("breaks a count tie by the weighted score and keeps both in the ranking", () => {
-    const r = getMainAditya(chartOf({ moon: ARI, venus: ARI, mars: ARI, sun: TAU, mercury: TAU, jupiter: TAU }, "saturn"));
-    const [first, second] = r.ranking;
-    expect([first.signIndex, first.count, first.weightedScore]).toEqual([ARI, 3, 4]);
-    expect([second.signIndex, second.count, second.weightedScore]).toEqual([TAU, 3, 4]);
-    // Equal weighted scores (Moon 2 + 1 + 1 vs Sun 2 + 1 + 1): the health tie-break or circle order decides.
-    expect(["health", "circleOrder"]).toContain(r.decidedBy);
-    const weighted = getMainAditya(chartOf({ moon: ARI, venus: ARI, mars: ARI, mercury: TAU, jupiter: TAU, saturn: TAU }, "venus"));
-    expect(weighted.main.signIndex).toBe(ARI);
-    expect(weighted.main.weightedScore).toBe(5);
-    expect(weighted.decidedBy).toBe("weightedScore");
-  });
-
-  it("follows the weights option", () => {
-    const r = getMainAditya(chartOf({ moon: ARI, venus: ARI, sun: TAU, mercury: TAU }, "mercury"), { weights: { special: 5 } });
-    expect(r.weights).toEqual({ special: 5, other: 1 });
-    expect(r.main.signIndex).toBe(TAU);
-    expect(r.main.weightedScore).toBe(10);
-    expect(() => getMainAditya(chartOf({}), { weights: { special: -1 } })).toThrow();
-  });
-
-  it("flags a full tie and falls back to circle order", () => {
-    const r = getMainAditya(chartOf({ mars: VIR, jupiter: VIR, venus: CAP, saturn: CAP }, "sun"), { health: "none" });
-    expect(r.tied).toBe(true);
-    expect(r.decidedBy).toBe("circleOrder");
-    expect(r.main.signIndex).toBe(VIR);
-    expect(r.notes.length).toBeGreaterThan(0);
-  });
-
-  it("counts a node that shames the planet it joins in the 5th from the lagna", () => {
-    // Lagna Aries, Jupiter and Rahu in Leo (the 5th): Jupiter is Lajjita by Rahu.
-    const r = getMainAditya(chartOf({ lagna: ARI, jupiter: LEO, rahu: LEO, ketu: AQU, moon: GEM }));
-    expect(r.nodesExcluded).toBe(false);
-    expect(r.nodesCounted).toEqual([{ node: "rahu", shames: ["jupiter"] }]);
-    const leo = r.ranking.find((e) => e.signIndex === LEO)!;
-    expect(leo.planets).toEqual(["jupiter", "rahu"]);
-    expect(r.main.signIndex).toBe(LEO);
-    // The same node outside the 5th is left out.
-    const out = getMainAditya(chartOf({ lagna: TAU, jupiter: LEO, rahu: LEO, ketu: AQU, moon: GEM }));
-    expect(out.nodesExcluded).toBe(true);
-    expect(out.ranking.flatMap((e) => e.planets)).not.toContain("rahu");
-  });
-
-  it("reports health and dominant influences from the Lajjitaadi", () => {
-    const r = getMainAditya(chartOf({ sun: LIB, mercury: LIB }, "mercury"));
-    const libra = r.ranking[0];
-    expect(typeof libra.health).toBe("number");
-    expect(Object.keys(libra.influences).sort()).toEqual(["mercury", "sun"]);
-    // Mercury joined by the Sun: some planet acts on it.
-    expect(libra.influences.mercury).not.toBeNull();
-    expect(getMainAditya(chartOf({}), { health: "none" }).ranking[0].health).toBeUndefined();
-  });
-
-  it("needs a weighted Lajjitaadi result for the net health", () => {
-    expect(() => getMainAditya(chartOf({}), { health: "net" })).toThrow();
-    const fake = {
-      mode: "weighted",
-      planets: Object.fromEntries(
-        ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"].map((g) => [g, { planet: g, avasthas: [], net: { value: g === "sun" ? 500 : 100, severity: "none" } }])
-      ),
-    } as unknown as LajjitadiResult;
-    const r = getMainAditya(chartOf({ moon: ARI, venus: ARI, sun: TAU, saturn: TAU }, "mercury"), { health: "net", lajjitadi: fake });
-    expect(r.health).toBe("net");
-    expect(r.ranking.find((e) => e.signIndex === TAU)!.health).toBe(600);
-  });
-});
-
 describe("getAdityaRasiStructure", () => {
   it("reads the n-th rasi from Aries for the n-th Aditya", () => {
     for (let n = 1; n <= 12; n++) {
@@ -260,6 +169,17 @@ describe("getAdityaChart", () => {
     expect((chart.bodies.ketu.signIndex - chart.bodies.rahu.signIndex + 12) % 12).toBe(6);
   });
 
+  it("keeps all geocentric Aditya fields fixed across hemispheres", () => {
+    const northern = getAdityaChart({ ...input, latitude: 23 });
+    const southern = getAdityaChart({ ...input, latitude: -23 });
+    for (const body of ADITYA_BODIES) {
+      if (body !== "lagna") expect(southern.bodies[body]).toEqual(northern.bodies[body]);
+    }
+    expect(southern.summary).toEqual(northern.summary);
+    expect(northern.summary.northward + northern.summary.southward).toBe(7);
+    expect(getAdityaForSign(AQU).month).toMatchObject({ name: "Tapasya", lunarApprox: "Phālguna" });
+  });
+
   it("reads the signs in the chosen frame", () => {
     const tropical = getAdityaChart(input);
     const lahiri = getAdityaChart({ ...input, frame: "lahiri" });
@@ -273,10 +193,57 @@ describe("getAdityaChart", () => {
     expect(getAdityaChart({ ...input, frame: "dhruva" }).frame).toBe("dhruva");
   });
 
-  it("feeds the main-Aditya heuristic", () => {
+  it("gives the lagna Aditya, the bodies in its sign and the lagna lord's Aditya", () => {
     const chart = getAdityaChart(input);
-    const r = getMainAditya(chart);
-    expect(r.ranking.reduce((s, e) => s + e.count, 0)).toBe(7 + r.nodesCounted.length);
+    const l = getLagnaAditya(chart);
+    expect(l.signIndex).toBe(chart.bodies.lagna.signIndex);
+    expect(l.aditya).toEqual(chart.bodies.lagna.aditya);
+    expect(l.bodies).not.toContain("lagna");
+    for (const b of l.bodies) expect(chart.bodies[b].signIndex).toBe(l.signIndex);
+    expect(l.lagnaLord.planet).toBe(SIGN_LORDS[l.signIndex]);
+    expect(l.lagnaLord.signIndex).toBe(chart.bodies[l.lagnaLord.planet].signIndex);
+  });
+
+  it("reads the lagna first, then the Atmakaraka, Sun and Moon, then the rest, with weighted conditions", () => {
+    const chart = getAdityaChart(input);
+    const r = getAdityaReading(chart);
+    expect(r.conditionMode).toBe("weighted");
+    expect(r.lajjitadiRules).toBe("masters");
+    expect(r.notes).toEqual([]);
+    expect(r.lagnaAditya).toEqual(getLagnaAditya(chart));
+    const signs = r.entries.map((e) => e.profile.sign);
+    const expectedHead = [...new Set([chart.bodies.lagna.sign, chart.bodies[chart.atmakaraka].sign, chart.bodies.sun.sign, chart.bodies.moon.sign])];
+    expect(signs.slice(0, expectedHead.length)).toEqual(expectedHead);
+    expect(new Set(signs).size).toBe(signs.length);
+    expect(signs.sort()).toEqual(chart.bySign.map((g) => g.sign).sort());
+    expect(r.entries[0].roles[0]).toBe("lagna");
+    const roleEntry = (role: string) => r.entries.find((e) => e.roles.includes(role as never))!;
+    expect(roleEntry("sun").bodies).toContain("sun");
+    expect(roleEntry("moon").bodies).toContain("moon");
+    expect(roleEntry("atmakaraka").bodies).toContain(chart.atmakaraka);
+    expect(roleEntry("lagnaLord").bodies).toContain(r.lagnaLord);
+    for (const e of r.entries) {
+      for (const c of e.placementConditions) {
+        expect(typeof c.net).toBe("number");
+        expect(c.states).toEqual(c.condition.avasthas.map((a) => a.avastha));
+        if (c.dominantInfluence) expect(typeof c.dominantInfluence.shadBalaDelta).toBe("number");
+      }
+    }
+  });
+
+  it("keeps the BPHS conditions, the heart rules and the empty Adityas as options", () => {
+    const chart = getAdityaChart(input);
+    const bphs = getAdityaReading(chart, { conditionMode: "bphs" });
+    expect(bphs.conditionMode).toBe("bphs");
+    expect(bphs.entries.flatMap((e) => e.placementConditions).every((c) => c.net === undefined)).toBe(true);
+    expect(getAdityaReading(chart, { lajjitadiRules: "heart" }).lajjitadiRules).toBe("heart");
+    const all = getAdityaReading(chart, { includeEmpty: true });
+    expect(all.entries).toHaveLength(12);
+    expect(all.entries.slice(0, chart.bySign.length).every((e) => e.bodies.length > 0)).toBe(true);
+    expect(all.entries.slice(chart.bySign.length).every((e) => e.bodies.length === 0 && e.roles.length === 0)).toBe(true);
+    const dhruva = getAdityaReading(getAdityaChart({ ...input, frame: "dhruva" }));
+    expect(dhruva.conditionMode).toBe("bphs");
+    expect(dhruva.notes.join(" ")).toMatch(/Dhruva/);
   });
 });
 

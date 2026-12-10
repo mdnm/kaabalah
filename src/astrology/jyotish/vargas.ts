@@ -186,6 +186,12 @@ export function isSupportedVarga(division: number): division is VargaDivision {
  * follows BPHS.
  */
 export function getVarga(longitude: number, division: number, options: VargaOptions = {}): VargaPlacement {
+  const { part: _part, ...placement } = getVargaPortion(longitude, division, options);
+  return placement;
+}
+
+/** @internal Shared geometry for sign and deity lookups. */
+export function getVargaPortion(longitude: number, division: number, options: VargaOptions): VargaPlacement & { part: number } {
   if (!Number.isFinite(longitude)) throw new Error("longitude must be finite");
   if (!isSupportedVarga(division)) throw new Error(`Unsupported varga D${division}`);
   assertVargaOptions(options);
@@ -193,6 +199,7 @@ export function getVarga(longitude: number, division: number, options: VargaOpti
   const s = Math.min(11, Math.floor(lon / 30));
   const d = Math.min(lon - s * 30, 30 - 1e-12);
 
+  let part: number;
   let signIndex: number;
   let degree: number;
   if (division === 30 && options.d30 !== "equal") {
@@ -200,23 +207,25 @@ export function getVarga(longitude: number, division: number, options: VargaOpti
     let lower = 0;
     let row = table[table.length - 1];
     for (const r of table) {
-      if (d < r[0] - EPS) {
+      if (r === table[table.length - 1] || d < r[0] - EPS) {
         row = r;
         break;
       }
       lower = r[0];
     }
+    part = table.indexOf(row) + 1;
     signIndex = row[1];
     degree = ((d - lower) / (row[0] - lower)) * 30; // scaled across the unequal part
   } else {
     const width = 30 / (division === 2 ? 2 : division);
     const parts = division === 2 ? 2 : division;
     const k = Math.min(parts - 1, Math.floor(d / width + EPS));
+    part = k + 1;
     signIndex = mod12(equalVargaSign(division, s, k, options));
     degree = ((d - k * width) / width) * 30;
   }
   degree = Math.min(Math.max(degree, 0), 30 - 1e-12);
-  return { division, sign: TROPICAL_SIGNS[signIndex], signIndex, degree };
+  return { division, sign: TROPICAL_SIGNS[signIndex], signIndex, degree, part };
 }
 
 /**

@@ -12,6 +12,8 @@ import { ASPECT_NAMES, DEFAULT_HOUSE_SYSTEM_NAME, MAJOR_ASPECT_NAMES, ORB_PROFIL
 import { booleanOption } from "../runtime/options";
 import { hasPolicy, parseAnalysisOptions, resolveOrbPolicy, shapePolicyResult } from "./astrology-analysis";
 import { outputJson } from "../runtime/output";
+import { isQuietMode } from "../runtime/quiet";
+import { describeLocalTime, type LocalTimeDescription } from "../../astrology/swisseph";
 import type { Flags, InputPayload } from "../runtime/types";
 import {
   buildBirthDate,
@@ -474,7 +476,7 @@ function serializeAstroWheelOptions(options: AstroWheelSvgOptions) {
   };
 }
 
-export function formatSingleChartInputEcho(input: ParsedChartInput & { resolvedLocation?: string }) {
+export function formatSingleChartInputEcho(input: ParsedChartInput & { resolvedLocation?: string; timeNotice?: LocalTimeDescription }) {
   return {
     date: input.dateStr,
     time: input.timeStr,
@@ -482,6 +484,7 @@ export function formatSingleChartInputEcho(input: ParsedChartInput & { resolvedL
     longitude: input.longitude,
     houseSystem: input.houseSystem,
     timezone: "timeZone" in input.timeZoneSettings ? input.timeZoneSettings.timeZone : "auto",
+    ...(input.timeNotice ? { timeNotice: input.timeNotice } : {}),
     ...(input.resolvedLocation ? { resolvedLocation: input.resolvedLocation } : {}),
   };
 }
@@ -587,16 +590,16 @@ export async function parseSingleChartRequest(
   flags: Flags,
   inputPayload: InputPayload,
   executionContext: ExecutionContext
-): Promise<ParsedChartInput & { resolvedLocation?: string }> {
+): Promise<ParsedChartInput & { resolvedLocation?: string; timeNotice: LocalTimeDescription }> {
   const dateStr = (inputPayload?.date as string) ?? args[0];
   if (!dateStr) {
     exitWithError("MISSING_ARGUMENT", cliText("Usage: kaabalah astrology <YYYY-MM-DD> [HH:MM] --lat=<N> --lon=<N>"), flags);
   }
   validateDateString(dateStr, flags);
 
-  const { timeStr, hour, minute } = parseTimeValue((inputPayload?.time as string) ?? args[1] ?? "12:00", flags, {
-    invalidFormat: (value) => cliText("Invalid time format: \"{0}\". Use HH:MM format.", [value]),
-    invalidValue: (value) => cliText("Invalid time: \"{0}\". Hours 0-23, minutes 0-59.", [value]),
+  const { timeStr, hour, minute, second } = parseTimeValue((inputPayload?.time as string) ?? args[1] ?? "12:00", flags, {
+    invalidFormat: (value) => cliText("Invalid time format: \"{0}\". Use HH:MM or HH:MM:SS.", [value]),
+    invalidValue: (value) => cliText("Invalid time: \"{0}\". Hours 0-23, minutes and seconds 0-59.", [value]),
   });
   const { latitude, longitude, resolvedLocation } = await resolveChartLocation(flags, inputPayload, executionContext);
 
@@ -610,7 +613,7 @@ export async function parseSingleChartRequest(
   const timeZoneSettings = timezoneStr ? { timeZone: timezoneStr } : { autoTimeZone: true };
 
   const parsedInput = {
-    birthDate: buildBirthDate(dateStr, hour, minute),
+    birthDate: buildBirthDate(dateStr, hour, minute, second),
     latitude,
     longitude,
     houseSystem,
@@ -620,6 +623,11 @@ export async function parseSingleChartRequest(
     timeStr,
     resolvedLocation,
   };
+
+  const timeNotice = await describeLocalTime(parsedInput.birthDate, latitude, longitude, timeZoneSettings);
+  if ((timeNotice.isDst || timeNotice.wallTime !== "valid" || timeNotice.nearTransition) && !isQuietMode(flags)) {
+    process.stderr.write(`${cliText("Local time {0} {1} in {2} uses UTC offset {3} minutes (standard: {4}); wall time: {5}. Verify the historical clock rule and resolved UTC instant.", [dateStr, timeStr, timeNotice.timeZone ?? "UTC", timeNotice.utcOffsetMinutes, timeNotice.standardOffsetMinutes, timeNotice.wallTime])}\n`);
+  }
 
   debugLog("astrology", cliText("Parsed astrology input."), {
     date: parsedInput.dateStr,
@@ -631,7 +639,7 @@ export async function parseSingleChartRequest(
     resolvedLocation: parsedInput.resolvedLocation,
   });
 
-  return parsedInput;
+  return { ...parsedInput, timeNotice };
 }
 
 export type AstrologyModule = typeof import("../../astrology");
@@ -947,11 +955,11 @@ export async function cmdAstrologyTransits(
       let transitDate: Date;
       const effectiveTransitDateStr = transitDateStr ?? new Date().toISOString().split("T")[0];
       validateDateString(effectiveTransitDateStr, flags);
-      const { hour: tHour, minute: tMin } = parseTimeValue(transitTimeStr, flags, {
-        invalidFormat: (v) => cliText("Invalid transit time format: \"{0}\". Use HH:MM.", [v]),
-        invalidValue: (v) => cliText("Invalid transit time: \"{0}\". Hours 0-23, minutes 0-59.", [v]),
+      const { hour: tHour, minute: tMin, second: tSec } = parseTimeValue(transitTimeStr, flags, {
+        invalidFormat: (v) => cliText("Invalid transit time format: \"{0}\". Use HH:MM or HH:MM:SS.", [v]),
+        invalidValue: (v) => cliText("Invalid transit time: \"{0}\". Hours 0-23, minutes and seconds 0-59.", [v]),
       });
-      transitDate = buildBirthDate(effectiveTransitDateStr, tHour, tMin);
+      transitDate = buildBirthDate(effectiveTransitDateStr, tHour, tMin, tSec);
 
       debugLog("astrology", cliText("Running astrology:transits."), {
         natal: { date: natalInput.dateStr, time: natalInput.timeStr },
@@ -1130,6 +1138,7 @@ export async function cmdAstrologySolarReturn(
         ...filteredResult,
         input: {
           natal: { date: natalInput.dateStr, time: natalInput.timeStr, lat: natalInput.latitude, lon: natalInput.longitude },
+          timeNotice: natalInput.timeNotice,
           year,
           srLat: srLat ?? natalInput.latitude,
           srLon: srLon ?? natalInput.longitude,

@@ -1,11 +1,13 @@
 /**
  * The Aditya circle: one Aditya per 30-degree sign, each travelling with a Rishi, a Gandharva, an
  * Apsara, a Naga, a Yaksha and a Rakshasa (Srimad Bhagavatam 12.11.32-44). Pure lookups on a
- * longitude, an ephemeris wrapper for a birth moment, and an optional heuristic for the main Aditya.
+ * longitude, an ephemeris wrapper for a birth moment, and the lagna Aditya and a reading of the occupied Adityas.
  */
 
+import directions from "./aditya-directions.json";
 import profiles from "./aditya-profiles.json";
-import { getLajjitadiAvasthas, type LajjitadiAvastha, type LajjitadiContribution, type LajjitadiResult } from "./avasthas";
+import { getAvasthas } from "./avastha-chart";
+import { getLajjitadiAvasthas, type LajjitadiAvastha, type LajjitadiContribution, type LajjitadiResult, type LajjitadiRules, type PlanetLajjitadi } from "./avasthas";
 import type { EphemerisUsage, JyotishEphemeris, NodeConvention } from "./bodies";
 import { normalizeDegrees } from "./frames";
 import { getFrameLongitudes, getJyotishChart, getKarakasInFrame, type VargaFrame } from "./index";
@@ -37,7 +39,9 @@ export interface AdityaRow {
   /** Place in the circle: 1 = Pisces (the month Madhu) ... 12 = Aquarius. */
   number: number;
   /** The solar month: its name in the text, as printed, and the lunar month it is identified with. */
-  month: AdityaName & { calendar: string };
+  month: AdityaName & { lunarApprox: string; note: string };
+  direction: "northward" | "southward";
+  cardinal: { point: "vernal-equinox" | "summer-solstice" | "autumnal-equinox" | "winter-solstice"; side: "before" | "after" } | null;
   /** Verse of Srimad Bhagavatam 12.11 that lists the month's seven. */
   verse: string;
   aditya: AdityaName;
@@ -99,14 +103,15 @@ function aliasesOf(name: AdityaName): string[] {
 
 /** The twelve Adityas and their retinue, ordered by `number` (1 = Pisces). */
 export const ADITYA_TABLE: readonly AdityaRow[] = Object.freeze(
-  SEEDS.map(([signIndex, [month, printedMonth, calendar], verse, ...beings], i): AdityaRow => {
+  SEEDS.map(([signIndex, [month, printedMonth, lunarApprox], verse, ...beings], i): AdityaRow => {
     const names: AdityaName[] = beings.map(([name, printed, bhagavatam]) => (bhagavatam ? { name, printed, bhagavatam } : { name, printed }));
     const [aditya, rishi, gandharva, apsara, naga, yaksha, rakshasa] = names;
     return {
       sign: TROPICAL_SIGNS[signIndex],
       signIndex,
       number: i + 1,
-      month: { name: month, printed: printedMonth, calendar },
+      month: { name: month, printed: printedMonth, lunarApprox, note: "Approximate lunar month often substituted in translations. It is a label with no astrological or computational role." },
+      ...(directions.bySign[signIndex] as Pick<AdityaRow, "direction" | "cardinal">),
       verse: `12.11.${verse}`,
       aditya,
       rishi,
@@ -123,6 +128,8 @@ export const ADITYA_METHOD = Object.freeze({
     "Srimad Bhagavatam 12.11.32-44: the Lord as the sun travels through the twelve months beginning with Madhu, and in each month a different Aditya travels with a Rishi, a Gandharva, an Apsara, a Naga, a Yaksha and a Rakshasa. Other Puranas give other orders; this table follows the Bhagavatam, where Vishnu is the eighth.",
   signs:
     "One Aditya per 30-degree sign with hard boundaries: bodies share an Aditya only by being in the same sign. The month Madhu (the first, Dhata) is placed on Pisces, Madhava (Aryama) on Aries, and so on round the zodiac, so that Madhu is the month of the Sun in tropical Pisces.",
+  directionSource: { source: directions.source, confidence: directions.confidence },
+  direction: "The sign fixes the direction and turning point for both hemispheres. The summary counts the seven classical planets.",
   months:
     "The verses list the months as Madhu, Madhava, Shukra, Shuci, Nabhas, Nabhasya, Tapas, Tapasya, Sahas, Pushya, Isha, Urja; the circle runs in calendar order (Isha on Virgo, Urja on Libra, Sahas on Scorpio, Pushya on Sagittarius, Tapas on Capricorn, Tapasya on Aquarius).",
   frame: "Tropical signs by default; lahiri and dhruva are options. getAditya reads a longitude already in the chosen frame and converts nothing.",
@@ -290,7 +297,7 @@ export interface AdityaChartInput {
   frame?: AdityaFrame;
   /** Rahu/Ketu convention. Default "mean". */
   node?: NodeConvention;
-  /** Chara karaka scheme for the Atmakaraka (used by the main-Aditya heuristic). Default 7. */
+  /** Chara karaka scheme for the Atmakaraka (used to order the reading). Default 7. */
   karakaScheme?: KarakaScheme;
   ephemeris?: JyotishEphemeris;
   strictEphemeris?: boolean;
@@ -304,6 +311,7 @@ export interface AdityaChart {
   bodies: Record<AdityaBody, AdityaPlacement>;
   /** Occupied Adityas in circle order, with the bodies that share each. */
   bySign: AdityaGroup[];
+  summary: Record<AdityaRow["direction"], number>;
   /** Atmakaraka ranked on the chosen frame's degrees. */
   atmakaraka: KarakaBody;
   karakaScheme: KarakaScheme;
@@ -350,55 +358,90 @@ export function getAdityaChart(input: AdityaChartInput): AdityaChart {
     longitudes[body] = all[body];
     bodies[body] = getAditya(all[body], { frame });
   }
+  const summary = { northward: 0, southward: 0 };
+  for (const planet of GRAHAS) summary[bodies[planet].direction]++;
   const atmakaraka = getKarakasInFrame(chart, frame, karakaScheme).entries.find((e) => e.rank === 1)!.body;
-  return {
+  const result: AdityaChart = {
     frame,
     node,
     longitudes,
     bodies,
     bySign: groupByAditya(bodies, ADITYA_BODIES),
+    summary,
     atmakaraka,
     karakaScheme,
     method: ADITYA_METHOD,
     ephemerisUsage: chart.ephemerisUsage,
   };
+  BIRTH_MOMENTS.set(result, { ...input, frame, node });
+  return result;
+}
+
+/** The birth moment behind each chart from getAdityaChart, so the weighted Lajjitaadi can be computed on demand. */
+const BIRTH_MOMENTS = new WeakMap<object, AdityaChartInput & { frame: AdityaFrame; node: NodeConvention }>();
+
+export interface AdityaWeightedLajjitadi {
+  lajjitadi: LajjitadiResult;
+  /** Why the weighted result could not be computed (the BPHS result is returned then). */
+  fallback?: string;
+}
+
+/**
+ * The weighted Lajjitaadi (Shad Bala weights, natural relationships, the rasi) for a chart built by
+ * getAdityaChart in the tropical or lahiri frame. Otherwise the BPHS result, with the reason in
+ * `fallback`: Shad Bala has no Dhruva frame, and a hand-built chart has no birth moment.
+ */
+export function getAdityaLajjitadi(chart: AdityaLajjitadiChart, rules?: LajjitadiRules): AdityaWeightedLajjitadi {
+  const birth = BIRTH_MOMENTS.get(chart);
+  if (!birth) return { lajjitadi: getBphsLajjitadi(chart.longitudes), fallback: "No birth moment (the chart was not built by getAdityaChart), so no Shad Bala: BPHS Lajjitaadi." };
+  if (birth.frame === "dhruva") return { lajjitadi: getBphsLajjitadi(chart.longitudes), fallback: "Shad Bala has no Dhruva frame: BPHS Lajjitaadi." };
+  const lajjitadi = getAvasthas({
+    date: birth.date,
+    latitude: birth.latitude,
+    longitude: birth.longitude,
+    frame: birth.frame,
+    node: birth.node,
+    ephemeris: birth.ephemeris,
+    strictEphemeris: birth.strictEphemeris,
+    mode: "weighted",
+    lajjitadiRules: rules,
+  }).lajjitadi;
+  return { lajjitadi };
+}
+
+export interface LagnaAditya {
+  number: number;
+  sign: SignName;
+  signIndex: number;
+  aditya: AdityaName;
+  rishi: AdityaName;
+  /** Bodies in the lagna's sign, the lagna left out. */
+  bodies: AdityaBody[];
+  lagnaLord: { planet: Graha; number: number; sign: SignName; signIndex: number; aditya: AdityaName; rishi: AdityaName };
+}
+
+/** The Aditya and Rishi of the lagna's sign, the bodies there, and the Aditya of the lagna lord. */
+export function getLagnaAditya(chart: Pick<AdityaChart, "bodies">): LagnaAditya {
+  const lagna = chart.bodies.lagna;
+  const planet = SIGN_LORDS[lagna.signIndex];
+  const lord = chart.bodies[planet];
+  const bodies = ADITYA_BODIES.filter((b) => b !== "lagna" && chart.bodies[b]?.signIndex === lagna.signIndex);
+  return {
+    number: lagna.number,
+    sign: lagna.sign,
+    signIndex: lagna.signIndex,
+    aditya: lagna.aditya,
+    rishi: lagna.rishi,
+    bodies,
+    lagnaLord: { planet, number: lord.number, sign: lord.sign, signIndex: lord.signIndex, aditya: lord.aditya, rishi: lord.rishi },
+  };
 }
 
 // ---------------------------------------------------------------------------
-// Main Aditya (heuristic)
+// Lajjitaadi condition of the planets in an Aditya
 // ---------------------------------------------------------------------------
-
-export type MainAdityaHealth = "none" | "states" | "net";
-
-export const MAIN_ADITYA_METHOD = Object.freeze({
-  status: "Heuristic: a rule of thumb, not part of the source table.",
-  count: "Count the seven planets (Sun to Saturn) in each Aditya, on the rasi layer.",
-  nodes:
-    "Rahu and Ketu are left out, unless a node makes the planet it joins Lajjita (read from the Lajjitaadi contributions that name the node); that node is then counted in its Aditya.",
-  main: "The Aditya with the most planets is the main one.",
-  weights:
-    "Ties and the ranking use a weighted score: the Atmakaraka, the Sun and the Moon weigh `special` (default 2), the other counted bodies `other` (default 1); a body that is both (the Sun as Atmakaraka) counts once at the special weight.",
-  health:
-    "Further tie-break (configurable): 'states' adds +1 for each favourable Lajjitaadi state (Mudita, Garvita) and -1 for each unfavourable one (Kshudhita, Kshobhita, Lajjita, Trishita) of the planets in the Aditya, Svastha counting 0; 'net' sums their weighted-mode nets (Shad Bala net, or the balance net with virupa weights); 'none' skips it. Remaining ties fall to circle order and are flagged.",
-  influences:
-    "For each planet, its dominant influence: the Lajjitaadi contribution of another body with the largest Shad Bala change (weighted mode) or, in BPHS mode, conjunction over aspect (by strength) over sign lord; favourable when it comes from Mudita or Garvita.",
-  lajjitadi: "Lajjitaadi in BPHS mode on the rasi unless a result is supplied (for example the weighted one from getAvasthas).",
-});
 
 const FAVOURABLE: readonly LajjitadiAvastha[] = ["mudita", "garvita"];
-
-export interface MainAdityaWeights {
-  special: number;
-  other: number;
-}
-
-export interface MainAdityaOptions {
-  weights?: Partial<MainAdityaWeights>;
-  /** Default "states". "net" needs a weighted Lajjitaadi result. */
-  health?: MainAdityaHealth;
-  /** Lajjitaadi result to read; default BPHS mode on the chart's longitudes. */
-  lajjitadi?: LajjitadiResult;
-}
 
 export interface AdityaInfluence {
   /** The body that influences the planet. */
@@ -411,42 +454,8 @@ export interface AdityaInfluence {
   weight?: number;
 }
 
-export interface MainAdityaEntry {
-  number: number;
-  sign: SignName;
-  signIndex: number;
-  aditya: AdityaName;
-  rishi: AdityaName;
-  /** Counted bodies: planets, plus a node only when it shames a planet. */
-  planets: (Graha | "rahu" | "ketu")[];
-  count: number;
-  weightedScore: number;
-  health?: number;
-  includesAK: boolean;
-  includesSun: boolean;
-  includesMoon: boolean;
-  /** Dominant Lajjitaadi influence on each planet in this Aditya (null when none). */
-  influences: Partial<Record<Graha, AdityaInfluence | null>>;
-}
-
-export interface MainAdityaResult {
-  method: "heuristic";
-  rule: typeof MAIN_ADITYA_METHOD;
-  ranking: MainAdityaEntry[];
-  main: MainAdityaEntry;
-  /** True when the top two are equal on every criterion used. */
-  tied: boolean;
-  /** What decided the main Aditya over the runner-up. */
-  decidedBy: "count" | "weightedScore" | "health" | "circleOrder" | "only";
-  weights: MainAdityaWeights;
-  health: MainAdityaHealth;
-  /** True when neither node was counted. */
-  nodesExcluded: boolean;
-  nodesCounted: { node: "rahu" | "ketu"; shames: Graha[] }[];
-  notes: string[];
-}
-
-export type MainAdityaChart = Pick<AdityaChart, "longitudes" | "atmakaraka">;
+/** The longitudes (lagna included) and Atmakaraka of an Aditya chart. */
+export type AdityaLajjitadiChart = Pick<AdityaChart, "longitudes" | "atmakaraka">;
 
 function sourceRank(c: LajjitadiContribution): number {
   if (c.source === "conjunction" || c.source === "node-conjunction") return 3;
@@ -480,102 +489,11 @@ function dominantInfluence(lajjitadi: LajjitadiResult, planet: Graha): AdityaInf
   return best?.value ?? null;
 }
 
-/**
- * Ranks the Adityas by the planets they hold (heuristic). `chart` is an Aditya chart (or its
- * longitudes, lagna included, and Atmakaraka).
- */
-function getAdityaLajjitadi(longitudes: MainAdityaChart["longitudes"]): LajjitadiResult {
+function getBphsLajjitadi(longitudes: AdityaLajjitadiChart["longitudes"]): LajjitadiResult {
   return getLajjitadiAvasthas(
     { longitudes, ascendant: longitudes.lagna },
     { mode: "bphs" }
   );
-}
-
-export function getMainAditya(chart: MainAdityaChart, options: MainAdityaOptions = {}): MainAdityaResult {
-  const weights: MainAdityaWeights = { special: options.weights?.special ?? 2, other: options.weights?.other ?? 1 };
-  for (const [k, v] of Object.entries(weights)) if (!Number.isFinite(v) || v < 0) throw new Error(`weights.${k} must be a non-negative number`);
-  const health = options.health ?? "states";
-  if (!["none", "states", "net"].includes(health)) throw new Error('health must be "none", "states" or "net"');
-  const { longitudes } = chart;
-  const lajjitadi = options.lajjitadi ?? getAdityaLajjitadi(longitudes);
-  if (health === "net" && lajjitadi.mode !== "weighted") throw new Error('health "net" needs a weighted Lajjitaadi result');
-
-  const shamed = new Map<"rahu" | "ketu", Graha[]>();
-  for (const g of GRAHAS) {
-    for (const entry of lajjitadi.planets[g].avasthas) {
-      if (entry.avastha !== "lajjita") continue;
-      for (const c of entry.contributions) {
-        if (c.source === "node-conjunction" && (c.planet === "rahu" || c.planet === "ketu")) shamed.set(c.planet, [...(shamed.get(c.planet) ?? []), g]);
-      }
-    }
-  }
-  const nodesCounted = [...shamed.entries()].map(([node, shames]) => ({ node, shames: [...new Set(shames)] }));
-  const counted: (Graha | "rahu" | "ketu")[] = [...GRAHAS, ...nodesCounted.map((n) => n.node)];
-
-  const signOf = (lon: number) => Math.min(11, Math.floor(normalizeDegrees(lon) / 30));
-  const special = (b: Graha | "rahu" | "ketu") => b === chart.atmakaraka || b === "sun" || b === "moon";
-  const healthOf = (g: Graha): number => {
-    const p = lajjitadi.planets[g];
-    if (health === "net") return p.net?.value ?? p.balance?.net ?? 0;
-    return p.avasthas.reduce((s, a) => s + (FAVOURABLE.includes(a.avastha) ? 1 : a.avastha === "svastha" ? 0 : -1), 0);
-  };
-
-  const groups = new Map<number, (Graha | "rahu" | "ketu")[]>();
-  for (const b of counted) {
-    const s = signOf(longitudes[b]);
-    groups.set(s, [...(groups.get(s) ?? []), b]);
-  }
-  const ranking: MainAdityaEntry[] = [...groups.entries()].map(([signIndex, planets]) => {
-    const row = getAdityaForSign(signIndex);
-    const grahas = planets.filter((p): p is Graha => (GRAHAS as readonly string[]).includes(p));
-    const entry: MainAdityaEntry = {
-      number: row.number,
-      sign: row.sign,
-      signIndex,
-      aditya: row.aditya,
-      rishi: row.rishi,
-      planets,
-      count: planets.length,
-      weightedScore: planets.reduce((s, p) => s + (special(p) ? weights.special : weights.other), 0),
-      includesAK: planets.includes(chart.atmakaraka),
-      includesSun: planets.includes("sun"),
-      includesMoon: planets.includes("moon"),
-      influences: Object.fromEntries(grahas.map((g) => [g, dominantInfluence(lajjitadi, g)])),
-    };
-    if (health !== "none") entry.health = grahas.reduce((s, g) => s + healthOf(g), 0);
-    return entry;
-  });
-  const criteria: ((e: MainAdityaEntry) => number)[] = [(e) => e.count, (e) => e.weightedScore, ...(health !== "none" ? [(e: MainAdityaEntry) => e.health!] : [])];
-  ranking.sort((a, b) => {
-    for (const f of criteria) if (f(a) !== f(b)) return f(b) - f(a);
-    return a.number - b.number;
-  });
-
-  const [first, second] = ranking;
-  const names = ["count", "weightedScore", "health"] as const;
-  let decidedBy: MainAdityaResult["decidedBy"] = second ? "circleOrder" : "only";
-  if (second) {
-    const k = criteria.findIndex((f) => f(first) !== f(second));
-    if (k >= 0) decidedBy = names[k];
-  }
-  const tied = decidedBy === "circleOrder";
-  const notes: string[] = [];
-  if (tied) notes.push(`${first.aditya.name} and ${second.aditya.name} are equal on every criterion; the first in circle order is listed as main.`);
-  if (nodesCounted.length) notes.push(`Counted ${nodesCounted.map((n) => `${n.node} (shames ${n.shames.join(", ")})`).join("; ")}.`);
-
-  return {
-    method: "heuristic",
-    rule: MAIN_ADITYA_METHOD,
-    ranking,
-    main: first,
-    tied,
-    decidedBy,
-    weights,
-    health,
-    nodesExcluded: nodesCounted.length === 0,
-    nodesCounted,
-    notes,
-  };
 }
 
 // ---------------------------------------------------------------------------
@@ -606,29 +524,107 @@ export function getAdityaProfile(number: number): AdityaProfile {
   return { number, sign, aditya, rishi, love: { ...love }, law: { ...law }, healthy: { ...healthy }, afflicted: { ...afflicted } };
 }
 
-/** Read the full circle with chart prominence and the underlying planetary condition evidence. */
-export function getAdityaReading(chart: AdityaChart, options: MainAdityaOptions = {}) {
-  const lajjitadi = options.lajjitadi ?? getAdityaLajjitadi(chart.longitudes);
-  const prominence = getMainAditya(chart, { ...options, lajjitadi });
-  const lagnaLord = SIGN_LORDS[chart.bodies.lagna.signIndex];
+export type AdityaReadingRole = "lagna" | "lagnaLord" | "atmakaraka" | "sun" | "moon";
 
-  const entries = ADITYA_TABLE.map(({ number, signIndex }) => {
+export interface AdityaReadingOptions {
+  /** Lajjitaadi result to read instead of computing one. */
+  lajjitadi?: LajjitadiResult;
+  /** Weighted Lajjitaadi rule set when the result is computed here. Default "masters". */
+  lajjitadiRules?: LajjitadiRules;
+  /** "weighted" (default): Shad Bala-weighted Lajjitaadi; "bphs": presence only. Ignored when `lajjitadi` is supplied. */
+  conditionMode?: "weighted" | "bphs";
+  /** Add the empty Adityas after the occupied ones, in circle order. Default false. */
+  includeEmpty?: boolean;
+}
+
+export interface AdityaPlanetCondition {
+  planet: Graha;
+  /** Weighted mode: favourable minus unfavourable (the balance net); absent in BPHS mode. */
+  net?: number;
+  states: LajjitadiAvastha[];
+  /** The other body's contribution that weighs most (see ADITYA_READING_METHOD.influences). */
+  dominantInfluence: AdityaInfluence | null;
+  condition: PlanetLajjitadi;
+}
+
+export const ADITYA_READING_METHOD = Object.freeze({
+  order:
+    "The lagna's Aditya first; then the Aditya of the Atmakaraka, of the Sun and of the Moon (each once); then the other occupied Adityas in circle order; the empty ones only with includeEmpty. No single Aditya is crowned.",
+  roles: "Each entry's `roles` say why it comes where it does: lagna, lagnaLord, atmakaraka, sun, moon.",
+  conditions:
+    "Weighted Lajjitaadi by default (Shad Bala weights, natural relationships, the rasi) for a tropical or lahiri chart from getAdityaChart; BPHS presence otherwise or with conditionMode 'bphs', with the reason in notes.",
+  influences:
+    "For each planet, its dominant influence: the Lajjitaadi contribution of another body with the largest Shad Bala change (weighted mode) or, in BPHS mode, conjunction over aspect (by strength) over sign lord; favourable when it comes from Mudita or Garvita.",
+});
+
+/** Read the occupied Adityas, lagna first, with the planets' conditions and the evidence behind them. */
+export function getAdityaReading(chart: AdityaChart, options: AdityaReadingOptions = {}) {
+  const notes: string[] = [];
+  const lajjitadi = ((): LajjitadiResult => {
+    if (options.lajjitadi) return options.lajjitadi;
+    if (options.conditionMode === "bphs") return getBphsLajjitadi(chart.longitudes);
+    const computed = getAdityaLajjitadi(chart, options.lajjitadiRules);
+    if (computed.fallback) notes.push(computed.fallback);
+    return computed.lajjitadi;
+  })();
+  const lagnaLord = SIGN_LORDS[chart.bodies.lagna.signIndex];
+  const lagnaAditya = getLagnaAditya(chart);
+
+  const signOf = (b: AdityaBody) => chart.bodies[b].signIndex;
+  const order: number[] = [];
+  const add = (signIndex: number) => {
+    if (!order.includes(signIndex)) order.push(signIndex);
+  };
+  add(signOf("lagna"));
+  add(signOf(chart.atmakaraka as AdityaBody));
+  add(signOf("sun"));
+  add(signOf("moon"));
+  for (const g of chart.bySign) add(g.signIndex);
+  if (options.includeEmpty) for (const row of ADITYA_TABLE) add(row.signIndex);
+
+  const conditionOf = (planet: Graha): AdityaPlanetCondition => {
+    const condition = lajjitadi.planets[planet];
+    return {
+      planet,
+      ...(condition.balance ? { net: condition.balance.net } : {}),
+      states: condition.avasthas.map((a) => a.avastha),
+      dominantInfluence: dominantInfluence(lajjitadi, planet),
+      condition,
+    };
+  };
+
+  const entries = order.map((signIndex) => {
+    const row = getAdityaForSign(signIndex);
     const bodies = chart.bySign.find((group) => group.signIndex === signIndex)?.bodies ?? [];
+    const roles: AdityaReadingRole[] = [];
+    if (signOf("lagna") === signIndex) roles.push("lagna");
+    if (signOf(lagnaLord) === signIndex) roles.push("lagnaLord");
+    if (signOf(chart.atmakaraka as AdityaBody) === signIndex) roles.push("atmakaraka");
+    if (signOf("sun") === signIndex) roles.push("sun");
+    if (signOf("moon") === signIndex) roles.push("moon");
     const signLord = SIGN_LORDS[signIndex];
     return {
-      profile: getAdityaProfile(number),
+      profile: getAdityaProfile(row.number),
+      roles,
       bodies: [...bodies],
       includesLagnaLord: bodies.includes(lagnaLord),
       includesAtmakaraka: bodies.includes(chart.atmakaraka),
-      placementConditions: GRAHAS.filter((planet) => bodies.includes(planet)).map((planet) => ({
-        planet,
-        condition: lajjitadi.planets[planet],
-      })),
-      signLord: { planet: signLord, condition: lajjitadi.planets[signLord] },
+      placementConditions: GRAHAS.filter((planet) => bodies.includes(planet)).map(conditionOf),
+      signLord: conditionOf(signLord),
     };
   });
 
-  return { frame: chart.frame, lagnaLord, atmakaraka: chart.atmakaraka, prominence, conditionMode: lajjitadi.mode, entries };
+  return {
+    frame: chart.frame,
+    lagnaLord,
+    atmakaraka: chart.atmakaraka,
+    lagnaAditya,
+    conditionMode: lajjitadi.mode,
+    ...(lajjitadi.rules ? { lajjitadiRules: lajjitadi.rules } : {}),
+    method: ADITYA_READING_METHOD,
+    notes,
+    entries,
+  };
 }
 
 export interface AdityaBeingProfile {

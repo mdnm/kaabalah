@@ -175,6 +175,22 @@ describe("Shad Bala components", () => {
     expect(() => calculateShadBala(facts({ mars: 200, saturn: 200.5 }))).toThrow(/declinations/);
   });
 
+  it("lets Venus win wherever it stands, and takes wars decided elsewhere", () => {
+    const declinations = { sun: 0, moon: 0, mars: 10, mercury: 0, jupiter: 0, venus: -20, saturn: 0 };
+    const venus = calculateShadBala(facts({ venus: 200, mars: 200.4 }, { declinations }));
+    expect(venus.wars[0]).toMatchObject({ winner: "venus", loser: "mars" });
+    // Venus wins without declinations too.
+    expect(calculateShadBala(facts({ venus: 200, mars: 200.4 })).wars[0].winner).toBe("venus");
+    // External wars replace the ecliptic detection: none here although Mars and Saturn are 0.5 degree apart.
+    const outside = calculateShadBala(facts({ mars: 200, saturn: 200.5 }), undefined, { wars: [] });
+    expect(outside.wars).toEqual([]);
+    const given = calculateShadBala(facts({}), undefined, { wars: [{ winner: "jupiter", loser: "mercury" }] });
+    expect(given.wars).toHaveLength(1);
+    expect(given.planets.jupiter.kala.yuddha).toBeCloseTo(given.wars[0].amount, 9);
+    expect(given.planets.mercury.kala.yuddha).toBeCloseTo(-given.wars[0].amount, 9);
+    expect(() => calculateShadBala(facts({}), undefined, { wars: [{ winner: "sun", loser: "mars" }] })).toThrow();
+  });
+
   it("adds a quarter of benefic and subtracts a quarter of malefic aspects, Mercury's and Jupiter's in full", () => {
     // Only Jupiter aspects the Sun (opposite it); everything else is out of aspect range.
     const lone = (lons: Partial<Record<string, number>>) => facts({ sun: 0, moon: 350, mars: 345, mercury: 340, jupiter: 180, venus: 335, saturn: 330, ...lons });

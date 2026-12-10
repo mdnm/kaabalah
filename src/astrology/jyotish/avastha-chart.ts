@@ -14,6 +14,7 @@ import {
   type AvasthaChartInput,
   type LajjitadiMode,
   type LajjitadiWeights,
+  type LajjitadiRules,
   type LajjitadiResult,
   type OtherAvasthas,
   type ShayanadiState,
@@ -29,6 +30,8 @@ export interface AvasthaOptions extends ShadBalaOptions {
   mode?: LajjitadiMode;
   /** Lajjitaadi weights in weighted mode: "shad-bala" (default) or "virupa". */
   weights?: LajjitadiWeights;
+  /** Weighted Lajjitaadi rule set: "masters" (default) or "heart". */
+  lajjitadiRules?: LajjitadiRules;
   /** Relationships for the Lajjitaadi set. Default "natural". */
   relationships?: RelationshipMode;
   /** Default "sputa" (weighted) or "sign" (bphs). */
@@ -97,6 +100,7 @@ export function getAvasthas(options: AvasthaOptions): AvasthaChart {
   const lajjitadi = getLajjitadiAvasthas(chart, {
     mode: options.mode ?? "weighted",
     weights: options.weights,
+    rules: options.lajjitadiRules,
     relationships: options.relationships,
     aspects: options.aspects,
     specialAspects: options.specialAspects,

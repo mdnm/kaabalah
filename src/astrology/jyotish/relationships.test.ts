@@ -3,6 +3,7 @@ import {
   GRAHAS,
   combineRelationships,
   getCompoundRelationship,
+  getDegreeDignity,
   getNaturalRelationship,
   getRelationshipTable,
   getSignDignity,
@@ -38,6 +39,23 @@ describe("planetary relationships", () => {
     expect(table.sun.venus).toEqual({ natural: "enemy", temporal: "friend", compound: "neutral" });
     // Same sign is a temporary enemy: Mercury (natural neutral) becomes an enemy of the Sun.
     expect(table.sun.mercury.compound).toBe("enemy");
+  });
+});
+
+describe("getDegreeDignity", () => {
+  it("limits the Moon's and Mercury's exaltation and debilitation to their degree ranges", () => {
+    expect(getDegreeDignity("moon", 31)).toBe("exalted");
+    expect(getDegreeDignity("moon", 40)).toBe("mulatrikona");
+    expect(getDegreeDignity("moon", 211)).toBe("debilitated");
+    expect(getDegreeDignity("moon", 225)).toBeNull();
+    expect(getDegreeDignity("mercury", 160)).toBe("exalted");
+    expect(getDegreeDignity("mercury", 167)).toBe("mulatrikona");
+    expect(getDegreeDignity("mercury", 175)).toBe("own");
+    expect(getDegreeDignity("mercury", 340)).toBe("debilitated");
+    expect(getDegreeDignity("mercury", 350)).toBeNull();
+    // Other planets keep the whole sign.
+    expect(getDegreeDignity("sun", 205)).toBe("debilitated");
+    expect(getDegreeDignity("saturn", 205)).toBe("exalted");
   });
 });
 

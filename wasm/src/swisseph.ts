@@ -312,7 +312,7 @@ export class SwissEph {
     this.swe_house_pos = this.module.cwrap<SweHousePos>(
       "swe_house_pos",
       "number",
-      ["number", "number", "number", "string", "number", "number"]
+      ["number", "number", "number", "number", "number", "number"]
     );
     this.swe_set_ephe_path = this.module.cwrap<SweSetEphePath>(
       "swe_set_ephe_path",
@@ -621,6 +621,40 @@ export class SwissEph {
     } finally {
       // Always free memory
       this.module._free(memoryPtr);
+    }
+  }
+
+  /**
+   * House position of a point (`swe_house_pos`): a number in [1, 13) whose whole part is the house
+   * and whose fraction is the distance through it. For Campanus ("C") the position is measured
+   * along the prime vertical, so (position - 1) x 30 is the point's prime-vertical degree. Takes the
+   * tropical ecliptic longitude and latitude of date, the ARMC and the true obliquity.
+   */
+  housePosition(armc: number, geolat: number, eps: number, hsys: string, eclLon: number, eclLat: number): number {
+    this.checkInitialized();
+    if (!this.swe_house_pos) throw new Error("swe_house_pos function not available");
+    const BYTES = 8;
+    const ERR_BYTES = 256;
+    const xpinPtr = this.module._malloc(2 * BYTES);
+    const errPtr = this.module._malloc(ERR_BYTES);
+    if (!xpinPtr || !errPtr) {
+      if (xpinPtr) this.module._free(xpinPtr);
+      if (errPtr) this.module._free(errPtr);
+      throw new Error("Memory allocation failed for house_pos");
+    }
+    try {
+      this.module.HEAP8.fill(0, errPtr, errPtr + ERR_BYTES);
+      this.module.setValue(xpinPtr, eclLon, "double");
+      this.module.setValue(xpinPtr + BYTES, eclLat, "double");
+      const pos = this.swe_house_pos(armc, geolat, eps, hsys.charCodeAt(0), xpinPtr, errPtr);
+      const err = this.module.UTF8ToString(errPtr);
+      if (!(pos >= 1 && pos < 13) || err) {
+        throw new SwissEphError("SWISSEPH_CALCULATION_FAILED", `swe_house_pos failed${err ? `: ${err}` : ""}`);
+      }
+      return pos;
+    } finally {
+      this.module._free(xpinPtr);
+      this.module._free(errPtr);
     }
   }
 

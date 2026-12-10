@@ -53,7 +53,7 @@ async function readNatal(args: string[], flags: Flags, payload: InputPayload, ct
   return parseSingleChartRequest(nested ? [] : args, flags, nested ? { ...nested } : payload, ctx);
 }
 
-function natalEcho(natal: NatalInput) {
+function natalEcho(natal: import("../runtime/validation").ParsedChartInput) {
   return { date: natal.dateStr, time: natal.timeStr, lat: natal.latitude, lon: natal.longitude, houseSystem: natal.houseSystem };
 }
 
@@ -338,6 +338,8 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
   const untimed = booleanOption(flags, payload, "untimed", "untimed");
   const asOfCivil = civilOption(stringOption(flags, payload, "as-of", "asOf"), flags);
   const throughCivil = civilOption(stringOption(flags, payload, "through", "through"), flags);
+  const dashaDepthRaw = numberOption(flags, payload, "depth", "depth");
+  const dashaDepth = Number(enumValue(dashaDepthRaw === undefined ? undefined : String(dashaDepthRaw), ["1", "2", "3", "4"] as const, "depth", flags) ?? "2") as 1 | 2 | 3 | 4;
   const robustnessWanted = booleanOption(flags, payload, "robustness", "robustness");
   const rangeRaw = stringOption(flags, payload, "time-range", "timeRange");
   let range: { start: { hour: number; minute: number }; end: { hour: number; minute: number } } | undefined;
@@ -386,6 +388,7 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
       karakaScheme: scheme ? (Number(scheme) as 7 | 8) : undefined,
       timed: !untimed,
       through: throughCivil ? civilToUtcDate(throughCivil) : undefined,
+      dashaDepth,
     });
     ctx.throwIfInterrupted();
     let activeDasha: Record<string, unknown> | undefined;
@@ -394,14 +397,14 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
       activeDasha = {
         asOf: parseIso(asOfCivil),
         instant: "12:00 UTC of the as-of day",
-        vimshottari: chart.vimshottari ? (astro.findActiveDasha(chart.vimshottari, asOf) ?? null) : null,
-        yogini: chart.yogini ? (astro.findActiveDasha(chart.yogini, asOf) ?? null) : null,
+        vimshottari: chart.vimshottari ? (astro.findActiveDasha(chart.vimshottari, asOf, 5) ?? null) : null,
+        yogini: chart.yogini ? (astro.findActiveDasha(chart.yogini, asOf, 5) ?? null) : null,
       };
     }
     if (isJsonMode(flags)) {
       // Debilitation cancellation on the signs of the chart's convention: tropical rasis with Dhruva, sidereal with Lahiri.
       const neechaBhanga = astro.getNeechaBhanga(chart, { frame: chart.nakshatraFrame === "lahiri" ? "lahiri" : "tropical" });
-      outputJson({ ...chart, neechaBhanga, ...(activeDasha ? { activeDasha } : {}), ...(robustness ? { robustness } : {}), input: { natal: natalEcho(natal), birthUtc: date.toISOString(), untimed, ...(robustness ? { timeRange: rangeRaw ?? "00:00-24:00" } : {}) } }, flags);
+      outputJson({ ...chart, neechaBhanga, ...(activeDasha ? { activeDasha } : {}), ...(robustness ? { robustness } : {}), input: { natal: natalEcho(natal), birthUtc: date.toISOString(), timeNotice: natal.timeNotice, untimed, ...(robustness ? { timeRange: rangeRaw ?? "00:00-24:00" } : {}) } }, flags);
       return;
     }
     console.log(cliText("\nJyotish chart (frame {0}, node {1})\n", [chart.nakshatraFrame, chart.node]));
@@ -466,14 +469,17 @@ const VARGA_BODIES = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "sat
 function parseDivisions(raw: string | undefined, flags: Flags): number[] {
   if (raw === undefined) return [9];
   if (raw === "all") return [...VARGA_DIVISIONS];
-  const division = Number(raw);
-  if (raw.trim() === "" || !(VARGA_DIVISIONS as readonly number[]).includes(division)) {
-    exitWithError("INVALID_ARGUMENT", cliText("Unknown value \"{0}\" for --{1}. Valid: {2}.", [raw, "division", `${VARGA_DIVISIONS.join(", ")}, all`]), flags);
+  const divisions = raw.split(",").map((item) => item.trim());
+  for (const item of divisions) {
+    if (item === "" || !(VARGA_DIVISIONS as readonly number[]).includes(Number(item))) {
+      exitWithError("INVALID_ARGUMENT", cliText("Unknown value \"{0}\" for --{1}. Valid: {2}.", [raw, "division", `${VARGA_DIVISIONS.join(", ")}, all`]), flags);
+    }
   }
-  return [division];
+  return [...new Set(divisions.map(Number))];
 }
 
 export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
+  const includeDeities = booleanOption(flags, payload, "deities", "deities");
   const divisions = parseDivisions(stringOption(flags, payload, "division", "division") ?? (typeof payloadValue(payload, "division") === "number" ? String(payloadValue(payload, "division")) : undefined), flags);
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
   const schemeRaw = stringOption(flags, payload, "karaka-scheme", "karakaScheme") ?? (typeof payloadValue(payload, "karakaScheme") === "number" ? String(payloadValue(payload, "karakaScheme")) : undefined);
@@ -499,9 +505,19 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
     ctx.throwIfInterrupted();
     const all = astro.getFrameLongitudes(chart, frame);
     const longitudes = Object.fromEntries(VARGA_BODIES.filter((body) => all[body] !== undefined).map((body) => [body, all[body]]));
+    const rule = enumValue(stringOption(flags, payload, "deity-rule", "deityRule"), astro.VARGA_DEITY_RULES, "deity-rule", flags);
     const vargas = divisions.map((division) => {
       const varga = astro.getVargaChart(longitudes, division, variants);
-      return { division: varga.division, name: astro.VARGA_NAMES[varga.division], lagnaKey: varga.lagnaKey, placements: varga.placements };
+      let needsVerification = false;
+      const placements = Object.fromEntries(Object.entries(varga.placements).map(([body, placement]) => {
+        if (!includeDeities) return [body, placement];
+        const deity = astro.getVargaDeity(longitudes[body], division, { ...variants, rule });
+        needsVerification ||= deity.confidence === "verify";
+        return [body, { ...placement, deity: deity.deity, deityLord: deity.lord, deitySource: deity.source,
+          deityConfidence: deity.confidence, ...(deity.nature ? { deityNature: deity.nature } : {}) }];
+      }));
+      if (needsVerification && !flags.quiet && !flags.silent) console.warn(cliText("⚠️ verify: D{0} deity data.", [division]));
+      return { division: varga.division, name: astro.VARGA_NAMES[varga.division], lagnaKey: varga.lagnaKey, placements };
     });
     let karakamsha: Record<string, unknown> | undefined;
     if (divisions.includes(9) && chart.karakas) {
@@ -526,7 +542,8 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
     for (const varga of vargas) {
       console.log(cliText("\nD{0} {1} ({2} longitudes)\n", [varga.division, varga.name, frame]));
       for (const [body, placement] of Object.entries(varga.placements)) {
-        console.log(cliText("  {0} {1} House {2}", [body.padEnd(10), cliValue(placement.sign.padEnd(12)), placement.house ?? "-"]));
+        console.log(cliText("  {0} {1} {2}° House {3}", [body.padEnd(10), cliValue(placement.sign.padEnd(12)), placement.degree.toFixed(2).padStart(5), placement.house ?? "-"]));
+        if ("deity" in placement && "deityLord" in placement) console.log(cliText("    Deity {0}, lord {1}", [placement.deity ?? "-", cliValue(placement.deityLord)]));
       }
     }
     if (karakamsha) console.log(cliText("\n  Karakamsha: {0} (Atmakaraka {1})", [karakamsha.sign, karakamsha.atmakaraka]));
@@ -738,11 +755,11 @@ function parseWallClock(item: Json, label: string, flags: Flags, requireTime: bo
   if (requireTime && item.time == null) {
     exitWithError("MISSING_ARGUMENT", cliText("{0}: \"time\" is required for a recorded or rectified birth time (use quality \"untimed\" otherwise).", [label]), flags);
   }
-  const { hour, minute } = parseTimeValue(typeof item.time === "string" ? item.time : "12:00", flags, {
-    invalidFormat: (value) => cliText("{0}: Invalid time format \"{1}\". Use HH:MM.", [label, value]),
-    invalidValue: (value) => cliText("{0}: Invalid time \"{1}\". Hours 0-23, minutes 0-59.", [label, value]),
+  const { hour, minute, second } = parseTimeValue(typeof item.time === "string" ? item.time : "12:00", flags, {
+    invalidFormat: (value) => cliText("{0}: Invalid time format \"{1}\". Use HH:MM or HH:MM:SS.", [label, value]),
+    invalidValue: (value) => cliText("{0}: Invalid time \"{1}\". Hours 0-23, minutes and seconds 0-59.", [label, value]),
   });
-  return { year: civil.year, month: civil.month, day: civil.day, hour, minute };
+  return { year: civil.year, month: civil.month, day: civil.day, hour, minute, second };
 }
 
 function coordinate(value: unknown, label: string, min: number, max: number, flags: Flags): number {

@@ -1,5 +1,111 @@
 # Changelog
 
+## Unreleased
+
+- Add the dasha-lord readout: `readDashaLord`, `relateDashaLords`, `readDashaChain` and
+  `readDashaStart` (pure), `getDashaLordReadouts`, `getDashaLordFacts` and `getDashaStartReadout`
+  (ephemeris), with `DASHA_LORD_METHOD`, `DASHA_START_METHOD`, `NATURAL_KARAKAS`,
+  `CHARA_KARAKA_BHAVAS` and `YOGINI_PLANETS` (BPHS 46.195-199), and the CLI command
+  `astrology:dasha-lords` (`--lords`, `--on`, `--depth`, `--no-mudda`, `--no-yogini`, `--varga`,
+  `--cusps`, `--aspects`, `--sign-frame`).
+  - Agenda: houses ruled by sign and by cusp (Campanus by default) with their bhavat bhavam, the
+    bhavas the lord produces as a natural karaka and as a chara karaka, the houses counted from
+    those karakas, what the bodies it disposes stand for, and the rasis it joins or aspects
+    (rasi drishti); Rahu and Ketu by cusp, rasi and the bodies joined.
+  - Welfare of every rasi it rules (its own influence and the Subha ones by dignity, with the Sun,
+    Saturn and the 12th lord from the rasi as separating) and of every bhava cusp it rules by exact
+    graha drishti in virupas; the conditions that keep or lose them (Jagradadi, Baladi, Nashta,
+    Piidita with the Shad Bala lost, joined trik lords, the 10th, neecha bhanga, parivartana,
+    drekkana timing).
+  - A lower lord is read from the lord above it; each period's lord is also read as it opened
+    (BPHS 47.5-6: favourable and unfavourable placements, the bhava it focuses on and the key
+    sub-period). `--on` reads the Vimshottari, Yogini (each yogini as its planet) and Mudda chains.
+- Add the Rahu and Ketu readout: `readNodes` (pure), `getNodeReadout` (ephemeris, with the grahas'
+  Lajjitaadi states), `NODE_READOUT_METHOD`, `VARGA_KARAKAS`, `getVargaBhavas` and `getVargasForBhava`, and the CLI
+  command `astrology:nodes` (`--no-lajjitadi`, `--varga`, `--cusps`, `--aspects`, `--sign-frame`,
+  `--karaka-scheme`). Each node's lord counted from the lagna and from the node, the grahas joined
+  with it, Saturn for Rahu and Mars for Ketu, the grahas 4th and 10th from it, the important
+  sub-periods of its dasha (the other node's included) and the vargas to examine (by the bhavas
+  each varga relates to, primary and secondary, and by the varga karakas joined with the node); for the pair, whether completion or development weighs more, the harmony factors
+  and the grahas on each side of the nodal axis (moving towards Rahu or towards Ketu).
+- Combustion and planetary war measured on the prime vertical (the Campanus house position):
+  `getPrimeVerticalConditions` and `getPrimeVerticalFacts` (Nashta within the classical orbs,
+  retrograde Mercury and Venus exempt; war within 1 degree, Venus or the northern declination
+  wins). `calculateHousePosition` wraps Swiss `swe_house_pos`, whose WASM binding passed the house
+  system and the point with the wrong types.
+- Add apparent planetary magnitudes (`apparentMagnitude`, `phaseAngle`, `saturnRingTilt`,
+  `decidePlanetaryWar`, `BRIGHTNESS_METHOD`). The brightness exception of planetary war (a usually
+  dimmer planet wins when it is the brighter) is an option (`brightness`, `warBrightness`,
+  `yuddhaBrightness`), off by default.
+- Shad Bala (breaking): planetary war is now found on the prime vertical by default
+  (`yuddha: "prime-vertical"` in `getShadBala`, `getAvasthas` and the CLI `--yuddha` on
+  `astrology:shadbala` and `astrology:avasthas`; `ecliptic` keeps the old detection), and Venus
+  always wins (BPHS, Pravrajya yogas 9); before, the northern declination decided every war.
+  Totals and the weighted Lajjitaadi move only for charts with a war. `calculateShadBala` takes
+  `wars` decided elsewhere; without them it stays ecliptic (it has no place).
+- Add `getDegreeDignity` and `PARTIAL_EXALTATION`: the Moon exalted only in 0-3 Taurus and
+  debilitated only in 0-3 Scorpio, Mercury exalted only in 0-15 Virgo and debilitated only in
+  0-15 Pisces. The dasha-lord readout, Jagradadi and Deeptadi use it (changes their output for the
+  Moon in 3-30 Scorpio, no longer Sushupti/Bhita, and Mercury in 15-30 Pisces, and Mercury in
+  20-30 Virgo, now Svastha instead of Deepta; the Moon's mulatrikona part of Taurus stays Deepta).
+  `getSignDignity` and the modules that follow other texts keep whole-sign exaltation and
+  debilitation.
+- The dasha-lord readout takes `karakaScheme: 8` (CLI `--karaka-scheme=8`): eight chara karakas
+  with the lagna as the eighth factor, a role it holds counted from the lagna.
+- Vimshottari and Yogini dashas go down to the prana: `depth` (1-5) on `generateDashaSchedule`
+  and `dashaDepth` on `getJyotishChart` store pratyantars, sookshmas and pranas in `subPeriods`;
+  `findActiveDasha(schedule, asOf, depth)` reaches any level on demand, with
+  `getDashaSubPeriods` and `activeDashaChain`. `astrology:jyotish --depth` (1-4), and
+  `--as-of` now reports every level down to the prana.
+- Add dasha timing tools: `getDashaAgeTable` (maha and antar starts as ages),
+  `getDashasOnDates` (Vimshottari, Yogini and Mudda periods on given dates) and
+  `matchDashaEvents` (each event's nearest boundary per level, the chance that a random date
+  falls as close, and a combined chance per level), `matchMuddaEvents` (the same over the Mudda
+  solar-return years laid end to end, with `getMuddaYears` and `getMuddaBoundaries`),
+  `summarizeEventMatches` (the smallest combined chance, Bonferroni-adjusted), with
+  `DASHA_TIMING_METHOD`, and the CLI
+  command `astrology:dashas` (`--on`, `--events`, `--depth`, `--age-depth`, `--range-start`, `--range-end`).
+
+- Warn about historical daylight saving and skipped/repeated local chart times; echo the resolved zone and offset in CLI JSON.
+
+- Remove the main-Aditya heuristic (breaking): `getMainAditya`, `MAIN_ADITYA_METHOD` and its
+  types, `astrology:adityas --main-aditya`, `--special-weight` and `--health`, and
+  `prominence` in `getAdityaReading`. The rule has no source; the
+  reading orders the Adityas from the lagna instead.
+- `getAdityaReading` reads conditions from the weighted Lajjitaadi by default (`conditionMode:
+  "bphs"` keeps presence only); each planet's condition gains `net`, `states` and
+  `dominantInfluence`. Entries now list the lagna's Aditya first, then the Atmakaraka's, the
+  Sun's and the Moon's, then the other occupied Adityas in circle order, each with `roles`;
+  empty Adityas only with `includeEmpty` (breaking: the reading no longer lists all twelve by
+  default).
+- Add `getLagnaAditya` and `getAdityaLajjitadi`; `astrology:adityas` always returns
+  `lagnaAditya` and prints it after the placements.
+- Lajjitaadi `rules: "masters" | "heart"` (`getAvasthas` `lajjitadiRules`, CLI
+  `--lajjitadi-rules` on `astrology:avasthas` and `astrology:adityas`), default `masters`.
+  `heart`: the Sun joining gives only Kshobhita, and aspect Kshobhita needs all three cruel
+  planets and an enemy. Weighted results echo `rules`.
+
+- Add the Mudda dasa of a solar-return year: `getMuddaDasha`, `generateMuddaPeriods`,
+  `getMuddaFirstLord`, `findActiveMudda`, `readMuddaLords`, `getMuddaAntarRelation`,
+  `getDashaPairNote` and `MUDDA_METHOD`, with the CLI command `astrology:mudda`. The first
+  period is the birth balance by default (`--first-period=full` for the whole period); each
+  lord is read in the annual D1, D60, D45 and D40 (dignity, dead state, what the nodes act for),
+  each antar by its house from the maha lord in the D60.
+- Add the Tajika Varshaphala: `getVarshaphala` and the CLI command `astrology:varshaphala`
+  (annual chart, Muntha, office-bearers and year lord, Panchavargiya and Harsha Bala, the fifty
+  Sahams of Tajika Nilakanthi plus Roga and Labha from later tables, with their Mudda activators,
+  Campanus or Sripati cusps, `--sensitivity` to birth time, `--return-target`), and
+  the pure parts: `getTajikaAspect`, `getTajikaFriendship`, `getHaddaLord`,
+  `getTajikaDrekkanaLord`, `getPanchavargiyaBala`, `getHarshaBala`, `getMuntha`,
+  `isTajikaDay`, `getTajikaYearLord`, `calculateSahams`, `TAJIKA_METHOD` and `SAHAM_METHOD`.
+- Add the sixteen Tajika yogas (`getTajikaYogas`, `getTajikaAspectRelation`), Dvadashavargi Bala
+  (`getDvadashavargiBala`), the Patyayini and Hadda dasas (`getPatyayiniDasa`, `getHaddaDasa`),
+  Saham effectiveness and the houses in focus, all in `getVarshaphala`; and birth-time
+  rectification with the Sahams (`rectifyBySahams`, CLI `astrology:rectify-sahams`).
+- CLI birth and transit times accept `HH:MM:SS` as well as `HH:MM`; the seconds reach the chart.
+- `astrology:varga --division` accepts a comma-separated list (`--division=60,45,40`) and the
+  text output prints each placement's degree inside the varga sign.
+
 ## 8.10.0 - 2026-12-07
 
 - Add `getAdityaProfile` with English and Portuguese readings for all twelve Aditya–Rishi pairs.
@@ -164,7 +270,7 @@
 
 ## 8.5.0 - 2026-12-03
 
-- Compare Wilhelm’s Muhurta combinations under local sunrise and Yamakoti in
+- Compare the Muhurta combinations under local sunrise and Yamakoti in
   the Panchanga current view, with rule IDs, bilingual meanings and exceptions.
 - Add an independent nakshatra frame for the combination rules, tithi classes
   and sets, Sun–Moon nakshatra and pada checks, and Dina Yoga severity.
@@ -680,11 +786,11 @@ that existed changes its results.
   Davison charts, secondary progressions and solar arcs with declared conventions,
   and bounded profection and firdaria timelines.
 
-- Add Jyotish: the Dhruva (Ernst Wilhelm / Kala) equatorial nakshatra
+- Add Jyotish: the Dhruva equatorial nakshatra
   method ported to TypeScript, a Lahiri sidereal comparison, chara karakas, and
   Vimshottari and Yogini dashas with explicit year lengths. Validation is recorded
-  in `JYOTISH_METHODS`; exact Kala date parity is not claimed and Yogini is not
-  matched to a Kala export.
+  in `JYOTISH_METHODS`; exact date parity with other software is not claimed and
+  Yogini is not matched to another program's output.
 
 - Add bulk collections (`computeCollection`, `iterateCollection`) with one chart per
   person, deterministic order, per-item errors, progress and cancellation, cache

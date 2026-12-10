@@ -25,12 +25,16 @@ import {
   type SwissEphRuntimeAssetPaths,
   TimeZoneOptions,
   toUtcDate,
+  describeLocalTime,
+  type LocalTimeDescription,
   VirtualNodes,
 } from "./swisseph";
 
 export {
   type AzaltResult,
   type LocalDateTimeParts,
+  describeLocalTime,
+  type LocalTimeDescription,
   CalcFlag,
   closeSwissEph,
   getSwissEph,

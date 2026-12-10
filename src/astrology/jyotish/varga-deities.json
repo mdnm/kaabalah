@@ -1,0 +1,325 @@
+{
+  "1": {
+    "source": "Srimad Bhagavatam 12.11.32–44 and the tropical Aditya circle",
+    "confidence": "confirmed"
+  },
+  "2": {
+    "source": "BPHS 6.5–6",
+    "confidence": "confirmed",
+    "names": [
+      "Sun",
+      "Moon"
+    ],
+    "reverseEven": true
+  },
+  "3": {
+    "source": "BPHS 6.7–8",
+    "confidence": "confirmed",
+    "names": [
+      "Narada",
+      "Agastya",
+      "Durvasa"
+    ]
+  },
+  "4": {
+    "source": "BPHS 6.9",
+    "confidence": "confirmed",
+    "names": [
+      "Sanaka",
+      "Sananda",
+      "Sanatkumara",
+      "Sanatana"
+    ]
+  },
+  "7": {
+    "source": "BPHS 6.10–11",
+    "confidence": "confirmed",
+    "names": [
+      "Kshara",
+      "Kshira",
+      "Dadhi",
+      "Ghrita",
+      "Ikshurasa",
+      "Madya",
+      "Shuddhajala"
+    ],
+    "reverseEven": true
+  },
+  "9": {
+    "source": "BPHS 6.12 and the navamsa sign modality rule",
+    "confidence": "confirmed"
+  },
+  "10": {
+    "source": "BPHS 6.13–14",
+    "confidence": "confirmed",
+    "names": [
+      "Indra",
+      "Agni",
+      "Yama",
+      "Rakshasa",
+      "Varuna",
+      "Vayu",
+      "Kubera",
+      "Ishana",
+      "Brahma",
+      "Ananta"
+    ],
+    "reverseEven": true
+  },
+  "12": {
+    "source": "BPHS 6.15",
+    "confidence": "confirmed",
+    "names": [
+      "Ganesha",
+      "Ashvini Kumaras",
+      "Yama",
+      "Sarpa"
+    ]
+  },
+  "16": {
+    "source": "BPHS 6.16",
+    "confidence": "confirmed",
+    "names": [
+      "Brahma",
+      "Vishnu",
+      "Shiva",
+      "Surya"
+    ],
+    "reverseEven": true
+  },
+  "20": {
+    "source": "BPHS 6.17–21",
+    "confidence": "confirmed",
+    "names": [
+      "Kali",
+      "Gauri",
+      "Jaya",
+      "Lakshmi",
+      "Vijaya",
+      "Vimala",
+      "Sati",
+      "Tara",
+      "Jvalamukhi",
+      "Shveta",
+      "Lalita",
+      "Bagalamukhi",
+      "Pratyangira",
+      "Shachi",
+      "Raudri",
+      "Bhavani",
+      "Varada",
+      "Jaya",
+      "Tripura",
+      "Sumukhi"
+    ],
+    "even": [
+      "Daya",
+      "Megha",
+      "Chinnasi",
+      "Pishachini",
+      "Dhumavati",
+      "Matangi",
+      "Bala",
+      "Bhadra",
+      "Aruna",
+      "Anala",
+      "Pingala",
+      "Chuchchuka",
+      "Ghora",
+      "Varahi",
+      "Vaishnavi",
+      "Sita",
+      "Bhuvaneshvari",
+      "Bhairavi",
+      "Mangala",
+      "Aparajita"
+    ]
+  },
+  "24": {
+    "source": "BPHS 6.22–23",
+    "confidence": "confirmed",
+    "names": [
+      "Skanda",
+      "Parashudhara",
+      "Anala",
+      "Vishvakarma",
+      "Bhaga",
+      "Mitra",
+      "Maya",
+      "Antaka",
+      "Vrishadhvaja",
+      "Govinda",
+      "Madana",
+      "Bhima"
+    ],
+    "reverseEven": true
+  },
+  "27": {
+    "source": "Taittiriya Brahmana 1.5 nakshatra deities in Ashvini order",
+    "confidence": "confirmed"
+  },
+  "30": {
+    "source": "Planetary deities of the unequal trimsamsa",
+    "confidence": "confirmed",
+    "names": [
+      "Mars",
+      "Saturn",
+      "Jupiter",
+      "Mercury",
+      "Venus"
+    ],
+    "reverseEven": true
+  },
+  "30-bphs": {
+    "source": "BPHS 6.27–28",
+    "confidence": "confirmed",
+    "names": [
+      "Agni",
+      "Vayu",
+      "Indra",
+      "Kubera",
+      "Varuna"
+    ],
+    "reverseEven": true
+  },
+  "40": {
+    "source": "BPHS 6.29–30",
+    "confidence": "confirmed",
+    "names": [
+      "Vishnu",
+      "Chandra",
+      "Marichi",
+      "Tvashta",
+      "Dhata",
+      "Shiva",
+      "Ravi",
+      "Yama",
+      "Yaksha",
+      "Gandharva",
+      "Kala",
+      "Varuna"
+    ]
+  },
+  "45": {
+    "source": "BPHS 6.31–32",
+    "confidence": "confirmed",
+    "names": [
+      "Brahma",
+      "Shiva",
+      "Vishnu"
+    ],
+    "modalityOrder": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ]
+  },
+  "60": {
+    "source": "BPHS 6.33–41 and the accompanying benefic/malefic table",
+    "confidence": "confirmed",
+    "names": [
+      "Ghora",
+      "Rakshasa",
+      "Deva",
+      "Kubera",
+      "Yaksha",
+      "Kinnara",
+      "Bhrashta",
+      "Kulaghna",
+      "Garala",
+      "Vahni",
+      "Maya",
+      "Purishaka",
+      "Apampathi",
+      "Marutwan",
+      "Kala",
+      "Sarpa",
+      "Amrita",
+      "Indu",
+      "Mridu",
+      "Komala",
+      "Heramba",
+      "Brahma",
+      "Vishnu",
+      "Maheshvara",
+      "Deva",
+      "Ardra",
+      "Kalinasa",
+      "Kshiteesha",
+      "Kamalakara",
+      "Gulika",
+      "Mrityu",
+      "Kaala",
+      "Davagni",
+      "Ghora",
+      "Yama",
+      "Kantaka",
+      "Sudha",
+      "Amrita",
+      "Poornachandra",
+      "Vishadagdha",
+      "Kulanasa",
+      "Vamshakshaya",
+      "Utpata",
+      "Kaala",
+      "Saumya",
+      "Komala",
+      "Seetala",
+      "Karaladamshtra",
+      "Chandramukhi",
+      "Praveena",
+      "Kalapavaka",
+      "Dandayudha",
+      "Nirmala",
+      "Saumya",
+      "Kroora",
+      "Atiseetala",
+      "Amrita",
+      "Payodhi",
+      "Bhramana",
+      "Chandrarekha"
+    ],
+    "reverseEven": true,
+    "maleficParts": [
+      1,
+      2,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      15,
+      16,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      40,
+      41,
+      42,
+      43,
+      44,
+      48,
+      51,
+      52,
+      55,
+      59
+    ]
+  }
+}

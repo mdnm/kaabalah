@@ -15,6 +15,7 @@ import {
   SIGN_LORDS,
   getCompoundRelationship,
   getRelationship,
+  getDegreeDignity,
   isDebilitationSign,
   isExaltationSign,
   isInMulatrikona,
@@ -49,6 +50,13 @@ export interface AvasthaChartInput {
 export type LajjitadiMode = "bphs" | "weighted";
 /** Weighted mode: by the planets' Shad Bala, or by the influence itself (60 per sign or conjunction, the aspect's virupas). */
 export type LajjitadiWeights = "shad-bala" | "virupa";
+/**
+ * Weighted-mode rule set. "masters" (default): the Sun joining a friend gives Mudita and Kshobhita,
+ * one malefic enemy aspect gives Kshobhita. "heart": the Sun joining gives only Kshobhita, and aspect
+ * Kshobhita needs the aspects of all three cruel planets (Sun, Mars, Saturn) and of an enemy.
+ */
+export type LajjitadiRules = "masters" | "heart";
+export const LAJJITADI_RULES: readonly LajjitadiRules[] = Object.freeze(["masters", "heart"]);
 export type LajjitadiAvastha = "lajjita" | "garvita" | "kshudhita" | "trishita" | "mudita" | "kshobhita" | "svastha";
 export type LajjitadiSource =
   | "sign"
@@ -67,6 +75,8 @@ export interface LajjitadiOptions {
   mode?: LajjitadiMode;
   /** Weighted mode: "shad-bala" (default) or "virupa" (no Shad Bala needed). Ignored in bphs mode. */
   weights?: LajjitadiWeights;
+  /** Weighted mode: Kshobhita and Sun-conjunction Mudita rules. Default "masters". Ignored in bphs mode. */
+  rules?: LajjitadiRules;
   /** Relationship table. Default "natural" (the Lajjitaadi read natural relationships). */
   relationships?: RelationshipMode;
   /** Aspect model. Default "sputa" in weighted mode, "sign" in bphs mode. */
@@ -158,6 +168,8 @@ export interface LajjitadiResult {
   mode: LajjitadiMode;
   /** Weighted mode only. */
   weights?: LajjitadiWeights;
+  /** Weighted mode only. */
+  rules?: LajjitadiRules;
   relationships: RelationshipMode;
   aspects: "sign" | "sputa";
   /** The divisional chart the signs, conjunctions and aspects were read in (1 = rasi). */
@@ -188,6 +200,8 @@ export const LAJJITADI_METHOD = Object.freeze({
     trishita: "Water sign and aspected by an enemy. Thirst = Shad Bala (with Garvita) - enemy aspects + aspects of benefics that are not enemies, each as Shad Bala x aspect / 60 (virupa weights: the same sum without the Shad Bala base).",
     mudita: "Friend's sign, friend joining, friend aspect, or Jupiter joining; gains as for Kshudhita. Saturn joining never gives Mudita; the Sun joining a planet that regards it as a friend gives Mudita and Kshobhita together.",
     kshobhita: "Joined by the Sun (loses the Sun's weight), or aspected by a malefic that is also an enemy (that planet's weight x aspect / 60). Malefics here: the Sun, Mars, Saturn and the waning Moon.",
+    rules:
+      "Option rules (default 'masters', the rules above). 'heart' keeps the older reading of two rules: the Sun joining a planet gives only Kshobhita (no Mudita, even to a friend of the Sun), and aspect Kshobhita needs the aspects of all three cruel planets (the Sun, Mars and Saturn) and at least one enemy aspect, so the Sun is never Kshobhita by aspect; each of those aspects then counts its weight. Every other rule is the same.",
     sameLord: "Two planets in different rasis with the same lord count as joined (Kshudhita, Mudita, Kshobhita), with the same weight; source 'same-lord'.",
     severity: "Shad Bala weights, per planet causing a loss: below the required minimum is 'below-required' (significant disappointment), zero or less is 'devastating'.",
     benefics: "Jupiter, Venus, the waxing Moon, and Mercury unless it shares a sign with the Sun, Mars, Saturn, Rahu or Ketu.",
@@ -202,6 +216,7 @@ interface Ctx {
   input: AvasthaChartInput;
   mode: LajjitadiMode;
   weights: LajjitadiWeights;
+  rules: LajjitadiRules;
   relationships: RelationshipMode;
   aspects: "sign" | "sputa";
   specialAspects: boolean | SpecialAspectModel;
@@ -363,6 +378,7 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
     const src = joinSource(q);
     if (!src) continue;
     if (weighted && q === "saturn") continue;
+    if (weighted && q === "sun" && ctx.rules === "heart") continue;
     if (q === "jupiter" || relationOf(ctx, p, q) === "friend") {
       mudita.push({ planet: q, source: src, relationship: relationLabel(ctx, p, q), shadBalaDelta: sb(q) });
     }
@@ -380,7 +396,15 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   if (weighted) {
     const sunJoin = p === "sun" ? null : joinSource("sun");
     if (sunJoin) kshobhita.push({ planet: "sun", source: sunJoin, relationship: relationLabel(ctx, p, "sun"), shadBalaDelta: -sb("sun") });
-    kshobhita.push(...enemyAspects.filter((c) => kshobhitaMalefic(ctx, c.planet as Graha)).map((c) => ({ ...c })));
+    if (ctx.rules === "heart") {
+      const cruel = KRURA_GRAHAS.map((q) => ({ q, v: q === p ? 0 : aspectOn(ctx, q, p) }));
+      if (enemyAspects.length && cruel.every((x) => x.v > 0)) {
+        for (const { q, v } of cruel) kshobhita.push({ planet: q, source: "aspect", relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: -sb(q, v) });
+        kshobhita.push(...enemyAspects.filter((c) => !KRURA_GRAHAS.includes(c.planet as Graha)).map((c) => ({ ...c })));
+      }
+    } else {
+      kshobhita.push(...enemyAspects.filter((c) => kshobhitaMalefic(ctx, c.planet as Graha)).map((c) => ({ ...c })));
+    }
   } else if (p !== "sun") {
     if (joined(ctx, p, "sun")) {
       const aspectors = others.filter((q) => aspectOn(ctx, q, p) > 0 && (!benefic(ctx, q) || relationOf(ctx, p, q) === "enemy"));
@@ -509,6 +533,8 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
   if (aspects !== "sign" && aspects !== "sputa") throw new Error('aspects must be "sign" or "sputa"');
   const weights = options.weights ?? "shad-bala";
   if (weights !== "shad-bala" && weights !== "virupa") throw new Error('weights must be "shad-bala" or "virupa"');
+  const rules = options.rules ?? "masters";
+  if (!LAJJITADI_RULES.includes(rules)) throw new Error('rules must be "masters" or "heart"');
   if (mode === "weighted" && weights === "shad-bala" && !options.shadBala) {
     throw new Error('weighted mode needs the planets\' Shad Bala (or weights: "virupa")');
   }
@@ -521,6 +547,7 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
     input,
     mode,
     weights,
+    rules,
     relationships,
     aspects,
     specialAspects: options.specialAspects ?? true,
@@ -531,7 +558,7 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
     d1: Object.fromEntries(GRAHAS.map((g) => [g, signOf(input.longitudes[g])])) as Record<Graha, number>,
   };
   const planets = Object.fromEntries(GRAHAS.map((g) => [g, evaluatePlanet(ctx, g, options.shadBala)])) as Record<Graha, PlanetLajjitadi>;
-  return { mode, ...(mode === "weighted" ? { weights } : {}), relationships, aspects, varga, planets, method: LAJJITADI_METHOD };
+  return { mode, ...(mode === "weighted" ? { weights, rules } : {}), relationships, aspects, varga, planets, method: LAJJITADI_METHOD };
 }
 
 // ---------------------------------------------------------------------------
@@ -557,8 +584,9 @@ export function getBaladiAvastha(longitude: number): { state: BaladiState; band:
 export type JagradadiState = "jagrat" | "svapna" | "sushupti";
 
 /**
- * Jagradadi (alertness): own sign or exaltation = Jagrat; friend's or neutral sign = Svapna;
- * enemy's sign or debilitation = Sushupti. Natural relationships by default.
+ * Jagradadi (alertness): own sign, mulatrikona or exaltation = Jagrat; friend's or neutral sign =
+ * Svapna; enemy's sign or debilitation = Sushupti. Natural relationships by default. The Moon and
+ * Mercury are exalted and debilitated only in their degree ranges (`getDegreeDignity`).
  */
 export function getJagradadiAvastha(
   planet: Graha,
@@ -566,8 +594,9 @@ export function getJagradadiAvastha(
   options: { relationships?: RelationshipMode; signIndices?: Readonly<Partial<Record<Graha, number>>> } = {}
 ): JagradadiState {
   const s = signOf(longitude);
-  if (isDebilitationSign(planet, s)) return "sushupti";
-  if (isOwnSign(planet, s) || isExaltationSign(planet, s)) return "jagrat";
+  const dignity = getDegreeDignity(planet, longitude);
+  if (dignity === "debilitated") return "sushupti";
+  if (dignity !== null) return "jagrat";
   const rel = getRelationship(planet, SIGN_LORDS[s], options.relationships ?? "natural", { ...options.signIndices, [planet]: s });
   return rel === "enemy" ? "sushupti" : "svapna";
 }
@@ -588,7 +617,7 @@ export const DEEPTADI_METHOD = Object.freeze({
   states:
     "Twelve: eight by dignity and four flags that can hold together with them (a planet may be in more than one Deeptadi state).",
   dignity:
-    "Exaltation sign Deepta, own sign Svastha, great friend's sign Mudita, friend's Shanta, neutral's Dina, enemy's Dukhita, great enemy's Khala, debilitation Bhita. Compound relationships by default.",
+    "Exaltation sign Deepta, own sign Svastha, great friend's sign Mudita, friend's Shanta, neutral's Dina, enemy's Dukhita, great enemy's Khala, debilitation Bhita. Compound relationships by default. The Moon is exalted only in 0-3 Taurus (its mulatrikona in the rest of Taurus also counts as Deepta) and debilitated only in 0-3 Scorpio; Mercury exalted only in 0-15 Virgo (the rest of Virgo is own sign) and debilitated only in 0-15 Pisces.",
   vikala: "Flag: joined (same rasi) with a malefic (Sun, Mars, Saturn, Rahu, Ketu).",
   nipeedita: "Flag: overcome in planetary war: Mars to Saturn within 1 degree of longitude, the more southern declination loses. Judged only when declinations are given.",
   shakta: "Flag: retrograde (Mars to Saturn).",
@@ -616,9 +645,11 @@ export function getDeeptadiAvastha(
   const signs = Object.fromEntries(GRAHAS.map((g) => [g, signOf(input.longitudes[g])])) as Record<Graha, number>;
   const s = signs[planet];
   let state: DeeptadiState;
-  if (isDebilitationSign(planet, s)) state = "bhita";
-  else if (isExaltationSign(planet, s)) state = "deepta";
-  else if (isOwnSign(planet, s)) state = "svastha";
+  const dignity = getDegreeDignity(planet, input.longitudes[planet]);
+  if (dignity === "debilitated") state = "bhita";
+  // The Moon's mulatrikona portion of Taurus counts as Deepta with its exaltation.
+  else if (dignity === "exalted" || (planet === "moon" && dignity === "mulatrikona")) state = "deepta";
+  else if (dignity === "own" || dignity === "mulatrikona") state = "svastha";
   else {
     const lord = SIGN_LORDS[s];
     const rel: CompoundRelationship | NaturalRelationship =

@@ -255,14 +255,7 @@ export async function cmdAstrologyChart(
       if (input.resolvedLocation) {
         result.resolvedLocation = input.resolvedLocation;
       }
-      result.input = {
-        date: input.dateStr,
-        time: input.timeStr,
-        latitude: input.latitude,
-        longitude: input.longitude,
-        houseSystem: input.houseSystem,
-        timezone: "timeZone" in input.timeZoneSettings ? input.timeZoneSettings.timeZone : "auto",
-      };
+      result.input = formatSingleChartInputEcho(input);
       outputJson(result, flags);
       return;
     }

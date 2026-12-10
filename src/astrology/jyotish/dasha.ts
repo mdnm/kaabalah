@@ -1,5 +1,6 @@
 /**
- * Vimshottari (120-year) and Yogini (36-year) maha + antar dashas.
+ * Vimshottari (120-year) and Yogini (36-year) dashas, from the maha down to the
+ * prana (five levels: maha, antar, pratyantar, sookshma, prana).
  *
  * Pure arithmetic, no ephemeris. Conventions (all explicit, none fitted):
  *
@@ -11,16 +12,22 @@
  *    365.2422; the saved Lahiri comparison used 365.25, a reference
  *    configuration and not a claim about every Lahiri practitioner).
  *  - Antar lengths are proportional: `mahaLength * antarLordYears / totalYears`,
- *    starting from the maha lord and continuing in sequence order.
+ *    starting from the maha lord and continuing in sequence order. Every lower
+ *    level divides its parent the same way (`parentLength * lordYears /
+ *    totalYears`, starting from the parent's lord), for Yogini as for
+ *    Vimshottari. The last sub-period ends exactly on its parent's end.
+ *  - The schedule stores levels down to `depth` (default 2, maha and antar);
+ *    {@link getDashaSubPeriods} and `findActiveDasha(..., depth)` compute the
+ *    lower ones on demand.
  *  - Intervals are half-open `[start, end)`; a boundary instant belongs to the
  *    period that STARTS there.
- *  - By default antars that ended on or before birth are omitted from the first
- *    maha (`includePreBirthAntars` keeps them); the surviving first antar may
- *    start before birth.
+ *  - By default sub-periods that ended on or before birth are omitted from the
+ *    first maha, at every stored level (`includePreBirthAntars` keeps them); the
+ *    surviving first sub-period may start before birth.
  *  - Yogini: lords Mangala(1) .. Sankata(8), start index
  *    `(nakshatraNumber + 3 - 1) mod 8`, i.e. the common "(number + 3) mod 8"
- *    rule. This convention is chosen and implemented; it was NOT matched to a
- *    Kala Yogini export.
+ *    rule. This convention is chosen and implemented; it was NOT matched to
+ *    another program's Yogini output.
  *  - Generation is bounded by `through` (default: one full cycle after birth)
  *    and `maxMahaPeriods`.
  */
@@ -72,8 +79,13 @@ const SYSTEMS: Record<DashaSystem, SystemDefinition> = {
   },
 };
 
+export const DASHA_LEVELS = ["maha", "antar", "pratyantar", "sookshma", "prana"] as const;
+export type DashaLevel = (typeof DASHA_LEVELS)[number];
+/** Number of levels stored or looked up: 1 maha ... 5 prana. */
+export type DashaDepth = 1 | 2 | 3 | 4 | 5;
+
 export interface DashaPeriod {
-  level: "maha" | "antar";
+  level: DashaLevel;
   lord: string;
   /** Julian day (UT) of the inclusive start. */
   startJd: number;
@@ -85,8 +97,10 @@ export interface DashaPeriod {
   startsBeforeBirth: boolean;
   /** Nominal length in the schedule's years. */
   years: number;
-  /** Antars (maha only). */
+  /** Antars (maha only, when `depth` is 2 or more). */
   antars?: DashaPeriod[];
+  /** The next level down (antar and below, when `depth` reaches it). */
+  subPeriods?: DashaPeriod[];
 }
 
 export interface DashaBalance {
@@ -116,8 +130,10 @@ export interface DashaScheduleInput {
   yearLengthDays: number;
   /** Exclusive end of generation. Default: birth + one full cycle (120 / 36 years). */
   through?: Date;
-  /** Keep antars of the first maha that ended on/before birth. Default false. */
+  /** Keep sub-periods of the first maha that ended on/before birth. Default false. */
   includePreBirthAntars?: boolean;
+  /** Levels stored: 1 maha, 2 antar (default), 3 pratyantar, 4 sookshma, 5 prana. */
+  depth?: DashaDepth;
   /** Hard cap on generated mahas. Default 200. */
   maxMahaPeriods?: number;
 }
@@ -126,6 +142,8 @@ export interface DashaSchedule {
   system: DashaSystem;
   yearLengthDays: number;
   totalYears: number;
+  /** Levels stored in `mahas`. */
+  depth: DashaDepth;
   birthJd: number;
   moonNakshatra: { index: number; id: string; elapsedFraction: number };
   balance: DashaBalance;
@@ -138,7 +156,7 @@ export interface DashaSchedule {
 }
 
 function makePeriod(
-  level: "maha" | "antar",
+  level: DashaLevel,
   lord: string,
   startJd: number,
   endJd: number,
@@ -157,6 +175,41 @@ function makePeriod(
   };
 }
 
+function isDepth(depth: unknown): depth is DashaDepth {
+  return depth === 1 || depth === 2 || depth === 3 || depth === 4 || depth === 5;
+}
+
+/** Children of `parent` in `def` (no recursion, no birth filter). */
+function divide(def: SystemDefinition, parent: DashaPeriod, birthJd: number): DashaPeriod[] {
+  const levelIndex = DASHA_LEVELS.indexOf(parent.level);
+  if (levelIndex < 0 || levelIndex >= DASHA_LEVELS.length - 1) {
+    throw new Error(`A ${String(parent.level)} period has no sub-periods`);
+  }
+  const lordIndex = def.lords.indexOf(parent.lord);
+  if (lordIndex < 0) throw new Error(`Unknown lord for this system: ${String(parent.lord)}`);
+  const level = DASHA_LEVELS[levelIndex + 1];
+  const span = parent.endJd - parent.startJd;
+  const out: DashaPeriod[] = [];
+  let cursor = parent.startJd;
+  for (let q = 0; q < def.lords.length; q++) {
+    const i = (lordIndex + q) % def.lords.length;
+    const end = q === def.lords.length - 1 ? parent.endJd : cursor + (span * def.years[i]) / def.totalYears;
+    out.push(makePeriod(level, def.lords[i], cursor, end, birthJd, (parent.years * def.years[i]) / def.totalYears));
+    cursor = end;
+  }
+  return out;
+}
+
+/** Fills the stored levels below `period` down to `depth`. */
+function fill(def: SystemDefinition, period: DashaPeriod, depth: number, birthJd: number, dropPreBirth: boolean): void {
+  const levelIndex = DASHA_LEVELS.indexOf(period.level);
+  if (levelIndex + 1 >= depth) return;
+  const children = divide(def, period, birthJd).filter((c) => !dropPreBirth || c.endJd > birthJd);
+  for (const child of children) fill(def, child, depth, birthJd, dropPreBirth);
+  if (period.level === "maha") period.antars = children;
+  else period.subPeriods = children;
+}
+
 export function generateDashaSchedule(input: DashaScheduleInput): DashaSchedule {
   const def = SYSTEMS[input.system];
   if (!def) throw new Error(`Unknown dasha system: ${String(input.system)}`);
@@ -168,6 +221,8 @@ export function generateDashaSchedule(input: DashaScheduleInput): DashaSchedule 
   if (!(input.moonElapsedFraction >= 0 && input.moonElapsedFraction < 1)) {
     throw new Error("moonElapsedFraction must be in [0, 1)");
   }
+  const depth = input.depth ?? 2;
+  if (!isDepth(depth)) throw new Error("depth must be an integer 1..5");
   const birthJd = input.birthJulianDayUt ?? dateToJulianDay(input.birth);
   if (!Number.isFinite(birthJd)) throw new Error("Invalid birth instant");
   const throughJd = input.through ? dateToJulianDay(input.through) : birthJd + def.totalYears * yearLengthDays;
@@ -197,20 +252,9 @@ export function generateDashaSchedule(input: DashaScheduleInput): DashaSchedule 
       break;
     }
     const mahaYears = def.years[idx];
-    const length = mahaYears * yearLengthDays;
-    const stop = cursor + length;
+    const stop = cursor + mahaYears * yearLengthDays;
     const maha = makePeriod("maha", def.lords[idx], cursor, stop, birthJd, mahaYears);
-    const antars: DashaPeriod[] = [];
-    let sub = cursor;
-    for (let q = 0; q < def.lords.length; q++) {
-      const ai = (idx + q) % def.lords.length;
-      const subEnd = sub + (length * def.years[ai]) / def.totalYears;
-      if (!first || input.includePreBirthAntars || subEnd > birthJd) {
-        antars.push(makePeriod("antar", def.lords[ai], sub, subEnd, birthJd, (mahaYears * def.years[ai]) / def.totalYears));
-      }
-      sub = subEnd;
-    }
-    maha.antars = antars;
+    fill(def, maha, depth, birthJd, first && !input.includePreBirthAntars);
     mahas.push(maha);
     cursor = stop;
     idx = (idx + 1) % def.lords.length;
@@ -221,6 +265,7 @@ export function generateDashaSchedule(input: DashaScheduleInput): DashaSchedule 
     system: input.system,
     yearLengthDays,
     totalYears: def.totalYears,
+    depth,
     birthJd,
     moonNakshatra: {
       index: input.moonNakshatraIndex,
@@ -243,21 +288,51 @@ export function generateYoginiDasha(input: Omit<DashaScheduleInput, "system">): 
   return generateDashaSchedule({ ...input, system: "yogini" });
 }
 
+/**
+ * The periods one level below `period` (antars of a maha, pratyantars of an antar, ... pranas of a
+ * sookshma), proportional and starting from the period's own lord. Computed whole: no birth filter.
+ */
+export function getDashaSubPeriods(schedule: Pick<DashaSchedule, "system" | "birthJd">, period: DashaPeriod): DashaPeriod[] {
+  const def = SYSTEMS[schedule.system];
+  if (!def) throw new Error(`Unknown dasha system: ${String(schedule.system)}`);
+  return divide(def, period, schedule.birthJd);
+}
+
 export interface ActiveDasha {
   maha: DashaPeriod;
   antar?: DashaPeriod;
+  pratyantar?: DashaPeriod;
+  sookshma?: DashaPeriod;
+  prana?: DashaPeriod;
 }
 
 /**
- * Active maha and antar at `asOf`, half-open `[start, end)`. Returns
- * `undefined` outside the generated range. Instants before birth that fall in
- * the first maha's pre-birth portion are returned as-is (inspect
- * `startsBeforeBirth`); callers wanting "life only" should check `asOf >= birth`.
+ * Active periods at `asOf`, half-open `[start, end)`, from the maha down to `depth` levels
+ * (default 2: maha and antar). Levels below what the schedule stores are computed on demand.
+ * Returns `undefined` outside the generated range. Instants before birth that fall in
+ * the first maha's pre-birth portion are returned as-is (inspect `startsBeforeBirth`);
+ * callers wanting "life only" should check `asOf >= birth`.
  */
-export function findActiveDasha(schedule: DashaSchedule, asOf: Date | number): ActiveDasha | undefined {
+export function findActiveDasha(schedule: DashaSchedule, asOf: Date | number, depth: DashaDepth = 2): ActiveDasha | undefined {
+  if (!isDepth(depth)) throw new Error("depth must be an integer 1..5");
   const jd = typeof asOf === "number" ? asOf : dateToJulianDay(asOf);
-  const maha = schedule.mahas.find((m) => jd >= m.startJd && jd < m.endJd);
+  const contains = (p: DashaPeriod) => jd >= p.startJd && jd < p.endJd;
+  const maha = schedule.mahas.find(contains);
   if (!maha) return undefined;
-  const antar = maha.antars?.find((a) => jd >= a.startJd && jd < a.endJd);
-  return { maha, antar };
+  const active: ActiveDasha = { maha };
+  let current = maha;
+  for (let level = 1; level < depth; level++) {
+    const stored = level === 1 ? current.antars : current.subPeriods;
+    const next = (stored ?? getDashaSubPeriods(schedule, current)).find(contains);
+    if (!next) break;
+    active[DASHA_LEVELS[level] as Exclude<DashaLevel, "maha">] = next;
+    current = next;
+  }
+  return active;
+}
+
+/** The active periods of `findActiveDasha` as a list, maha first. */
+export function activeDashaChain(active: ActiveDasha | undefined): DashaPeriod[] {
+  if (!active) return [];
+  return DASHA_LEVELS.map((level) => active[level]).filter((p): p is DashaPeriod => p !== undefined);
 }

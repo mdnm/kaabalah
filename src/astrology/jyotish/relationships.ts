@@ -186,6 +186,34 @@ export function getSignDignity(planet: Graha, longitude: number): SignDignity | 
   return null;
 }
 
+/**
+ * Degree ranges where exaltation and debilitation are not the whole sign: the Moon and Mercury share
+ * their exaltation sign with their mulatrikona, so the Moon is exalted only in 0-3 Taurus and
+ * debilitated only in 0-3 Scorpio, and Mercury exalted only in 0-15 Virgo and debilitated only in
+ * 0-15 Pisces. The rest of those signs takes the ordinary dignity (mulatrikona, own, or the
+ * relationship to the sign lord).
+ */
+export const PARTIAL_EXALTATION: Readonly<Partial<Record<Graha, Readonly<{ to: number }>>>> = Object.freeze({
+  moon: { to: 3 },
+  mercury: { to: 15 },
+});
+
+/**
+ * Sign dignity with exaltation and debilitation by degree for the Moon and Mercury
+ * (`PARTIAL_EXALTATION`); the other planets as in `getSignDignity`. `null` when none applies.
+ */
+export function getDegreeDignity(planet: Graha, longitude: number): SignDignity | null {
+  const lon = normalizeDegrees(longitude);
+  const s = signOf(lon);
+  const degree = lon - s * 30;
+  const partial = PARTIAL_EXALTATION[planet];
+  if (isDebilitationSign(planet, s) && (!partial || degree < partial.to)) return "debilitated";
+  if (isExaltationSign(planet, s) && (!partial || degree < partial.to)) return "exalted";
+  if (isInMulatrikona(planet, lon)) return "mulatrikona";
+  if (isOwnSign(planet, s)) return "own";
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Natural benefics and malefics
 // ---------------------------------------------------------------------------

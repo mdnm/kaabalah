@@ -1468,6 +1468,74 @@ function getTimeZoneOffsetMs(instant: Date, timeZone: string): number {
   return asUTC - instant.getTime();
 }
 
+export interface LocalTimeDescription {
+  timeZone: string | null;
+  utcOffsetMinutes: number;
+  standardOffsetMinutes: number | null;
+  isDst: boolean;
+  wallTime: "valid" | "skipped" | "repeated";
+  nearTransition: boolean;
+}
+
+/** Describe the same local-to-UTC choice used by toUtcDate, including clock changes. */
+export async function describeLocalTime(
+  local: Date | LocalDateTimeParts,
+  latitude?: number,
+  longitude?: number,
+  options: TimeZoneOptions = {}
+): Promise<LocalTimeDescription> {
+  const parts = buildLocalParts(local);
+  const instant = await toUtcDate(local, latitude, longitude, options);
+  if (options.treatAsUTC) {
+    return { timeZone: "UTC", utcOffsetMinutes: 0, standardOffsetMinutes: 0, isDst: false, wallTime: "valid", nearTransition: false };
+  }
+  if (options.utcOffsetMinutes !== undefined) {
+    return { timeZone: null, utcOffsetMinutes: options.utcOffsetMinutes, standardOffsetMinutes: options.utcOffsetMinutes, isDst: false, wallTime: "valid", nearTransition: false };
+  }
+  let timeZone = options.timeZone;
+  if (!timeZone && latitude !== undefined && longitude !== undefined) {
+    timeZone = options.resolveTimeZone?.(latitude, longitude, parts);
+    if (!timeZone && options.autoTimeZone !== false) {
+      const mod = await import("tz-lookup");
+      timeZone = (mod.default ?? mod)(latitude, longitude);
+    }
+  }
+  if (!timeZone) throw new Error("Time zone information is required.");
+  const zone = timeZone;
+
+  const naiveMs = createUtcDateFromParts(parts).getTime();
+  // Sample both sides of the local day to capture every offset at a transition.
+  const offsets = new Set<number>();
+  for (let hours = -36; hours <= 36; hours += 6) {
+    offsets.add(getTimeZoneOffsetMs(new Date(naiveMs + hours * 3_600_000), zone));
+  }
+  const matches = [...offsets].filter(offset =>
+    getTimeZoneOffsetMs(new Date(naiveMs - offset), zone) === offset
+  );
+  const wallTime = matches.length === 0 ? "skipped" : matches.length > 1 ? "repeated" : "valid";
+  // The lower observed offset is the conventional standard offset, even where
+  // summer time spans more than half the year.
+  const yearlyOffsets: number[] = [];
+  for (let month = 0; month < 12; month++) {
+    const sample = new Date(Date.UTC(parts.year, month, 15, 12));
+    const offset = getTimeZoneOffsetMs(sample, zone);
+    yearlyOffsets.push(offset);
+  }
+  const standardMs = Math.min(...yearlyOffsets);
+  const offsetMs = getTimeZoneOffsetMs(instant, zone);
+  const nearTransition = [-2, 2].some(hours =>
+    getTimeZoneOffsetMs(new Date(instant.getTime() + hours * 3_600_000), zone) !== offsetMs
+  );
+  return {
+    timeZone,
+    utcOffsetMinutes: offsetMs / 60_000,
+    standardOffsetMinutes: standardMs / 60_000,
+    isDst: offsetMs !== standardMs,
+    wallTime,
+    nearTransition,
+  };
+}
+
 /**
  * Convert a local civil date-time to a UTC Date using either an explicit offset,
  * an IANA time zone (DST-aware), a custom resolver, or auto lat/lon resolution.
@@ -1613,6 +1681,23 @@ export function calculateHousesAtJulianDay(
 ): Houses {
   checkInitialization();
   return swissEph!.calculateHouses(julianDayUt, latitude, longitude, houseSystem);
+}
+
+/**
+ * House position (`swe_house_pos`) of a point given by its tropical ecliptic longitude and latitude
+ * of date: a number in [1, 13). With Campanus the position runs along the prime vertical, so
+ * `(position - 1) * 30` is the point's prime-vertical degree counted from the east point.
+ */
+export function calculateHousePosition(
+  armc: number,
+  geoLatitude: number,
+  obliquity: number,
+  houseSystem: HouseSystem,
+  eclipticLongitude: number,
+  eclipticLatitude: number
+): number {
+  checkInitialization();
+  return swissEph!.housePosition(armc, geoLatitude, obliquity, houseSystem, eclipticLongitude, eclipticLatitude);
 }
 
 /**

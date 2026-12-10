@@ -1,4 +1,17 @@
 {
+  "⚠️ verify: D{0} deity data.": {"en": "⚠️ verify: D{0} deity data.", "pt": "⚠️ verificar: dados das divindades de D{0}."},
+  "    Deity {0}, lord {1}": {"en": "    Deity {0}, lord {1}", "pt": "    Divindade {0}, regente {1}"},
+  "Lunar new year must be an integer year from 1 to 9999.": {"en": "Lunar new year must be an integer year from 1 to 9999.", "pt": "O ano-novo lunar exige um ano inteiro entre 1 e 9999."},
+  "Provide both --lat and --lon.": {"en": "Provide both --lat and --lon.", "pt": "Informe --lat e --lon."},
+  "Latitude must be within ±90 and longitude within ±180.": {"en": "Latitude must be within ±90 and longitude within ±180.", "pt": "A latitude deve estar entre −90 e 90 e a longitude entre −180 e 180."},
+  "New moon {0}. Solar ingress {1}.": {"en": "New moon {0}. Solar ingress {1}.", "pt": "Lua nova {0}. Ingresso solar {1}."},
+  "Find the last Sun–Moon conjunction before the selected solar ingress": {"en": "Find the last Sun–Moon conjunction before the selected solar ingress", "pt": "Encontre a última conjunção Sol–Lua antes do ingresso solar selecionado"},
+  "UTC year of the ingress, defaults to the current UTC year": {"en": "UTC year of the ingress, defaults to the current UTC year", "pt": "Ano UTC do ingresso, por padrão o ano UTC atual"},
+  "aditya, hindu-tropical or hindu-sidereal": {"en": "aditya, hindu-tropical or hindu-sidereal", "pt": "aditya, hindu-tropical ou hindu-sidereal"},
+  "Latitude for an optional mundane chart": {"en": "Latitude for an optional mundane chart", "pt": "Latitude para um mapa mundano opcional"},
+  "Longitude for an optional mundane chart": {"en": "Longitude for an optional mundane chart", "pt": "Longitude para um mapa mundano opcional"},
+  "Include divisional deities and their sign lords": {"en": "Include divisional deities and their sign lords", "pt": "Inclua as divindades divisionais e os regentes dos seus signos"},
+  "Deity convention: navamsa-sign, santhanam or bphs": {"en": "Deity convention: navamsa-sign, santhanam or bphs", "pt": "Convenção de divindades: navamsa-sign, santhanam ou bphs"},
   "Observer latitude (-90 to 90)": { "en": "Observer latitude (-90 to 90)", "pt": "Latitude do observador (-90 a 90)" },
   "Observer longitude (-180 to 180)": { "en": "Observer longitude (-180 to 180)", "pt": "Longitude do observador (-180 a 180)" },
   "Observer IANA time zone (resolved from coordinates if omitted)": {
@@ -770,9 +783,9 @@
     "en": "Calculate birth chart using Swiss Ephemeris",
     "pt": "Calcule o mapa natal com Swiss Ephemeris"
   },
-  "Birth time in HH:MM format (default: 12:00)": {
-    "en": "Birth time in HH:MM format (default: 12:00)",
-    "pt": "Hora de nascimento em HH:MM, 12:00 por padrão"
+  "Birth time in HH:MM or HH:MM:SS format (default: 12:00)": {
+    "en": "Birth time in HH:MM or HH:MM:SS format (default: 12:00)",
+    "pt": "Hora de nascimento em HH:MM ou HH:MM:SS, 12:00 por padrão"
   },
   "Latitude (-90 to 90)": {
     "en": "Latitude (-90 to 90)",
@@ -886,9 +899,9 @@
     "en": "Natal birth date in YYYY-MM-DD format",
     "pt": "Data natal no formato YYYY-MM-DD"
   },
-  "Natal birth time in HH:MM format (default: 12:00)": {
-    "en": "Natal birth time in HH:MM format (default: 12:00)",
-    "pt": "Hora natal em HH:MM, 12:00 por padrão"
+  "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)": {
+    "en": "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)",
+    "pt": "Hora natal em HH:MM ou HH:MM:SS, 12:00 por padrão"
   },
   "Natal latitude (-90 to 90)": {
     "en": "Natal latitude (-90 to 90)",
@@ -2350,13 +2363,13 @@
     "en": "Parsed {0} inputs.",
     "pt": "Entradas de {0} analisadas."
   },
-  "Invalid time format: \"{0}\". Use HH:MM format.": {
-    "en": "Invalid time format: \"{0}\". Use HH:MM format.",
-    "pt": "Formato de hora inválido: \"{0}\". Use HH:MM."
+  "Invalid time format: \"{0}\". Use HH:MM or HH:MM:SS.": {
+    "en": "Invalid time format: \"{0}\". Use HH:MM or HH:MM:SS.",
+    "pt": "Formato de hora inválido: \"{0}\". Use HH:MM ou HH:MM:SS."
   },
-  "Invalid time: \"{0}\". Hours 0-23, minutes 0-59.": {
-    "en": "Invalid time: \"{0}\". Hours 0-23, minutes 0-59.",
-    "pt": "Hora inválida: \"{0}\". Horas de 0 a 23, minutos de 0 a 59."
+  "Invalid time: \"{0}\". Hours 0-23, minutes and seconds 0-59.": {
+    "en": "Invalid time: \"{0}\". Hours 0-23, minutes and seconds 0-59.",
+    "pt": "Hora inválida: \"{0}\". Horas de 0 a 23, minutos e segundos de 0 a 59."
   },
   "Latitude must be between -90 and 90, got {0}.": {
     "en": "Latitude must be between -90 and 90, got {0}.",
@@ -2402,13 +2415,13 @@
     "en": " UTC",
     "pt": " UTC"
   },
-  "Invalid transit time format: \"{0}\". Use HH:MM.": {
-    "en": "Invalid transit time format: \"{0}\". Use HH:MM.",
-    "pt": "Formato de hora do trânsito inválido: \"{0}\". Use HH:MM."
+  "Invalid transit time format: \"{0}\". Use HH:MM or HH:MM:SS.": {
+    "en": "Invalid transit time format: \"{0}\". Use HH:MM or HH:MM:SS.",
+    "pt": "Formato de hora do trânsito inválido: \"{0}\". Use HH:MM ou HH:MM:SS."
   },
-  "Invalid transit time: \"{0}\". Hours 0-23, minutes 0-59.": {
-    "en": "Invalid transit time: \"{0}\". Hours 0-23, minutes 0-59.",
-    "pt": "Hora do trânsito inválida: \"{0}\". Horas de 0 a 23, minutos de 0 a 59."
+  "Invalid transit time: \"{0}\". Hours 0-23, minutes and seconds 0-59.": {
+    "en": "Invalid transit time: \"{0}\". Hours 0-23, minutes and seconds 0-59.",
+    "pt": "Hora do trânsito inválida: \"{0}\". Horas de 0 a 23, minutos e segundos de 0 a 59."
   },
   "Running astrology:transits.": {
     "en": "Running astrology:transits.",
@@ -2490,13 +2503,13 @@
     "en": "Received {0}; aborting active work.",
     "pt": "Recebido {0}; interrompendo o trabalho ativo."
   },
-  "{0}: Invalid time format \"{1}\". Use HH:MM.": {
-    "en": "{0}: Invalid time format \"{1}\". Use HH:MM.",
-    "pt": "{0}: formato de hora inválido \"{1}\". Use HH:MM."
+  "{0}: Invalid time format \"{1}\". Use HH:MM or HH:MM:SS.": {
+    "en": "{0}: Invalid time format \"{1}\". Use HH:MM or HH:MM:SS.",
+    "pt": "{0}: formato de hora inválido \"{1}\". Use HH:MM ou HH:MM:SS."
   },
-  "{0}: Invalid time \"{1}\". Hours 0-23, minutes 0-59.": {
-    "en": "{0}: Invalid time \"{1}\". Hours 0-23, minutes 0-59.",
-    "pt": "{0}: hora inválida \"{1}\". Horas de 0 a 23, minutos de 0 a 59."
+  "{0}: Invalid time \"{1}\". Hours 0-23, minutes and seconds 0-59.": {
+    "en": "{0}: Invalid time \"{1}\". Hours 0-23, minutes and seconds 0-59.",
+    "pt": "{0}: hora inválida \"{1}\". Horas de 0 a 23, minutos e segundos de 0 a 59."
   },
   "{0}: \"lat\" and \"lon\" are required.": {
     "en": "{0}: \"lat\" and \"lon\" are required.",
@@ -3454,9 +3467,9 @@
     "en": "Rulership scheme: traditional (seven visible planets) or modern (Pluto, Uranus and Neptune rule Scorpio, Aquarius and Pisces)",
     "pt": "Esquema de regências: traditional (sete planetas visíveis) ou modern (Plutão, Urano e Netuno regem Escorpião, Aquário e Peixes)"
   },
-  "Division: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, or all for all sixteen": {
-    "en": "Division: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, or all for all sixteen",
-    "pt": "Divisão: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, ou all para as dezesseis"
+  "Division: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, a comma-separated list (60,45,40), or all for all sixteen": {
+    "en": "Division: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, a comma-separated list (60,45,40), or all for all sixteen",
+    "pt": "Divisão: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, uma lista separada por vírgulas (60,45,40) ou all para as dezesseis"
   },
   "Chara karaka scheme for the Karakamsha: 7 or 8": {
     "en": "Chara karaka scheme for the Karakamsha: 7 or 8",
@@ -3506,9 +3519,9 @@
     "en": "\nD{0} {1} (tropical longitudes)\n",
     "pt": "\nD{0} {1} (longitudes tropicais)\n"
   },
-  "  {0} {1} House {2}": {
-    "en": "  {0} {1} House {2}",
-    "pt": "  {0} {1} Casa {2}"
+  "  {0} {1} {2}° House {3}": {
+    "en": "  {0} {1} {2}° House {3}",
+    "pt": "  {0} {1} {2}° Casa {3}"
   },
   "\n  Karakamsha: {0} (Atmakaraka {1})": {
     "en": "\n  Karakamsha: {0} (Atmakaraka {1})",
@@ -4494,9 +4507,9 @@
     "en": "Frame: tropical-dhruva (tropical signs, Dhruva nakshatras; default with the modern tables), lahiri (signs and nakshatras sidereal; default with the classical tables) or dhruva-sidereal",
     "pt": "Referencial: tropical-dhruva (signos tropicais, nakshatras Dhruva; padrão com as tabelas modernas), lahiri (signos e nakshatras siderais; padrão com as tabelas clássicas) ou dhruva-sidereal"
   },
-  "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, and with --main-aditya a heuristic ranking of the Adityas by the planets they hold": {
-    "en": "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, and with --main-aditya a heuristic ranking of the Adityas by the planets they hold",
-    "pt": "O círculo dos Adityas (Srimad Bhagavatam 12.11): o Aditya, o Rishi e o séquito do signo do lagna, dos planetas, de Rahu e de Ketu, tropical por padrão, e com --main-aditya uma classificação heurística dos Adityas pelos planetas que contêm"
+  "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, with the lagna Aditya (lagnaAditya): its Rishi, the bodies in its sign and the lagna lord's Aditya": {
+    "en": "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, with the lagna Aditya (lagnaAditya): its Rishi, the bodies in its sign and the lagna lord's Aditya",
+    "pt": "O círculo dos Adityas (Srimad Bhagavatam 12.11): o Aditya, o Rishi e o séquito do signo do lagna, dos planetas, de Rahu e de Ketu, tropical por padrão, com o Aditya do lagna (lagnaAditya): seu Rishi, os corpos no seu signo e o Aditya do regente do lagna"
   },
   "Sign frame: tropical, lahiri or dhruva": {
     "en": "Sign frame: tropical, lahiri or dhruva",
@@ -4506,26 +4519,6 @@
     "en": "Chara karaka scheme for the Atmakaraka: 7 or 8",
     "pt": "Esquema de chara karakas para o Atmakaraka: 7 ou 8"
   },
-  "Add the heuristic ranking of the Adityas by the planets they hold (Atmakaraka, Sun and Moon weigh more)": {
-    "en": "Add the heuristic ranking of the Adityas by the planets they hold (Atmakaraka, Sun and Moon weigh more)",
-    "pt": "Adiciona a classificação heurística dos Adityas pelos planetas que contêm (Atmakaraka, Sol e Lua pesam mais)"
-  },
-  "Weight of the Atmakaraka, Sun and Moon in the main-Aditya score": {
-    "en": "Weight of the Atmakaraka, Sun and Moon in the main-Aditya score",
-    "pt": "Peso do Atmakaraka, do Sol e da Lua na pontuação do Aditya principal"
-  },
-  "Main-Aditya tie-break from the Lajjitaadi avasthas: states (favourable minus unfavourable), net (weighted Shad Bala net; tropical or lahiri) or none": {
-    "en": "Main-Aditya tie-break from the Lajjitaadi avasthas: states (favourable minus unfavourable), net (weighted Shad Bala net; tropical or lahiri) or none",
-    "pt": "Desempate do Aditya principal pelas avasthas Lajjitaadi: states (favoráveis menos desfavoráveis), net (saldo ponderado de Shad Bala; tropical ou lahiri) ou none"
-  },
-  "--special-weight must be a non-negative number.": {
-    "en": "--special-weight must be a non-negative number.",
-    "pt": "--special-weight deve ser um número não negativo."
-  },
-  "--health=net needs --frame=tropical or --frame=lahiri (Shad Bala has no Dhruva frame).": {
-    "en": "--health=net needs --frame=tropical or --frame=lahiri (Shad Bala has no Dhruva frame).",
-    "pt": "--health=net exige --frame=tropical ou --frame=lahiri (o Shad Bala não tem referencial Dhruva)."
-  },
   "\nAditya circle ({0} signs, {1} node)\n": {
     "en": "\nAditya circle ({0} signs, {1} node)\n",
     "pt": "\nCírculo dos Adityas (signos {0}, nodo {1})\n"
@@ -4534,25 +4527,21 @@
     "en": "  {0} {1} {2}  {3}, Rishi {4}",
     "pt": "  {0} {1} {2}  {3}, Rishi {4}"
   },
+  "Weighted Lajjitaadi rule set: masters (Sun joining a friend gives Mudita and Kshobhita; one malefic enemy aspect gives Kshobhita) or heart (Sun joining gives only Kshobhita; aspect Kshobhita needs all three cruel planets and an enemy)": {
+    "en": "Weighted Lajjitaadi rule set: masters (Sun joining a friend gives Mudita and Kshobhita; one malefic enemy aspect gives Kshobhita) or heart (Sun joining gives only Kshobhita; aspect Kshobhita needs all three cruel planets and an enemy)",
+    "pt": "Conjunto de regras do Lajjitaadi ponderado: masters (o Sol junto de um amigo dá Mudita e Kshobhita; um aspecto de um maléfico inimigo dá Kshobhita) ou heart (o Sol junto dá só Kshobhita; o Kshobhita por aspecto exige os três planetas cruéis e um inimigo)"
+  },
   "\n  Sharing an Aditya:": {
     "en": "\n  Sharing an Aditya:",
     "pt": "\n  Compartilham um Aditya:"
   },
-  "\nMain Aditya (heuristic; Atmakaraka {0}): {1}{2}\n": {
-    "en": "\nMain Aditya (heuristic; Atmakaraka {0}): {1}{2}\n",
-    "pt": "\nAditya principal (heurística; Atmakaraka {0}): {1}{2}\n"
+  "\n  Lagna Aditya: {0}, Rishi {1} ({2}); bodies there: {3}": {
+    "en": "\n  Lagna Aditya: {0}, Rishi {1} ({2}); bodies there: {3}",
+    "pt": "\n  Aditya do lagna: {0}, Rishi {1} ({2}); corpos ali: {3}"
   },
-  " (tied)": {
-    "en": " (tied)",
-    "pt": " (empate)"
-  },
-  ", health {0}": {
-    "en": ", health {0}",
-    "pt": ", saúde {0}"
-  },
-  "  {0} {1} planets {2}, score {3}{4}: {5}": {
-    "en": "  {0} {1} planets {2}, score {3}{4}: {5}",
-    "pt": "  {0} {1} planetas {2}, pontuação {3}{4}: {5}"
+  "  Lagna lord {0} in {1}: {2}, Rishi {3}": {
+    "en": "  Lagna lord {0} in {1}: {2}, Rishi {3}",
+    "pt": "  Regente do lagna {0} em {1}: {2}, Rishi {3}"
   },
   "mutual (default: mutual receptions by sign) or all (adds one-way receptions by aspect, with orb and applying/separating, in receptionsByAspect and bodies.*.receivedBy)": {
     "en": "mutual (default: mutual receptions by sign) or all (adds one-way receptions by aspect, with orb and applying/separating, in receptionsByAspect and bodies.*.receivedBy)",
@@ -4577,10 +4566,6 @@
   "--time-range must end after it starts, got \"{0}\".": {
     "en": "--time-range must end after it starts, got \"{0}\".",
     "pt": "--time-range deve terminar depois de começar, recebido \"{0}\"."
-  },
-  "\n  Nodes counted: {0}": {
-    "en": "\n  Nodes counted: {0}",
-    "pt": "\n  Nodos contados: {0}"
   },
   "Add the rasi structure of each occupied Aditya (lord, its other rasi, exaltation and debilitation, the grahas exalted and debilitated there)": {
     "en": "Add the rasi structure of each occupied Aditya (lord, its other rasi, exaltation and debilitation, the grahas exalted and debilitated there)",
@@ -4625,5 +4610,108 @@
   "    debilitated here: {0}": {
     "en": "    debilitated here: {0}",
     "pt": "    em queda aqui: {0}"
-  }
+  },
+  "Provide both --sr-lat and --sr-lon.": {"en": "Provide both --sr-lat and --sr-lon.", "pt": "Informe --sr-lat e --sr-lon."},
+  "--year must be an integer from the birth year to 9998, got \"{0}\".": {"en": "--year must be an integer from the birth year to 9998, got \"{0}\".", "pt": "--year deve ser um ano inteiro entre o ano de nascimento e 9998; recebido \"{0}\"."},
+  "\nMudda dasa {0} ({1} completed years, {2} first period)\n": {"en": "\nMudda dasa {0} ({1} completed years, {2} first period)\n", "pt": "\nMudda dasa {0} ({1} anos completos, primeiro período {2})\n"},
+  "  Solar return {0} UTC -> {1} UTC ({2} days)": {"en": "  Solar return {0} UTC -> {1} UTC ({2} days)", "pt": "  Revolução solar {0} UTC -> {1} UTC ({2} dias)"},
+  "  Birth nakshatra {0} ({1}), {2} remaining; first lord {3}\n": {"en": "  Birth nakshatra {0} ({1}), {2} remaining; first lord {3}\n", "pt": "  Nakshatra natal {0} ({1}), {2} restante; primeiro regente {3}\n"},
+  " (dead)": {"en": " (dead)", "pt": " (morto)"},
+  "  {0} {1} -> {2}{3}  D1 {4} house {5} | D60 {6}": {"en": "  {0} {1} -> {2}{3}  D1 {4} house {5} | D60 {6}", "pt": "  {0} {1} -> {2}{3}  D1 {4} casa {5} | D60 {6}"},
+  "      {0} {1}  {2} from {3} in D60 ({4}){5} | D45 {6} | D40 {7}": {"en": "      {0} {1}  {2} from {3} in D60 ({4}){5} | D45 {6} | D40 {7}", "pt": "      {0} {1}  {2} a partir de {3} no D60 ({4}){5} | D45 {6} | D40 {7}"},
+  ", disposits it": {"en": ", disposits it", "pt": ", é seu dispositor"},
+  "Mudda dasa of a solar-return year: the one-year Vimshottari-type periods (first lord from the completed years plus the birth nakshatra), lengths from the actual return-to-return year, each lord read in the annual D1, D60, D45 and D40 (house, houses ruled, Parashara dignity, dead state, what Rahu and Ketu act for), and each antar's house from the maha lord in the D60 with any fixed note for the pair": {"en": "Mudda dasa of a solar-return year: the one-year Vimshottari-type periods (first lord from the completed years plus the birth nakshatra), lengths from the actual return-to-return year, each lord read in the annual D1, D60, D45 and D40 (house, houses ruled, Parashara dignity, dead state, what Rahu and Ketu act for), and each antar's house from the maha lord in the D60 with any fixed note for the pair", "pt": "Mudda dasa de um ano de revolução solar: os períodos anuais do tipo Vimshottari (primeiro regente pelos anos completos mais o nakshatra natal), durações pelo ano real de revolução a revolução, cada regente lido no D1, D60, D45 e D40 anuais (casa, casas regidas, dignidade parashari, estado morto, por quem Rahu e Ketu agem) e a casa de cada antar a partir do regente maha no D60, com a nota fixa do par quando houver"},
+  "Year of the solar return that opens the Mudda year (default: the current year)": {"en": "Year of the solar return that opens the Mudda year (default: the current year)", "pt": "Ano da revolução solar que abre o ano Mudda (padrão: o ano atual)"},
+  "balance (the first lord runs the birth dasa's balance and closes the year with the rest) or full (the whole first period from the return)": {"en": "balance (the first lord runs the birth dasa's balance and closes the year with the rest) or full (the whole first period from the return)", "pt": "balance (o primeiro regente cumpre o saldo da dasa natal e fecha o ano com o resto) ou full (o primeiro período inteiro a partir da revolução)"},
+  "Frame of the birth Moon's nakshatra, which sets the balance: dhruva or lahiri": {"en": "Frame of the birth Moon's nakshatra, which sets the balance: dhruva or lahiri", "pt": "Referencial do nakshatra da Lua natal, que define o saldo: dhruva ou lahiri"},
+  "Frame of the annual chart's signs and vargas: tropical or lahiri": {"en": "Frame of the annual chart's signs and vargas: tropical or lahiri", "pt": "Referencial dos signos e vargas do mapa anual: tropical ou lahiri"},
+  "Levels: 1 maha, 2 antar, 3 pratyantar": {"en": "Levels: 1 maha, 2 antar, 3 pratyantar", "pt": "Níveis: 1 maha, 2 antar, 3 pratyantar"},
+  "Latitude of the annual chart (default: the birthplace)": {"en": "Latitude of the annual chart (default: the birthplace)", "pt": "Latitude do mapa anual (padrão: o local de nascimento)"},
+  "Longitude of the annual chart (default: the birthplace)": {"en": "Longitude of the annual chart (default: the birthplace)", "pt": "Longitude do mapa anual (padrão: o local de nascimento)"},
+  "Local time {0} {1} in {2} uses UTC offset {3} minutes (standard: {4}); wall time: {5}. Verify the historical clock rule and resolved UTC instant.": {"en": "Local time {0} {1} in {2} uses UTC offset {3} minutes (standard: {4}); wall time: {5}. Verify the historical clock rule and resolved UTC instant.", "pt": "A hora local {0} {1} em {2} usa deslocamento UTC de {3} minutos (padrão: {4}); hora civil: {5}. Confira a regra histórica do horário e o instante UTC resolvido."},
+  "Tajika Varshaphala of a solar-return year: the annual chart with Campanus cusps, Panchavargiya and Harsha Bala, Muntha (house, natal house, Rahu building or inward), the five office-bearers and the year lord, Tajika aspects on the lagna and Muntha, and the 49 Sahams with their Hadda lord and Mudda dasa activators in the D60, D45 and D40": {"en": "Tajika Varshaphala of a solar-return year: the annual chart with Campanus cusps, Panchavargiya and Harsha Bala, Muntha (house, natal house, Rahu building or inward), the five office-bearers and the year lord, Tajika aspects on the lagna and Muntha, and the 49 Sahams with their Hadda lord and Mudda dasa activators in the D60, D45 and D40", "pt": "Varshaphala tajika de um ano de revolução solar: o mapa anual com cúspides Campanus, Panchavargiya e Harsha Bala, Muntha (casa, casa natal, Rahu construindo ou recolhendo), os cinco regentes do ano e o senhor do ano, aspectos tajika sobre o lagna e a Muntha, e os 49 Sahams com o regente da Hadda e os ativadores da Mudda dasa no D60, D45 e D40"},
+  "Year of the solar return that opens the Varshaphala year (default: the current year)": {"en": "Year of the solar return that opens the Varshaphala year (default: the current year)", "pt": "Ano da revolução solar que abre o ano do Varshaphala (padrão: o ano atual)"},
+  "Recompute the lagna and Sahams with the birth time moved by -N..N minutes (0-30) and report each D60 sign": {"en": "Recompute the lagna and Sahams with the birth time moved by -N..N minutes (0-30) and report each D60 sign", "pt": "Recalcula o lagna e os Sahams com a hora de nascimento deslocada de -N a N minutos (0-30) e informa cada signo do D60"},
+  "--sensitivity must be an integer number of minutes from 0 to 30, got \"{0}\".": {"en": "--sensitivity must be an integer number of minutes from 0 to 30, got \"{0}\".", "pt": "--sensitivity deve ser um número inteiro de minutos entre 0 e 30; recebido \"{0}\"."},
+  "\nVarshaphala {0} ({1} completed years, {2} chart)\n": {"en": "\nVarshaphala {0} ({1} completed years, {2} chart)\n", "pt": "\nVarshaphala {0} ({1} anos completos, mapa {2})\n"},
+  "day": {"en": "day", "pt": "diurno"},
+  "night": {"en": "night", "pt": "noturno"},
+  "  Solar return {0} UTC; lagna {1}": {"en": "  Solar return {0} UTC; lagna {1}", "pt": "  Revolução solar {0} UTC; lagna {1}"},
+  "  Muntha {0} (house {1}, natal house {2}, {3} year), lord {4}": {"en": "  Muntha {0} (house {1}, natal house {2}, {3} year), lord {4}", "pt": "  Muntha {0} (casa {1}, casa natal {2}, ano de {3}), regente {4}"},
+  "building": {"en": "building", "pt": "construção"},
+  "inward": {"en": "inward", "pt": "recolhimento"},
+  "  Year lord {0} ({1})\n": {"en": "  Year lord {0} ({1})\n", "pt": "  Senhor do ano {0} ({1})\n"},
+  "highest-score": {"en": "highest-score", "pt": "maior pontuação"},
+  "tie": {"en": "tie", "pt": "empate"},
+  "weak-winner": {"en": "weak-winner", "pt": "vencedor fraco"},
+  "  {0} {1} PVB {2}, aspect on lagna {3}, score {4}": {"en": "  {0} {1} PVB {2}, aspect on lagna {3}, score {4}", "pt": "  {0} {1} PVB {2}, aspecto sobre o lagna {3}, pontuação {4}"},
+  "muntha-lord": {"en": "muntha-lord", "pt": "regente da Muntha"},
+  "natal-lagna-lord": {"en": "natal-lagna-lord", "pt": "regente do lagna natal"},
+  "annual-lagna-lord": {"en": "annual-lagna-lord", "pt": "regente do lagna anual"},
+  "trirasi-lord": {"en": "trirasi-lord", "pt": "regente Trirasi"},
+  "dina-ratri-lord": {"en": "dina-ratri-lord", "pt": "regente Dina-ratri"},
+  "\n  Panchavargiya and Harsha Bala:": {"en": "\n  Panchavargiya and Harsha Bala:", "pt": "\n  Panchavargiya e Harsha Bala:"},
+  "    {0} {1} PVB {2} ({3}), Harsha {4}": {"en": "    {0} {1} PVB {2} ({3}), Harsha {4}", "pt": "    {0} {1} PVB {2} ({3}), Harsha {4}"},
+  "strong": {"en": "strong", "pt": "forte"},
+  "\n  Sahams (D60 lord is the Mudda maha activator):": {"en": "\n  Sahams (D60 lord is the Mudda maha activator):", "pt": "\n  Sahams (o regente no D60 é o ativador maha da Mudda):"},
+  "    {0} {1} house {2}, lord {3}; D60 {4} lord {5}": {"en": "    {0} {1} house {2}, lord {3}; D60 {4} lord {5}", "pt": "    {0} {1} casa {2}, regente {3}; D60 {4} regente {5}"},
+  "\n  Birth-time sensitivity (D60 sign of the lagna by minute offset):": {"en": "\n  Birth-time sensitivity (D60 sign of the lagna by minute offset):", "pt": "\n  Sensibilidade à hora de nascimento (signo do lagna no D60 por minuto de deslocamento):"},
+  "When the Muntha lord takes the year: winner (a tie for the top score or a winner with Panchavargiya Bala 5 or less) or all (only when all five tie or all five are weak)": {"en": "When the Muntha lord takes the year: winner (a tie for the top score or a winner with Panchavargiya Bala 5 or less) or all (only when all five tie or all five are weak)", "pt": "Quando o regente da Muntha assume o ano: winner (empate na maior pontuação ou vencedor com Panchavargiya Bala 5 ou menos) ou all (só quando os cinco empatam ou os cinco são fracos)"},
+  "all-weak": {"en": "all-weak", "pt": "todos fracos"},
+  "Natal Sun the solar return is solved for: exact, or arcsecond (floored to the whole arcsecond)": {"en": "Natal Sun the solar return is solved for: exact, or arcsecond (floored to the whole arcsecond)", "pt": "Sol natal para o qual a revolução solar é resolvida: exact, ou arcsecond (arredondado para baixo ao segundo de arco inteiro)"},
+  "Cusps for the 2nd, 6th, 8th, 9th and 11th in the Sahams: campanus or sripati (bhava madhyas, as in the classical commentaries)": {"en": "Cusps for the 2nd, 6th, 8th, 9th and 11th in the Sahams: campanus or sripati (bhava madhyas, as in the classical commentaries)", "pt": "Cúspides da 2ª, 6ª, 8ª, 9ª e 11ª nos Sahams: campanus ou sripati (bhava madhyas, como nos comentários clássicos)"},
+  "\n  Houses in focus: {0}": {"en": "\n  Houses in focus: {0}", "pt": "\n  Casas em foco: {0}"},
+  "  Sahams working this year (lord strong, house in focus): {0}": {"en": "  Sahams working this year (lord strong, house in focus): {0}", "pt": "  Sahams ativos neste ano (regente forte, casa em foco): {0}"},
+  "\n  Tajika yogas:": {"en": "\n  Tajika yogas:", "pt": "\n  Yogas tajika:"},
+  "\n  Patyayini dasa ({0}):": {"en": "\n  Patyayini dasa ({0}):", "pt": "\n  Patyayini dasa ({0}):"},
+  "\n  Hadda dasa ({0}):": {"en": "\n  Hadda dasa ({0}):", "pt": "\n  Hadda dasa ({0}):"},
+  "remaining": {"en": "remaining", "pt": "restante"},
+  "elapsed": {"en": "elapsed", "pt": "decorrido"},
+  "--year-length must be a number of days between 300 and 400, got \"{0}\".": {"en": "--year-length must be a number of days between 300 and 400, got \"{0}\".", "pt": "--year-length deve ser um número de dias entre 300 e 400; recebido \"{0}\"."},
+  "Patyayini dasa dates: days (shares of --year-length days) or sun (the Sun's motion from the return)": {"en": "Patyayini dasa dates: days (shares of --year-length days) or sun (the Sun's motion from the return)", "pt": "Datas da Patyayini dasa: days (frações de --year-length dias) ou sun (o movimento do Sol desde a revolução)"},
+  "Hadda dasa dates: sun (solar days, the Sun's motion from the return) or days": {"en": "Hadda dasa dates: sun (solar days, the Sun's motion from the return) or days", "pt": "Datas da Hadda dasa: sun (dias solares, o movimento do Sol desde a revolução) ou days"},
+  "Year length in days for the days timing": {"en": "Year length in days for the days timing", "pt": "Duração do ano em dias para o tempo em days"},
+  "\nSaham rectification ({0} events, offsets -{1}..+{1} minutes)\n": {"en": "\nSaham rectification ({0} events, offsets -{1}..+{1} minutes)\n", "pt": "\nRetificação pelos Sahams ({0} eventos, deslocamentos de -{1} a +{1} minutos)\n"},
+  "\n  * maha led by a D60 activator, + antar by a D45/D40 activator. Best offsets: {0}\n": {"en": "\n  * maha led by a D60 activator, + antar by a D45/D40 activator. Best offsets: {0}\n", "pt": "\n  * maha regida por um ativador do D60, + antar por um ativador do D45/D40. Melhores deslocamentos: {0}\n"},
+  "Give at least one event with --events=YYYY-MM-DD:saham.": {"en": "Give at least one event with --events=YYYY-MM-DD:saham.", "pt": "Informe ao menos um evento com --events=AAAA-MM-DD:saham."},
+  "Event date must be YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC), got \"{0}\".": {"en": "Event date must be YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC), got \"{0}\".", "pt": "A data do evento deve ser AAAA-MM-DD ou AAAA-MM-DDTHH:MM (UTC); recebido \"{0}\"."},
+  "--offset must be an integer number of minutes from 1 to 30, got \"{0}\".": {"en": "--offset must be an integer number of minutes from 1 to 30, got \"{0}\".", "pt": "--offset deve ser um número inteiro de minutos entre 1 e 30; recebido \"{0}\"."},
+  "Birth-time rectification with the Sahams: for each birth-time offset, whether the Mudda dasa running at each known event is led by the event's Saham activators (maha by the D60, antar by the D45 or D40), with a score per offset": {"en": "Birth-time rectification with the Sahams: for each birth-time offset, whether the Mudda dasa running at each known event is led by the event's Saham activators (maha by the D60, antar by the D45 or D40), with a score per offset", "pt": "Retificação da hora de nascimento pelos Sahams: para cada deslocamento da hora, se a Mudda dasa em curso em cada evento conhecido é regida pelos ativadores do Saham do evento (maha pelo D60, antar pelo D45 ou D40), com uma pontuação por deslocamento"},
+  "Known events as YYYY-MM-DD[THH:MM]:saham, comma-separated (UTC), e.g. 2015-06-20:vivaha,2019-03-01:karma": {"en": "Known events as YYYY-MM-DD[THH:MM]:saham, comma-separated (UTC), e.g. 2015-06-20:vivaha,2019-03-01:karma", "pt": "Eventos conhecidos como AAAA-MM-DD[THH:MM]:saham, separados por vírgula (UTC), ex. 2015-06-20:vivaha,2019-03-01:karma"},
+  "Try the birth time moved by -N..N minutes (1-30)": {"en": "Try the birth time moved by -N..N minutes (1-30)", "pt": "Testa a hora de nascimento deslocada de -N a N minutos (1-30)"},
+  "Mudda first period: balance or full": {"en": "Mudda first period: balance or full", "pt": "Primeiro período da Mudda: balance ou full"},
+  "Panchavargiya points of an enemy navamsa lord: 1.5 or 1.25": {"en": "Panchavargiya points of an enemy navamsa lord: 1.5 or 1.25", "pt": "Pontos Panchavargiya de um regente de navamsa inimigo: 1.5 ou 1.25"},
+  "    {0} {1} PVB {2} ({3}), Harsha {4}, Dvadashavargi +{5} -{6}": {"en": "    {0} {1} PVB {2} ({3}), Harsha {4}, Dvadashavargi +{5} -{6}", "pt": "    {0} {1} PVB {2} ({3}), Harsha {4}, Dvadashavargi +{5} -{6}"},
+  "\n  Panchavargiya, Harsha and Dvadashavargi Bala:": {"en": "\n  Panchavargiya, Harsha and Dvadashavargi Bala:", "pt": "\n  Panchavargiya, Harsha e Dvadashavargi Bala:"},
+  "    {0} {1}  combined chance {2}": {"en": "    {0} {1}  combined chance {2}", "pt": "    {0} {1}  chance combinada {2}"},
+  "  {0} maha starts by age:": {"en": "  {0} maha starts by age:", "pt": "  Início dos mahas de {0} por idade:"},
+  "--{0} needs at least one date (YYYY-MM-DD).": {"en": "--{0} needs at least one date (YYYY-MM-DD).", "pt": "--{0} exige ao menos uma data (AAAA-MM-DD)."},
+  "--{0} takes at most {1} dates, got {2}.": {"en": "--{0} takes at most {1} dates, got {2}.", "pt": "--{0} aceita no máximo {1} datas, recebeu {2}."},
+  "--range-end must fall after the birth and after every --events date.": {"en": "--range-end must fall after the birth and after every --events date.", "pt": "--range-end deve cair depois do nascimento e de todas as datas de --events."},
+  "--resolution-days must be a number from 0 to 366, got \"{0}\".": {"en": "--resolution-days must be a number from 0 to 366, got \"{0}\".", "pt": "--resolution-days deve ser um número de 0 a 366, recebeu \"{0}\"."},
+  "\n  {0} boundaries near the events:": {"en": "\n  {0} boundaries near the events:", "pt": "\n  Fronteiras de {0} perto dos eventos:"},
+  "\n  Running periods:": {"en": "\n  Running periods:", "pt": "\n  Períodos em curso:"},
+  "\nDashas ({0} frame, year {1} days)\n": {"en": "\nDashas ({0} frame, year {1} days)\n", "pt": "\nDashas (referencial {0}, ano de {1} dias)\n"},
+  "Dashas need a timed chart.": {"en": "Dashas need a timed chart.", "pt": "Os dashas exigem um mapa com hora."},
+  "Dates must be YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC), got \"{0}\".": {"en": "Dates must be YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC), got \"{0}\".", "pt": "As datas devem ser AAAA-MM-DD ou AAAA-MM-DDTHH:MM (UTC), recebeu \"{0}\"."},
+  "Every --events date must fall after the birth.": {"en": "Every --events date must fall after the birth.", "pt": "Todas as datas de --events devem cair depois do nascimento."},
+  "\n  Smallest combined chance {0} ({1} {2}); adjusted for the {3} read: {4}": {"en": "\n  Smallest combined chance {0} ({1} {2}); adjusted for the {3} read: {4}", "pt": "\n  Menor chance combinada {0} ({1} {2}); ajustada para as {3} lidas: {4}"},
+  "--range-start must fall after the birth, before every --events date and before --range-end.": {"en": "--range-start must fall after the birth, before every --events date and before --range-end.", "pt": "--range-start deve cair depois do nascimento, antes de todas as datas de --events e antes de --range-end."},
+  "--lords takes 1 to 5 dasha lords (maha first), got {0}.": {"en": "--lords takes 1 to 5 dasha lords (maha first), got {0}.", "pt": "--lords aceita de 1 a 5 regentes de dasha (a maha primeiro), recebeu {0}."},
+  "Unknown dasha lord \"{0}\". Use one of: {1}.": {"en": "Unknown dasha lord \"{0}\". Use one of: {1}.", "pt": "Regente de dasha desconhecido \"{0}\". Use um de: {1}."},
+  "Every --on date must fall after the birth.": {"en": "Every --on date must fall after the birth.", "pt": "Todas as datas de --on devem cair depois do nascimento."},
+  "\nDasha lords (D{0}, {1} signs, {2} aspects)\n": {"en": "\nDasha lords (D{0}, {1} signs, {2} aspects)\n", "pt": "\nRegentes de dasha (D{0}, signos {1}, aspectos {2})\n"},
+  "  {0} house {1} [{2}]  rules {3}  agenda {4}": {"en": "  {0} house {1} [{2}]  rules {3}  agenda {4}", "pt": "  {0} casa {1} [{2}]  rege {3}  agenda {4}"},
+  "      welfaring: {0}  lost: {1}": {"en": "      welfaring: {0}  lost: {1}", "pt": "      favorece: {0}  perde: {1}"},
+  "    {0} from {1}: house {2}, rules {3} from it": {"en": "    {0} from {1}: house {2}, rules {3} from it", "pt": "    {0} a partir de {1}: casa {2}, rege {3} a partir dele"},
+  "    shared agenda: {0} (core {1})": {"en": "    shared agenda: {0} (core {1})", "pt": "    agenda comum: {0} (núcleo {1})"},
+  "    {0} opened {1}: transit house {2}, focus {3}, key sub-period {4}; favourable {5}; unfavourable {6}": {"en": "    {0} opened {1}: transit house {2}, focus {3}, key sub-period {4}; favourable {5}; unfavourable {6}", "pt": "    {0} começou em {1}: casa em trânsito {2}, foco {3}, subperíodo-chave {4}; favorável {5}; desfavorável {6}"},
+  "\nRahu and Ketu (D{0}, {1} signs)\n": {"en": "\nRahu and Ketu (D{0}, {1} signs)\n", "pt": "\nRahu e Ketu (D{0}, signos {1})\n"},
+  "  {0} ({1}) house {2}, cusps {3}; lord {4} in house {5}, {6} from the node ({7})": {"en": "  {0} ({1}) house {2}, cusps {3}; lord {4} in house {5}, {6} from the node ({7})", "pt": "  {0} ({1}) casa {2}, cúspides {3}; regente {4} na casa {5}, {6} a partir do nodo ({7})"},
+  "      joined: {0}  4th/10th: {1}": {"en": "      joined: {0}  4th/10th: {1}", "pt": "      junto: {0}  4ª/10ª: {1}"},
+  "      key sub-periods: {0}": {"en": "      key sub-periods: {0}", "pt": "      subperíodos-chave: {0}"},
+  "      vargas: {0}": {"en": "      vargas: {0}", "pt": "      vargas: {0}"},
+  "\n  emphasis: {0} ({1}); harmony: {2}": {"en": "\n  emphasis: {0} ({1}); harmony: {2}", "pt": "\n  ênfase: {0} ({1}); harmonia: {2}"},
+  "  Rahu's side: {0}; Ketu's side: {1}; leaning {2}": {"en": "  Rahu's side: {0}; Ketu's side: {1}; leaning {2}", "pt": "  lado de Rahu: {0}; lado de Ketu: {1}; inclina para {2}"},
+  "  Lajjitaadi not computed: {0}": {"en": "  Lajjitaadi not computed: {0}", "pt": "  Lajjitaadi não calculado: {0}"}
 }

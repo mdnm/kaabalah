@@ -1,0 +1,93 @@
+{
+  "saturn/saturn": {
+    "basis": "rule",
+    "text": {
+      "en": "Saturn's own sub-period gives the full results of the Saturn/Venus sub-period.",
+      "pt": "O subperíodo de Saturno dentro de Saturno dá todos os resultados do subperíodo Saturno/Vênus."
+    }
+  },
+  "saturn/venus": {
+    "basis": "rule",
+    "text": {
+      "en": "Venus in Saturn's period gives the full results of Saturn.",
+      "pt": "Vênus no período de Saturno dá todos os resultados de Saturno."
+    }
+  },
+  "venus/venus": {
+    "basis": "rule",
+    "text": {
+      "en": "Venus's own sub-period gives the results of the Venus/Saturn sub-period.",
+      "pt": "O subperíodo de Vênus dentro de Vênus dá os resultados do subperíodo Vênus/Saturno."
+    }
+  },
+  "venus/saturn": {
+    "basis": "rule",
+    "text": {
+      "en": "Saturn in Venus's period gives the results of the Venus/Venus sub-period.",
+      "pt": "Saturno no período de Vênus dá os resultados do subperíodo Vênus/Vênus."
+    }
+  },
+  "rahu/venus": {
+    "basis": "rule",
+    "text": {
+      "en": "Rahu and Venus together run to extremes, for good or ill.",
+      "pt": "Rahu e Vênus juntos levam a extremos, para o bem ou para o mal."
+    }
+  },
+  "venus/rahu": {
+    "basis": "rule",
+    "text": {
+      "en": "Venus and Rahu together run to extremes, for good or ill.",
+      "pt": "Vênus e Rahu juntos levam a extremos, para o bem ou para o mal."
+    }
+  },
+  "rahu/mars": {
+    "basis": "rule",
+    "text": {
+      "en": "Mars in Rahu's period rarely gives anything good.",
+      "pt": "Marte no período de Rahu raramente dá algo de bom."
+    }
+  },
+  "jupiter/venus": {
+    "basis": "anecdote",
+    "text": {
+      "en": "Jupiter and Venus together can bring something to an end.",
+      "pt": "Júpiter e Vênus juntos podem levar algo ao fim."
+    }
+  },
+  "venus/jupiter": {
+    "basis": "anecdote",
+    "text": {
+      "en": "Venus and Jupiter together can bring something to an end.",
+      "pt": "Vênus e Júpiter juntos podem levar algo ao fim."
+    }
+  },
+  "saturn/rahu": {
+    "basis": "rule",
+    "text": {
+      "en": "Rahu in Saturn's period can bring disasters.",
+      "pt": "Rahu no período de Saturno pode trazer desastres."
+    }
+  },
+  "saturn/mars": {
+    "basis": "rule",
+    "text": {
+      "en": "Mars in Saturn's period is frustrating.",
+      "pt": "Marte no período de Saturno é frustrante."
+    }
+  },
+  "saturn/sun": {
+    "basis": "rule",
+    "text": {
+      "en": "The Sun in Saturn's period is frustrating.",
+      "pt": "O Sol no período de Saturno é frustrante."
+    }
+  },
+  "sun/venus": {
+    "basis": "rule",
+    "text": {
+      "en": "Venus in the Sun's period can end relationships.",
+      "pt": "Vênus no período do Sol pode terminar relacionamentos."
+    }
+  }
+}

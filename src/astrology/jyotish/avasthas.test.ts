@@ -125,6 +125,28 @@ describe("Lajjitaadi, weighted rules", () => {
     expect(sources(mercury, "kshobhita")).toEqual(["sun:conjunction"]);
   });
 
+  it("switches to the older Kshobhita and Sun-conjunction rules with rules: heart", () => {
+    const heart = (input: AvasthaChartInput) => getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB, rules: "heart" });
+    expect(weighted(chart({})).rules).toBe("masters");
+    expect(heart(chart({})).rules).toBe("heart");
+    expect(getLajjitadiAvasthas(chart({})).rules).toBeUndefined();
+    expect(() => getLajjitadiAvasthas(chart({}), { mode: "weighted", shadBala: FLAT_SB, rules: "other" as never })).toThrow();
+    // The Sun joining a friend: only Kshobhita.
+    const mercury = heart(chart({ mercury: 5, sun: 10, saturn: 20 })).planets.mercury;
+    expect(sources(mercury, "mudita")).not.toContain("sun:conjunction");
+    expect(sources(mercury, "kshobhita")).toContain("sun:conjunction");
+    // Venus aspected by the Sun (enemy), Mars (8th) and Saturn (10th): all three cruel planets and an enemy.
+    const all = chart({ venus: 0, sun: 180, mars: 150, saturn: 90, moon: 20, mercury: 200, jupiter: 40, rahu: 50, ketu: 230 });
+    expect(sources(weighted(all).planets.venus, "kshobhita")).toEqual(["sun:aspect"]);
+    expect(sources(heart(all).planets.venus, "kshobhita")).toEqual(["sun:aspect", "mars:aspect", "saturn:aspect"]);
+    // Without Saturn's aspect the enemy Sun alone is not enough.
+    const two = chart({ venus: 0, sun: 180, mars: 150, saturn: 330, moon: 20, mercury: 200, jupiter: 40, rahu: 50, ketu: 230 });
+    expect(sources(weighted(two).planets.venus, "kshobhita")).toEqual(["sun:aspect"]);
+    expect(names(heart(two).planets.venus)).not.toContain("kshobhita");
+    // The Sun is never Kshobhita by aspect.
+    expect(names(heart(chart({ sun: 100, saturn: 280, mercury: 105, venus: 60 })).planets.sun)).not.toContain("kshobhita");
+  });
+
   it("reports Svastha in its own sign outside the Garvita degrees, in every mode", () => {
     // Sun in Leo 25: own sign past the mulatrikona. Sun in Leo 10: mulatrikona, Garvita only.
     const own = getLajjitadiAvasthas(chart({ sun: 145, mercury: 150 })).planets.sun;
@@ -288,6 +310,21 @@ describe("other avastha sets", () => {
     expect(getJagradadiAvastha("sun", 290)).toBe("sushupti");
     expect(getJagradadiAvastha("sun", 70)).toBe("svapna");
     expect(getJagradadiAvastha("sun", 250)).toBe("svapna");
+  });
+
+  it("Jagradadi and Deeptadi read the Moon's and Mercury's exaltation and debilitation by degree", () => {
+    // The Moon is debilitated only in 0-3 Scorpio; later in Scorpio it sits in Mars' sign, a natural friend.
+    expect(getJagradadiAvastha("moon", 211)).toBe("sushupti");
+    expect(getJagradadiAvastha("moon", 225)).toBe("svapna");
+    // Mercury is debilitated only in 0-15 Pisces; later it sits in Jupiter's sign, a natural neutral.
+    expect(getJagradadiAvastha("mercury", 340)).toBe("sushupti");
+    expect(getJagradadiAvastha("mercury", 350)).toBe("svapna");
+    expect(getDeeptadiAvastha("moon", chart({ moon: 211 })).state).toBe("bhita");
+    expect(getDeeptadiAvastha("moon", chart({ moon: 225 })).state).not.toBe("bhita");
+    // The Moon's mulatrikona part of Taurus stays Deepta; Mercury after 15 Virgo is own sign (Svastha).
+    expect(getDeeptadiAvastha("moon", chart({ moon: 50 })).state).toBe("deepta");
+    expect(getDeeptadiAvastha("mercury", chart({ mercury: 160 })).state).toBe("deepta");
+    expect(getDeeptadiAvastha("mercury", chart({ mercury: 175 })).state).toBe("svastha");
   });
 
   it("Deeptadi grades the sign lord compound-wise and flags Vikala and Kopa", () => {

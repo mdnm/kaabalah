@@ -22,6 +22,8 @@ import {
   type NodeConvention,
 } from "./bodies";
 import { getSputaDrishti } from "./drishti";
+import { decidePlanetaryWar, type StarPlanet } from "./brightness";
+import { getPrimeVerticalFacts } from "./prime-vertical";
 import { JD_J2000, JULIAN_CENTURY_DAYS, normalizeDegrees, signedAngleBetween } from "./frames";
 import { calculateLahiriAyanamsa } from "./lahiri";
 import {
@@ -106,7 +108,7 @@ export const SHAD_BALA_METHOD = Object.freeze({
       "Option varaBasis: 'local' (default) or 'yamakoti'. It moves vara and hora bala, and the abda and masa lords only when the Yamakoti civil day of the sunrise differs from the local one and that day crosses a 30- or 360-day boundary of the Creation count.",
     ayana: "(24 + k) x 60 / 48 with k the ecliptic declination (kranti) from the tropical longitude and true obliquity, north positive for Sun, Mars, Jupiter, Venus, south positive for Moon and Saturn, absolute for Mercury; the Sun's is doubled.",
     yuddha:
-      "Mars to Saturn within 1 degree of longitude: the planet with the more northern declination wins; the difference of the two Shad Bala totals (the other five balas) is added to the winner and taken from the loser (BPHS 27.20).",
+      "Two of Mars to Saturn within 1 degree of apparent longitude, measured on the prime vertical from the place (the Campanus house position; `getShadBala` default `yuddha: 'prime-vertical'`), or of ecliptic longitude with `yuddha: 'ecliptic'` (the only choice for `calculateShadBala` without `wars`, which has no place). Venus always wins, otherwise the planet with the more northern declination (BPHS, Pravrajya yogas 9); the difference of the two Shad Bala totals (the other five balas) is added to the winner and taken from the loser (BPHS 27.20).",
   },
   cheshta:
     "Mars to Saturn: cheshta kendra = sighrocca - (mean + true) / 2, reduced to 0..180, / 3. Sighrocca is the mean Sun for Mars, Jupiter, Saturn and the planet's mean heliocentric longitude for Mercury and Venus; mean is the other one. Mean longitudes: Meeus, Astronomical Algorithms, table 31.A (mean equinox of date). The Sun's cheshta is its (undoubled) ayana bala, the Moon's its (undoubled) paksha bala.",
@@ -121,7 +123,7 @@ export const SHAD_BALA_METHOD = Object.freeze({
       "Mars to Saturn: the Shad Bala cheshta kendra / 3. Sun: (tropical Sun + 90 degrees), reduced to 0..180, / 3; Moon: arc between the Moon and the Sun / 3 (BPHS 28.3-4). Option ishtaKashtaSunMoon 'shad-bala' uses the Shad Bala cheshta of the Sun and the Moon instead (undoubled ayana and paksha bala).",
   },
   validation:
-    "Formulas follow BPHS ch. 27 as listed; the conventions above are choices where texts and software differ. Not matched against Kala or Jagannatha Hora output.",
+    "Formulas follow BPHS ch. 27 as listed; the conventions above are choices where texts and software differ. Not matched against other software output.",
 });
 
 export interface ShadBalaFacts {
@@ -164,6 +166,12 @@ export interface ShadBalaCalculationOptions {
   ishtaKashta?: IshtaKashtaFormula;
   /** Cheshta of the Sun and Moon for Ishta/Kashta: "kendra" (BPHS 28.3-4, default) or "shad-bala". */
   ishtaKashtaSunMoon?: "kendra" | "shad-bala";
+  /**
+   * Planetary wars decided elsewhere (for example on the prime vertical, `getPrimeVerticalConditions`):
+   * when given they replace the ecliptic detection. Each moves the difference of the two Shad Bala
+   * totals (the other five balas) from the loser to the winner.
+   */
+  wars?: readonly { winner: Graha; loser: Graha }[];
 }
 
 /**
@@ -451,18 +459,31 @@ export function calculateShadBala(
   const yuddha = Object.fromEntries(GRAHAS.map((g) => [g, 0])) as Record<Graha, number>;
   const wars: ShadBalaResult["wars"] = [];
   const warriors: Graha[] = ["mars", "mercury", "jupiter", "venus", "saturn"];
-  for (let i = 0; i < warriors.length; i++) {
-    for (let j = i + 1; j < warriors.length; j++) {
-      const a = warriors[i];
-      const b = warriors[j];
-      if (arc(facts.longitudes[a], facts.longitudes[b]) >= 1) continue;
-      if (!facts.declinations) throw new Error(`Planetary war between ${a} and ${b} needs the planets' declinations`);
-      const [winner, loser] = facts.declinations[a] >= facts.declinations[b] ? [a, b] : [b, a];
-      const amount = Math.abs(subtotal(a) - subtotal(b));
-      yuddha[winner] += amount;
-      yuddha[loser] -= amount;
-      wars.push({ winner, loser, amount });
+  const pairs: { winner: Graha; loser: Graha }[] = [];
+  if (options.wars) {
+    for (const w of options.wars) {
+      if (!warriors.includes(w.winner) || !warriors.includes(w.loser) || w.winner === w.loser) {
+        throw new Error("A planetary war is fought by two different planets among Mars, Mercury, Jupiter, Venus and Saturn");
+      }
+      pairs.push({ winner: w.winner, loser: w.loser });
     }
+  } else {
+    for (let i = 0; i < warriors.length; i++) {
+      for (let j = i + 1; j < warriors.length; j++) {
+        const a = warriors[i] as StarPlanet;
+        const b = warriors[j] as StarPlanet;
+        if (arc(facts.longitudes[a], facts.longitudes[b]) >= 1) continue;
+        if (!facts.declinations && a !== "venus" && b !== "venus") throw new Error(`Planetary war between ${a} and ${b} needs the planets' declinations`);
+        const { winner, loser } = decidePlanetaryWar(a, b, facts.declinations ?? {});
+        pairs.push({ winner, loser });
+      }
+    }
+  }
+  for (const { winner, loser } of pairs) {
+    const amount = Math.abs(subtotal(winner) - subtotal(loser));
+    yuddha[winner] += amount;
+    yuddha[loser] -= amount;
+    wars.push({ winner, loser, amount });
   }
 
   const planets = {} as Record<Graha, PlanetShadBala>;
@@ -512,6 +533,13 @@ export interface ShadBalaOptions extends EphemerisCheckOptions {
   ishtaKashta?: IshtaKashtaFormula;
   /** Sun and Moon cheshta for Ishta/Kashta. Default "kendra" (BPHS 28.3-4). */
   ishtaKashtaSunMoon?: "kendra" | "shad-bala";
+  /**
+   * Planetary war: "prime-vertical" (default: within 1 degree of apparent longitude from the place, the
+   * Campanus house position) or "ecliptic" (within 1 degree of longitude, the previous default).
+   */
+  yuddha?: "ecliptic" | "prime-vertical";
+  /** With yuddha "prime-vertical": decide wars by brightness first (see `getPrimeVerticalConditions`). Default false. */
+  yuddhaBrightness?: boolean;
 }
 
 export interface ShadBalaChart extends ShadBalaResult {
@@ -522,7 +550,18 @@ export interface ShadBalaChart extends ShadBalaResult {
 
 /** The pure-calculation options carried by `ShadBalaOptions`. */
 export function shadBalaCalculationOptions(options: ShadBalaOptions): ShadBalaCalculationOptions {
-  return { varaBasis: options.varaBasis, ishtaKashta: options.ishtaKashta, ishtaKashtaSunMoon: options.ishtaKashtaSunMoon };
+  const yuddha = options.yuddha ?? "prime-vertical";
+  if (yuddha !== "ecliptic" && yuddha !== "prime-vertical") throw new TimelineError("INVALID_INPUT", 'yuddha must be "ecliptic" or "prime-vertical".');
+  const wars =
+    yuddha === "prime-vertical"
+      ? getPrimeVerticalFacts(julianDayOf(options.date), options.latitude, options.longitude, options.ephemeris ?? "swiss", undefined, { brightness: options.yuddhaBrightness }).conditions.wars
+      : undefined;
+  return {
+    varaBasis: options.varaBasis,
+    ishtaKashta: options.ishtaKashta,
+    ishtaKashtaSunMoon: options.ishtaKashtaSunMoon,
+    ...(wars ? { wars: wars.map((w) => ({ winner: w.winner, loser: w.loser })) } : {}),
+  };
 }
 
 /** Chart facts for Shad Bala at a moment and place. Requires Swiss Ephemeris. */

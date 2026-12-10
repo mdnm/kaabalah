@@ -1,0 +1,78 @@
+{
+  "source": "Solar turning points of the tropical zodiac and the Aditya circle",
+  "confidence": "confirmed",
+  "bySign": [
+    {
+      "direction": "northward",
+      "cardinal": {
+        "point": "vernal-equinox",
+        "side": "after"
+      }
+    },
+    {
+      "direction": "northward",
+      "cardinal": null
+    },
+    {
+      "direction": "northward",
+      "cardinal": {
+        "point": "summer-solstice",
+        "side": "before"
+      }
+    },
+    {
+      "direction": "southward",
+      "cardinal": {
+        "point": "summer-solstice",
+        "side": "after"
+      }
+    },
+    {
+      "direction": "southward",
+      "cardinal": null
+    },
+    {
+      "direction": "southward",
+      "cardinal": {
+        "point": "autumnal-equinox",
+        "side": "before"
+      }
+    },
+    {
+      "direction": "southward",
+      "cardinal": {
+        "point": "autumnal-equinox",
+        "side": "after"
+      }
+    },
+    {
+      "direction": "southward",
+      "cardinal": null
+    },
+    {
+      "direction": "southward",
+      "cardinal": {
+        "point": "winter-solstice",
+        "side": "before"
+      }
+    },
+    {
+      "direction": "northward",
+      "cardinal": {
+        "point": "winter-solstice",
+        "side": "after"
+      }
+    },
+    {
+      "direction": "northward",
+      "cardinal": null
+    },
+    {
+      "direction": "northward",
+      "cardinal": {
+        "point": "vernal-equinox",
+        "side": "before"
+      }
+    }
+  ]
+}

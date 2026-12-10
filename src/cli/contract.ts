@@ -95,7 +95,7 @@ const STRENGTH_FRAME_FLAG: CommandFlag = {
 
 const NATAL_ARGS: CommandArg[] = [
   { name: "date", type: "date", required: true, description: "Natal birth date in YYYY-MM-DD format" },
-  { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+  { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
 ];
 
 const SOLAR_LOCATION_FLAGS: CommandFlag[] = [
@@ -612,7 +612,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Calculate birth chart using Swiss Ephemeris",
     args: [
       { name: "date", type: "date", required: true, description: "Birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Latitude (-90 to 90)" },
@@ -647,7 +647,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Render a birth chart as an astrology wheel SVG",
     args: [
       { name: "date", type: "date", required: true, description: "Birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Latitude (-90 to 90)" },
@@ -722,7 +722,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Calculate transit aspects to a natal chart",
     args: [
       { name: "date", type: "date", required: true, description: "Natal birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
@@ -762,7 +762,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Calculate Solar Return chart for a given year",
     args: [
       { name: "date", type: "date", required: true, description: "Natal birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
@@ -791,7 +791,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Calculate annual profection for a given year",
     args: [
       { name: "date", type: "date", required: true, description: "Natal birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
@@ -812,7 +812,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Calculate monthly profections for a given year",
     args: [
       { name: "date", type: "date", required: true, description: "Natal birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
@@ -833,7 +833,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Calculate firdaria planetary periods",
     args: [
       { name: "date", type: "date", required: true, description: "Natal birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
@@ -896,7 +896,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Generate Astro*Carto*Graphy map (MC/IC/AC/DC lines for all planets)",
     args: [
       { name: "date", type: "date", required: true, description: "Natal birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
@@ -920,7 +920,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Query a location for nearby astrocartography planetary lines and parans",
     args: [
       { name: "date", type: "date", required: true, description: "Natal birth date in YYYY-MM-DD format" },
-      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "lat", type: "number", description: "Natal latitude (-90 to 90)" },
@@ -1051,7 +1051,8 @@ export const COMMANDS: CommandSchema[] = [
       { name: "untimed", type: "boolean", default: false, description: "Birth time unknown: no Moon, lagna, karakas or dashas" },
       { name: "robustness", type: "boolean", default: false, description: "Add a robustness report for an untimed or uncertain time: over the civil day (or --time-range) the Moon's range, the nakshatras and padas it crosses, whether each karaka holds, and the lagna's signs, with the change times" },
       { name: "time-range", type: "string", description: "Local window of possible birth times for --robustness, HH:MM-HH:MM (default the whole civil day, 00:00-24:00)" },
-      { name: "as-of", type: "string", description: "Add the active maha/antar at this date (YYYY-MM-DD, 12:00 UTC)" },
+      { name: "as-of", type: "string", description: "Add the active periods at this date, maha down to prana (YYYY-MM-DD, 12:00 UTC)" },
+      { name: "depth", type: "number", default: 2, description: "Dasha levels stored in the schedules: 1 maha, 2 antar, 3 pratyantar, 4 sookshma (astrology:dashas --on looks up any date down to the prana)" },
       { name: "through", type: "string", description: "Exclusive end of dasha generation YYYY-MM-DD (default: one full cycle)" },
       ...RUNTIME_FLAGS,
     ],
@@ -1091,18 +1092,21 @@ export const COMMANDS: CommandSchema[] = [
     args: NATAL_ARGS,
     flags: [
       ...NATAL_FLAGS,
-      { name: "division", type: "string", default: "9", description: "Division: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, or all for all sixteen" },
+      { name: "division", type: "string", default: "9", description: "Division: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, a comma-separated list (60,45,40), or all for all sixteen" },
       { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
       { name: "karaka-scheme", type: "string", default: "7", description: "Chara karaka scheme for the Karakamsha: 7 or 8" },
       { name: "frame", type: "string", default: "tropical", description: "Longitude frame for the vargas and the Atmakaraka: tropical, lahiri or dhruva" },
       { name: "d10", type: "string", default: "standard", description: "D10 method: standard, reverse-even (reversed in even signs) or parivritti (continuous from Aries)" },
       { name: "d24", type: "string", default: "standard", description: "D24 method: standard or reverse-even" },
       { name: "d30", type: "string", default: "parasari", description: "D30 method: parasari (unequal trimsamsa) or equal (30 equal parts, one sign per degree from Aries)" },
+      { name: "deities", type: "boolean", description: "Include divisional deities and their sign lords" },
+      { name: "deity-rule", type: "string", description: "Deity convention: navamsa-sign, santhanam or bphs" },
       ...RUNTIME_FLAGS,
     ],
     examples: [
       "kaabalah astrology:varga 1990-06-15 14:30 --lat=48.856 --lon=2.352 --division=9 --json --compact --fields=vargas,karakamsha",
       "kaabalah astrology:varga 1990-06-15 14:30 --lat=48.856 --lon=2.352 --division=all --json --compact --fields=vargas",
+      "kaabalah astrology:varga 1990-06-15 14:30 --lat=48.856 --lon=2.352 --division=60,45,40 --json --compact --fields=vargas",
     ],
   },
   {
@@ -1110,7 +1114,7 @@ export const COMMANDS: CommandSchema[] = [
     description: "Yogakaraka planets (rulers of a kendra and a trikona) for an ascendant sign, given directly or taken from a birth chart",
     args: [
       { name: "date", type: "date", required: false, description: "Natal birth date in YYYY-MM-DD format (not needed with --ascendant)" },
-      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM format (default: 12:00)" },
+      { name: "time", type: "string", required: false, description: "Natal birth time in HH:MM or HH:MM:SS format (default: 12:00)" },
     ],
     flags: [
       { name: "ascendant", type: "string", description: "Ascendant sign (Aries to Pisces); skips the birth chart" },
@@ -1132,6 +1136,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
       { name: "vara-basis", type: "string", default: "local", description: "Day for vara and hora bala: local (local sunrise) or yamakoti (one sunrise for the whole Earth)" },
       { name: "ishta-kashta", type: "string", default: "average", description: "Ishta/Kashta formula: average (BPHS 28.6) or geometric (square roots)" },
+      { name: "yuddha", type: "string", default: "prime-vertical", description: "Planetary war in Shad Bala: prime-vertical (within 1 degree of apparent longitude from the place) or ecliptic (within 1 degree of longitude)" },
       ...RUNTIME_FLAGS,
     ],
     examples: [
@@ -1166,6 +1171,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
       { name: "mode", type: "string", default: "weighted", description: "Lajjitaadi rules: weighted (by Shad Bala) or bphs (present or absent)" },
       { name: "weights", type: "string", default: "shad-bala", description: "Weighted Lajjitaadi: shad-bala (each influence by the causing planet's Shad Bala) or virupa (60 per sign or conjunction, the aspect's virupas)" },
+      { name: "lajjitadi-rules", type: "string", default: "masters", description: "Weighted Lajjitaadi rule set: masters (Sun joining a friend gives Mudita and Kshobhita; one malefic enemy aspect gives Kshobhita) or heart (Sun joining gives only Kshobhita; aspect Kshobhita needs all three cruel planets and an enemy)" },
       { name: "friendships", type: "string", description: "Planetary relationships for every set: natural or compound (default: natural for Lajjitaadi and Jagradadi, compound for Deeptadi)" },
       { name: "aspects", type: "string", description: "Aspect model for Lajjitaadi: sputa or sign (default: sputa for weighted, sign for bphs)" },
       { name: "special-aspects", type: "string", default: "curve", description: "Special aspects of Mars, Jupiter and Saturn: curve (the verses' curves), additive (constants per sign) or none" },
@@ -1176,6 +1182,7 @@ export const COMMANDS: CommandSchema[] = [
       { name: "name", type: "string", description: "First name, to guess the Shayanadi name value from spelling (check nameGuess; --name-value wins). Optional" },
       { name: "readings", type: "boolean", default: false, description: "Add { en, pt } interpretations of each state to the output" },
       { name: "vara-basis", type: "string", default: "local", description: "Day for vara and hora bala: local (local sunrise) or yamakoti (one sunrise for the whole Earth)" },
+      { name: "yuddha", type: "string", default: "prime-vertical", description: "Planetary war in the Shad Bala that weights the Lajjitaadi: prime-vertical (apparent longitude from the place) or ecliptic" },
       { name: "varga", type: "number", default: 1, description: "Divisional chart for the Lajjitaadi signs, conjunctions and aspects (1 = rasi; sign aspects in any other varga)" },
       ...RUNTIME_FLAGS,
     ],
@@ -1236,8 +1243,21 @@ export const COMMANDS: CommandSchema[] = [
     ],
   },
   {
+    name: "astrology:lunar-new-year",
+    description: "Find the last Sun–Moon conjunction before the selected solar ingress",
+    args: [],
+    flags: [
+      { name: "year", type: "number", description: "UTC year of the ingress, defaults to the current UTC year" },
+      { name: "basis", type: "string", default: "aditya", description: "aditya, hindu-tropical or hindu-sidereal" },
+      { name: "lat", type: "number", description: "Latitude for an optional mundane chart" },
+      { name: "lon", type: "number", description: "Longitude for an optional mundane chart" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: ["kaabalah astrology:lunar-new-year --year=2026 --json --compact"],
+  },
+  {
     name: "astrology:adityas",
-    description: "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, and with --main-aditya a heuristic ranking of the Adityas by the planets they hold",
+    description: "The Aditya circle (Srimad Bhagavatam 12.11): the Aditya, Rishi and retinue of the sign of the lagna, the planets, Rahu and Ketu, tropical by default, with the lagna Aditya (lagnaAditya): its Rishi, the bodies in its sign and the lagna lord's Aditya",
     args: NATAL_ARGS,
     flags: [
       ...NATAL_FLAGS,
@@ -1245,16 +1265,152 @@ export const COMMANDS: CommandSchema[] = [
       { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
       { name: "karaka-scheme", type: "string", default: "7", description: "Chara karaka scheme for the Atmakaraka: 7 or 8" },
       { name: "structure", type: "boolean", default: false, description: "Add the rasi structure of each occupied Aditya (lord, its other rasi, exaltation and debilitation, the grahas exalted and debilitated there)" },
-      { name: "forces", type: "boolean", default: false, description: "Add the beings each body carries in the hora (Aditya or Naga) and the trimsamsa (Gandharva, Rakshasa, Rishi, Yaksha, Apsara), the planets per being, and each planet's Lajjitaadi states (tropical or lahiri)" },
-      { name: "main-aditya", type: "boolean", default: false, description: "Add the heuristic ranking of the Adityas by the planets they hold (Atmakaraka, Sun and Moon weigh more)" },
-      { name: "special-weight", type: "number", default: 2, description: "Weight of the Atmakaraka, Sun and Moon in the main-Aditya score" },
-      { name: "health", type: "string", default: "states", description: "Main-Aditya tie-break from the Lajjitaadi avasthas: states (favourable minus unfavourable), net (weighted Shad Bala net; tropical or lahiri) or none" },
+      { name: "forces", type: "boolean", default: false, description: "Add the beings each body carries in the hora (Aditya or Naga) and the trimsamsa (Gandharva, Rakshasa, Rishi, Yaksha, Apsara), the planets per being, and each planet's weighted Lajjitaadi states (tropical or lahiri)" },
+      { name: "lajjitadi-rules", type: "string", default: "masters", description: "Weighted Lajjitaadi rule set: masters (Sun joining a friend gives Mudita and Kshobhita; one malefic enemy aspect gives Kshobhita) or heart (Sun joining gives only Kshobhita; aspect Kshobhita needs all three cruel planets and an enemy)" },
       ...RUNTIME_FLAGS,
     ],
     examples: [
       "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=bySign",
-      "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --main-aditya --json --compact --fields=mainAditya.main,mainAditya.ranking",
+      "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=lagnaAditya",
       "kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --forces --json --compact --fields=forces.hora,forces.trimsamsa,forces.strongest",
+    ],
+  },
+  {
+    name: "astrology:dashas",
+    description: "Vimshottari and Yogini timing: the age at every maha start (and antar with --age-depth=2), the periods running on given dates down to the prana (with the Mudda dasa of each date's solar-return year), and an event matcher (Vimshottari, Yogini and the Mudda years laid end to end) giving each event's nearest boundary at each level, the chance that a random date falls as close, Fisher's combined chance per level, and the smallest of those adjusted for how many were read",
+    args: NATAL_ARGS,
+    flags: [
+      ...NATAL_FLAGS,
+      { name: "on", type: "string", description: "Dates to look up, comma-separated YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC; a bare date is 12:00 UTC), at most 200" },
+      { name: "events", type: "string", description: "Event dates to match against the period boundaries, same format, at most 200" },
+      { name: "depth", type: "number", default: 3, description: "Levels for --on and --events: 1 maha, 2 antar, 3 pratyantar, 4 sookshma, 5 prana" },
+      { name: "age-depth", type: "number", default: 1, description: "Age table levels: 1 maha starts, 2 adds antar starts" },
+      { name: "range-start", type: "string", description: "Start of the range the event chances are measured over, YYYY-MM-DD (default the birth); start it where the events could begin" },
+      { name: "range-end", type: "string", description: "End of the range the event chances are measured over, YYYY-MM-DD (default one year after the last event)" },
+      { name: "resolution-days", type: "number", default: 0.5, description: "Smallest distance used for an event's chance (the precision of the dates)" },
+      { name: "frame", type: "string", default: "dhruva", description: "Frame of the birth Moon's nakshatra: dhruva or lahiri" },
+      { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
+      { name: "year-length-days", type: "number", description: "Vimshottari/Yogini year length in days (default 365.2422 for dhruva, 365.25 for lahiri)" },
+      { name: "no-mudda", type: "boolean", default: false, description: "Leave the Mudda dasa out of --on and --events" },
+      { name: "first-period", type: "string", default: "balance", description: "Mudda first period: balance or full" },
+      { name: "return-target", type: "string", default: "exact", description: "Natal Sun the Mudda year's solar return is solved for: exact or arcsecond" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:dashas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=ages",
+      "kaabalah astrology:dashas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --on=2025-12-15,2026-02-26 --depth=5 --json --compact --fields=on",
+      "kaabalah astrology:dashas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --events=2008-09-01,2014-03-10,2021-11-20 --json --compact --fields=events.yogini.levels",
+    ],
+  },
+  {
+    name: "astrology:dasha-lords",
+    description: "Dasha-lord readout: for each of the nine lords its house from the lagna and that house's quality, its agenda (houses ruled by sign and by cusp, their bhavat bhavam, the bhavas it produces as a natural or chara karaka and the houses counted from those karakas, what the bodies it disposes stand for, the rasis it joins or aspects; for Rahu and Ketu the cusp and rasi they occupy and the bodies joined with them), its influence kind (manifesting, separating, growth, stress), the welfare of every rasi it rules (its own and the Subha influences, weighted by dignity) and the conditions that keep or lose them (Jagradadi, Baladi, Nashta and Piidita measured on the prime vertical, joined trik lords, the 10th, neecha bhanga, parivartana, drekkana timing). With --lords or --on it reads a chain of lords, each from the one above it, and the agenda they share",
+    args: NATAL_ARGS,
+    flags: [
+      ...NATAL_FLAGS,
+      { name: "lords", type: "string", description: "A chain of lords to read, maha first, comma-separated (e.g. saturn,mercury,venus), 1 to 5" },
+      { name: "on", type: "string", description: "Read the Vimshottari (and Mudda) chain running on these dates, comma-separated YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC; a bare date is 12:00 UTC), at most 200" },
+      { name: "depth", type: "number", default: 3, description: "Vimshottari levels for --on: 1 maha ... 5 prana" },
+      { name: "no-mudda", type: "boolean", default: false, description: "Leave the Mudda chain out of --on" },
+      { name: "no-yogini", type: "boolean", default: false, description: "Leave the Yogini chain (each yogini read as its planet, BPHS 46.195-199) out of --on" },
+      { name: "karaka-scheme", type: "number", default: 7, description: "Chara karakas: 7 (Sun to Saturn, the MK also the PuK) or 8 (the lagna as the eighth factor)" },
+      { name: "sign-frame", type: "string", default: "tropical", description: "Frame of the signs, houses and vargas: tropical or lahiri" },
+      { name: "frame", type: "string", default: "dhruva", description: "Frame of the birth Moon's nakshatra for --on: dhruva or lahiri" },
+      { name: "varga", type: "number", default: 1, description: "Chart read: 1 (rasi) or a varga (2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60); combustion and war stay physical" },
+      { name: "cusps", type: "string", default: "campanus", description: "Bhava cusps for the cusp agenda: campanus, sripati or none" },
+      { name: "aspects", type: "string", default: "rasi", description: "rasi (sign aspects) or graha (whole-sign graha drishti)" },
+      { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:dasha-lords 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=lords.saturn",
+      "kaabalah astrology:dasha-lords 1990-06-15 14:30 --lat=48.856 --lon=2.352 --lords=saturn,mercury --json --compact --fields=chain",
+      "kaabalah astrology:dasha-lords 1990-06-15 14:30 --lat=48.856 --lon=2.352 --on=2026-12-09 --depth=3 --json --compact --fields=chainsOn",
+    ],
+  },
+  {
+    name: "astrology:nodes",
+    description: "Rahu and Ketu readout: each node's role (Rahu develops, Ketu completes), its house and the cusps in its sign, its lord (the ordinary sign lord; the nodes have no dignity or friendships of their own) counted from the lagna and from the node with what that distance means (1/7 exclusive focus, 4/10 balanced focus, 5/9 effortless, 6 delays, 8 sudden changes, 12 losses, 3 effort, 11 planning, 2 responsibility), the lord's condition and Lajjitaadi states, the grahas joined with it by distance, Saturn for Rahu and Mars for Ketu, the grahas 4th and 10th from it, the important sub-periods of its dasha, and the vargas to examine with the bhavas and the varga karakas that bring each in (plus D7 and D9 in Rahu's dasha, D4 in Ketu's); for the pair, whether completion or development weighs more, the harmony factors, and the grahas on each side of the nodal axis (moving towards Rahu or towards Ketu)",
+    args: NATAL_ARGS,
+    flags: [
+      ...NATAL_FLAGS,
+      { name: "karaka-scheme", type: "number", default: 7, description: "Chara karakas: 7 (Sun to Saturn, the MK also the PuK) or 8 (the lagna as the eighth factor)" },
+      { name: "sign-frame", type: "string", default: "tropical", description: "Frame of the signs, houses and vargas: tropical or lahiri" },
+      { name: "varga", type: "number", default: 1, description: "Chart read: 1 (rasi) or a varga (2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60)" },
+      { name: "cusps", type: "string", default: "campanus", description: "Bhava cusps: campanus, sripati or none" },
+      { name: "aspects", type: "string", default: "rasi", description: "rasi (sign aspects) or graha (whole-sign graha drishti) for the agenda" },
+      { name: "no-lajjitadi", type: "boolean", default: false, description: "Leave the Lajjitaadi states out (they need Shad Bala, so a sunrise and a sunset)" },
+      { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:nodes 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=emphasis,rahu.lordFromNode,ketu.lordFromNode",
+      "kaabalah astrology:nodes 1990-06-15 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=rahu.importantSubPeriods,rahu.vargas",
+    ],
+  },
+  {
+    name: "astrology:mudda",
+    description: "Mudda dasa of a solar-return year: the one-year Vimshottari-type periods (first lord from the completed years plus the birth nakshatra), lengths from the actual return-to-return year, each lord read in the annual D1, D60, D45 and D40 (house, houses ruled, Parashara dignity, dead state, what Rahu and Ketu act for), and each antar's house from the maha lord in the D60 with any fixed note for the pair",
+    args: NATAL_ARGS,
+    flags: [
+      ...NATAL_FLAGS,
+      { name: "year", type: "number", description: "Year of the solar return that opens the Mudda year (default: the current year)" },
+      { name: "first-period", type: "string", default: "balance", description: "balance (the first lord runs the birth dasa's balance and closes the year with the rest) or full (the whole first period from the return)" },
+      { name: "frame", type: "string", default: "dhruva", description: "Frame of the birth Moon's nakshatra, which sets the balance: dhruva or lahiri" },
+      { name: "sign-frame", type: "string", default: "tropical", description: "Frame of the annual chart's signs and vargas: tropical or lahiri" },
+      { name: "return-target", type: "string", default: "exact", description: "Natal Sun the solar return is solved for: exact, or arcsecond (floored to the whole arcsecond)" },
+      { name: "depth", type: "number", default: 2, description: "Levels: 1 maha, 2 antar, 3 pratyantar" },
+      { name: "sr-lat", type: "number", description: "Latitude of the annual chart (default: the birthplace)" },
+      { name: "sr-lon", type: "number", description: "Longitude of the annual chart (default: the birthplace)" },
+      { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:mudda 1990-06-15 14:30 --lat=48.856 --lon=2.352 --year=2026 --json --compact --fields=firstLord,periods",
+      "kaabalah astrology:mudda 1990-06-15 14:30 --lat=48.856 --lon=2.352 --year=2026 --first-period=full --depth=1 --json --compact --fields=periods,lords",
+    ],
+  },
+  {
+    name: "astrology:varshaphala",
+    description: "Tajika Varshaphala of a solar-return year: the annual chart with Campanus cusps, Panchavargiya and Harsha Bala, Muntha (house, natal house, Rahu building or inward), the five office-bearers and the year lord, Tajika aspects on the lagna and Muntha, and the 49 Sahams with their Hadda lord and Mudda dasa activators in the D60, D45 and D40",
+    args: NATAL_ARGS,
+    flags: [
+      ...NATAL_FLAGS,
+      { name: "year", type: "number", description: "Year of the solar return that opens the Varshaphala year (default: the current year)" },
+      { name: "sign-frame", type: "string", default: "tropical", description: "Frame of the annual chart's signs and vargas: tropical or lahiri" },
+      { name: "return-target", type: "string", default: "exact", description: "Natal Sun the solar return is solved for: exact, or arcsecond (floored to the whole arcsecond)" },
+      { name: "sensitivity", type: "number", default: 0, description: "Recompute the lagna and Sahams with the birth time moved by -N..N minutes (0-30) and report each D60 sign" },
+      { name: "patyayini-timing", type: "string", default: "days", description: "Patyayini dasa dates: days (shares of --year-length days) or sun (the Sun's motion from the return)" },
+      { name: "hadda-timing", type: "string", default: "sun", description: "Hadda dasa dates: sun (solar days, the Sun's motion from the return) or days" },
+      { name: "year-length", type: "number", default: 365.2422, description: "Year length in days for the days timing" },
+      { name: "navamsa-enemy", type: "string", default: "1.5", description: "Panchavargiya points of an enemy navamsa lord: 1.5 or 1.25" },
+      { name: "saham-cusps", type: "string", default: "campanus", description: "Cusps for the 2nd, 6th, 8th, 9th and 11th in the Sahams: campanus or sripati (bhava madhyas, as in the classical commentaries)" },
+      { name: "muntha-fallback", type: "string", default: "winner", description: "When the Muntha lord takes the year: winner (a tie for the top score or a winner with Panchavargiya Bala 5 or less) or all (only when all five tie or all five are weak)" },
+      { name: "sr-lat", type: "number", description: "Latitude of the annual chart (default: the birthplace)" },
+      { name: "sr-lon", type: "number", description: "Longitude of the annual chart (default: the birthplace)" },
+      { name: "node", type: "string", default: "mean", description: "Rahu/Ketu node convention: mean or true" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:varshaphala 1990-06-15 14:30 --lat=48.856 --lon=2.352 --year=2026 --json --compact --fields=yearLord,muntha,panchavargiya",
+      "kaabalah astrology:varshaphala 1990-06-15 14:30 --lat=48.856 --lon=2.352 --year=2026 --sensitivity=2 --json --compact --fields=sahams.karma,sensitivity",
+    ],
+  },
+  {
+    name: "astrology:rectify-sahams",
+    description: "Birth-time rectification with the Sahams: for each birth-time offset, whether the Mudda dasa running at each known event is led by the event's Saham activators (maha by the D60, antar by the D45 or D40), with a score per offset",
+    args: NATAL_ARGS,
+    flags: [
+      ...NATAL_FLAGS,
+      { name: "events", type: "string", description: "Known events as YYYY-MM-DD[THH:MM]:saham, comma-separated (UTC), e.g. 2015-06-20:vivaha,2019-03-01:karma" },
+      { name: "offset", type: "number", default: 5, description: "Try the birth time moved by -N..N minutes (1-30)" },
+      { name: "first-period", type: "string", default: "balance", description: "Mudda first period: balance or full" },
+      { name: "saham-cusps", type: "string", default: "campanus", description: "Cusps for the 2nd, 6th, 8th, 9th and 11th in the Sahams: campanus or sripati (bhava madhyas, as in the classical commentaries)" },
+      { name: "return-target", type: "string", default: "exact", description: "Natal Sun the solar return is solved for: exact, or arcsecond (floored to the whole arcsecond)" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:rectify-sahams 1990-06-15 14:30 --lat=48.856 --lon=2.352 --events=2015-06-20:vivaha,2019-03-01:karma --offset=3 --json --compact --fields=best,rows",
     ],
   },
   {
