@@ -26,7 +26,8 @@ describe("bhava-lord texts", () => {
     }
     expect(() => getBhavaLordText(13)).toThrow();
     const rules = listBhavaLordRules();
-    expect(rules.length).toBe(16);
+    expect(rules.length).toBe(28);
+    expect(rules.filter((r) => r.recension === "khemaraj")).toHaveLength(12);
     for (const r of rules) expect(r.text.en && r.text.pt).toBeTruthy();
   });
 });
@@ -64,5 +65,23 @@ describe("readBhavaLordDasha", () => {
     expect(ids("mars", f)).toContain("exchange-first-ninth");
     expect(ids("jupiter", f)).toContain("exchange-first-ninth");
     expect(ids("venus", f)).not.toContain("exchange-first-ninth");
+  });
+
+  it("lists the Khemaraj rules unless asked not to", () => {
+    // Aries lagna: Moon (4th lord) in Capricorn and Saturn (10th lord) in Cancer exchange; Saturn is the 10th lord in the 4th.
+    const x = facts({ lagna: 0, sun: 1, moon: 9, mars: 2, mercury: 5, jupiter: 6, venus: 7, saturn: 3, rahu: 1, ketu: 7 });
+    expect(ids("moon", x)).toContain("exchange-fourth-tenth");
+    expect(ids("saturn", x)).toEqual(expect.arrayContaining(["exchange-fourth-tenth", "tenth-in-fourth"]));
+    expect(ids("saturn", x, { khemaraj: false })).not.toContain("tenth-in-fourth");
+    // Lords of the 4th, 5th, 9th and 10th (Moon, Sun, Jupiter, Saturn) together in Leo, with Venus.
+    const y = facts({ lagna: 0, sun: 4, moon: 4, mars: 2, mercury: 5, jupiter: 4, venus: 4, saturn: 4, rahu: 1, ketu: 7 });
+    expect(ids("moon", y)).toContain("fourth-fifth-ninth-tenth-together");
+    expect(ids("venus", y)).toContain("with-fourth-fifth-ninth-tenth");
+    expect(ids("jupiter", y)).toContain("ninth-with-fifth-lord");
+    expect(ids("sun", y)).toContain("fifth-with-tenth-lord");
+    // Leo lagna: Saturn rules the 6th and 7th and stands in Taurus, the 10th, with Venus.
+    const z = facts({ lagna: 4, sun: 0, moon: 3, mars: 2, mercury: 5, jupiter: 6, venus: 1, saturn: 1, rahu: 8, ketu: 2 });
+    expect(ids("saturn", z)).toContain("sixth-seventh-lord-in-tenth");
+    expect(ids("venus", z)).toContain("with-sixth-seventh-lord-in-tenth");
   });
 });

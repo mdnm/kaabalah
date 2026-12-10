@@ -258,15 +258,15 @@ describe("dasha pair relationship", () => {
     expect(getAntardashaText("sun", "saturn").relationship.kind).toBe("enemies");
   });
 
-  it("reads the compound relationship, the house from the maha and the 2/12 or 6/8 position", () => {
+  it("reads the compound relationship, the house from the maha and what that place brings", () => {
     // Venus in Libra is the 7th from Saturn in Aries; Mercury in Pisces the 12th from the Sun in Aries.
     expect(getDashaPairChartRelationship(CHART, "saturn", "venus")).toMatchObject({ antarFromMaha: 7, position: null });
     const r = getDashaPairChartRelationship(CHART, "sun", "mercury");
-    expect(r).toMatchObject({ antarFromMaha: 12, position: "2/12" });
+    expect(r).toMatchObject({ antarFromMaha: 12, position: "12th", positionEffect: "loss" });
     expect(r.compound).not.toBeNull();
     // Mercury in Pisces is the 6th from Venus in Libra.
-    expect(getDashaPairChartRelationship(CHART, "venus", "mercury")).toMatchObject({ antarFromMaha: 6, position: "6/8" });
-    expect(readDashaTexts(CHART, "sun", "mercury").antar?.relationship?.position).toBe("2/12");
+    expect(getDashaPairChartRelationship(CHART, "venus", "mercury")).toMatchObject({ antarFromMaha: 6, position: "6/8", positionEffect: "obstruction" });
+    expect(readDashaTexts(CHART, "sun", "mercury").antar?.relationship?.position).toBe("12th");
     expect(getDashaPairChartRelationship(CHART, "rahu", "ketu")).toMatchObject({ compound: null, antarFromMaha: 7 });
   });
 });

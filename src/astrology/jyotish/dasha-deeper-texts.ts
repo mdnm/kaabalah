@@ -12,6 +12,7 @@ import { READOUT_BODIES } from "./dasha-lord";
 import type { DashaTextCondition, DashaTextExtras, DashaTextLord, DashaTextString } from "./dasha-texts";
 import { checkDashaCondition } from "./dasha-texts";
 import { SIGN_LORDS, getDegreeDignity, getNaturalRelationship, type Graha } from "./relationships";
+import { getVarga, type VargaDivision } from "./vargas";
 
 export type DeeperDashaLevel = "pratyantar" | "sookshma" | "prana";
 export const DEEPER_DASHA_LEVELS: readonly DeeperDashaLevel[] = ["pratyantar", "sookshma", "prana"];
@@ -41,6 +42,8 @@ export const DEEPER_DASHA_TEXT_METHOD = Object.freeze({
   mitigation:
     "A period's adverse text does not come to pass when its lord stands in an angle or trine from the lagna, or rules an angle or trine (`mitigation.mitigated`); a lord also in good dignity (exalted, mulatrikona, own or a friend's sign) or in a benefic varga is better still. This rule is printed with the first pratyantar text in the translation but is not in the Sanskrit of any edition; it is how these texts are read in practice, at every level below the antar. The lord's own houses (`distinctive`, BPHS ch. 48) weigh more than the printed text, which is read as good or bad.",
   depth: "Broad matters need two levels, marriage or work three, critical moments such as illness four or five.",
+  vargas:
+    "Each level below the pratyantar is read in its own vargas: the sookshma lord in the D16, D20 and D24, the prana lord in the D1 to D12 (D1, D2, D3, D4, D7, D9, D10, D12). `vargas` gives the lord's sign and dignity in each (exaltation, mulatrikona, own and debilitation by sign and degree, else the natural relationship to the sign lord; Rahu and Ketu take the lord of the sign they occupy in that varga); a lord in an enemy's sign or debilitation there brings trouble in that varga's matters (`poor`).",
 });
 
 /** The text of `lower` inside `upper` at `level`. */
@@ -78,9 +81,51 @@ export interface DeeperDashaEffectReading extends DeeperDashaEffect {
   holds: boolean | null;
 }
 
+export interface DeeperDashaVarga {
+  division: VargaDivision;
+  signIndex: number;
+  /** Rahu and Ketu: the lord of the sign they occupy in this varga, whose dignity stands for theirs. */
+  via?: Graha;
+  dignity: string;
+  /** In an enemy's sign or debilitation. */
+  poor: boolean;
+  /** Exalted, mulatrikona, own or a friend's sign. */
+  good: boolean;
+}
+
+/** The vargas each level is read in (none set for the pratyantar). */
+export const DEEPER_DASHA_VARGAS: Readonly<Record<DeeperDashaLevel, readonly VargaDivision[]>> = Object.freeze({
+  pratyantar: [],
+  sookshma: [16, 20, 24],
+  prana: [1, 2, 3, 4, 7, 9, 10, 12],
+});
+
+/** A lord's sign and dignity in each varga given. */
+export function getDeeperDashaVargas(facts: DashaLordFacts, lord: ReadoutBody, divisions: readonly VargaDivision[]): DeeperDashaVarga[] {
+  const lonOf = (b: ReadoutBody) => facts.signs[b] * 30 + facts.degrees[b];
+  return divisions.map((division) => {
+    const own = getVarga(lonOf(lord), division);
+    const isNode = lord === "rahu" || lord === "ketu";
+    const self: Graha = isNode ? SIGN_LORDS[own.signIndex] : (lord as Graha);
+    const v = isNode ? getVarga(lonOf(self), division) : own;
+    const special = getDegreeDignity(self, v.signIndex * 30 + v.degree);
+    const dignity = special ?? (SIGN_LORDS[v.signIndex] === self ? "own" : getNaturalRelationship(self, SIGN_LORDS[v.signIndex]));
+    return {
+      division,
+      signIndex: own.signIndex,
+      ...(isNode ? { via: self } : {}),
+      dignity,
+      poor: dignity === "enemy" || dignity === "debilitated",
+      good: ["exalted", "mulatrikona", "own", "friend"].includes(dignity),
+    };
+  });
+}
+
 export interface DeeperDashaTextReading extends Omit<DeeperDashaText, "effects"> {
   effects: DeeperDashaEffectReading[];
   mitigation: DeeperDashaMitigation;
+  /** The lord in the vargas of its level (`DEEPER_DASHA_VARGAS`). */
+  vargas: DeeperDashaVarga[];
   /** The lower lord's distinctive effects (BPHS ch. 48). */
   distinctive: BhavaLordReading;
 }
@@ -119,7 +164,13 @@ export function readDeeperDashaTexts(facts: DashaLordFacts, chain: readonly Dash
       });
       return { ...effect, holds: groups.includes(true) ? true : groups.includes(null) ? null : false };
     });
-    out.push({ ...text, effects, mitigation: getDeeperDashaMitigation(facts, lord), distinctive: readBhavaLordDasha(facts, lord, extras) });
+    out.push({
+      ...text,
+      effects,
+      mitigation: getDeeperDashaMitigation(facts, lord),
+      vargas: getDeeperDashaVargas(facts, lord, DEEPER_DASHA_VARGAS[level]),
+      distinctive: readBhavaLordDasha(facts, lord, extras),
+    });
   }
   return out;
 }

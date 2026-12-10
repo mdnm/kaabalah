@@ -242,7 +242,7 @@ export const DASHA_TEXT_METHOD = Object.freeze({
     "readDashaTexts checks every condition on the rasi facts. Exaltation, mulatrikona, own sign and debilitation by sign and degree (the Moon and Mercury only in part of their signs, `getDegreeDignity`); otherwise the natural relationship to the sign lord (`relationships: \"compound\"` uses the compound one, as the dasha-lord readout does): for interpreting dashas the natural friendship counts. Friend and enemy signs include the great ones; `dignified` is exalted, mulatrikona, own or a friend's sign. Rahu and Ketu have no dignity of their own: by default (`nodeDignity: \"sign-lord\"`) a node is read through the lord of its sign, whose dignity, lordships and varga positions stand for the node's (so 'Rahu exalted' holds when Rahu's sign lord is exalted). `nodeDignity: \"bphs\"` reads the signs BPHS 47.35-36 gives them instead (Rahu exalted Taurus, debilitated Scorpio, mulatrikona Gemini, own Aquarius; Ketu exalted Scorpio, debilitated Taurus, mulatrikona Sagittarius, own Scorpio; `NODE_SIGN_DIGNITY`), with the co-lordship of Aquarius and Scorpio for `lord-of`. The nodes have no friends, so `with-friend` is false for them. Joined is the same sign; aspects are whole-sign graha drishti (the nodes cast none); related is joined, an aspect either way, or a sign exchange. Benefics are Jupiter, Venus, the waxing Moon and Mercury unless it joins a malefic; malefics the Sun, Mars, Saturn, Rahu, Ketu and the waning Moon; a malefic sign or navamsa is ruled by the Sun, Mars or Saturn, a benefic navamsa by the others. The Sun is no malefic to Mercury: Mercury with the Sun stays benefic and the Sun's company or aspect does not afflict it (`sunAfflictsMercury: true` follows BPHS ch. 3 instead). The full Moon is the Purnima tithi (168 to 180 degrees from the Sun). Combust is the prime-vertical Nashta when the facts carry it, else the same orbs on the ecliptic (retrograde Mercury and Venus exempt); the nodes are never combust. A yogakaraka rules an angle and a trine other than the lagna. Navamsa conditions read the D9 sign; `own-varga` is the own sign in the D2, D3, D9, D12 or D30. Strong and weak are read from dignity by default: strong in exaltation, mulatrikona, own or a friend's sign, weak in an enemy's sign or debilitation (a node takes its sign lord's); `strength: \"shadbala\"` reads a Shad Bala total at or above the required minimum as strong and below it as weak, from `extras.shadBalaRatio`; `transit-favorable` reads `extras.transitFavorable` (gochara from the natal Moon, favourable and unobstructed). Without those facts, or without the maha lord for `from-maha`, a check stays open (null).",
   defaults: DASHA_TEXT_DEFAULTS,
   relationship:
-    "`relationship` gives the two lords' natural relationship both ways (BPHS ch. 3) and its kind: friends (friendly at least one way and hostile neither way: the antar lord helps the maha lord's aims), enemies (hostile at least one way and friendly neither way: it works against them, the stronger one's matters prevailing), mixed, or neutral; null for the same lord and for the nodes. In a chart it adds the compound relationships, the antar lord's house from the maha lord with the 2/12 (limits and delays) or 6/8 (crisis and change) position, and the antar lord's relationship to the lagna lord (an enemy hinders the life's purpose).",
+    "`relationship` gives the two lords' natural relationship both ways (BPHS ch. 3) and its kind: friends (friendly at least one way and hostile neither way: the antar lord helps the maha lord's aims), enemies (hostile at least one way and friendly neither way: it works against them, the stronger one's matters prevailing), mixed, or neutral; null for the same lord and for the nodes. In a chart it adds the compound relationships, the antar lord's house from the maha lord and what that place brings (`position`, `positionEffect`): from the maha lord the 6th obstructs and delays, the 8th brings a sudden change one is not ready for, the two together (6/8) change or breaks, the 12th loss, completion and letting go, while the 2nd and 11th support the period; the 2nd and the 12th are not read as a pair, and the antar lord's relationship to the lagna lord (an enemy hinders the life's purpose).",
   remedies:
     "Remedies are listed for the pair as the text gives them; where a pair gives none, a reading carries the general remedy of propitiating the sub-period's lord (`fallback`). `for` names (by index) the effects a remedy answers when the text ties it to them, most often the effect of the antar lord ruling the 2nd or 7th; without `for` it answers every unfavorable effect. A remedy's `indicated` is true when one of those effects holds, null when one could not be checked and none holds.",
   yogini:
@@ -326,11 +326,26 @@ export interface DashaPairChartRelationship extends DashaPairRelationship {
   compoundKind: DashaPairRelationshipKind | null;
   /** The antar lord's house counted from the maha lord's sign. */
   antarFromMaha: number;
-  /** 2/12: limits, delays and inertia; 6/8: crisis, conflict and change. Null otherwise or for the same lord. */
-  position: "2/12" | "6/8" | null;
+  /**
+   * The antar lord's place from the maha lord: "6/8" (the 6th or 8th: change or breaks), "12th"
+   * (loss, completion, letting go) or "2nd/11th" (support). Null otherwise or for the same lord.
+   */
+  position: DashaPairPosition | null;
+  /** What that place brings: the 6th obstruction and delay, the 8th a sudden change one is not ready for, the 12th loss, the 2nd and 11th support. */
+  positionEffect: DashaPairPositionEffect | null;
   /** The antar lord's compound relationship toward the lagna lord (an enemy hinders the life's purpose). */
   antarTowardLagnaLord: CompoundRelationship | null;
 }
+
+export type DashaPairPosition = "6/8" | "12th" | "2nd/11th";
+export type DashaPairPositionEffect = "obstruction" | "sudden-change" | "loss" | "support";
+const POSITIONS: Record<number, [DashaPairPosition, DashaPairPositionEffect]> = {
+  6: ["6/8", "obstruction"],
+  8: ["6/8", "sudden-change"],
+  12: ["12th", "loss"],
+  2: ["2nd/11th", "support"],
+  11: ["2nd/11th", "support"],
+};
 
 function kindOf(a: string | null, b: string | null): DashaPairRelationshipKind | null {
   if (a === null || b === null) return null;
@@ -356,7 +371,7 @@ export function getDashaPairRelationship(maha: DashaTextLord, antar: DashaTextLo
   return { maha, antar, kind: kindOf(antarTowardMaha, mahaTowardAntar), antarTowardMaha, mahaTowardAntar };
 }
 
-/** The relationship in a chart: compound relationships, the antar's house from the maha and the 2/12 or 6/8 position. */
+/** The relationship in a chart: compound relationships, the antar's house from the maha and what that place brings. */
 export function getDashaPairChartRelationship(facts: DashaLordFacts, maha: DashaTextLord, antar: DashaTextLord): DashaPairChartRelationship {
   const natural = getDashaPairRelationship(maha, antar);
   const temporal = facts.rasiSigns ?? (Object.fromEntries(GRAHAS.map((g) => [g, facts.signs[g]])) as Record<Graha, number>);
@@ -365,14 +380,15 @@ export function getDashaPairChartRelationship(facts: DashaLordFacts, maha: Dasha
     ? { antarTowardMaha: getCompoundRelationship(antar as Graha, maha as Graha, temporal), mahaTowardAntar: getCompoundRelationship(maha as Graha, antar as Graha, temporal) }
     : null;
   const antarFromMaha = houseFrom(facts.signs[maha], facts.signs[antar]);
-  const position = maha === antar ? null : [2, 12].includes(antarFromMaha) ? "2/12" : [6, 8].includes(antarFromMaha) ? "6/8" : null;
+  const place = maha === antar ? undefined : POSITIONS[antarFromMaha];
   const lagnaLord = SIGN_LORDS[facts.signs.lagna];
   return {
     ...natural,
     compound,
     compoundKind: compound ? kindOf(compound.antarTowardMaha, compound.mahaTowardAntar) : null,
     antarFromMaha,
-    position,
+    position: place ? place[0] : null,
+    positionEffect: place ? place[1] : null,
     antarTowardLagnaLord: isGraha(antar) && antar !== lagnaLord ? getCompoundRelationship(antar, lagnaLord, temporal) : null,
   };
 }

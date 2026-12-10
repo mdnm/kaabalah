@@ -165,7 +165,7 @@ export async function cmdAstrologyDashaLords(args: string[], flags: Flags, paylo
         console.log(`    ${pt ? level.summary.pt : level.summary.en}`);
         if (level.relationship) {
           const rel = level.relationship;
-          console.log(cliText("      relationship: {0} (compound {1}); antar {2} from the maha{3}", [cliValue(rel.kind ?? "-"), cliValue(rel.compoundKind ?? "-"), rel.antarFromMaha, rel.position ? ` (${rel.position})` : ""]));
+          console.log(cliText("      relationship: {0} (compound {1}); antar {2} from the maha{3}", [cliValue(rel.kind ?? "-"), cliValue(rel.compoundKind ?? "-"), rel.antarFromMaha, rel.position ? ` (${rel.position}, ${cliValue(rel.positionEffect ?? "-")})` : ""]));
         }
         for (const e of level.effects.filter((x) => x.holds === true)) {
           console.log(cliText("      holds ({0}, v. {1}): {2}", [cliValue(e.tone), e.verses, pt ? e.text.pt : e.text.en]));

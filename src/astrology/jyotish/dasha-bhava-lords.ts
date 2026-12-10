@@ -41,13 +41,29 @@ export type BhavaLordRuleId =
   | "exchange-first-ninth"
   | "exchange-first-tenth"
   | "in-or-with-3-6-11"
-  | "in-or-with-maraka-or-8";
+  | "in-or-with-maraka-or-8"
+  | "ninth-with-fifth-lord"
+  | "fifth-with-tenth-lord"
+  | "exchange-fourth-tenth"
+  | "fourth-fifth-ninth-tenth-together"
+  | "with-fourth-fifth-ninth-tenth"
+  | "tenth-in-fourth"
+  | "with-lords-in-fourth"
+  | "fifth-in-tenth"
+  | "ninth-in-tenth"
+  | "sixth-seventh-lord-in-tenth"
+  | "with-sixth-seventh-lord-in-tenth"
+  | "with-second-seventh-lord-in-fourth";
 
 export interface BhavaLordRule {
   verses: string;
   tone: "favorable" | "unfavorable";
   /** The text says "very" (ati-, parama-) or "surely". */
   very?: boolean;
+  /** A rule only the Khemaraj recension has (verses of its maha chapter, "K"). */
+  recension?: "khemaraj";
+  /** Printed only in the Khemaraj prints, not in the shorter Ganesh Datta text of that recension. */
+  printsOnly?: boolean;
   text: BhavaLordString;
 }
 
@@ -59,7 +75,7 @@ const DATA = data as unknown as {
 
 export const BHAVA_LORD_DASHA_METHOD = Object.freeze({
   source:
-    "BPHS ch. 48 (Santhanam's numbering; the Sanskrit of 48.1-20 checked against the Khemaraj recension, which has these lines inside the maha chapter): 48.2-7 the dasha of the lord of each bhava, 48.8 the placement as the period opens (read by the dasha-start readout), 48.9-20 the relations that make a lord's period good or bad. The strength rule (a strong lord gives its houses' results in full, one in an enemy's sign or debilitation the adverse side) is the Khemaraj recension's. `variant` gives that recension's reading of a lord's line where it differs in substance. Texts in our own words.",
+    "BPHS ch. 48 (Santhanam's numbering; the Sanskrit of 48.1-20 checked against the Khemaraj recension, which has these lines inside the maha chapter): 48.2-7 the dasha of the lord of each bhava, 48.8 the placement as the period opens (read by the dasha-start readout), 48.9-20 the relations that make a lord's period good or bad. The strength rule (a strong lord gives its houses' results in full, one in an enemy's sign or debilitation the adverse side) is the Khemaraj recension's, and so are the rules marked `recension: \"khemaraj\"` (its maha chapter, K 94-108: the 9th lord with the 5th lord, the 5th with the 10th, the 4th/10th exchange, the lords of the 4th, 5th, 9th and 10th together, the 10th lord in the 4th and the planets it and the 5th lord reach there, the 5th and 9th lords in the 10th, and two rules on a single lord of the 6th and 7th in the 10th or of the 2nd and 7th in the 4th, `printsOnly`). They are listed by default (`khemaraj: false` leaves them out); where one meets a rule of the other recension both are listed. `variant` gives that recension's reading of a lord's line where it differs in substance. Texts in our own words.",
   lords:
     "A lord's houses are the signs it rules counted from the lagna (whole signs). Rahu and Ketu rule nothing: by default they give the results of the houses their sign lord rules (`nodeDignity: \"sign-lord\"`); with `\"bphs\"` Rahu stands for Aquarius and Ketu for Scorpio, which BPHS gives them as co-lords.",
   rules:
@@ -95,6 +111,8 @@ export interface BhavaLordReading {
 export interface BhavaLordReadOptions {
   nodeDignity?: "sign-lord" | "bphs";
   relationships?: "natural" | "compound";
+  /** Also list the rules only the Khemaraj recension has. Default true. */
+  khemaraj?: boolean;
 }
 
 const mod12 = (n: number) => ((n % 12) + 12) % 12;
@@ -207,6 +225,42 @@ export function readBhavaLordDasha(facts: DashaLordFacts, lord: ReadoutBody, opt
   if ([3, 6, 11].includes(house) || w3611.length) add("in-or-with-3-6-11", w3611);
   const wMaraka = joinedLordOf(2, 7);
   if ([2, 7, 8].includes(house) || wMaraka.length) add("in-or-with-maraka-or-8", wMaraka);
+
+  // Rules only the Khemaraj recension has.
+  if (options.khemaraj !== false) {
+    const rulerOfBoth = (a: number, b: number) => (lordOf(a) === lordOf(b) ? lordOf(a) : undefined);
+    if (rulesAny(9)) {
+      const w5 = joinedLordOf(5);
+      if (w5.length) add("ninth-with-fifth-lord", w5);
+    }
+    if (rulesAny(5)) {
+      const w10 = joinedLordOf(10);
+      if (w10.length) add("fifth-with-tenth-lord", w10);
+    }
+    if (!isNode && (lord === lordOf(4) || lord === lordOf(10)) && lordOf(4) !== lordOf(10) && houseOf(lordOf(4)) === 10 && houseOf(lordOf(10)) === 4) {
+      add("exchange-fourth-tenth", [lord === lordOf(4) ? lordOf(10) : lordOf(4)]);
+    }
+    const four = [...new Set([4, 5, 9, 10].map(lordOf))];
+    if (four.length > 1 && four.every((g) => facts.signs[g] === facts.signs[four[0]])) {
+      if (!isNode && four.includes(lord as Graha)) add("fourth-fifth-ninth-tenth-together", four.filter((g) => g !== lord));
+      else if (facts.signs[lord] === facts.signs[four[0]]) add("with-fourth-fifth-ninth-tenth", four);
+    }
+    if (!isNode && rulesAny(10) && house === 4) add("tenth-in-fourth");
+    const inFourth = [...new Set([5, 10].map(lordOf))].filter((g) => houseOf(g) === 4 && g !== lord);
+    const reaching = inFourth.filter((g) => facts.signs[g] === sign || getSputaDrishti(lon(g), lon(lord), g).value >= 40);
+    if (reaching.length) add("with-lords-in-fourth", reaching);
+    if (!isNode && rulesAny(5) && house === 10) add("fifth-in-tenth");
+    if (!isNode && rulesAny(9) && house === 10) add("ninth-in-tenth");
+    const sixSeven = rulerOfBoth(6, 7);
+    if (sixSeven && houseOf(sixSeven) === 10) {
+      if (!isNode && lord === sixSeven) add("sixth-seventh-lord-in-tenth");
+      else if (facts.signs[lord] === facts.signs[sixSeven]) add("with-sixth-seventh-lord-in-tenth", [sixSeven]);
+    }
+    const twoSeven = rulerOfBoth(2, 7);
+    if (twoSeven && twoSeven !== lord && houseOf(twoSeven) === 4 && facts.signs[lord] === facts.signs[twoSeven]) {
+      add("with-second-seventh-lord-in-fourth", [twoSeven]);
+    }
+  }
 
   return {
     lord,

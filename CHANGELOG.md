@@ -29,6 +29,13 @@
   against its parallels changed the conditions of 18 more effects the same way. The Sun no longer
   counts as a malefic for Mercury in the texts, the antar ranking and the period starts
   (`sunAfflictsMercury: true` / `--sun-afflicts-mercury` restores the BPHS ch. 3 reading).
+- The antar lord's place from the maha lord no longer pairs the 2nd with the 12th:
+  `relationship.position` is `6/8`, `12th` or `2nd/11th`, with `positionEffect` (obstruction, sudden
+  change, loss, support).
+- `readBhavaLordDasha` adds the twelve ch. 48 rules only the Khemaraj recension has (`recension:
+  "khemaraj"`, `khemaraj: false` to leave them out).
+- Deeper readings carry `vargas`: the sookshma lord in the D16, D20 and D24 and the prana lord in
+  the D1 to D12, with its dignity there (`getDeeperDashaVargas`, `DEEPER_DASHA_VARGAS`).
 - Extend the dasa-start readout (`readDashaStart`, now citing BPHS 48.8): natural friendship by
   default, a `mixed` class for the 2nd, 3rd and 11th, `prominent` for an angle, the bodies
   `joined` with the lord (benefic or malefic) and `natalJoined`, `inNatalSign`, the key sub-lord's

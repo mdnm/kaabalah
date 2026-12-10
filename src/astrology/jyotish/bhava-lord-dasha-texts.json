@@ -4,162 +4,403 @@
     "1": {
       "verses": "2",
       "tone": "favorable",
-      "text": { "en": "Good repute and bodily well-being.", "pt": "Boa reputação e bem-estar físico." },
-      "note": { "en": "The person looks for their place and purpose.", "pt": "A pessoa busca o seu lugar e o seu propósito." }
+      "text": {
+        "en": "Good repute and bodily well-being.",
+        "pt": "Boa reputação e bem-estar físico."
+      },
+      "note": {
+        "en": "The person looks for their place and purpose.",
+        "pt": "A pessoa busca o seu lugar e o seu propósito."
+      }
     },
     "2": {
       "verses": "2",
       "tone": "unfavorable",
-      "text": { "en": "Distress, or fear for one's life.", "pt": "Aflição, ou medo pela própria vida." },
-      "variant": { "en": "Another reading: much wealth, or else death or hardship.", "pt": "Outra leitura: muita riqueza, ou então morte ou dificuldade." },
-      "note": { "en": "Effort goes into the matters of the 2nd and its responsibilities; the 2nd is a house of death.", "pt": "O esforço vai para os assuntos da casa 2 e suas responsabilidades; a casa 2 é uma casa de morte." }
+      "text": {
+        "en": "Distress, or fear for one's life.",
+        "pt": "Aflição, ou medo pela própria vida."
+      },
+      "variant": {
+        "en": "Another reading: much wealth, or else death or hardship.",
+        "pt": "Outra leitura: muita riqueza, ou então morte ou dificuldade."
+      },
+      "note": {
+        "en": "Effort goes into the matters of the 2nd and its responsibilities; the 2nd is a house of death.",
+        "pt": "O esforço vai para os assuntos da casa 2 e suas responsabilidades; a casa 2 é uma casa de morte."
+      }
     },
     "3": {
       "verses": "3",
       "tone": "unfavorable",
-      "text": { "en": "Mostly adverse results.", "pt": "Resultados em geral adversos." },
-      "note": { "en": "Effort by choice and self-willed pursuits; a strong lord gets through the difficulties.", "pt": "Esforço por escolha e iniciativas da própria vontade; um senhor forte atravessa as dificuldades." }
+      "text": {
+        "en": "Mostly adverse results.",
+        "pt": "Resultados em geral adversos."
+      },
+      "note": {
+        "en": "Effort by choice and self-willed pursuits; a strong lord gets through the difficulties.",
+        "pt": "Esforço por escolha e iniciativas da própria vontade; um senhor forte atravessa as dificuldades."
+      }
     },
     "4": {
       "verses": "3",
       "tone": "favorable",
-      "text": { "en": "Comfort from house and land.", "pt": "Conforto vindo da casa e da terra." }
+      "text": {
+        "en": "Comfort from house and land.",
+        "pt": "Conforto vindo da casa e da terra."
+      }
     },
     "5": {
       "verses": "4",
       "tone": "favorable",
-      "text": { "en": "Learning, and joy from children.", "pt": "Aprendizado e alegria com os filhos." }
+      "text": {
+        "en": "Learning, and joy from children.",
+        "pt": "Aprendizado e alegria com os filhos."
+      }
     },
     "6": {
       "verses": "4",
       "tone": "unfavorable",
-      "text": { "en": "Bodily suffering and fear of enemies.", "pt": "Sofrimento físico e medo de inimigos." },
-      "note": { "en": "Obstacles that push the person to improve; a strong lord overcomes them.", "pt": "Obstáculos que levam a pessoa a se aprimorar; um senhor forte os supera." }
+      "text": {
+        "en": "Bodily suffering and fear of enemies.",
+        "pt": "Sofrimento físico e medo de inimigos."
+      },
+      "note": {
+        "en": "Obstacles that push the person to improve; a strong lord overcomes them.",
+        "pt": "Obstáculos que levam a pessoa a se aprimorar; um senhor forte os supera."
+      }
     },
     "7": {
       "verses": "5",
       "tone": "unfavorable",
-      "text": { "en": "Trouble for the spouse, and fear for one's life.", "pt": "Problemas para o cônjuge e medo pela própria vida." },
-      "variant": { "en": "Another reading: grief.", "pt": "Outra leitura: tristeza." },
-      "note": { "en": "A desire for relationships and recognition; the 7th is a house of death.", "pt": "Desejo de relacionamentos e de reconhecimento; a casa 7 é uma casa de morte." }
+      "text": {
+        "en": "Trouble for the spouse, and fear for one's life.",
+        "pt": "Problemas para o cônjuge e medo pela própria vida."
+      },
+      "variant": {
+        "en": "Another reading: grief.",
+        "pt": "Outra leitura: tristeza."
+      },
+      "note": {
+        "en": "A desire for relationships and recognition; the 7th is a house of death.",
+        "pt": "Desejo de relacionamentos e de reconhecimento; a casa 7 é uma casa de morte."
+      }
     },
     "8": {
       "verses": "5",
       "tone": "unfavorable",
-      "text": { "en": "Fear for one's life and loss of wealth.", "pt": "Medo pela própria vida e perda de riqueza." },
-      "note": { "en": "Crisis and transformation; a strong lord overcomes it.", "pt": "Crise e transformação; um senhor forte a supera." }
+      "text": {
+        "en": "Fear for one's life and loss of wealth.",
+        "pt": "Medo pela própria vida e perda de riqueza."
+      },
+      "note": {
+        "en": "Crisis and transformation; a strong lord overcomes it.",
+        "pt": "Crise e transformação; um senhor forte a supera."
+      }
     },
     "9": {
       "verses": "6",
       "tone": "favorable",
-      "text": { "en": "Abundant gain, fame and happiness.", "pt": "Ganhos abundantes, fama e felicidade." },
-      "note": { "en": "Meaning and purpose; the results go as far as the lord's strength allows.", "pt": "Sentido e propósito; os resultados vão até onde a força do senhor permite." }
+      "text": {
+        "en": "Abundant gain, fame and happiness.",
+        "pt": "Ganhos abundantes, fama e felicidade."
+      },
+      "note": {
+        "en": "Meaning and purpose; the results go as far as the lord's strength allows.",
+        "pt": "Sentido e propósito; os resultados vão até onde a força do senhor permite."
+      }
     },
     "10": {
       "verses": "6",
       "tone": "favorable",
-      "text": { "en": "Honour from those in power.", "pt": "Honra vinda de quem tem poder." },
-      "variant": { "en": "Another reading: wealth through the support of those in power.", "pt": "Outra leitura: riqueza pelo apoio de quem tem poder." },
-      "note": { "en": "The person makes their mark: recognition, pay and promotion when the lord is well placed, being passed over when it is not.", "pt": "A pessoa deixa a sua marca: reconhecimento, salário e promoção quando o senhor está bem colocado, ser preterida quando não está." }
+      "text": {
+        "en": "Honour from those in power.",
+        "pt": "Honra vinda de quem tem poder."
+      },
+      "variant": {
+        "en": "Another reading: wealth through the support of those in power.",
+        "pt": "Outra leitura: riqueza pelo apoio de quem tem poder."
+      },
+      "note": {
+        "en": "The person makes their mark: recognition, pay and promotion when the lord is well placed, being passed over when it is not.",
+        "pt": "A pessoa deixa a sua marca: reconhecimento, salário e promoção quando o senhor está bem colocado, ser preterida quando não está."
+      }
     },
     "11": {
       "verses": "7",
       "tone": "mixed",
-      "text": { "en": "Gains meet obstacles, and there is fear of illness.", "pt": "Os ganhos encontram obstáculos, e há medo de doença." },
-      "variant": { "en": "Another reading: gain.", "pt": "Outra leitura: ganho." },
-      "note": { "en": "A lord in good condition gives more wealth; one in a bad house and dignity more health trouble.", "pt": "Um senhor em boa condição dá mais riqueza; num lugar e numa dignidade ruins, mais problemas de saúde." }
+      "text": {
+        "en": "Gains meet obstacles, and there is fear of illness.",
+        "pt": "Os ganhos encontram obstáculos, e há medo de doença."
+      },
+      "variant": {
+        "en": "Another reading: gain.",
+        "pt": "Outra leitura: ganho."
+      },
+      "note": {
+        "en": "A lord in good condition gives more wealth; one in a bad house and dignity more health trouble.",
+        "pt": "Um senhor em boa condição dá mais riqueza; num lugar e numa dignidade ruins, mais problemas de saúde."
+      }
     },
     "12": {
       "verses": "7",
       "tone": "unfavorable",
-      "text": { "en": "Much hardship.", "pt": "Muita dificuldade." },
-      "variant": { "en": "Another reading: illness, loss of property and hardship.", "pt": "Outra leitura: doença, perda de bens e dificuldade." },
-      "note": { "en": "Losses and a wish to get away; met through expense, or it pulls the person down.", "pt": "Perdas e vontade de fugir; enfrentadas com gastos, ou elas derrubam a pessoa." }
+      "text": {
+        "en": "Much hardship.",
+        "pt": "Muita dificuldade."
+      },
+      "variant": {
+        "en": "Another reading: illness, loss of property and hardship.",
+        "pt": "Outra leitura: doença, perda de bens e dificuldade."
+      },
+      "note": {
+        "en": "Losses and a wish to get away; met through expense, or it pulls the person down.",
+        "pt": "Perdas e vontade de fugir; enfrentadas com gastos, ou elas derrubam a pessoa."
+      }
     }
   },
   "rules": {
     "strong-lord": {
       "verses": "K 92",
       "tone": "favorable",
-      "text": { "en": "A strong lord (exalted, in its mulatrikona, own or a friend's sign) gives the results of the houses it rules in full.", "pt": "Um senhor forte (exaltado, no mulatrikona, no próprio signo ou no de um amigo) dá por inteiro os resultados das casas que rege." }
+      "text": {
+        "en": "A strong lord (exalted, in its mulatrikona, own or a friend's sign) gives the results of the houses it rules in full.",
+        "pt": "Um senhor forte (exaltado, no mulatrikona, no próprio signo ou no de um amigo) dá por inteiro os resultados das casas que rege."
+      }
     },
     "weak-lord": {
       "verses": "K 92",
       "tone": "unfavorable",
-      "text": { "en": "A lord in an enemy's sign or its debilitation gives the adverse side of the houses it rules.", "pt": "Um senhor no signo de um inimigo ou na debilitação dá o lado adverso das casas que rege." }
+      "text": {
+        "en": "A lord in an enemy's sign or its debilitation gives the adverse side of the houses it rules.",
+        "pt": "Um senhor no signo de um inimigo ou na debilitação dá o lado adverso das casas que rege."
+      }
     },
     "tenth-with-fifth-lord": {
       "verses": "9",
       "tone": "favorable",
-      "text": { "en": "The 10th lord joined with the 5th lord: a good period.", "pt": "O senhor da casa 10 junto do senhor da casa 5: um bom período." }
+      "text": {
+        "en": "The 10th lord joined with the 5th lord: a good period.",
+        "pt": "O senhor da casa 10 junto do senhor da casa 5: um bom período."
+      }
     },
     "tenth-with-ninth-lord": {
       "verses": "9",
       "tone": "favorable",
       "very": true,
-      "text": { "en": "The 10th lord joined with the 9th lord: a very good period.", "pt": "O senhor da casa 10 junto do senhor da casa 9: um período muito bom." }
+      "text": {
+        "en": "The 10th lord joined with the 9th lord: a very good period.",
+        "pt": "O senhor da casa 10 junto do senhor da casa 9: um período muito bom."
+      }
     },
     "with-fifth-lord": {
       "verses": "10",
       "tone": "favorable",
-      "text": { "en": "Joined with the 5th lord: a good period.", "pt": "Junto do senhor da casa 5: um bom período." }
+      "text": {
+        "en": "Joined with the 5th lord: a good period.",
+        "pt": "Junto do senhor da casa 5: um bom período."
+      }
     },
     "with-ninth-lord": {
       "verses": "10",
       "tone": "favorable",
       "very": true,
-      "text": { "en": "Joined with the 9th lord: an excellent period.", "pt": "Junto do senhor da casa 9: um período excelente." }
+      "text": {
+        "en": "Joined with the 9th lord: an excellent period.",
+        "pt": "Junto do senhor da casa 9: um período excelente."
+      }
     },
     "ninth-with-fourth-lord": {
       "verses": "11",
       "tone": "favorable",
-      "text": { "en": "The 9th lord joined with the 4th lord: a good period.", "pt": "O senhor da casa 9 junto do senhor da casa 4: um bom período." }
+      "text": {
+        "en": "The 9th lord joined with the 4th lord: a good period.",
+        "pt": "O senhor da casa 9 junto do senhor da casa 4: um bom período."
+      }
     },
     "tenth-in-fifth": {
       "verses": "11",
       "tone": "favorable",
-      "text": { "en": "The 10th lord in the 5th: a good period.", "pt": "O senhor da casa 10 na casa 5: um bom período." }
+      "text": {
+        "en": "The 10th lord in the 5th: a good period.",
+        "pt": "O senhor da casa 10 na casa 5: um bom período."
+      }
     },
     "trine-lord-in-angle": {
       "verses": "12-13",
       "tone": "favorable",
-      "text": { "en": "A trine lord standing in an angle: a good period.", "pt": "Um senhor de trígono num ângulo: um bom período." }
+      "text": {
+        "en": "A trine lord standing in an angle: a good period.",
+        "pt": "Um senhor de trígono num ângulo: um bom período."
+      }
     },
     "angle-lord-in-trine": {
       "verses": "12-13",
       "tone": "favorable",
-      "text": { "en": "An angle lord standing in a trine: a good period.", "pt": "Um senhor de ângulo num trígono: um bom período." }
+      "text": {
+        "en": "An angle lord standing in a trine: a good period.",
+        "pt": "Um senhor de ângulo num trígono: um bom período."
+      }
     },
     "dusthana-lord-with-trine-lord": {
       "verses": "14",
       "tone": "favorable",
-      "text": { "en": "Even a lord of the 6th, 8th or 12th gives a good period when joined with a trine lord.", "pt": "Mesmo um senhor da casa 6, 8 ou 12 dá um bom período quando está junto de um senhor de trígono." }
+      "text": {
+        "en": "Even a lord of the 6th, 8th or 12th gives a good period when joined with a trine lord.",
+        "pt": "Mesmo um senhor da casa 6, 8 ou 12 dá um bom período quando está junto de um senhor de trígono."
+      }
     },
     "with-placed-lords": {
       "verses": "15-16",
       "tone": "favorable",
-      "text": { "en": "Joined with, or strongly aspected by, a trine lord standing in an angle or an angle lord standing in a trine: a good period.", "pt": "Junto de, ou com forte aspecto de, um senhor de trígono num ângulo ou um senhor de ângulo num trígono: um bom período." }
+      "text": {
+        "en": "Joined with, or strongly aspected by, a trine lord standing in an angle or an angle lord standing in a trine: a good period.",
+        "pt": "Junto de, ou com forte aspecto de, um senhor de trígono num ângulo ou um senhor de ângulo num trígono: um bom período."
+      }
     },
     "exchange-first-ninth": {
       "verses": "16-17",
       "tone": "favorable",
-      "text": { "en": "The 1st and 9th lords in each other's houses: happiness and good fortune in the periods of both.", "pt": "Os senhores das casas 1 e 9 um na casa do outro: felicidade e boa sorte nos períodos de ambos." }
+      "text": {
+        "en": "The 1st and 9th lords in each other's houses: happiness and good fortune in the periods of both.",
+        "pt": "Os senhores das casas 1 e 9 um na casa do outro: felicidade e boa sorte nos períodos de ambos."
+      }
     },
     "exchange-first-tenth": {
       "verses": "17-18",
       "tone": "favorable",
       "very": true,
-      "text": { "en": "The 1st and 10th lords in each other's houses: power and position, surely, in the periods of both.", "pt": "Os senhores das casas 1 e 10 um na casa do outro: poder e posição, com certeza, nos períodos de ambos." }
+      "text": {
+        "en": "The 1st and 10th lords in each other's houses: power and position, surely, in the periods of both.",
+        "pt": "Os senhores das casas 1 e 10 um na casa do outro: poder e posição, com certeza, nos períodos de ambos."
+      }
     },
     "in-or-with-3-6-11": {
       "verses": "18-19",
       "tone": "unfavorable",
-      "text": { "en": "Standing in the 3rd, 6th or 11th, or joined with their lords: adverse results, even for a benefic.", "pt": "Na casa 3, 6 ou 11, ou junto dos seus senhores: resultados adversos, mesmo para um benéfico." }
+      "text": {
+        "en": "Standing in the 3rd, 6th or 11th, or joined with their lords: adverse results, even for a benefic.",
+        "pt": "Na casa 3, 6 ou 11, ou junto dos seus senhores: resultados adversos, mesmo para um benéfico."
+      }
     },
     "in-or-with-maraka-or-8": {
       "verses": "19-20",
       "tone": "unfavorable",
-      "text": { "en": "Standing in the 2nd or 7th, joined with their lords, or standing in the 8th: an unfavorable period.", "pt": "Na casa 2 ou 7, junto dos seus senhores, ou na casa 8: um período desfavorável." }
+      "text": {
+        "en": "Standing in the 2nd or 7th, joined with their lords, or standing in the 8th: an unfavorable period.",
+        "pt": "Na casa 2 ou 7, junto dos seus senhores, ou na casa 8: um período desfavorável."
+      }
+    },
+    "ninth-with-fifth-lord": {
+      "verses": "K 94, 95, 98",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "very": true,
+      "text": {
+        "en": "The 9th lord joined with the 5th lord: a very good period, bringing position, children, comfort and wealth.",
+        "pt": "O senhor da casa 9 junto do senhor da casa 5: um período muito bom, que traz posição, filhos, conforto e riqueza."
+      }
+    },
+    "fifth-with-tenth-lord": {
+      "verses": "K 98",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "text": {
+        "en": "The 5th lord joined with the 10th lord: a good period.",
+        "pt": "O senhor da casa 5 junto do senhor da casa 10: um bom período."
+      }
+    },
+    "exchange-fourth-tenth": {
+      "verses": "K 104",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "text": {
+        "en": "The 4th and 10th lords in each other's houses: a good period for both.",
+        "pt": "Os senhores das casas 4 e 10 um na casa do outro: um bom período para ambos."
+      }
+    },
+    "fourth-fifth-ninth-tenth-together": {
+      "verses": "K 105",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "text": {
+        "en": "The lords of the 4th, 5th, 9th and 10th together in one sign: a period of power and position.",
+        "pt": "Os senhores das casas 4, 5, 9 e 10 juntos num signo: um período de poder e posição."
+      }
+    },
+    "with-fourth-fifth-ninth-tenth": {
+      "verses": "K 105",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "text": {
+        "en": "Joined with the lords of the 4th, 5th, 9th and 10th, all together in one sign: a period of power and position.",
+        "pt": "Junto dos senhores das casas 4, 5, 9 e 10, todos juntos num signo: um período de poder e posição."
+      }
+    },
+    "tenth-in-fourth": {
+      "verses": "K 106",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "text": {
+        "en": "The 10th lord in the 4th: a period of power and position.",
+        "pt": "O senhor da casa 10 na casa 4: um período de poder e posição."
+      }
+    },
+    "with-lords-in-fourth": {
+      "verses": "K 107",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "text": {
+        "en": "Joined with, or strongly aspected by, the 5th lord or the 10th lord standing in the 4th: a period of power and position.",
+        "pt": "Junto de, ou com forte aspecto de, o senhor da casa 5 ou da casa 10 posicionado na casa 4: um período de poder e posição."
+      }
+    },
+    "fifth-in-tenth": {
+      "verses": "K 108",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "text": {
+        "en": "The 5th lord in the 10th: a period of prosperity.",
+        "pt": "O senhor da casa 5 na casa 10: um período de prosperidade."
+      }
+    },
+    "ninth-in-tenth": {
+      "verses": "K 108",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "text": {
+        "en": "The 9th lord in the 10th: a period of power and position.",
+        "pt": "O senhor da casa 9 na casa 10: um período de poder e posição."
+      }
+    },
+    "sixth-seventh-lord-in-tenth": {
+      "verses": "K 101",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "printsOnly": true,
+      "text": {
+        "en": "One planet ruling both the 6th and the 7th, standing in the 10th: a good period.",
+        "pt": "Um planeta que rege as casas 6 e 7, posicionado na casa 10: um bom período."
+      }
+    },
+    "with-sixth-seventh-lord-in-tenth": {
+      "verses": "K 101",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "printsOnly": true,
+      "text": {
+        "en": "Joined with the planet that rules both the 6th and the 7th while it stands in the 10th: a good period.",
+        "pt": "Junto do planeta que rege as casas 6 e 7 enquanto está na casa 10: um bom período."
+      }
+    },
+    "with-second-seventh-lord-in-fourth": {
+      "verses": "K 102",
+      "tone": "favorable",
+      "recension": "khemaraj",
+      "printsOnly": true,
+      "text": {
+        "en": "Joined with the planet that rules both the 2nd and the 7th while it stands in the 4th: a good period.",
+        "pt": "Junto do planeta que rege as casas 2 e 7 enquanto está na casa 4: um bom período."
+      }
     }
   }
 }

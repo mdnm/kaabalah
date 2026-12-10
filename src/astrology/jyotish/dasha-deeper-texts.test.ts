@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEEPER_DASHA_LEVELS, getDeeperDashaMitigation, getDeeperDashaText, listDeeperDashaTexts, readDeeperDashaTexts } from "./dasha-deeper-texts";
+import { DEEPER_DASHA_LEVELS, getDeeperDashaMitigation, getDeeperDashaVargas, getDeeperDashaText, listDeeperDashaTexts, readDeeperDashaTexts } from "./dasha-deeper-texts";
 import { listAntardashaTexts } from "./dasha-texts";
 import type { DashaLordFacts, ReadoutBody } from "./dasha-lord";
 
@@ -56,6 +56,13 @@ describe("deeper dasha texts", () => {
     const conditional = r[0].effects.find((e) => e.when.length > 0);
     expect(conditional?.holds).toBe(false);
     expect(r[2].distinctive.lord).toBe("sun");
+    // Each level in its own vargas: none for the pratyantar, D16/D20/D24 for the sookshma, D1-D12 for the prana.
+    expect(r[0].vargas).toEqual([]);
+    expect(r[1].vargas.map((v) => v.division)).toEqual([16, 20, 24]);
+    expect(r[2].vargas.map((v) => v.division)).toEqual([1, 2, 3, 4, 7, 9, 10, 12]);
+    // The Sun at 10 Aries is exalted in the D1; Rahu reads through the lord of its varga sign.
+    expect(r[2].vargas[0]).toMatchObject({ signIndex: 0, dignity: "exalted", good: true, poor: false });
+    for (const v of getDeeperDashaVargas(CHART, "rahu", [9])) expect(v.via).toBeDefined();
     expect(readDeeperDashaTexts(CHART, ["saturn", "moon"])).toEqual([]);
   });
 });
