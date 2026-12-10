@@ -14,11 +14,12 @@
  *   <out>/<person>/<module>/*.json        raw output of every CLI command
  *   <out>/<person>/astrology/wheel.svg    chart wheel
  *   <out>/relationship/...                pair commands, when a partner is given
+ *   <out>/<person>/private/*.json         with --private: output of the local research runners (research/run-*.ts)
  *
  * Commands that need a birth time and place are skipped (and listed as skipped) when either is missing.
  */
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -60,6 +61,8 @@ General:
   --language en|pt-BR       language of descriptions and CLI text (default: en)
   --house-system NAME       house system (default: the lib's porphyrius)
   --concurrency N           commands run at once (default: 6)
+  --private                 also run the local research runners (research/run-*.ts, gitignored and
+                            absent from public checkouts) and save their output under <person>/private/
   --help`;
 
 const { values: opt } = parseArgs({
@@ -71,7 +74,7 @@ const { values: opt } = parseArgs({
     'partner-timezone': { type: 'string' }, gender: { type: 'string' }, 'partner-gender': { type: 'string' },
     'as-of': { type: 'string' }, from: { type: 'string' }, to: { type: 'string' },
     language: { type: 'string', default: 'en' }, 'house-system': { type: 'string' },
-    concurrency: { type: 'string', default: '6' }, help: { type: 'boolean' },
+    concurrency: { type: 'string', default: '6' }, help: { type: 'boolean' }, private: { type: 'boolean' },
   },
 });
 if (opt.help) { console.log(HELP); process.exit(0); }
@@ -176,6 +179,9 @@ function personSteps(p) {
   const T = (file, args) => (natal ? { file, args: args() } : { file, args: [], skip: noTime });
   const N = (file, args) => (p.name ? { file, args: args() } : { file, args: [], skip: 'no --name given' });
   const birthYearEnd = addYears(p.date, 100);
+  // The solar-return year holding --as-of (the return opens near the birthday).
+  const returnYear = AS_OF.slice(5) >= p.date.slice(5) ? AS_OF_YEAR : AS_OF_YEAR - 1;
+  const lordsOn = ['--on=' + AS_OF, '--texts', '--rank-antars'];
 
   return [
     // numerology
@@ -219,6 +225,14 @@ function personSteps(p) {
     T('jyotish/adityas.json', () => ['astrology:adityas', ...natal, '--forces', '--structure']),
     T('jyotish/birth-panchanga.json', () => ['astrology:panchanga', p.date, p.time, ...p.place]),
     T('jyotish/birth-muhurta-checks.json', () => ['astrology:muhurta-checks', p.date, p.time, ...p.place]),
+    // dashas: running periods, birth-time margins, eclipses, lords, texts, antar ranking (at --as-of)
+    T('jyotish/dashas.json', () => ['astrology:dashas', ...natal, '--on=' + AS_OF, '--depth=5', '--age-depth=2', '--eclipses']),
+    T('jyotish/dasha-lords.json', () => ['astrology:dasha-lords', ...natal, ...lordsOn, '--depth=5']),
+    T('jyotish/dasha-lords-d9.json', () => ['astrology:dasha-lords', ...natal, ...lordsOn, '--depth=3', '--texts-varga=9', '--no-mudda', '--no-yogini']),
+    T('jyotish/dasha-lords-d10.json', () => ['astrology:dasha-lords', ...natal, ...lordsOn, '--depth=3', '--texts-varga=10', '--no-mudda', '--no-yogini']),
+    T('jyotish/nodes.json', () => ['astrology:nodes', ...natal]),
+    T(`jyotish/mudda-${returnYear}.json`, () => ['astrology:mudda', ...natal, '--year=' + returnYear, '--depth=3']),
+    T(`jyotish/varshaphala-${returnYear}.json`, () => ['astrology:varshaphala', ...natal, '--year=' + returnYear]),
     // cycles & timing (evaluated at --as-of)
     T('cycles/transits-now.json', () => ['astrology:transits', ...natal, '--transit-date=' + AS_OF]),
     T('cycles/transits-window.json', () => ['astrology:transits', ...natal, '--from=' + FROM, '--to=' + TO, '--closest-approaches']),
@@ -426,6 +440,105 @@ function describeJyotish(d) {
   return out.filter((x) => x.text || x.detail);
 }
 
+// ---------------------------------------------------------------- dashas
+const day = (x) => String(x ?? '').slice(0, 10);
+const ordinal = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+const tone = (e) => `${e.tone}${e.holds === null ? ', open' : ''}`;
+/** Effects that hold or cannot be checked. */
+const effectLines = (effects = []) => effects.filter((e) => e.holds !== false).map((e) => `- [${tone(e)}] ${pick(e.text)}`);
+const marginNote = (m) => (m == null ? '' : m < 1 ? ` · holds only if the birth time is right within ${Math.max(1, Math.round(m * 60))} s` : m < 60 ? ` · birth-time margin ${m.toFixed(1)} min` : '');
+function distinctiveLines(dist) {
+  if (!dist) return [];
+  return [
+    `**Its houses (BPHS 48)** — grade ${dist.grade}, ${dist.dignity}${dist.via ? ` (through ${cap(dist.via)})` : ''}, house ${dist.placement?.house}:`,
+    ...dist.lordships.map((l) => `- Lord of the ${ordinal(l.house)}: ${pick(l.text)}${l.note ? ' ' + pick(l.note) : ''}`),
+    ...dist.rules.map((r) => `- ${pick(r.text)}${r.recension ? ' (one recension)' : ''}${r.counter ? ` — also holds: ${r.counter.join(', ')}` : ''}`),
+  ];
+}
+function startLine(s, label) {
+  if (!s) return null;
+  const list = (xs) => (xs?.length ? xs.join(', ') : '-');
+  return `- ${label} ${cap(s.lord)}: opened with ${cap(s.lord)} in ${SIGNS[s.signIndex]} ${s.degree.toFixed(1)}°, house ${s.placement.house}, ${s.dignity}${s.dignityVia ? ` (through ${cap(s.dignityVia)})` : ''}` +
+    `; favourable ${list(s.favourable)}; unfavourable ${list(s.unfavourable)}${s.mixed?.length ? `; mixed ${list(s.mixed)}` : ''}${s.prominent ? '; prominent' : ''}` +
+    `${s.joined?.length ? `; with ${s.joined.map((j) => `${j.body} (${j.nature})`).join(', ')}` : ''}${s.natalJoined?.length ? `; on natal ${s.natalJoined.join(', ')}` : ''}` +
+    `; focus houses ${list(s.focusHouses)}; key sub-period ${cap(s.keySubLord)} (in ${SIGNS[s.keySub.signIndex]}, house ${s.keySub.placement.house}, ${s.keySub.dignity})${s.natalKeySubLord ? `; natal sign lord ${cap(s.natalKeySubLord)}` : ''}`;
+}
+function rankingLines(r) {
+  if (!r) return [];
+  return [
+    `General effects of the maha fall in third ${r.generalEffectsThird}.${r.phases?.length ? ' Timed effects: ' + r.phases.map((p) => `third ${p.third} ${p.tone}${p.holds === false ? ' (does not hold)' : ''}`).join(', ') + '.' : ''}`,
+    '',
+    '| rank | antar | third | verdict | good | difficult | text + / - | opening + / - | important |',
+    '|---|---|---|---|---|---|---|---|---|',
+    ...r.antars.map((a) => `| ${a.rank} | ${cap(a.antar)} | ${a.third} | ${a.verdict} | ${a.good.join(', ') || '-'} | ${a.bad.join(', ') || '-'} | ${a.text.favorable} / ${a.text.unfavorable}${a.text.open ? ` (${a.text.open} open)` : ''} | ${a.start ? `${a.start.favourable} / ${a.start.unfavourable}` : '-'} | ${a.important.join(', ') || '-'} |`),
+  ];
+}
+
+function describeDashas(d) {
+  const out = [];
+  const on = d['jyotish/dashas.json']?.on?.[0];
+  if (on) {
+    const chain = (periods = []) => periods.map((p) => `- ${p.level} ${cap(p.lord)}: ${day(p.start)} → ${day(p.end)}${marginNote(p.marginMinutes)}${p.eclipses?.length ? ` · eclipses: ${p.eclipses.map((e) => `${e.kind} ${e.type} ${day(e.instant)} near ${e.nearNode}${e.sameNode ? ' (its own node)' : ''}`).join('; ')}` : ''}`);
+    out.push({
+      title: `Periods running on ${AS_OF}`,
+      text: [
+        `Every boundary moves about ${d['jyotish/dashas.json'].birthTime?.daysPerMinute?.toFixed(1)} days per minute of birth time.`,
+        '', '**Vimshottari**', ...chain(on.vimshottari), '', '**Yogini**', ...chain(on.yogini),
+        ...(on.mudda ? ['', `**Mudda (year from ${day(on.mudda.returnUtc)})**`, ...chain(on.mudda.periods)] : []),
+      ].join('\n'),
+    });
+  }
+  const lords = d['jyotish/dasha-lords.json'];
+  const v = lords?.chainsOn?.find((c) => c.system === 'vimshottari');
+  if (v?.texts) {
+    const t = v.texts;
+    out.push({ title: `Maha dasha ${cap(t.maha.lord)}`, text: [pick(t.maha.summary), ...effectLines(t.maha.effects), '', ...distinctiveLines(t.maha.distinctive)].join('\n') });
+    if (t.antar) {
+      const rel = t.antar.relationship;
+      out.push({
+        title: `Antar dasha ${cap(t.antar.lord)} in ${cap(t.maha.lord)}`,
+        text: [
+          pick(t.antar.summary),
+          rel && `Relationship: ${rel.kind ?? '-'}; ${cap(t.antar.lord)} is ${rel.antarFromMaha} from ${cap(t.maha.lord)}${rel.position ? ` (${rel.position}: ${rel.positionEffect})` : ''}.`,
+          ...effectLines(t.antar.effects),
+          ...t.antar.remedies.filter((r) => r.indicated !== false).map((r) => `- Remedy${r.fallback ? ' (general)' : ''}${r.indicated === null ? ' (open)' : ''}: ${pick(r.text)}`),
+          '', ...distinctiveLines(t.antar.distinctive),
+        ].filter((x) => x != null).join('\n'),
+      });
+    }
+    for (const x of t.deeper ?? []) {
+      const m = x.mitigation;
+      out.push({
+        title: `${cap(x.level)} ${cap(x.lower)} in ${cap(x.upper)}`,
+        text: [
+          ...effectLines(x.effects),
+          `Held back if adverse: ${m.mitigated ? 'yes' : 'no'} (in an angle or trine: ${m.kendraTrikona}; rules one: ${m.rulesKendraTrikona}; dignified: ${m.dignified}).`,
+          ...(x.vargas?.length ? [`Vargas: ${x.vargas.map((g) => `D${g.division} ${g.dignity}${g.poor ? ' (poor)' : ''}`).join(', ')}.`] : []),
+          '', ...distinctiveLines(x.distinctive),
+        ].join('\n'),
+      });
+    }
+  }
+  if (v?.starts) {
+    const levels = ['Maha', 'Antar', 'Pratyantar', 'Sookshma', 'Prana'];
+    out.push({ title: 'How each running period opened (transit at its start)', text: v.starts.map((s, i) => startLine(s, levels[i])).filter(Boolean).join('\n') });
+  }
+  if (v?.antarRanking) out.push({ title: `Antars of the ${cap(v.antarRanking.maha)} maha, ranked`, text: rankingLines(v.antarRanking).join('\n') });
+  for (const [file, label] of [['jyotish/dasha-lords-d9.json', 'D9 (marriage, partners)'], ['jyotish/dasha-lords-d10.json', 'D10 (work, status)']]) {
+    const c = d[file]?.chainsOn?.find((x) => x.system === 'vimshottari');
+    if (!c) continue;
+    out.push({
+      title: `The running periods read on the ${label}`,
+      text: [
+        ...(c.texts?.antar ? [`**Antar ${cap(c.texts.antar.lord)}**`, ...effectLines(c.texts.antar.effects)] : []),
+        ...(c.texts?.deeper ?? []).flatMap((x) => [`**${cap(x.level)} ${cap(x.lower)}**`, ...effectLines(x.effects)]),
+        '', ...rankingLines(c.antarRanking),
+      ].join('\n'),
+    });
+  }
+  return out.filter((x) => x.text);
+}
+
 function describeCycles(d) {
   const out = [];
   const prof = d['cycles/profection-year.json'];
@@ -516,6 +629,7 @@ async function readPerson(p, label) {
     ['Tree of Life map', safe(() => describeTree(data))],
     ['Natal astrology', safe(() => describeAstrology(data))],
     ['Jyotish (Vedic)', safe(() => describeJyotish(data))],
+    [`Dashas (as of ${AS_OF})`, safe(() => describeDashas(data))],
     [`Current cycles (as of ${AS_OF})`, safe(() => describeCycles(data))],
     ['Maya (Kenneth Johnson)', safe(() => describeMaya(data))],
   ];
@@ -528,7 +642,35 @@ async function readPerson(p, label) {
     `\nRaw data for every section is in the sibling folders (numerology/, astrology/, jyotish/, cycles/, tree/, maya/, gematria/, ifa/). ` +
     `Gematria: vowels are read as individuality and consonants as personality.\n\n`;
   await writeFile(join(dir, 'report.md'), head + md(sections));
+  if (opt.private && utc && p.lat != null) await runPrivate(p, dir, new Date(utc));
   return data;
+}
+
+/** Run every local research runner (research/run-*.ts, gitignored) for the person; output under <person>/private/. */
+async function runPrivate(p, dir, utc) {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const researchDir = join(root, 'research');
+  let runners = [];
+  try { runners = (await readdir(researchDir)).filter((n) => /^run-.*\.ts$/.test(n)); } catch { /* no research folder */ }
+  if (!runners.length) { process.stderr.write('  (--private: no research runners found)\n'); return; }
+  await mkdir(join(dir, 'private'), { recursive: true });
+  const time = utc.toISOString().slice(11, 19);
+  const args = ['--date', utc.toISOString().slice(0, 10), '--time', time, '--lat', String(p.lat), '--lon', String(p.lon),
+    '--from', AS_OF, '--years', '5', '--houses', '1,2,3,4,5,6,7,8,9,10,11,12'];
+  await pool(runners, 2, async (name) => {
+    const r = await new Promise((done) => {
+      const child = spawn('npx', ['vite-node', join(researchDir, name), '--', ...args], { cwd: root });
+      let out = '', err = '';
+      child.stdout.on('data', (c) => (out += c));
+      child.stderr.on('data', (c) => (err += c));
+      child.on('close', (code) => done({ code, out, err }));
+    });
+    const file = join(dir, 'private', name.replace(/^run-/, '').replace(/\.ts$/, '.json'));
+    const entry = { group: p.slug, file: 'private/' + name, args: [], status: r.code === 0 ? 'ok' : 'failed', ...(r.code === 0 ? {} : { error: r.err.trim().slice(0, 300) }) };
+    if (r.code === 0) await writeFile(file, r.out); else await writeFile(file.replace(/\.json$/, '.error.txt'), r.err);
+    results.push(entry);
+    process.stderr.write(`  ${entry.status === 'ok' ? '✓' : '✗'} ${p.slug}/private/${name}${entry.error ? ' — ' + entry.error : ''}\n`);
+  });
 }
 
 // ---------------------------------------------------------------- relationship
