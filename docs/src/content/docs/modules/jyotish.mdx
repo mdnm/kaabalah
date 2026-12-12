@@ -661,11 +661,11 @@ getAdityaElements(chart.longitudes, { lajjitadi }); // the seven planets by elem
 | What | Functions and data |
 | --- | --- |
 | The circle | `ADITYA_TABLE`, `ADITYA_METHOD`, `ADITYA_ROLES`, `AdityaRole`, `AdityaRetinueRole`, `AdityaName`, `adityaAscii` |
-| Placing longitudes and charts | `getAditya`, `getAdityaForSign`, `groupByAditya`, `getAdityaChart`, `ADITYA_BODIES`, `ADITYA_FRAMES` |
+| Placing longitudes and charts | `getAditya`, `getAdityaForSign`, `groupByAditya`, `getAdityaChart`, `toAdityaFrame`, `ADITYA_BODIES`, `ADITYA_FRAMES` |
 | Lagna Aditya | `getLagnaAditya` |
 | Weighted Lajjitaadi of a chart | `getAdityaLajjitadi` |
 | Rasi structure | `getAdityaRasiStructure`, `ADITYA_RASI_STRUCTURE_METHOD` |
-| The seven beings and their forces | `ADITYA_BEINGS`, `ADITYA_BEING_PLANET`, `getHoraDeity`, `getTrimsamsaDeity`, `getAdityaPortion`, `getAdityaHouseIndex`, `getAdityaForces`, `getAdityaPlanetVerdict`, `ADITYA_FORCES_METHOD` |
+| The seven beings and their forces | `ADITYA_BEINGS`, `ADITYA_BEING_PLANET`, `getHoraDeity`, `getHoraPortion`, `getTrimsamsaDeity`, `getAdityaPortion`, `getAdityaHouseIndex`, `getAdityaForces`, `getAdityaPlanetVerdict`, `ADITYA_FORCES_METHOD` |
 | Planet groups | `getAdityaPlanetGroups`, `ADITYA_GROUPS_METHOD` |
 | Elements and compatibility | `getAdityaElements`, `getAdityaElementCompatibility`, `getAdityaElementOfRasi`, `getAdityaElementRelation`, `ADITYA_ELEMENTS`, `ADITYA_ELEMENTS_METHOD` |
 | Profiles and readings, `{ en, pt }` | `getAdityaProfile`, `getAdityaReading`, `ADITYA_READING_METHOD` |
@@ -682,9 +682,9 @@ getAdityaElements(chart.longitudes, { lajjitadi }); // the seven planets by elem
 ### Placing longitudes and charts
 
 - `getAdityaForSign(signIndex)` gives the row of a sign (0 = Aries).
-- `getAditya(longitude, { frame })` gives the row of the sign that holds a longitude, with `longitude` and `degreeInSign`. The longitude must already be in the frame you name: `frame` (one of `ADITYA_FRAMES`: `tropical`, `lahiri`, `dhruva`, `aditya`) selects the correspondence.
-- `getAdityaChart({ date, latitude, longitude, frame, node, karakaScheme, ephemeris, strictEphemeris })` needs Swiss Ephemeris. It places the bodies of `ADITYA_BODIES` (the lagna, the seven planets, Rahu and Ketu) in the frame and returns `longitudes`, `bodies` (one placement each), `bySign` (the occupied Adityas in circle order with their bodies), the `atmakaraka` ranked on that frame's degrees, `method` and `ephemerisUsage`. `node` defaults to `mean` and `karakaScheme` to 7.
-- `groupByAditya(placements, order)` groups your own placements (anything with a `signIndex`) the way `bySign` does.
+- `getAditya(longitude, { frame })` gives the row of the sign that holds a longitude, with `longitude`, `degreeInSign` and `rasi`, the sign whose properties are read (in the circle frame the Aditya's sign plus one). The longitude must already be in the frame you name: `frame` (one of `ADITYA_FRAMES`: `tropical`, `lahiri`, `dhruva`, `aditya`) selects the correspondence, and `toAdityaFrame(tropicalLongitude)` does the 30-degree shift.
+- `getAdityaChart({ date, latitude, longitude, frame, node, karakaScheme, ephemeris, strictEphemeris })` needs Swiss Ephemeris. It places the bodies of `ADITYA_BODIES` (the lagna, the seven planets, Rahu and Ketu) in the frame (`aditya` by default) and returns `longitudes`, `bodies` (one placement each), `bySign` (the occupied Adityas in circle order with their bodies), the `atmakaraka` ranked on that frame's degrees, `method` and `ephemerisUsage`. `node` defaults to `mean` and `karakaScheme` to 7.
+- `groupByAditya(placements, order)` groups your own placements (anything with a `number` and a `rasi`, as `getAditya` gives) the way `bySign` does.
 
 ### Lagna Aditya
 
@@ -712,6 +712,29 @@ getAdityaElements(chart.longitudes, { lajjitadi }); // the seven planets by elem
 - `getAdityaPlanetGroups(lajjitadi, { longitudes })` splits the planets into the relationship camps, each with its verdict: `companion` (the Sun, Jupiter and Mars: can the person be a good companion) and `choosing` (Saturn, Mercury and Venus: does the person feel good about a companion and choose well). It also gives `adultMind` (Mercury, Venus and Jupiter) and `moon`: the planets the Moon delights and those it afflicts, with the states, and with the longitudes the Moon's `lord` and its verdict (a failing Moon lord limits emotional openness; `ADITYA_GROUPS_METHOD`).
 - `getAdityaElements(chart.longitudes, { lajjitadi })` counts the seven planets by the element of their rasi (lagna and nodes left out), each with its verdict, and gives `dominant`, `missing` and `withoutHealth` (no working planet).
 - `getAdityaElementCompatibility(a, b)` relates two charts' elements. Opposite elements are `paired` (fire with air, earth with water) and complement each other; the `same` element builds; the others are `contrary` and clash. `supplies` lists the elements one chart has no working planet in and the other has; `unreliableSupply` those the other holds only with failing planets. `jupiter` compares the two Jupiters by rasi, element and verdict (`ADITYA_ELEMENTS_METHOD`).
+
+### Reading a chart, and two charts together
+
+The order the methods follow: the lagna through its three judges, the Adityas in reading order, each planet's verdict and the portions it carries, the houses those portions light, then the relationship groups and the elements.
+
+```ts
+const chart = getAdityaChart({ date, latitude, longitude });           // circle frame
+const { lajjitadi } = getAdityaLajjitadi(chart);                         // weighted, Shad Bala
+const lagna = getLagnaAditya(chart, lajjitadi);
+lagna.judges;                                                            // lord, hora lord, trimsamsa lord, with verdicts
+const forces = getAdityaForces(chart.longitudes, { frame: chart.frame, lajjitadi });
+forces.portions.filter((p) => p.focus);                                  // beings holding two or more bodies
+forces.houses[6].lights;                                                 // who lights the 7th house, and whether it works
+const groups = getAdityaPlanetGroups(lajjitadi, { longitudes: chart.longitudes });
+groups.companion; groups.choosing; groups.moon.lord;
+
+// Two people: compare their elements and Jupiters.
+const a = getAdityaElements(chartA.longitudes, { lajjitadi: lajjitadiA });
+const b = getAdityaElements(chartB.longitudes, { lajjitadi: lajjitadiB });
+getAdityaElementCompatibility(a, b).supplies;                            // { aToB, bToA }
+```
+
+Everything returned is a fact or a rule id with its verdict; the texts are in the profiles and the beings. The verdicts read the weighted Lajjitaadi on the circle rasis, so the Lajjitaadi rules apply as they stand (the Sun in an enemy's sign is starved but marked `sacrificial`, not a pathology).
 
 ### Aditya and Rishi profiles
 

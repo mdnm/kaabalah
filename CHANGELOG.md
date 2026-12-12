@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 8.13.0 - 2026-12-12
 
 - **Changed results.** D2 now uses the natal sign for the first half and the opposite sign for the second. Use `d2: "parasari"` for Leo/Cancer. This affects varga-dependent rules and Shad Bala. Hora deities still follow sign parity.
 - Shad Bala now uses Yamakoti sunrise. Pure callers must supply `facts.yamakoti` or select `varaBasis: "local"`. Mercury follows the majority of companions, including the waning Moon on the cruel side. Choose `mercury: "bphs"` to include nodes and let any cruel companion decide.
