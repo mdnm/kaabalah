@@ -50,9 +50,9 @@ export * from "./node-readout-chart";
 export * from "./prime-vertical";
 export * from "./brightness";
 export {
-  D10_VARIANTS, D24_VARIANTS, D30_VARIANTS, SUPPORTED_VARGAS, VARGA_NAMES, VARGA_VARIANT_METHOD,
+  D2_VARIANTS, D10_VARIANTS, D24_VARIANTS, D30_VARIANTS, SUPPORTED_VARGAS, VARGA_NAMES, VARGA_VARIANT_METHOD,
   getVarga, getVargaChart, isSupportedVarga, isVargottama,
-  type D10Variant, type D24Variant, type D30Variant, type VargaChart, type VargaChartOptions,
+  type D2Variant, type D10Variant, type D24Variant, type D30Variant, type VargaChart, type VargaChartOptions,
   type VargaDivision, type VargaHousePlacement, type VargaOptions, type VargaPlacement,
 } from "./vargas";
 export * from "./jaimini";
@@ -144,7 +144,7 @@ export const JYOTISH_METHODS = Object.freeze({
     frame: "The caller chooses the frame (tropical by default: tropical rasis with Vedic techniques); nothing is converted here.",
     supported: [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60],
     degree: "Position inside the varga sign scaled back to [0, 30); D30 scales across each unequal part.",
-    d2: "Parashari Hora: Sun's (Leo) and Moon's (Cancer) hora by odd/even sign; not the Jaimini or Kashinatha variants.",
+    d2: "Same sign then seventh by default. Choose parasari for Leo and Cancer by parity.",
     d9: "Fire signs from Aries, earth from Capricorn, air from Libra, water from Cancer.",
     vargottama:
       "Same sign in the D1 and the D9, both read from the one longitude supplied (tropical unless the caller converts): first navamsa of a movable sign, fifth of a fixed sign, ninth of a dual sign.",

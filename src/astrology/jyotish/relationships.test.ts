@@ -8,6 +8,7 @@ import {
   getRelationshipTable,
   getSignDignity,
   getTemporalRelationship,
+  getMercuryNature,
   isNaturalBenefic,
 } from "./relationships";
 
@@ -77,7 +78,38 @@ describe("dignity and natural benefics", () => {
     expect(isNaturalBenefic("moon", { longitudes: { sun: 0, moon: 270 } })).toBe(false);
     expect(isNaturalBenefic("mercury", { longitudes: { mercury: 10, sun: 50 } })).toBe(true);
     expect(isNaturalBenefic("mercury", { longitudes: { mercury: 10, mars: 20 } })).toBe(false);
+    expect(isNaturalBenefic("mercury", { longitudes: { mercury: 10, rahu: 20 } })).toBe(true);
+    expect(isNaturalBenefic("mercury", { longitudes: { mercury: 10, rahu: 20 }, mercury: "bphs" })).toBe(false);
+    expect(isNaturalBenefic("mercury", { longitudes: { mercury: 10, sun: 100, moon: 20 } })).toBe(false);
     expect(isNaturalBenefic("saturn", { longitudes: {} })).toBe(false);
     expect(isNaturalBenefic("jupiter", { longitudes: {} })).toBe(true);
+  });
+
+  it("reads Mercury by the majority of its company, the nearest companion deciding a tie", () => {
+    // Venus and Jupiter against the Sun: gentle by two to one.
+    const majority = getMercuryNature({ mercury: 10, venus: 12, jupiter: 15, sun: 20 });
+    expect(majority).toMatchObject({ benefic: true, rule: "majority" });
+    expect(majority.kruraShare).toBeCloseTo(1 / 3, 9);
+    // Saturn and Mars against Venus: cruel; the waning Moon counts as cruel, the waxing one as gentle.
+    expect(getMercuryNature({ mercury: 10, saturn: 11, mars: 12, venus: 13 }).benefic).toBe(false);
+    expect(getMercuryNature({ mercury: 10, moon: 12, sun: 100 }).cruel).toEqual(["moon"]);
+    expect(getMercuryNature({ mercury: 10, moon: 12, sun: 300 }).gentle).toEqual(["moon"]);
+    // A tie: Venus 1 degree away beats Saturn 10 degrees away, and the reverse.
+    expect(getMercuryNature({ mercury: 10, venus: 11, saturn: 20 })).toMatchObject({ benefic: true, rule: "nearest", kruraShare: 0.5 });
+    expect(getMercuryNature({ mercury: 10, venus: 20, saturn: 11 }).benefic).toBe(false);
+    expect(getMercuryNature({ mercury: 10 })).toMatchObject({ benefic: true, kruraShare: null, rule: "alone" });
+    // The BPHS option: any one cruel planet, the waning Moon or a node.
+    expect(getMercuryNature({ mercury: 10, venus: 12, jupiter: 15, sun: 20 }, "bphs").benefic).toBe(false);
+    expect(getMercuryNature({ mercury: 10, moon: 12, sun: 100 }, "bphs").benefic).toBe(false);
+    expect(getMercuryNature({ mercury: 10, ketu: 12 }, "bphs").benefic).toBe(false);
+    expect(() => getMercuryNature({ mercury: 10 }, "x" as never)).toThrow();
+    // Sun as a non-voter: its longitude still decides the Moon's phase, and it does not count as company.
+    const sunSpared = getMercuryNature({ mercury: 10, sun: 5, moon: 12, venus: 14 }, "majority", { sunVotes: false });
+    expect(sunSpared.cruel).toEqual([]);
+    expect(sunSpared.gentle).toEqual(["venus", "moon"]);
+    expect(getMercuryNature({ mercury: 10, sun: 100, moon: 12 }, "majority", { sunVotes: false }).cruel).toEqual(["moon"]);
+    expect(isNaturalBenefic("mercury", { longitudes: { mercury: 10, moon: 12, sun: 100 }, sunVotes: false })).toBe(false);
+    // A caller's own phase overrides the longitudes.
+    expect(getMercuryNature({ mercury: 10, moon: 12 }, "majority", { moonWaxing: false }).cruel).toEqual(["moon"]);
   });
 });

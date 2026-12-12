@@ -22,7 +22,7 @@ import {
 import { getSputaDrishtiMatrix, type SpecialAspectModel, type SputaDrishtiMatrixEntry } from "./drishti";
 import { getJyotishChart } from "./index";
 import { getVarga, type VargaDivision } from "./vargas";
-import { GRAHAS, getRelationshipTable, type Graha, type RelationshipEntry, type RelationshipMode } from "./relationships";
+import { GRAHAS, getRelationshipTable, type Graha, type MercuryRule, type RelationshipEntry, type RelationshipMode } from "./relationships";
 import { calculateShadBala, getShadBalaFacts, shadBalaCalculationOptions, type ShadBalaOptions, type ShadBalaResult } from "./shadbala";
 
 export interface AvasthaOptions extends ShadBalaOptions {
@@ -38,6 +38,8 @@ export interface AvasthaOptions extends ShadBalaOptions {
   aspects?: "sign" | "sputa";
   specialAspects?: boolean | SpecialAspectModel;
   nodeAspects?: boolean;
+  /** How Mercury is judged benefic or cruel for the Lajjitaadi: "majority" (default) or "bphs". */
+  mercury?: MercuryRule;
   /** Shayanadi amsa: "pada" (default) or "navamsa". */
   shayanadiAmsa?: "pada" | "navamsa";
   /** Value 1..5 of the first sound of the native's name (NAME_SYLLABLE_VALUE), for the Shayanadi sub-states. Optional. */
@@ -105,8 +107,10 @@ export function getAvasthas(options: AvasthaOptions): AvasthaChart {
     aspects: options.aspects,
     specialAspects: options.specialAspects,
     nodeAspects: options.nodeAspects,
+    mercury: options.mercury,
     shadBala: totals,
     varga: options.varga,
+    d2: options.d2,
   });
   const nakshatraFrame = frame === "lahiri" ? "lahiri" : "dhruva";
   const amsa = options.shayanadiAmsa ?? "pada";

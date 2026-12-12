@@ -498,10 +498,8 @@ const sunSpares = (extras?: DashaTextExtras) => !(extras?.sunAfflictsMercury ?? 
 function isBenefic(body: ReadoutBody, facts: DashaLordFacts, extras?: DashaTextExtras): boolean {
   if (isNodeBody(body)) return false;
   if (body === "moon") return facts.moonWaxing;
-  const lon: Partial<Record<ReadoutBody, number>> = longitudes(facts);
-  // The Sun does not make Mercury malefic by default.
-  if (body === "mercury" && sunSpares(extras)) delete lon.sun;
-  return isNaturalBenefic(body, { longitudes: lon });
+  // The Sun does not make Mercury malefic by default; its longitude stays for the Moon's phase.
+  return isNaturalBenefic(body, { longitudes: longitudes(facts), sunVotes: !sunSpares(extras), moonWaxing: facts.moonWaxing });
 }
 
 /** Malefic toward `toward`: the Sun is no malefic to Mercury by default. */

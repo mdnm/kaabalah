@@ -50,6 +50,7 @@ describe("hand-checked fixtures", () => {
 
   it("fixture B, debilitated Sun: Kshudhita from Venus's sign and the aspects of Venus and Saturn, Kshobhita from Saturn's aspect; Mudita from the Moon, Mars and Jupiter", () => {
     const r = getAvasthas(FIXTURE_B);
+    expect(r.lajjitadi.planets.sun.avasthas.flatMap((a) => a.contributions).find((c) => c.source === "sign")?.sacrificial).toBe(true);
     const on = (from: string) => r.drishti.find((d) => d.from === from && d.to === "sun")!.value;
     expect(on("saturn")).toBeCloseTo(55.11, 1); // 69.78 deg: 60 - (d - 60)/2
     expect(on("mars")).toBeCloseTo(44.97, 1); // 105.03 deg: 60 - (d - 90)
@@ -70,8 +71,8 @@ describe("hand-checked fixtures", () => {
   });
 
   it("fixture A: the Yamakoti vara (Tuesday) replaces the local one (Monday) in the weighting Shad Bala", () => {
-    const local = getAvasthas(FIXTURE_A);
-    const global = getAvasthas({ ...FIXTURE_A, varaBasis: "yamakoti" });
+    const local = getAvasthas({ ...FIXTURE_A, varaBasis: "local" });
+    const global = getAvasthas(FIXTURE_A);
     expect(local.shadBala.lords.weekday).toBe("moon");
     expect(global.shadBala.lords.weekday).toBe("mars");
     expect(global.shadBala.planets.mars.total - local.shadBala.planets.mars.total).toBeCloseTo(

@@ -221,17 +221,80 @@ export function getDegreeDignity(planet: Graha, longitude: number): SignDignity 
 /** Sun, Mars and Saturn: the krura (cruel) planets. */
 export const KRURA_GRAHAS: readonly Graha[] = Object.freeze(["sun", "mars", "saturn"]);
 
+/**
+ * How Mercury's nature is read. "majority" (default): it takes the side of the greater part of its
+ * company in the sign (cruel: the waning Moon, Saturn, Mars, the Sun; gentle: Jupiter, Venus, the
+ * waxing Moon), the nearest companion deciding a tie; the nodes do not make it cruel. "bphs": cruel
+ * when it shares its sign with any of the Sun, Mars, Saturn, the waning Moon, Rahu or Ketu.
+ */
+export type MercuryRule = "majority" | "bphs";
+export const MERCURY_RULES: readonly MercuryRule[] = Object.freeze(["majority", "bphs"]);
+
 export interface BeneficInput {
   /** Longitudes in any one frame; Sun and Moon are needed for the Moon, all are used for Mercury. */
   longitudes: Readonly<Partial<Record<Graha | "rahu" | "ketu", number>>>;
+  /** How Mercury is judged. Default "majority". */
+  mercury?: MercuryRule;
+  /** The Sun counts as one of Mercury's company (default true). False keeps its longitude (the Moon's phase) but takes it out as a voter. */
+  sunVotes?: boolean;
+  /** The Moon's phase when the caller already holds it; otherwise read from the Sun and Moon longitudes. */
+  moonWaxing?: boolean;
+}
+
+export interface MercuryNature {
+  benefic: boolean;
+  /** Cruel companions over all companions that decide (the nodes excluded); null when Mercury is alone. */
+  kruraShare: number | null;
+  /** Companions counted on each side. */
+  cruel: Graha[];
+  gentle: Graha[];
+  /** "alone", "majority", "nearest" (a tie settled by the nearest companion) or "bphs". */
+  rule: "alone" | "majority" | "nearest" | "bphs";
+}
+
+const isWaning = (moon: number, sun: number) => normalizeDegrees(moon - sun) > 180;
+
+/** Mercury's company in its sign and the side it takes (see `MercuryRule`). */
+export function getMercuryNature(
+  longitudes: BeneficInput["longitudes"],
+  rule: MercuryRule = "majority",
+  options: Pick<BeneficInput, "sunVotes" | "moonWaxing"> = {}
+): MercuryNature {
+  if (!MERCURY_RULES.includes(rule)) throw new Error('mercury must be "majority" or "bphs"');
+  const mercury = longitudes.mercury;
+  if (mercury === undefined) throw new Error("Mercury longitude is needed to classify Mercury");
+  const sign = signOf(mercury);
+  const together = (b: Graha | "rahu" | "ketu") => longitudes[b] !== undefined && signOf(longitudes[b] as number) === sign;
+  const cruel: Graha[] = [];
+  const gentle: Graha[] = [];
+  for (const g of ["sun", "mars", "saturn"] as const) if (together(g) && (g !== "sun" || options.sunVotes !== false)) cruel.push(g);
+  for (const g of ["jupiter", "venus"] as const) if (together(g)) gentle.push(g);
+  if (together("moon")) {
+    const sun = longitudes.sun;
+    if (options.moonWaxing === undefined && sun === undefined) throw new Error("Sun and Moon longitudes are needed to classify the Moon");
+    const waning = options.moonWaxing !== undefined ? !options.moonWaxing : isWaning(longitudes.moon as number, sun as number);
+    (waning ? cruel : gentle).push("moon");
+  }
+  const decisive = cruel.length + gentle.length;
+  const kruraShare = decisive ? cruel.length / decisive : null;
+  if (rule === "bphs") {
+    const nodes = (["rahu", "ketu"] as const).some(together);
+    const benefic = !(cruel.length || nodes);
+    return { benefic, kruraShare, cruel, gentle, rule: "bphs" };
+  }
+  if (!decisive) return { benefic: true, kruraShare, cruel, gentle, rule: "alone" };
+  if (cruel.length !== gentle.length) return { benefic: gentle.length > cruel.length, kruraShare, cruel, gentle, rule: "majority" };
+  const gap = (b: Graha) => Math.abs(((longitudes[b] as number) - mercury + 540) % 360 - 180);
+  const nearest = [...cruel, ...gentle].reduce((best, b) => (gap(b) < gap(best) ? b : best));
+  return { benefic: gentle.includes(nearest), kruraShare, cruel, gentle, rule: "nearest" };
 }
 
 /**
  * Natural benefic test (BPHS ch. 3): Jupiter and Venus always; the Moon while waxing (Moon minus
- * Sun from 0 up to 180 degrees); Mercury unless it shares its sign with the Sun, Mars, Saturn,
- * Rahu or Ketu. Sun, Mars, Saturn, Rahu and Ketu are malefic.
+ * Sun from 0 up to 180 degrees); Mercury by its company (`MercuryRule`, majority by default). Sun,
+ * Mars, Saturn, Rahu and Ketu are malefic.
  */
-export function isNaturalBenefic(body: Graha | "rahu" | "ketu", { longitudes }: BeneficInput): boolean {
+export function isNaturalBenefic(body: Graha | "rahu" | "ketu", { longitudes, mercury, sunVotes, moonWaxing }: BeneficInput): boolean {
   if (body === "jupiter" || body === "venus") return true;
   if (body === "moon") {
     const sun = longitudes.sun;
@@ -239,13 +302,6 @@ export function isNaturalBenefic(body: Graha | "rahu" | "ketu", { longitudes }: 
     if (sun === undefined || moon === undefined) throw new Error("Sun and Moon longitudes are needed to classify the Moon");
     return normalizeDegrees(moon - sun) <= 180;
   }
-  if (body === "mercury") {
-    const mercury = longitudes.mercury;
-    if (mercury === undefined) throw new Error("Mercury longitude is needed to classify Mercury");
-    const sign = signOf(mercury);
-    return !(["sun", "mars", "saturn", "rahu", "ketu"] as const).some(
-      (m) => longitudes[m] !== undefined && signOf(longitudes[m] as number) === sign
-    );
-  }
+  if (body === "mercury") return getMercuryNature(longitudes, mercury, { sunVotes, moonWaxing }).benefic;
   return false;
 }

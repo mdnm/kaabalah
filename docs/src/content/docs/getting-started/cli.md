@@ -676,6 +676,8 @@ kaabalah astrology:yogakarakas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --
 
 ### astrology:shadbala
 
+Shad Bala and avasthas default to `--vara-basis=yamakoti --d2=opposite --mercury=majority`. Alternatives are `--vara-basis=local`, `--d2=parasari` and `--mercury=bphs`. The D2 flag also applies to `astrology:varga`.
+
 Shad Bala (`getShadBala`), the six-fold strength of BPHS ch. 27, for the seven planets: sthana (uchcha, saptavargaja, ojayugma, kendradi, drekkana), dig, kala (nathonnatha, paksha, tribhaga, abda, masa, vara, hora, ayana, yuddha), cheshta, naisargika and drik bala, in virupas, with the total in rupas and the required minimum. `method` lists the convention chosen wherever texts and software differ.
 
 ```bash
@@ -736,12 +738,19 @@ kaabalah astrology:tara 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --target-
 
 `astrology:ashtakavarga` prints the natal Ashtakavarga (`--variant`, `--rasi-frame`, `--sodhana`); `astrology:gochara` the transits from the natal Moon for `--target-date`/`--target-time` with Vedha, bindus and the lineups (`--min-planets`).
 
-`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), tropical by default (`--frame=lahiri|dhruva`, `--node=mean|true`), and `lagnaAditya`: the lagna's Aditya and Rishi, the bodies in that sign and the lagna lord's Aditya. `--karaka-scheme=7|8` picks the Atmakaraka scheme. `--lajjitadi-rules=masters|heart` picks the weighted Lajjitaadi rule set of the forces (also on `astrology:avasthas`); `--structure` adds the rasi structure of each occupied Aditya; `--forces` adds the beings each body carries in the hora and the trimsamsa, the planets per being and, in the tropical or Lahiri frame, each planet's Lajjitaadi states.
+`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), in the circle frame by default (`--frame=aditya|tropical|lahiri|dhruva`, `--node=mean|true`), and `lagnaAditya`: the lagna's Aditya and Rishi, the bodies in that sign and the lagna lord's Aditya. `--karaka-scheme=7|8` picks the Atmakaraka scheme. `--lajjitadi-rules=masters|heart` picks the weighted Lajjitaadi rule set of the forces (also on `astrology:avasthas`); `--structure` adds the rasi structure of each occupied Aditya; `--forces` adds the beings each body carries in the hora and the trimsamsa, the planets and nodes per being and, in the circle, tropical or Lahiri frame, each planet's Lajjitaadi states. With `--forces` the JSON also has the verdict of every body and portion (nodes through the lord of their rasi, Lajjita deciding against), `forces.houses` (each house with the bodies whose portions light it, counted from each portion's own rasi), `lagnaAditya.judges` (the lagna lord, hora lord and trimsamsa lord with their verdicts), `groups` (relationship camps, adult mind, the Moon's effects) and `elements`.
 
 In JSON, `month.name` is the solar month and `month.lunarApprox` is the approximate lunar label. Each placement gives its direction and nearest cardinal turning point where applicable. The direction summary counts the seven classical planets.
 
 ```bash
 kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --forces --json --compact --fields=lagnaAditya,forces.strongest
+kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --forces --json --compact --fields=lagnaAditya.judges,forces.houses
+```
+
+`astrology:adityas-compatibility` takes two charts (`--a-date`, `--a-time`, `--a-lat`, `--a-lon`, `--a-timezone` and the same with `--b-`, or `chartA`/`chartB` in `--input-json`) and gives the element compatibility of their Aditya charts: `compatibility.relations` (paired, same or contrary elements, with the working planets on each side), `supplies` and `unreliableSupply` (elements one chart lacks working planets in and the other holds with working, or only failing, planets) and `jupiter`, plus each chart's `elements` and `groups`. `--frame=aditya|tropical|lahiri`, `--node` and `--lajjitadi-rules` as above.
+
+```bash
+kaabalah astrology:adityas-compatibility --a-date=1990-05-17 --a-time=14:30 --a-lat=-23.55 --a-lon=-46.63 --b-date=1992-11-03 --b-time=06:15 --b-lat=-23.55 --b-lon=-46.63 --json --compact --fields=compatibility
 ```
 
 `astrology:mudda <YYYY-MM-DD> [HH:MM] --lat --lon --year=YYYY` prints the Mudda dasa of the solar-return year that opens in `--year` (default: the current year): each period with its lord in the annual D1 and D60, and each antar's house from the maha lord in the D60 with its D45 and D40 dignity. `--first-period=balance|full` (default `balance`) chooses whether the first lord runs the birth balance and closes the year with the rest, or runs whole from the return; `--frame=dhruva|lahiri` picks the birth nakshatra's frame, which changes the balance; `--sign-frame=tropical|lahiri` the annual chart's signs; `--depth=1|2|3`; `--sr-lat`/`--sr-lon` move the annual chart. The JSON echoes `returnUtc`, `nextReturnUtc` and `yearLengthDays`.

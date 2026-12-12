@@ -16,6 +16,14 @@ function facts(signs: Record<ReadoutBody | "lagna", number>): DashaLordFacts {
 const CHART = facts({ lagna: 0, sun: 0, moon: 3, mars: 9, mercury: 11, jupiter: 3, venus: 6, saturn: 0, rahu: 1, ketu: 7 });
 
 describe("rankAntardashas", () => {
+  it("groups by order without moving any period boundaries", () => {
+    const current = rankAntardashas(CHART, "sun").antars;
+    const legacy = rankAntardashas(CHART, "sun", { thirds: "midpoint" }).antars;
+    expect(current.map(a => a.third)).toEqual([1,1,1,2,2,2,3,3,3]);
+    expect(legacy[3].third).toBe(1);
+    expect(current.map(a => [a.from, a.to])).toEqual(legacy.map(a => [a.from, a.to]));
+  });
+
   it("lists the nine antars in order, cut in thirds, with factors, verdicts and a full ranking", () => {
     const r = rankAntardashas(CHART, "saturn");
     expect(r.antars.map((a) => a.antar)).toEqual(["saturn", "mercury", "ketu", "venus", "sun", "moon", "mars", "rahu", "jupiter"]);

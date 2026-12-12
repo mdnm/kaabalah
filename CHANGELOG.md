@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Changed results.** D2 now uses the natal sign for the first half and the opposite sign for the second. Use `d2: "parasari"` for Leo/Cancer. This affects varga-dependent rules and Shad Bala. Hora deities still follow sign parity.
+- Shad Bala now uses Yamakoti sunrise. Pure callers must supply `facts.yamakoti` or select `varaBasis: "local"`. Mercury follows the majority of companions, including the waning Moon on the cruel side. Choose `mercury: "bphs"` to include nodes and let any cruel companion decide.
+- Lajjitaadi marks the Sun's starvation by an enemy's sign `sacrificial: true`. It still counts in the balance, but it is a sacrifice for something bigger, not a pathology by itself.
+- Venus wins Deeptadi wars. Weighted Lajjitaadi assigns enemy sign and aspect losses in water signs to Trishita once. The Sun joining a friend still gives Mudita and Kshobhita under the default rules.
+- Aditya charts default to tropical longitude plus 30 degrees. Use `frame: "tropical"` for unshifted signs and `countNodes: false` in forces for seven-planet counts. Added portion lords, houses, aliases and weighted verdicts.
+- Aditya portion houses are counted from the portion's own rasi, not the lagna (`getAdityaHouseIndex({ frame })` takes no lagna), and `forces.houses` rolls them up per house. Lajjita decides against a planet whatever its net; Rahu and Ketu take their rasi lord's verdict; portions add `focus`, `shamed`, `favourable`/`unfavourable` and their lord's verdict; bodies add `signLord` and `dignityHeldBack`. The lagna gets `judges` (lord, hora lord, trimsamsa lord) and the reading marks the Rahu and Ketu Adityas. Added `getAdityaPlanetGroups` (relationship camps, adult mind, the Moon's effects and, with the longitudes, the Moon's lord), `getAdityaElements`, `getAdityaElementCompatibility` and `astrology:adityas-compatibility`.
+- Rahu joins the separating influences in rasi welfare. Antar thirds now group three successive periods each. Set `thirds: "midpoint"` to group by elapsed time.
+
 ## 8.12.0 - 2026-12-10
 
 - `astrology:dasha-lords --first-period=balance|full` and `getDashaLordReadouts({ muddaFirstPeriod })`

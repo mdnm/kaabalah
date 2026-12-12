@@ -4595,6 +4595,42 @@
     "en": "  Strongest: {0} (hora), {1} (trimsamsa)",
     "pt": "  Mais fortes: {0} (hora), {1} (trimsamsa)"
   },
+  "\n  Lagna judges: {0} ({1} of 3 work)": {
+    "en": "\n  Lagna judges: {0} ({1} of 3 work)",
+    "pt": "\n  Juízes do lagna: {0} ({1} de 3 funcionam)"
+  },
+  "\n  Houses lit (counted from each portion's own rasi; + works, - does not, ? no verdict):": {
+    "en": "\n  Houses lit (counted from each portion's own rasi; + works, - does not, ? no verdict):",
+    "pt": "\n  Casas acesas (contadas a partir do próprio rasi de cada porção; + funciona, - não funciona, ? sem veredito):"
+  },
+  "\n  Elements: {0}": {
+    "en": "\n  Elements: {0}",
+    "pt": "\n  Elementos: {0}"
+  },
+  "\nAditya element compatibility ({0} signs)\n": {
+    "en": "\nAditya element compatibility ({0} signs)\n",
+    "pt": "\nCompatibilidade de elementos dos Adityas (signos {0})\n"
+  },
+  "  A: {0}": {
+    "en": "  A: {0}",
+    "pt": "  A: {0}"
+  },
+  "  B: {0}": {
+    "en": "  B: {0}",
+    "pt": "  B: {0}"
+  },
+  "\n  A supplies to B: {0} (unreliable: {1})": {
+    "en": "\n  A supplies to B: {0} (unreliable: {1})",
+    "pt": "\n  A supre B com: {0} (sem confiança: {1})"
+  },
+  "  B supplies to A: {0} (unreliable: {1})": {
+    "en": "  B supplies to A: {0} (unreliable: {1})",
+    "pt": "  B supre A com: {0} (sem confiança: {1})"
+  },
+  "  Jupiters: A {0}, B {1}; same rasi {2}, same element {3}": {
+    "en": "  Jupiters: A {0}, B {1}; same rasi {2}, same element {3}",
+    "pt": "  Júpiteres: A {0}, B {1}; mesmo rasi {2}, mesmo elemento {3}"
+  },
   "{0}, {1} from its mulatrikona, own {2}": {
     "en": "{0}, {1} from its mulatrikona, own {2}",
     "pt": "{0}, {1} a partir do seu mulatrikona, próprios {2}"

@@ -35,24 +35,52 @@ function facts(longitudes: Partial<Record<Graha, number>>, extra: Partial<ShadBa
   };
 }
 
+/** The synthetic facts carry no Yamakoti vara, so these tests read the local day (the default needs the Yamakoti facts). */
+const calcLocal: typeof calculateShadBala = (f, d, o = {}) => calculateShadBala(f, d, { varaBasis: "local", ...o });
+
 describe("Shad Bala components", () => {
   it("gives 60 uchcha bala at the exaltation point and 0 at debilitation", () => {
-    expect(calculateShadBala(facts({ sun: 10 })).planets.sun.sthana.uchcha).toBeCloseTo(60, 9);
-    expect(calculateShadBala(facts({ sun: 190 })).planets.sun.sthana.uchcha).toBeCloseTo(0, 9);
-    expect(calculateShadBala(facts({ saturn: 110 })).planets.saturn.sthana.uchcha).toBeCloseTo(30, 9);
+    expect(calcLocal(facts({ sun: 10 })).planets.sun.sthana.uchcha).toBeCloseTo(60, 9);
+    expect(calcLocal(facts({ sun: 190 })).planets.sun.sthana.uchcha).toBeCloseTo(0, 9);
+    expect(calcLocal(facts({ saturn: 110 })).planets.saturn.sthana.uchcha).toBeCloseTo(30, 9);
   });
 
   it("scores the seven vargas: mulatrikona 45 in the D1, own sign 30", () => {
     // Sun at 5 Leo: mulatrikona in the D1; Leo again in D2 (Sun's hora) and D3 (first drekkana).
-    const sun = calculateShadBala(facts({ sun: 125 })).planets.sun.sthana;
+    const sun = calcLocal(facts({ sun: 125 })).planets.sun.sthana;
     expect(sun.saptavargajaByVarga.D1).toBe(45);
     expect(sun.saptavargajaByVarga.D2).toBe(30);
     expect(sun.saptavargajaByVarga.D3).toBe(30);
     expect(Object.keys(sun.saptavargajaByVarga)).toEqual(["D1", "D2", "D3", "D7", "D9", "D12", "D30"]);
   });
 
+  it("reads the D2 as the sign and its 7th by default and as Leo and Cancer with d2 parasari", () => {
+    // Sun at 20 Leo, second half: Aquarius (Saturn, natural enemy, 7th from Leo: enemy) by default; Cancer (Moon, friend, 12th: friend) in the Parasari hora.
+    const byDefault = calcLocal(facts({ sun: 140 })).planets.sun.sthana.saptavargajaByVarga;
+    const parasari = calcLocal(facts({ sun: 140 }), undefined, { d2: "parasari" }).planets.sun.sthana.saptavargajaByVarga;
+    expect(byDefault.D2).toBe(2);
+    expect(parasari.D2).toBe(20);
+    expect(byDefault.D3).toBe(parasari.D3);
+    expect(() => calcLocal(facts({}), undefined, { d2: "bad" as never })).toThrow(/d2/);
+  });
+
+  it("echoes the resolved d2 and mercury rules and validates the mercury rule", () => {
+    expect(calcLocal(facts({}))).toMatchObject({ d2: "opposite", mercury: "majority" });
+    expect(calcLocal(facts({}), undefined, { d2: "parasari", mercury: "bphs" })).toMatchObject({ d2: "parasari", mercury: "bphs" });
+    expect(() => calcLocal(facts({}), undefined, { mercury: "bad" as never })).toThrow(/mercury/);
+  });
+
+  it("reads Mercury's paksha bala by the Mercury rule", () => {
+    // Waxing Moon 120 degrees from the Sun (base 40); Mercury alone with Rahu: gentle by majority, cruel by bphs.
+    const f = facts({ sun: 0, moon: 120, mercury: 200, mars: 20, jupiter: 100, venus: 330, saturn: 260 }, { nodes: { rahu: 205, ketu: 25 } });
+    const majority = calcLocal(f, undefined, { mercury: "majority" }).planets.mercury;
+    const bphs = calcLocal(f, undefined, { mercury: "bphs" }).planets.mercury;
+    expect(majority.kala.paksha).toBeCloseTo(40, 9);
+    expect(bphs.kala.paksha).toBeCloseTo(20, 9);
+  });
+
   it("applies the odd/even, kendra and drekkana rules", () => {
-    const r = calculateShadBala(facts({ sun: 1, moon: 31, mars: 95 })).planets;
+    const r = calcLocal(facts({ sun: 1, moon: 31, mars: 95 })).planets;
     // Sun at 1 Aries: odd sign and odd navamsa (Aries), first decanate, 1st house.
     expect(r.sun.sthana.ojayugma).toBe(30);
     expect(r.sun.sthana.drekkana).toBe(15);
@@ -64,7 +92,7 @@ describe("Shad Bala components", () => {
     // Mars at 5 Cancer: 4th house.
     expect(r.mars.sthana.kendradi).toBe(60);
     // Female planets in the second decanate, neuter in the third.
-    const d = calculateShadBala(facts({ moon: 45, venus: 85, mercury: 25, saturn: 295 })).planets;
+    const d = calcLocal(facts({ moon: 45, venus: 85, mercury: 25, saturn: 295 })).planets;
     expect(d.moon.sthana.drekkana).toBe(15);
     expect(d.venus.sthana.drekkana).toBe(0);
     expect(d.mercury.sthana.drekkana).toBe(15);
@@ -73,7 +101,7 @@ describe("Shad Bala components", () => {
 
   it("measures dig bala from each planet's zero point", () => {
     // Ascendant 0, MC 270: Sun and Mars zero at the IC (90), full at the MC.
-    const r = calculateShadBala(facts({ sun: 270, mars: 90, jupiter: 0, saturn: 180 })).planets;
+    const r = calcLocal(facts({ sun: 270, mars: 90, jupiter: 0, saturn: 180 })).planets;
     expect(r.sun.dig).toBeCloseTo(60, 9);
     expect(r.mars.dig).toBeCloseTo(0, 9);
     expect(r.jupiter.dig).toBeCloseTo(60, 9);
@@ -82,7 +110,7 @@ describe("Shad Bala components", () => {
 
   it("assigns paksha, tribhaga, vara and hora bala", () => {
     // Full Moon at the first hour of the day: Moon 2 x 60, malefics 0.
-    const noonish = calculateShadBala(facts({ sun: 0, moon: 180 }), new Date(sunrise.getTime() + 0.5 * HOUR)).planets;
+    const noonish = calcLocal(facts({ sun: 0, moon: 180 }), new Date(sunrise.getTime() + 0.5 * HOUR)).planets;
     expect(noonish.moon.kala.paksha).toBeCloseTo(120, 9);
     expect(noonish.saturn.kala.paksha).toBeCloseTo(0, 9);
     expect(noonish.jupiter.kala.paksha).toBeCloseTo(60, 9);
@@ -94,25 +122,25 @@ describe("Shad Bala components", () => {
     expect(noonish.saturn.kala.vara).toBe(45);
     expect(noonish.saturn.kala.hora).toBe(60);
     // Second hora goes to Jupiter in Chaldean order.
-    const second = calculateShadBala(facts({}), new Date(sunrise.getTime() + 1.5 * HOUR));
+    const second = calcLocal(facts({}), new Date(sunrise.getTime() + 1.5 * HOUR));
     expect(second.lords.hora).toBe("jupiter");
     // Night thirds: Moon, Venus, Mars.
-    const lateNight = calculateShadBala(facts({}), new Date(sunrise.getTime() + 23 * HOUR)).planets;
+    const lateNight = calcLocal(facts({}), new Date(sunrise.getTime() + 23 * HOUR)).planets;
     expect(lateNight.mars.kala.tribhaga).toBe(60);
   });
 
   it("gives diurnal planets full nathonnatha at noon and nocturnal ones at midnight", () => {
-    const noon = calculateShadBala(facts({}), new Date(sunrise.getTime() + 6 * HOUR)).planets;
+    const noon = calcLocal(facts({}), new Date(sunrise.getTime() + 6 * HOUR)).planets;
     expect(noon.sun.kala.nathonnatha).toBeCloseTo(60, 9);
     expect(noon.saturn.kala.nathonnatha).toBeCloseTo(0, 9);
     expect(noon.mercury.kala.nathonnatha).toBe(60);
-    const midnight = calculateShadBala(facts({}), new Date(sunrise.getTime() + 18 * HOUR)).planets;
+    const midnight = calcLocal(facts({}), new Date(sunrise.getTime() + 18 * HOUR)).planets;
     expect(midnight.moon.kala.nathonnatha).toBeCloseTo(60, 9);
     expect(midnight.venus.kala.nathonnatha).toBeCloseTo(0, 9);
   });
 
   it("gives one year lord and one month lord, counted from Creation", () => {
-    const r = calculateShadBala(facts({}));
+    const r = calcLocal(facts({}));
     expect(GRAHAS.filter((g) => r.planets[g].kala.abda === 15)).toEqual([r.lords.year]);
     expect(GRAHAS.filter((g) => r.planets[g].kala.masa === 30)).toEqual([r.lords.month]);
     // BPHS 27.13 worked example (translator's note): 1 June 1984 (JDN 2445853), a Friday; year lord Jupiter, month lord Venus.
@@ -120,17 +148,17 @@ describe("Shad Bala components", () => {
     expect(example).toMatchObject({ year: "jupiter", month: "venus" });
     expect(example.ahargana % 7).toBe(6); // remainder 6 = Friday
     // The same through calculateShadBala, with the sunrise on that civil day at longitude 0.
-    const day = calculateShadBala(facts({}, { sunrise: new Date(Date.UTC(1984, 5, 1, 6)) }));
+    const day = calcLocal(facts({}, { sunrise: new Date(Date.UTC(1984, 5, 1, 6)) }));
     expect(day.lords).toMatchObject({ year: "jupiter", month: "venus" });
   });
 
   it("doubles the Sun's ayana bala and keeps it within 0-120", () => {
-    const summer = calculateShadBala(facts({ sun: 90 })).planets.sun.kala.ayana;
-    const winter = calculateShadBala(facts({ sun: 270 })).planets.sun.kala.ayana;
+    const summer = calcLocal(facts({ sun: 90 })).planets.sun.kala.ayana;
+    const winter = calcLocal(facts({ sun: 270 })).planets.sun.kala.ayana;
     expect(summer).toBeCloseTo(2 * ((24 + 23.44) * 60) / 48, 6);
     expect(winter).toBeCloseTo(2 * ((24 - 23.44) * 60) / 48, 6);
     // Saturn counts south declination as strength.
-    expect(calculateShadBala(facts({ saturn: 270 })).planets.saturn.kala.ayana).toBeCloseTo(((24 + 23.44) * 60) / 48, 6);
+    expect(calcLocal(facts({ saturn: 270 })).planets.saturn.kala.ayana).toBeCloseTo(((24 + 23.44) * 60) / 48, 6);
   });
 
   it("measures the cheshta kendra from the sighrocca to the mean of mean and true longitudes", () => {
@@ -142,7 +170,7 @@ describe("Shad Bala components", () => {
     // Inferior planet at inferior conjunction: heliocentric mean opposite the mean Sun, true at the Sun.
     expect(getCheshtaKendra(270, 90, 90)).toBeCloseTo(180, 9);
     // Bala = kendra / 3, within 0..60 for every planet.
-    const r = calculateShadBala(facts({})).planets;
+    const r = calcLocal(facts({})).planets;
     for (const g of ["mars", "mercury", "jupiter", "venus", "saturn"] as const) {
       expect(r[g].cheshta).toBeGreaterThanOrEqual(0);
       expect(r[g].cheshta).toBeLessThanOrEqual(60);
@@ -150,7 +178,7 @@ describe("Shad Bala components", () => {
   });
 
   it("sums the six components and compares with the required minimum", () => {
-    const r = calculateShadBala(facts({}));
+    const r = calcLocal(facts({}));
     for (const g of GRAHAS) {
       const p = r.planets[g];
       expect(p.naisargika).toBe(NAISARGIKA_BALA[g]);
@@ -163,7 +191,7 @@ describe("Shad Bala components", () => {
 
   it("gives a planetary war to the more northern planet, moving the difference of the two totals", () => {
     const declinations = { sun: 0, moon: 0, mars: -8, mercury: 0, jupiter: 0, venus: 0, saturn: -7 };
-    const r = calculateShadBala(facts({ mars: 200, saturn: 200.5 }, { declinations }));
+    const r = calcLocal(facts({ mars: 200, saturn: 200.5 }, { declinations }));
     expect(r.wars).toHaveLength(1);
     expect(r.wars[0]).toMatchObject({ winner: "saturn", loser: "mars" });
     const p = r.planets;
@@ -171,34 +199,34 @@ describe("Shad Bala components", () => {
     expect(p.mars.kala.yuddha).toBeCloseTo(-r.wars[0].amount, 9);
     // The amount is the difference of the two totals before the war.
     expect(r.wars[0].amount).toBeCloseTo(Math.abs((p.saturn.total - r.wars[0].amount) - (p.mars.total + r.wars[0].amount)), 9);
-    expect(calculateShadBala(facts({})).wars).toEqual([]);
-    expect(() => calculateShadBala(facts({ mars: 200, saturn: 200.5 }))).toThrow(/declinations/);
+    expect(calcLocal(facts({})).wars).toEqual([]);
+    expect(() => calcLocal(facts({ mars: 200, saturn: 200.5 }))).toThrow(/declinations/);
   });
 
   it("lets Venus win wherever it stands, and takes wars decided elsewhere", () => {
     const declinations = { sun: 0, moon: 0, mars: 10, mercury: 0, jupiter: 0, venus: -20, saturn: 0 };
-    const venus = calculateShadBala(facts({ venus: 200, mars: 200.4 }, { declinations }));
+    const venus = calcLocal(facts({ venus: 200, mars: 200.4 }, { declinations }));
     expect(venus.wars[0]).toMatchObject({ winner: "venus", loser: "mars" });
     // Venus wins without declinations too.
-    expect(calculateShadBala(facts({ venus: 200, mars: 200.4 })).wars[0].winner).toBe("venus");
+    expect(calcLocal(facts({ venus: 200, mars: 200.4 })).wars[0].winner).toBe("venus");
     // External wars replace the ecliptic detection: none here although Mars and Saturn are 0.5 degree apart.
-    const outside = calculateShadBala(facts({ mars: 200, saturn: 200.5 }), undefined, { wars: [] });
+    const outside = calcLocal(facts({ mars: 200, saturn: 200.5 }), undefined, { wars: [] });
     expect(outside.wars).toEqual([]);
-    const given = calculateShadBala(facts({}), undefined, { wars: [{ winner: "jupiter", loser: "mercury" }] });
+    const given = calcLocal(facts({}), undefined, { wars: [{ winner: "jupiter", loser: "mercury" }] });
     expect(given.wars).toHaveLength(1);
     expect(given.planets.jupiter.kala.yuddha).toBeCloseTo(given.wars[0].amount, 9);
     expect(given.planets.mercury.kala.yuddha).toBeCloseTo(-given.wars[0].amount, 9);
-    expect(() => calculateShadBala(facts({}), undefined, { wars: [{ winner: "sun", loser: "mars" }] })).toThrow();
+    expect(() => calcLocal(facts({}), undefined, { wars: [{ winner: "sun", loser: "mars" }] })).toThrow();
   });
 
   it("adds a quarter of benefic and subtracts a quarter of malefic aspects, Mercury's and Jupiter's in full", () => {
     // Only Jupiter aspects the Sun (opposite it); everything else is out of aspect range.
     const lone = (lons: Partial<Record<string, number>>) => facts({ sun: 0, moon: 350, mars: 345, mercury: 340, jupiter: 180, venus: 335, saturn: 330, ...lons });
-    expect(calculateShadBala(lone({})).planets.sun.drik).toBeCloseTo(60, 9);
+    expect(calcLocal(lone({})).planets.sun.drik).toBeCloseTo(60, 9);
     // Saturn opposite instead: a malefic, a quarter subtracted.
-    expect(calculateShadBala(lone({ jupiter: 352, saturn: 180 })).planets.sun.drik).toBeCloseTo(-15, 9);
+    expect(calcLocal(lone({ jupiter: 352, saturn: 180 })).planets.sun.drik).toBeCloseTo(-15, 9);
     // Venus opposite: a benefic, a quarter added.
-    expect(calculateShadBala(lone({ jupiter: 352, venus: 180 })).planets.sun.drik).toBeCloseTo(15, 9);
+    expect(calcLocal(lone({ jupiter: 352, venus: 180 })).planets.sun.drik).toBeCloseTo(15, 9);
   });
 });
 
@@ -206,11 +234,11 @@ describe("Shad Bala vara basis (pure)", () => {
   // Yamakoti sunrise at 18:57 UTC the same day: a Sunday there, while the local vara is Saturday.
   const yamakoti = { sunrise: new Date("2026-03-21T18:57:00Z"), nextSunrise: new Date("2026-03-22T18:57:00Z"), weekday: 0 };
 
-  it("keeps the local vara by default and switches to the Yamakoti day on request", () => {
+  it("reads the Yamakoti day by default and the local day on request", () => {
     const at = new Date("2026-03-21T20:30:00Z");
-    const local = calculateShadBala(facts({}, { yamakoti }), at);
+    const local = calculateShadBala(facts({}, { yamakoti }), at, { varaBasis: "local" });
     expect(local.lords.weekday).toBe("saturn");
-    const global = calculateShadBala(facts({}, { yamakoti }), at, { varaBasis: "yamakoti" });
+    const global = calculateShadBala(facts({}, { yamakoti }), at);
     expect(global.lords.weekday).toBe("sun");
     expect(global.planets.sun.kala.vara).toBe(45);
     // Second of 24 equal parts of the Yamakoti day: Venus follows the Sun in Chaldean order.
@@ -228,8 +256,10 @@ describe("Shad Bala vara basis (pure)", () => {
     expect(global.lords).toMatchObject({ year, month });
   });
 
-  it("needs the Yamakoti facts for the Yamakoti basis", () => {
+  it("needs the Yamakoti facts by default and not for the local basis", () => {
+    expect(() => calculateShadBala(facts({}))).toThrow(/yamakoti/);
     expect(() => calculateShadBala(facts({}), undefined, { varaBasis: "yamakoti" })).toThrow(/yamakoti/);
+    expect(() => calculateShadBala(facts({}), undefined, { varaBasis: "local" })).not.toThrow();
   });
 });
 
@@ -250,13 +280,13 @@ describe("Ishta and Kashta phala", () => {
   it("uses the BPHS 28.3-4 cheshta kendras for the Sun and Moon", () => {
     // Sun at 10 Cancer: uchcha arc 90 from 190 -> 30; cheshta kendra 100 + 90 = 190 -> 170 -> 56.67.
     // Moon 120 degrees from the Sun: cheshta 40; Moon at 220: uchcha arc 7 from 213 -> 2.33.
-    const r = calculateShadBala(facts({ sun: 100, moon: 220 }));
+    const r = calcLocal(facts({ sun: 100, moon: 220 }));
     expect(r.planets.sun.ishtaKashtaInputs.cheshta).toBeCloseTo(170 / 3, 9);
     expect(r.planets.sun.ishta).toBeCloseTo((30 + 170 / 3) / 2, 9);
     expect(r.planets.sun.kashta).toBeCloseTo(60 - (30 + 170 / 3) / 2, 9);
     expect(r.planets.moon.ishta).toBeCloseTo((7 / 3 + 40) / 2, 9);
     // The Sun's Shad Bala cheshta (undoubled ayana bala) is different, and selectable.
-    const alt = calculateShadBala(facts({ sun: 100, moon: 220 }), undefined, { ishtaKashtaSunMoon: "shad-bala" });
+    const alt = calcLocal(facts({ sun: 100, moon: 220 }), undefined, { ishtaKashtaSunMoon: "shad-bala" });
     expect(alt.planets.sun.ishtaKashtaInputs.cheshta).toBeCloseTo(alt.planets.sun.cheshta, 12);
     // Mars to Saturn use their Shad Bala cheshta either way.
     for (const g of ["mars", "mercury", "jupiter", "venus", "saturn"] as const) {
@@ -277,8 +307,8 @@ describe("Shad Bala from the ephemeris", () => {
   it("computes a chart in both frames", () => {
     // Friday 1990-06-15, 14:30 in Paris.
     const options = { date: new Date("1990-06-15T12:30:00Z"), latitude: 48.856, longitude: 2.352 };
-    const tropical = getShadBala(options);
-    const lahiri = getShadBala({ ...options, frame: "lahiri" });
+    const tropical = getShadBala({ ...options, varaBasis: "local" });
+    const lahiri = getShadBala({ ...options, varaBasis: "local", frame: "lahiri" });
     expect(tropical.lords.weekday).toBe("venus");
     for (const g of GRAHAS) {
       expect(Number.isFinite(tropical.planets[g].total)).toBe(true);
@@ -289,12 +319,12 @@ describe("Shad Bala from the ephemeris", () => {
     expect(lahiri.facts.longitudes.sun).toBeCloseTo(tropical.facts.longitudes.sun - 23.72, 1);
   });
 
-  it("reads vara and hora bala from the Yamakoti day when asked", () => {
+  it("reads vara and hora bala from the Yamakoti day by default and the local day when asked", () => {
     // Monday 2026-03-23, 20:00 UTC in London: the local vara is still Monday, but the Yamakoti
     // sunrise (about 18:57 UTC) has already opened Tuesday.
     const options = { date: new Date("2026-03-23T20:00:00Z"), latitude: 51.5, longitude: 0 };
-    const local = getShadBala(options);
-    const global = getShadBala({ ...options, varaBasis: "yamakoti" });
+    const local = getShadBala({ ...options, varaBasis: "local" });
+    const global = getShadBala(options);
     expect(local.lords.weekday).toBe("moon");
     expect(local.vara.basis).toBe("local");
     expect(global.lords.weekday).toBe("mars");

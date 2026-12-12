@@ -83,7 +83,7 @@ export const DASHA_LORD_METHOD = Object.freeze({
   houses:
     "Angles (1, 4, 7, 10) and trines (1, 5, 9) are fortunate. The 6th, 8th and 12th are dusthanas; the 3rd and 11th are secondary dusthanas (the 8th from the 8th and the 12th from the 12th); the 2nd is the mildest cruel house. The 10th lets a bhava lord deliver its bhava by itself.",
   welfare:
-    "A rasi fares well when its lord joins or aspects it (as much as the lord's dignity allows; a debilitated lord is a low point), and when Subha planets join or aspect it: Mercury and Jupiter in full, the waxing Moon and Venus a quarter, each scaled by its dignity (exalted, mulatrikona or own 1, great friend 0.9, friend 0.75, neutral 0.5, enemy 0.35, great enemy 0.25, debilitated 0 and a low point). A bhava cusp is read the same way with the exact aspect in virupas (benefit = virupas / 60 x weight x share). The Sun, Saturn and the 12th lord from the rasi joining or aspecting it are reported as separating. The lord being Yuva or Kumara, Jagrat, or in the 10th also keeps its rasis.",
+    "A rasi fares well when its lord joins or aspects it (as much as the lord's dignity allows; a debilitated lord is a low point), and when Subha planets join or aspect it: Mercury and Jupiter in full, the waxing Moon and Venus a quarter, each scaled by its dignity (exalted, mulatrikona or own 1, great friend 0.9, friend 0.75, neutral 0.5, enemy 0.35, great enemy 0.25, debilitated 0 and a low point). A bhava cusp is read the same way with the exact aspect in virupas (benefit = virupas / 60 x weight x share). The Sun, Saturn, Rahu and the 12th lord from the rasi joining or aspecting it are reported as separating. The lord being Yuva or Kumara, Jagrat, or in the 10th also keeps its rasis.",
   lost:
     "A rasi can be lost when its lord does not join or aspect it, is Nashta (combust), Piidita (beaten in planetary war), joined (same sign) with the lord of the 6th, 8th or 12th, Sushupti, Vriddha or Mrita. Joining the lord of the 3rd (more effort), the 11th (long-term focus) or the 2nd (more responsibility) is reported but does not by itself lose the rasi.",
   dignity:
@@ -198,10 +198,10 @@ export interface SubhaInfluence {
 }
 
 export interface SeparatingInfluence {
-  body: Graha;
+  body: Graha | "rahu";
   relation: "joins" | "aspects";
-  /** "twelfth-lord": the lord of the 12th from the rasi; otherwise the Sun or Saturn. */
-  reason: "sun" | "saturn" | "twelfth-lord";
+  /** "twelfth-lord": the lord of the 12th from the rasi; otherwise the Sun, Saturn or Rahu. */
+  reason: "sun" | "saturn" | "rahu" | "twelfth-lord";
 }
 
 export interface RasiWelfare {
@@ -581,7 +581,7 @@ export function readDashaLord(facts: DashaLordFacts, lord: ReadoutBody, options:
     }
     const twelfthLord = SIGN_LORDS[mod12(target + 11)];
     const separating: SeparatingInfluence[] = [];
-    for (const [body, reason] of [["sun", "sun"], ["saturn", "saturn"], [twelfthLord, "twelfth-lord"]] as const) {
+    for (const [body, reason] of [["sun", "sun"], ["saturn", "saturn"], ["rahu", "rahu"], [twelfthLord, "twelfth-lord"]] as const) {
       if (body === lord || separating.some((s) => s.body === body)) continue;
       const relation = relationTo(body, facts.signs[body], target, mode);
       if (relation) separating.push({ body, relation, reason });
@@ -809,10 +809,7 @@ export function readDashaStart(input: DashaStartInput): DashaStartReadout {
     if (!isGrahaBody(body)) return "malefic";
     // The Sun is no malefic to Mercury (and does not make Mercury one) unless asked.
     if (spare && body === "sun" && lord === "mercury") return "benefic";
-    if (spare && body === "mercury") {
-      const { sun: _sun, ...rest } = longitudes;
-      return isNaturalBenefic(body, { longitudes: rest }) ? "benefic" : "malefic";
-    }
+    if (spare && body === "mercury") return isNaturalBenefic(body, { longitudes, sunVotes: false }) ? "benefic" : "malefic";
     return isNaturalBenefic(body, { longitudes }) ? "benefic" : "malefic";
   };
   const joined = READOUT_BODIES.filter((b) => b !== lord && input.transitSigns[b] === sign).map((body) => ({ body, nature: natureOf(body) }));

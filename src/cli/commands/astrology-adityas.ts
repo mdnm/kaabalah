@@ -7,12 +7,80 @@ import { booleanOption, enumValue, numberOption, stringOption } from "../runtime
 import { outputJson } from "../runtime/output";
 import type { Flags, InputPayload } from "../runtime/types";
 import { exitWithError } from "../runtime/errors";
-import { parseSingleChartRequest, withSwissEph } from "./astrology";
+import { parseSingleChartRequest, parseTwoChartCommand, withSwissEph } from "./astrology";
+import { chartPairPayload } from "./astrology-strength";
 
 const LAJJITADI_RULE_NAMES = ["masters", "heart"] as const;
 
+type ElementsResult = import("../../astrology/jyotish/adityas").AdityaElements;
+
+/** "fire jupiter+; earth moon+; ..." for the human-readable output. */
+function elementLine(elements: ElementsResult, mark: (works: boolean | null) => string): string {
+  return (["fire", "earth", "air", "water"] as const)
+    .map((e) => `${cliValue(e)} ${elements.elements[e].planets.map((p) => `${cliValue(p.planet)}${mark(p.works)}`).join(", ") || "-"}`)
+    .join("; ");
+}
+
+/** Element compatibility of two Aditya charts (circle frame by default), with each chart's elements and planet groups. */
+export async function cmdAstrologyAdityasCompatibility(flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
+  const frame = enumValue(stringOption(flags, payload, "frame", "frame"), ["aditya", "tropical", "lahiri"] as const, "frame", flags) ?? "aditya";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const lajjitadiRules = enumValue(stringOption(flags, payload, "lajjitadi-rules", "lajjitadiRules"), LAJJITADI_RULE_NAMES, "lajjitadi-rules", flags) ?? "masters";
+  const { chartAInput, chartBInput, astroModule, releaseSwissEphCleanup } = await parseTwoChartCommand(flags, chartPairPayload(flags, payload), "astrology:adityas-compatibility", ctx);
+  try {
+    const { toUtcDate } = await import("../../astrology/swisseph");
+    const { getAdityaChart, getAdityaElementCompatibility, getAdityaElements, getAdityaLajjitadi, getAdityaPlanetGroups } = await import("../../astrology/jyotish/adityas");
+    const strictEphemeris = getFlagBool(flags, "strict-ephemeris");
+    const side = async (c: typeof chartAInput) => {
+      const date = await toUtcDate(c.birthDate, c.latitude, c.longitude, c.timeZoneSettings as never);
+      const chart = getAdityaChart({ date, latitude: c.latitude, longitude: c.longitude, frame, node, strictEphemeris });
+      const { lajjitadi } = getAdityaLajjitadi(chart, lajjitadiRules);
+      return {
+        date,
+        elements: getAdityaElements(chart.longitudes, { lajjitadi }),
+        groups: getAdityaPlanetGroups(lajjitadi, { longitudes: chart.longitudes }),
+        bySign: chart.bySign,
+        ephemerisUsage: chart.ephemerisUsage,
+      };
+    };
+    const A = await side(chartAInput);
+    const B = await side(chartBInput);
+    const compatibility = getAdityaElementCompatibility(A.elements, B.elements);
+    ctx.throwIfInterrupted();
+    const input = {
+      A: { date: chartAInput.dateStr, time: chartAInput.timeStr, lat: chartAInput.latitude, lon: chartAInput.longitude, birthUtc: A.date.toISOString() },
+      B: { date: chartBInput.dateStr, time: chartBInput.timeStr, lat: chartBInput.latitude, lon: chartBInput.longitude, birthUtc: B.date.toISOString() },
+      frame,
+      node,
+      lajjitadiRules,
+    };
+    if (isJsonMode(flags)) {
+      const { date: _a, ...a } = A;
+      const { date: _b, ...b } = B;
+      outputJson({ compatibility, A: a, B: b, input }, flags);
+      return;
+    }
+    const mark = (works: boolean | null) => (works === true ? "+" : works === false ? "-" : "?");
+    const list = (els: readonly string[]) => (els.length ? els.map((e) => cliValue(e)).join(", ") : "-");
+    console.log(cliText("\nAditya element compatibility ({0} signs)\n", [frame]));
+    console.log(cliText("  A: {0}", [elementLine(A.elements, mark)]));
+    console.log(cliText("  B: {0}", [elementLine(B.elements, mark)]));
+    console.log(cliText("\n  A supplies to B: {0} (unreliable: {1})", [list(compatibility.supplies.aToB), list(compatibility.unreliableSupply.aToB)]));
+    console.log(cliText("  B supplies to A: {0} (unreliable: {1})", [list(compatibility.supplies.bToA), list(compatibility.unreliableSupply.bToA)]));
+    const j = compatibility.jupiter;
+    console.log(cliText("  Jupiters: A {0}, B {1}; same rasi {2}, same element {3}", [j.a ? `${cliValue(j.a.rasi.sign)}${mark(j.a.works)}` : "-", j.b ? `${cliValue(j.b.rasi.sign)}${mark(j.b.works)}` : "-", String(j.sameRasi), String(j.sameElement)]));
+    console.log();
+  } catch (err) {
+    ctx.throwIfInterrupted();
+    throw err;
+  } finally {
+    releaseSwissEphCleanup();
+    astroModule.closeSwissEph();
+  }
+}
+
 export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
-  const frame = enumValue(stringOption(flags, payload, "frame", "frame"), PANCHANGA_FRAME_NAMES, "frame", flags) ?? "tropical";
+  const frame = enumValue(stringOption(flags, payload, "frame", "frame"), [...PANCHANGA_FRAME_NAMES, "aditya"] as const, "frame", flags) ?? "aditya";
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
   const schemeRaw = stringOption(flags, payload, "karaka-scheme", "karakaScheme");
   const karakaScheme = Number(enumValue(schemeRaw, ["7", "8"] as const, "karaka-scheme", flags) ?? "7") as 7 | 8;
@@ -22,16 +90,18 @@ export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload:
   const natal = await parseSingleChartRequest(args, flags, payload, ctx);
   await withSwissEph(flags, ctx, async () => {
     const { toUtcDate } = await import("../../astrology/swisseph");
-    const { getAdityaChart, getAdityaForces, getAdityaLajjitadi, getAdityaRasiStructure, getLagnaAditya } = await import("../../astrology/jyotish/adityas");
+    const { getAdityaChart, getAdityaElements, getAdityaForces, getAdityaLajjitadi, getAdityaPlanetGroups, getAdityaRasiStructure, getLagnaAditya } = await import("../../astrology/jyotish/adityas");
     const date = await toUtcDate(natal.birthDate, natal.latitude, natal.longitude, natal.timeZoneSettings as never);
     const strictEphemeris = getFlagBool(flags, "strict-ephemeris");
     const chart = getAdityaChart({ date, latitude: natal.latitude, longitude: natal.longitude, frame, node, karakaScheme, strictEphemeris });
-    const lagnaAditya = getLagnaAditya(chart);
     // The forces carry each planet's weighted Lajjitaadi states (Shad Bala); none for Dhruva.
     const weighted = withForces ? getAdityaLajjitadi(chart, lajjitadiRules) : undefined;
     const weightedLajjitadi = weighted && !weighted.fallback ? weighted.lajjitadi : undefined;
+    const lagnaAditya = getLagnaAditya(chart, weightedLajjitadi);
     const structures = withStructure ? chart.bySign.map((g) => getAdityaRasiStructure(g.number)) : undefined;
-    const forces = withForces ? getAdityaForces(chart.longitudes, { lajjitadi: weightedLajjitadi }) : undefined;
+    const forces = withForces ? getAdityaForces(chart.longitudes, { frame, lajjitadi: weightedLajjitadi }) : undefined;
+    const groups = weightedLajjitadi ? getAdityaPlanetGroups(weightedLajjitadi, { longitudes: chart.longitudes }) : undefined;
+    const elements = withForces ? getAdityaElements(chart.longitudes, { lajjitadi: weightedLajjitadi }) : undefined;
     ctx.throwIfInterrupted();
     if (isJsonMode(flags)) {
       outputJson(
@@ -40,6 +110,8 @@ export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload:
           lagnaAditya,
           ...(structures ? { structures } : {}),
           ...(forces ? { forces } : {}),
+          ...(groups ? { groups } : {}),
+          ...(elements ? { elements } : {}),
           input: { natal: { date: natal.dateStr, time: natal.timeStr, lat: natal.latitude, lon: natal.longitude }, birthUtc: date.toISOString(), frame, node, karakaScheme, ...(weightedLajjitadi ? { lajjitadiRules } : {}) },
         },
         flags
@@ -90,6 +162,15 @@ export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload:
       console.log(cliText("\n  Hora: {0}", [list(forces.hora)]));
       console.log(cliText("  Trimsamsa: {0}", [list(forces.trimsamsa)]));
       console.log(cliText("  Strongest: {0} (hora), {1} (trimsamsa)", [forces.strongest.hora.join(", ") || "-", forces.strongest.trimsamsa.join(", ") || "-"]));
+      const mark = (works: boolean | null) => (works === true ? "+" : works === false ? "-" : "?");
+      console.log(cliText("\n  Lagna judges: {0} ({1} of 3 work)", [lagnaAditya.judges.map((j) => `${j.role} ${cliValue(j.planet)} ${mark(j.works)}`).join(", "), lagnaAditya.working]));
+      console.log(cliText("\n  Houses lit (counted from each portion's own rasi; + works, - does not, ? no verdict):"));
+      for (const h of forces.houses) {
+        console.log(`  ${String(h.house).padStart(2)}: ${h.lights.map((l) => `${cliValue(l.body)}${mark(l.works)}`).join(", ") || "-"}`);
+      }
+      if (elements) {
+        console.log(cliText("\n  Elements: {0}", [elementLine(elements, mark)]));
+      }
     }
     console.log();
   });

@@ -76,6 +76,9 @@ const AKSHAVEDAMSA_START_BY_MODALITY = [0, 4, 8] as const;
 const TRIMSAMSA_ODD: ReadonlyArray<readonly [number, number]> = [[5, 0], [10, 10], [18, 8], [25, 2], [30, 6]];
 const TRIMSAMSA_EVEN: ReadonlyArray<readonly [number, number]> = [[5, 1], [12, 5], [20, 11], [25, 9], [30, 7]];
 
+/** D2 variants. `opposite` (the sign itself, then its 7th) is the default; `parasari` is the Sun's and Moon's hora signs. */
+export const D2_VARIANTS = ["opposite", "parasari"] as const;
+export type D2Variant = (typeof D2_VARIANTS)[number];
 /** D10 variants. `standard` is the BPHS count and the default. */
 export const D10_VARIANTS = ["standard", "reverse-even", "parivritti"] as const;
 export type D10Variant = (typeof D10_VARIANTS)[number];
@@ -88,6 +91,8 @@ export type D30Variant = (typeof D30_VARIANTS)[number];
 
 /** Variant rules for the divisions where texts or traditions differ. Every field defaults to the BPHS rule. */
 export interface VargaOptions {
+  /** Default "opposite" (1st half the sign itself, 2nd half its 7th). "parasari" gives Leo and Cancer. */
+  d2?: D2Variant;
   /** Default "standard". */
   d10?: D10Variant;
   /** Default "standard". */
@@ -98,6 +103,12 @@ export interface VargaOptions {
 
 /** The rule behind each variant, with its source. */
 export const VARGA_VARIANT_METHOD = Object.freeze({
+  d2: Object.freeze({
+    opposite:
+      "Default: the first half of a sign falls in the sign itself, the second half in its 7th sign (Aries 0-15 Aries, 15-30 Libra), the same for odd and even signs. This follows the parivrtti reading of the hora (the drekkana of BPHS 6.7-8 is also a cyclic count of the sign, its 5th and 9th). Shad Bala's D2 dignity follows it.",
+    parasari:
+      "Option: odd signs give Leo (Sun's hora) for the first half and Cancer (Moon's hora) for the second, even signs the reverse, the Parasari hora of BPHS 6.6. The Sun and Moon remain the hora lords either way (`getHoraDeity`).",
+  }),
   d10: Object.freeze({
     standard:
       "BPHS 6.13-14 (Santhanam): odd signs count ten signs forward from the sign itself, even signs ten signs forward from its 9th. The verse reverses only the order of the presiding deities in even signs.",
@@ -127,6 +138,7 @@ function assertVariant<T extends string>(value: T | undefined, allowed: readonly
 }
 
 function assertVargaOptions(options: VargaOptions): void {
+  assertVariant(options.d2, D2_VARIANTS, "d2");
   assertVariant(options.d10, D10_VARIANTS, "d10");
   assertVariant(options.d24, D24_VARIANTS, "d24");
   assertVariant(options.d30, D30_VARIANTS, "d30");
@@ -138,8 +150,9 @@ function equalVargaSign(division: VargaDivision, s: number, k: number, options: 
     case 1:
       return s; // D1: the sign itself.
     case 2:
-      // D2 Hora (Parashari): odd sign 1st half Sun's hora (Leo), 2nd Moon's (Cancer); even sign reversed.
-      return (k === 0) === isOddSign(s) ? 4 : 3;
+      // D2 default: the sign itself, then its 7th. "parasari": odd sign 1st half Leo, 2nd Cancer; even sign reversed.
+      if (options.d2 === "parasari") return (k === 0) === isOddSign(s) ? 4 : 3;
+      return s + 6 * k;
     case 3:
       return s + 4 * k; // D3: the sign itself, its 5th and its 9th.
     case 4:
@@ -182,7 +195,7 @@ export function isSupportedVarga(division: number): division is VargaDivision {
 
 /**
  * Varga placement of an ecliptic longitude (degrees, any frame, any real number). `options`
- * selects the D10, D24 and D30 variants (see `VARGA_VARIANT_METHOD`); without it every division
+ * selects the D2, D10, D24 and D30 variants (see `VARGA_VARIANT_METHOD`); without it every division
  * follows BPHS.
  */
 export function getVarga(longitude: number, division: number, options: VargaOptions = {}): VargaPlacement {

@@ -206,6 +206,13 @@ describe("readDashaLord: karakas, separators, cusps", () => {
     expect(readDashaLord(f, "venus").charaKaraka).toEqual(["MK", "PuK"]);
   });
 
+  it("includes Rahu joining or casting a sign aspect on the ruled sign", () => {
+    for (const [rahu, relation] of [[1, "joins"], [9, "aspects"]] as const) {
+      const result = readDashaLord(facts({ signs: { rahu, ketu: (rahu + 6) % 12 } }), "venus");
+      expect(result.rasis.find(x => x.signIndex === 1)?.separating).toContainEqual({ body: "rahu", relation, reason: "rahu" });
+    }
+  });
+
   it("reports the Sun, Saturn and the 12th lord from a rasi as separating it", () => {
     // Venus (Aries lagna) rules Taurus (2nd): the 12th from Taurus is Aries (Mars, in Capricorn, which aspects Taurus by sign).
     const r = readDashaLord(facts(), "venus");
@@ -282,6 +289,16 @@ describe("readDashaStart", () => {
     const bad = readDashaStart({ lord: "jupiter", transitSigns: { ...transitSigns, jupiter: 9 }, transitDegrees, natalLagnaSign: 4 });
     expect(bad.unfavourable).toEqual(expect.arrayContaining(["dusthana", "debilitated"]));
     expect(readDashaStart({ lord: "rahu", transitSigns, transitDegrees, natalLagnaSign: 4 }).favourable).toContain("in-lagna");
+  });
+
+  it("classifies Mercury beside the Moon from the Sun's longitude though the Sun is spared", () => {
+    // Jupiter, Mercury and the Moon in Leo. Sun in Sagittarius puts the Moon 120 degrees behind it: waning.
+    const base = { ...transitSigns, jupiter: 4, mercury: 4, moon: 4, rahu: 2, ketu: 8 };
+    const waning = readDashaStart({ lord: "jupiter", transitSigns: { ...base, sun: 8 }, transitDegrees, natalLagnaSign: 0 });
+    expect(waning.joined).toEqual(expect.arrayContaining([{ body: "mercury", nature: "malefic" }]));
+    // Sun in Aries: the Moon is waxing, so Mercury is benefic.
+    const waxing = readDashaStart({ lord: "jupiter", transitSigns: { ...base, sun: 0 }, transitDegrees, natalLagnaSign: 0 });
+    expect(waxing.joined).toEqual(expect.arrayContaining([{ body: "mercury", nature: "benefic" }]));
   });
 
   it("reads natural friendship, the key sub-lord's position, company, nodes through their lord and the mixed houses", () => {

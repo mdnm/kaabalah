@@ -486,6 +486,7 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
   const scheme = enumValue(schemeRaw, ["7", "8"] as const, "karaka-scheme", flags);
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), PANCHANGA_FRAME_NAMES, "frame", flags) ?? "tropical";
   const variants = {
+    d2: enumValue(stringOption(flags, payload, "d2", "d2"), ["opposite", "parasari"] as const, "d2", flags) ?? "opposite",
     d10: enumValue(stringOption(flags, payload, "d10", "d10"), ["standard", "reverse-even", "parivritti"] as const, "d10", flags),
     d24: enumValue(stringOption(flags, payload, "d24", "d24"), ["standard", "reverse-even"] as const, "d24", flags),
     d30: enumValue(stringOption(flags, payload, "d30", "d30"), ["parasari", "equal"] as const, "d30", flags),
@@ -533,7 +534,7 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
           karakaScheme: chart.karakas?.scheme,
           vargas,
           ...(karakamsha ? { karakamsha } : {}),
-          input: { natal: natalEcho(natal), birthUtc: date.toISOString(), divisions, d10: variants.d10 ?? "standard", d24: variants.d24 ?? "standard", d30: variants.d30 ?? "parasari" },
+          input: { natal: natalEcho(natal), birthUtc: date.toISOString(), divisions, d2: variants.d2, d10: variants.d10 ?? "standard", d24: variants.d24 ?? "standard", d30: variants.d30 ?? "parasari" },
         },
         flags
       );

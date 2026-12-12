@@ -183,6 +183,7 @@ describe("CLI contract", () => {
       "astrology:gochara",
       "astrology:lunar-new-year",
       "astrology:adityas",
+      "astrology:adityas-compatibility",
       "astrology:dashas",
       "astrology:dasha-lords",
       "astrology:dasha-texts",

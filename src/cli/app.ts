@@ -1,6 +1,6 @@
 import { cmdAstrologyAvasthas, cmdAstrologyCompatibility, cmdAstrologyDrishti, cmdAstrologyShadBala, cmdAstrologyTara } from "./commands/astrology-strength";
 import { cmdAstrologyAshtakavarga, cmdAstrologyGochara } from "./commands/astrology-gochara";
-import { cmdAstrologyAdityas, cmdAstrologyLunarNewYear } from "./commands/astrology-adityas";
+import { cmdAstrologyAdityas, cmdAstrologyAdityasCompatibility, cmdAstrologyLunarNewYear } from "./commands/astrology-adityas";
 import { cmdAstrologyMudda } from "./commands/astrology-mudda";
 import { cmdAstrologyDashas } from "./commands/astrology-dashas";
 import { cmdAstrologyDashaLords } from "./commands/astrology-dasha-lords";
@@ -440,6 +440,9 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
         return;
       case "astrology:adityas":
         await cmdAstrologyAdityas(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:adityas-compatibility":
+        await cmdAstrologyAdityasCompatibility(flags, inputPayload, execution);
         return;
       case "astrology:dashas":
         await cmdAstrologyDashas(args.slice(1), flags, inputPayload, execution);

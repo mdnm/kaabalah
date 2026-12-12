@@ -34,11 +34,13 @@ import {
   getTemporalRelationship,
   isInMulatrikona,
   isNaturalBenefic,
+  MERCURY_RULES,
+  type MercuryRule,
   isOwnSign,
   type CompoundRelationship,
   type Graha,
 } from "./relationships";
-import { getVarga, type VargaDivision } from "./vargas";
+import { D2_VARIANTS, getVarga, type D2Variant, type VargaDivision } from "./vargas";
 import { getYamakotiVara, varaBoundary, YAMAKOTI } from "./yamakoti";
 
 const DEG = Math.PI / 180;
@@ -89,7 +91,7 @@ export const SHAD_BALA_METHOD = Object.freeze({
   sthana: {
     uchcha: "Arc from the deepest debilitation point / 3 (60 at exaltation).",
     saptavargaja:
-      "D1, D2, D3, D7, D9, D12, D30: mulatrikona 45 (D1 only, by degree range), own sign 30, otherwise the compound relationship with the varga sign lord (great friend 20, friend 15, neutral 10, enemy 4, great enemy 2); temporal relationships from D1 signs. Exaltation has no separate value.",
+      "D1, D2, D3, D7, D9, D12, D30 (D2: the sign and its 7th by default, option d2 'parasari' for Leo and Cancer): mulatrikona 45 (D1 only, by degree range), own sign 30, otherwise the compound relationship with the varga sign lord (great friend 20, friend 15, neutral 10, enemy 4, great enemy 2); temporal relationships from D1 signs. Exaltation has no separate value.",
     ojayugma: "15 for an odd rasi and 15 for an odd navamsa (Moon and Venus: even).",
     kendradi: "Whole-sign houses from the lagna: kendra 60, panaphara 30, apoklima 15.",
     drekkana: "15 for male planets (Sun, Mars, Jupiter) in the first decanate, female (Moon, Venus) in the second, neuter (Mercury, Saturn) in the third.",
@@ -98,14 +100,14 @@ export const SHAD_BALA_METHOD = Object.freeze({
   kala: {
     nathonnatha:
       "Mercury 60 always. Sun, Jupiter, Venus: 60 x (arc of time from local midnight) / 12 h; Moon, Mars, Saturn: 60 minus that. Midnight is taken half a day from the midpoint of sunrise and sunset.",
-    paksha: "Arc between Moon and Sun / 3 for benefics, 60 minus it for malefics; the Moon's (counted as a benefic) is doubled. Benefics as in drik bala.",
+    paksha: "Arc between Moon and Sun / 3 for benefics, 60 minus it for malefics; the Moon's (counted as a benefic) is doubled. Benefics: Jupiter, Venus, the waxing Moon, and Mercury by the mercury rule (option mercury: 'majority' by default, the company in its sign decided by the greater side, the waning Moon counting as cruel and the nodes not; 'bphs' makes it cruel with any of the Sun, Mars, Saturn, the waning Moon, Rahu or Ketu). Mercury moves only the paksha bala of Mercury itself and the drik bala is unaffected (its aspect is always added).",
     tribhaga: "Jupiter 60 always; day thirds Mercury, Sun, Saturn; night thirds Moon, Venus, Mars (60 to the lord of the third).",
     abda: "15 to the year lord: with A the days past from Creation (714,404,108,573 on 1 January 1860, Surya Siddhanta count) to the civil day of the vara's sunrise (local mean time of the place, or of Yamakoti with varaBasis 'yamakoti'), (floor(A / 360) x 3 + 1) mod 7, 1 = Sunday (BPHS 27.13, the translator's note and worked example).",
     masa: "30 to the month lord: (floor(A / 30) x 2 + 1) mod 7, 1 = Sunday.",
-    vara: "45 to the lord of the weekday that began at the vara's sunrise: local sunrise by default (varaBasis 'local'), or the Yamakoti sunrise (0 N, 165 46 E, disc centre without refraction, weekday by Yamakoti local mean time) with varaBasis 'yamakoti', one vara for the whole Earth.",
-    hora: "60 to the lord of the hora, in Chaldean order from the vara lord: the equal 60-minute hora since local sunrise by default; with varaBasis 'yamakoti', one of 24 equal parts of the Yamakoti sunrise-to-sunrise day (about 60 minutes at the equator). Nathonnatha and tribhaga always use the local day and night.",
+    vara: "45 to the lord of the weekday that began at the vara's sunrise: the Yamakoti sunrise by default (varaBasis 'yamakoti': 0 N, 165 46 E, disc centre without refraction, weekday by Yamakoti local mean time), one vara for the whole Earth, or the local sunrise with varaBasis 'local'.",
+    hora: "60 to the lord of the hora, in Chaldean order from the vara lord: one of 24 equal parts of the Yamakoti sunrise-to-sunrise day by default (about 60 minutes at the equator); with varaBasis 'local', the equal 60-minute hora since local sunrise. Nathonnatha and tribhaga always use the local day and night.",
     varaBasis:
-      "Option varaBasis: 'local' (default) or 'yamakoti'. It moves vara and hora bala, and the abda and masa lords only when the Yamakoti civil day of the sunrise differs from the local one and that day crosses a 30- or 360-day boundary of the Creation count.",
+      "Option varaBasis: 'yamakoti' (default) or 'local'. It moves vara and hora bala, and the abda and masa lords only when the Yamakoti civil day of the sunrise differs from the local one and that day crosses a 30- or 360-day boundary of the Creation count.",
     ayana: "(24 + k) x 60 / 48 with k the ecliptic declination (kranti) from the tropical longitude and true obliquity, north positive for Sun, Mars, Jupiter, Venus, south positive for Moon and Saturn, absolute for Mercury; the Sun's is doubled.",
     yuddha:
       "Two of Mars to Saturn within 1 degree of apparent longitude, measured on the prime vertical from the place (the Campanus house position; `getShadBala` default `yuddha: 'prime-vertical'`), or of ecliptic longitude with `yuddha: 'ecliptic'` (the only choice for `calculateShadBala` without `wars`, which has no place). Venus always wins, otherwise the planet with the more northern declination (BPHS, Pravrajya yogas 9); the difference of the two Shad Bala totals (the other five balas) is added to the winner and taken from the loser (BPHS 27.20).",
@@ -160,8 +162,12 @@ export type ShadBalaVaraBasis = "local" | "yamakoti";
 export type IshtaKashtaFormula = "average" | "geometric";
 
 export interface ShadBalaCalculationOptions {
-  /** Default "local". "yamakoti" needs `facts.yamakoti`. */
+  /** Default "yamakoti", which needs `facts.yamakoti` ("local" does not). */
   varaBasis?: ShadBalaVaraBasis;
+  /** D2 of the saptavargaja: "opposite" (default, the sign and its 7th) or "parasari" (Leo and Cancer). */
+  d2?: D2Variant;
+  /** How Mercury is classified as benefic or malefic: "majority" (default) or "bphs" (see `MercuryRule`). Needs `facts.nodes` for the nodes to count under "bphs". */
+  mercury?: MercuryRule;
   /** Default "average". */
   ishtaKashta?: IshtaKashtaFormula;
   /** Cheshta of the Sun and Moon for Ishta/Kashta: "kendra" (BPHS 28.3-4, default) or "shad-bala". */
@@ -238,12 +244,15 @@ export interface PlanetShadBala {
 
 export interface ShadBalaResult {
   planets: Record<Graha, PlanetShadBala>;
-  /** Planetary wars: winner (more northern declination), loser, and the strength moved. */
+  /** Planetary wars: winner, loser, and the strength moved. */
   wars: { winner: Graha; loser: Graha; amount: number }[];
   /** The lords that received abda, masa, vara and hora bala. */
   lords: { year: Graha; month: Graha; weekday: Graha; hora: Graha };
   /** The day the vara and hora lords were read from, and its opening sunrise. */
   vara: { basis: ShadBalaVaraBasis; sunrise: Date; weekday: number };
+  /** The D2 rule and the Mercury rule that were applied (defaults resolved). */
+  d2: D2Variant;
+  mercury: MercuryRule;
   ishtaKashta: { formula: IshtaKashtaFormula; sunMoon: "kendra" | "shad-bala" };
   method: typeof SHAD_BALA_METHOD;
 }
@@ -252,13 +261,13 @@ export interface ShadBalaResult {
 // Components
 // ---------------------------------------------------------------------------
 
-function sthanaBala(planet: Graha, facts: ShadBalaFacts, d1Signs: Record<Graha, number>): SthanaBala {
+function sthanaBala(planet: Graha, facts: ShadBalaFacts, d1Signs: Record<Graha, number>, d2: D2Variant): SthanaBala {
   const lon = normalizeDegrees(facts.longitudes[planet]);
   const uchcha = arc(lon, DEBILITATION_POINT[planet]) / 3;
 
   const saptavargajaByVarga: Record<string, number> = {};
   for (const division of SAPTAVARGA) {
-    const sign = getVarga(lon, division).signIndex;
+    const sign = getVarga(lon, division, { d2 }).signIndex;
     let value: number;
     if (division === 1 && isInMulatrikona(planet, lon)) value = SAPTAVARGAJA_VALUES.mulatrikona;
     else if (isOwnSign(planet, sign)) value = SAPTAVARGAJA_VALUES.own;
@@ -324,8 +333,8 @@ function cheshtaKendra(planet: "mars" | "mercury" | "jupiter" | "venus" | "satur
   return getCheshtaKendra(inferior ? mean[planet] : mean.sun, inferior ? mean.sun : mean[planet], facts.tropicalLongitudes[planet]);
 }
 
-const isBenefic = (planet: Graha, facts: ShadBalaFacts) =>
-  isNaturalBenefic(planet, { longitudes: { ...facts.longitudes, ...(facts.nodes ?? {}) } });
+const isBenefic = (planet: Graha, facts: ShadBalaFacts, mercury: MercuryRule) =>
+  isNaturalBenefic(planet, { longitudes: { ...facts.longitudes, ...(facts.nodes ?? {}) }, mercury });
 
 function ayanaBala(planet: Graha, facts: ShadBalaFacts): number {
   const kranti = Math.asin(Math.sin(facts.obliquity * DEG) * Math.sin(facts.tropicalLongitudes[planet] * DEG)) / DEG;
@@ -373,7 +382,7 @@ function kalaLords(facts: ShadBalaFacts, date: Date, basis: ShadBalaVaraBasis) {
   return { lords: { year, month, weekday, hora }, vara: { basis, sunrise, weekday: weekdayIndex } };
 }
 
-function kalaBala(planet: Graha, facts: ShadBalaFacts, date: Date, lords: ReturnType<typeof kalaLords>["lords"]): Omit<KalaBala, "yuddha" | "total"> {
+function kalaBala(planet: Graha, facts: ShadBalaFacts, date: Date, lords: ReturnType<typeof kalaLords>["lords"], mercury: MercuryRule): Omit<KalaBala, "yuddha" | "total"> {
   const t = date.getTime();
   const sunrise = facts.sunrise.getTime();
   const sunset = facts.sunset.getTime();
@@ -387,7 +396,7 @@ function kalaBala(planet: Graha, facts: ShadBalaFacts, date: Date, lords: Return
   const nathonnatha = planet === "mercury" ? 60 : planet === "sun" || planet === "jupiter" || planet === "venus" ? day : 60 - day;
 
   const base = pakshaBase(facts);
-  const paksha = planet === "moon" ? 2 * base : isBenefic(planet, facts) ? base : 60 - base;
+  const paksha = planet === "moon" ? 2 * base : isBenefic(planet, facts, mercury) ? base : 60 - base;
 
   const isDay = t < sunset;
   const third = isDay
@@ -422,7 +431,11 @@ export function calculateShadBala(
       throw new Error(`Missing longitude for ${g}`);
     }
   }
-  const varaBasis = options.varaBasis ?? "local";
+  const varaBasis = options.varaBasis ?? "yamakoti";
+  const d2 = options.d2 ?? "opposite";
+  if (!D2_VARIANTS.includes(d2)) throw new Error("d2 must be opposite or parasari");
+  const mercury = options.mercury ?? "majority";
+  if (!MERCURY_RULES.includes(mercury)) throw new Error('mercury must be "majority" or "bphs"');
   if (varaBasis !== "local" && varaBasis !== "yamakoti") throw new Error('varaBasis must be "local" or "yamakoti"');
   const formula = options.ishtaKashta ?? "average";
   if (formula !== "average" && formula !== "geometric") throw new Error('ishtaKashta must be "average" or "geometric"');
@@ -432,7 +445,7 @@ export function calculateShadBala(
   const { lords, vara } = kalaLords(facts, date, varaBasis);
 
   const partial = {} as Record<Graha, { sthana: SthanaBala; dig: number; kala: Omit<KalaBala, "yuddha" | "total"> }>;
-  for (const g of GRAHAS) partial[g] = { sthana: sthanaBala(g, facts, d1Signs), dig: digBala(g, facts), kala: kalaBala(g, facts, date, lords) };
+  for (const g of GRAHAS) partial[g] = { sthana: sthanaBala(g, facts, d1Signs, d2), dig: digBala(g, facts), kala: kalaBala(g, facts, date, lords, mercury) };
   const kalaSum = (k: Omit<KalaBala, "yuddha" | "total">) => k.nathonnatha + k.paksha + k.tribhaga + k.abda + k.masa + k.vara + k.hora + k.ayana;
 
   // The five balas other than yuddha.
@@ -448,14 +461,14 @@ export function calculateShadBala(
       if (other === g) continue;
       const value = getSputaDrishti(facts.longitudes[other], facts.longitudes[g], other).value;
       if (other === "mercury" || other === "jupiter") drik += value;
-      else drik += (isBenefic(other, facts) ? value : -value) / 4;
+      else drik += (isBenefic(other, facts, mercury) ? value : -value) / 4;
     }
     rest[g] = { cheshta, naisargika: NAISARGIKA_BALA[g], drik };
   }
   const subtotal = (g: Graha) =>
     partial[g].sthana.total + partial[g].dig + kalaSum(partial[g].kala) + rest[g].cheshta + rest[g].naisargika + rest[g].drik;
 
-  // Yuddha: planetary war among Mars..Saturn within one degree; the more northern declination wins.
+  // Yuddha: planetary war among Mars..Saturn within one degree (Venus wins, otherwise the more northern declination).
   const yuddha = Object.fromEntries(GRAHAS.map((g) => [g, 0])) as Record<Graha, number>;
   const wars: ShadBalaResult["wars"] = [];
   const warriors: Graha[] = ["mars", "mercury", "jupiter", "venus", "saturn"];
@@ -503,7 +516,7 @@ export function calculateShadBala(
       ishta, kashta, ishtaKashtaInputs: { uchcha: sthana.uchcha, cheshta: ishtaCheshta },
     };
   }
-  return { planets, wars, lords, vara, ishtaKashta: { formula, sunMoon }, method: SHAD_BALA_METHOD };
+  return { planets, wars, lords, vara, d2, mercury, ishtaKashta: { formula, sunMoon }, method: SHAD_BALA_METHOD };
 }
 
 function jdToDateLocal(jd: number): Date {
@@ -527,15 +540,19 @@ export interface ShadBalaOptions extends EphemerisCheckOptions {
   ephemeris?: JyotishEphemeris;
   /** Sunrise used for the vara, hora and tribhaga. Default Hindu rising (disc centre, no refraction). */
   sunriseDefinition?: "upper-limb-with-refraction" | "disc-centre-without-refraction";
-  /** Day for vara and hora bala: "local" (default) or "yamakoti" (one sunrise for the whole Earth). */
+  /** Day for vara and hora bala: "yamakoti" (default, one sunrise for the whole Earth) or "local". */
   varaBasis?: ShadBalaVaraBasis;
+  /** D2 of the saptavargaja: "opposite" (default) or "parasari". */
+  d2?: D2Variant;
+  /** Mercury rule: "majority" (default) or "bphs". */
+  mercury?: MercuryRule;
   /** Ishta/Kashta formula. Default "average" (BPHS 28.6). */
   ishtaKashta?: IshtaKashtaFormula;
   /** Sun and Moon cheshta for Ishta/Kashta. Default "kendra" (BPHS 28.3-4). */
   ishtaKashtaSunMoon?: "kendra" | "shad-bala";
   /**
    * Planetary war: "prime-vertical" (default: within 1 degree of apparent longitude from the place, the
-   * Campanus house position) or "ecliptic" (within 1 degree of longitude, the previous default).
+   * Campanus house position) or "ecliptic" (within 1 degree of longitude).
    */
   yuddha?: "ecliptic" | "prime-vertical";
   /** With yuddha "prime-vertical": decide wars by brightness first (see `getPrimeVerticalConditions`). Default false. */
@@ -558,6 +575,8 @@ export function shadBalaCalculationOptions(options: ShadBalaOptions): ShadBalaCa
       : undefined;
   return {
     varaBasis: options.varaBasis,
+    d2: options.d2,
+    mercury: options.mercury,
     ishtaKashta: options.ishtaKashta,
     ishtaKashtaSunMoon: options.ishtaKashtaSunMoon,
     ...(wars ? { wars: wars.map((w) => ({ winner: w.winner, loser: w.loser })) } : {}),
@@ -586,7 +605,7 @@ export function getShadBalaFacts(options: ShadBalaOptions): { facts: ShadBalaFac
   if (!hours.available) {
     throw new TimelineError("INVALID_INPUT", "Shad Bala needs a sunrise and a sunset; the Sun does not rise or set at this place around this date.");
   }
-  const varaBasis = options.varaBasis ?? "local";
+  const varaBasis = options.varaBasis ?? "yamakoti";
   if (varaBasis !== "local" && varaBasis !== "yamakoti") throw new TimelineError("INVALID_INPUT", 'varaBasis must be "local" or "yamakoti".');
   let yamakoti: ShadBalaFacts["yamakoti"];
   if (varaBasis === "yamakoti") {

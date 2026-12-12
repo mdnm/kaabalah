@@ -159,6 +159,14 @@ describe("checkDashaCondition", () => {
     expect(check("with-malefics", "venus", {}, undefined, leo)).toBe(true);
   });
 
+  it("keeps the Moon's phase for Mercury when the Sun is spared, and does not throw", () => {
+    // Venus, Mercury and the Moon in Leo, the Sun elsewhere: Mercury follows the Moon's phase (facts.moonWaxing).
+    const company = { ...CHART.signs, sun: 8, moon: 4, mercury: 4, venus: 4 };
+    expect(check("with-benefics", "venus", {}, undefined, facts(company, { moonWaxing: true }))).toBe(true);
+    // Waning: the Moon is cruel, Mercury sides with it, so no benefic stays with Venus.
+    expect(check("with-benefics", "venus", {}, undefined, facts(company, { moonWaxing: false }))).toBe(false);
+  });
+
   it("reads company, aspects, lordship and yogakarakas", () => {
     expect(check("with-malefics", "sun")).toBe(true); // Saturn
     expect(check("with-benefics", "moon")).toBe(true); // Jupiter

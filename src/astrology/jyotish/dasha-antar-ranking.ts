@@ -20,7 +20,7 @@ export const ANTAR_RANKING_METHOD = Object.freeze({
   important:
     "Important sub-periods: the lord of the sign the maha lord transits as the maha opens (`key-sub-lord`, needs the maha's start readout), the lord of the maha lord's natal sign (`natal-sign-lord`), and the antars of the last third (`last-third`), which carry the maha's ending.",
   phases:
-    "The maha is cut in thirds by its antars' midpoints. The maha text's effects tied to the start, middle or end, and the drekkana timing of the general effects (BPHS 47.3-4), are placed in their third.",
+    "Each third contains three consecutive antars by default. The midpoint option groups antars by elapsed time at their midpoints. The maha text's effects tied to the start, middle or end, and the drekkana timing of the general effects (BPHS 47.3-4), are placed in their third.",
   rank: "`rank` sorts by score, then by the pair text's favourable minus unfavourable effects, then later antars first.",
 });
 
@@ -49,6 +49,7 @@ export interface RankedAntar {
 }
 
 export interface AntarRanking {
+  thirds: "sequence" | "midpoint";
   maha: DashaTextLord;
   /** Third of the maha holding its general effects (BPHS 47.3-4 drekkana timing). */
   generalEffectsThird: 1 | 2 | 3;
@@ -59,6 +60,7 @@ export interface AntarRanking {
 }
 
 export interface AntarRankingOptions {
+  thirds?: AntarRanking["thirds"];
   extras?: DashaTextExtras;
   /** The maha lord's readout as the maha opened (gives the key sub-lord). */
   mahaStart?: DashaStartReadout;
@@ -85,6 +87,8 @@ export function rankAntardashas(facts: DashaLordFacts, maha: DashaTextLord, opti
   const lagna = facts.signs.lagna;
   const mahaSign = facts.signs[maha];
   const natalSignLord = SIGN_LORDS[mahaSign];
+  const thirds = options.thirds ?? "sequence";
+  if (thirds !== "sequence" && thirds !== "midpoint") throw new RangeError("Invalid antar thirds");
   let cursor = 0;
   const antars: Omit<RankedAntar, "rank">[] = [];
   for (let q = 0; q < 9; q++) {
@@ -118,7 +122,7 @@ export function rankAntardashas(facts: DashaLordFacts, maha: DashaTextLord, opti
       if (e.holds === null) text.open++;
       else if (e.holds) text[e.tone]++;
     }
-    const third = thirdOf((from + to) / 2);
+    const third = thirdOf(thirds === "sequence" ? q / 9 : (from + to) / 2);
     const important: RankedAntar["important"] = [];
     if (options.mahaStart && options.mahaStart.keySubLord === antar) important.push("key-sub-lord");
     if (natalSignLord === antar) important.push("natal-sign-lord");
@@ -153,6 +157,7 @@ export function rankAntardashas(facts: DashaLordFacts, maha: DashaTextLord, opti
   const timing = readDashaLord(facts, maha).effectsTiming;
   return {
     maha,
+    thirds,
     generalEffectsThird: timing === "beginning" ? 1 : timing === "middle" ? 2 : 3,
     phases,
     antars: ranked,

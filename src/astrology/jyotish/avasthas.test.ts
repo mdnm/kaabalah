@@ -85,6 +85,21 @@ describe("Lajjitaadi, weighted rules", () => {
     expect(sources(venus, "mudita")).not.toContain("saturn:conjunction");
   });
 
+  it("counts the Sun's starvation by an enemy's sign and marks it sacrificial, not a pathology", () => {
+    // Sun in Capricorn, Aquarius (Saturn's signs) and Libra (Venus's): each an enemy of the Sun.
+    for (const lon of [280, 310, 190]) {
+      const input = chart({ sun: lon, mercury: lon + 40, saturn: 200 });
+      const bySign = (q: PlanetLajjitadi) => q.avasthas.flatMap((a) => a.contributions.filter((c) => c.source === "sign" && (a.avastha === "kshudhita" || a.avastha === "trishita")));
+      const sign = bySign(weighted(input).planets.sun);
+      expect(sign).toHaveLength(1);
+      expect(sign[0].sacrificial).toBe(true);
+      expect(sign[0].shadBalaDelta).toBeLessThan(0);
+    }
+    // Another planet starved by sign carries no such mark (Mars in Gemini regards Mercury as an enemy).
+    const mars = weighted(chart({ mars: 65 })).planets.mars.avasthas.flatMap((a) => a.contributions).find((c) => c.source === "sign" && c.planet === "mercury");
+    expect(mars?.sacrificial).toBeUndefined();
+  });
+
   it("gives Jupiter joining Mudita whatever the relationship", () => {
     // Jupiter is neutral to Mercury.
     const p = weighted(chart({ mercury: 160, jupiter: 165 })).planets.mercury;
@@ -343,6 +358,36 @@ describe("other avastha sets", () => {
     expect(getDeeptadiAvastha("mars", war)).toMatchObject({ shakta: true, nipeedita: true });
     expect(getDeeptadiAvastha("saturn", war)).toMatchObject({ shakta: false, nipeedita: false });
     expect(getDeeptadiAvastha("sun", war).nipeedita).toBe(false);
+  });
+
+  it("Deeptadi: Venus wins every planetary war whatever the declinations, and needs none to be judged", () => {
+    const venusSouth = { ...chart({ venus: 200, mars: 200.5 }), declinations: { venus: -20, mars: 10 } };
+    expect(getDeeptadiAvastha("venus", venusSouth).nipeedita).toBe(false);
+    expect(getDeeptadiAvastha("mars", venusSouth).nipeedita).toBe(true);
+    const noDeclinations = chart({ venus: 200, mars: 200.5 });
+    expect(getDeeptadiAvastha("mars", noDeclinations).nipeedita).toBe(true);
+    expect(getDeeptadiAvastha("venus", noDeclinations).nipeedita).toBe(false);
+    // A war between two others still needs declinations, and the more southern loses.
+    expect(getDeeptadiAvastha("jupiter", chart({ jupiter: 200, mars: 200.5 })).nipeedita).toBeNull();
+    const north = { ...chart({ jupiter: 200, mars: 200.5 }), declinations: { jupiter: -3, mars: 5 } };
+    expect(getDeeptadiAvastha("jupiter", north).nipeedita).toBe(true);
+    expect(getDeeptadiAvastha("mars", north).nipeedita).toBe(false);
+  });
+
+  it("weighted Lajjitaadi: in a water sign the enemy's sign gives Trishita, not Kshudhita, and still counts in the net", () => {
+    // Mercury in Cancer (the Moon's sign; the Moon is its enemy), no enemy joining it.
+    const input = chart({ mercury: 100, sun: 10, moon: 200, mars: 20, jupiter: 330, venus: 40, saturn: 250, rahu: 60, ketu: 240 });
+    const weighted = (i: AvasthaChartInput) => getLajjitadiAvasthas(i, { mode: "weighted", shadBala: FLAT_SB });
+    const mercury = weighted(input).planets.mercury;
+    expect(sources(mercury, "kshudhita")).not.toContain("moon:sign");
+    expect(sources(mercury, "trishita")).toContain("moon:sign");
+    expect(mercury.balance!.unfavourable).toBeGreaterThanOrEqual(400);
+    // The presence-only BPHS rules keep the verse: an enemy's sign is Kshudhita.
+    const bphs = getLajjitadiAvasthas(input, { mode: "bphs" }).planets.mercury;
+    expect(sources(bphs, "kshudhita")).toContain("moon:sign");
+    // The same enemy joining there is Kshudhita.
+    const joined = weighted(chart({ ...input.longitudes, moon: 105 })).planets.mercury;
+    expect(sources(joined, "kshudhita")).toContain("moon:conjunction");
   });
 });
 

@@ -21,13 +21,16 @@ import {
   isInMulatrikona,
   isNaturalBenefic,
   isOwnSign,
+  MERCURY_RULES,
   type CompoundRelationship,
   type Graha,
+  type MercuryRule,
   type NaturalRelationship,
   type RelationshipMode,
 } from "./relationships";
+import { decidePlanetaryWar, type StarPlanet } from "./brightness";
 import { SHAD_BALA_REQUIRED } from "./shadbala";
-import { getVarga, isSupportedVarga, type VargaDivision } from "./vargas";
+import { getVarga, isSupportedVarga, type D2Variant, type VargaDivision } from "./vargas";
 
 const signOf = (longitude: number) => Math.min(11, Math.floor(normalizeDegrees(longitude) / 30));
 const WATER_SIGNS = [3, 7, 11];
@@ -39,7 +42,7 @@ export interface AvasthaChartInput {
   ascendant: number;
   /** Daily motion in degrees per day, for combustion (Kopa). Optional; missing means direct. */
   speeds?: Readonly<Partial<Record<Graha, number>>>;
-  /** Declinations, degrees north positive, for planetary war (Nipeedita). Optional; missing means no war is judged. */
+  /** Declinations, degrees north positive, for planetary war (Nipeedita). Optional; only Venus can win without declinations. */
   declinations?: Readonly<Partial<Record<Graha, number>>>;
 }
 
@@ -85,6 +88,8 @@ export interface LajjitadiOptions {
   specialAspects?: boolean | SpecialAspectModel;
   /** Let Rahu and Ketu cast aspects. Default false. */
   nodeAspects?: boolean;
+  /** How Mercury is judged benefic or cruel (benefic aspects, Kshobhita malefics). Default "majority". */
+  mercury?: MercuryRule;
   /**
    * Shad Bala total of each planet in virupas. Required in weighted mode with Shad Bala weights;
    * ignored otherwise.
@@ -95,6 +100,7 @@ export interface LajjitadiOptions {
    * varga aspects are by sign ("sputa" is refused) and Garvita is the exaltation sign only.
    */
   varga?: VargaDivision;
+  d2?: D2Variant;
 }
 
 export interface LajjitadiContribution {
@@ -111,6 +117,8 @@ export interface LajjitadiContribution {
   weight?: number;
   /** Shad Bala weights, negative avasthas: what this single planet leaves of the affected planet's Shad Bala (Garvita included). */
   severity?: AvasthaSeverity;
+  /** The Sun starved by an enemy's sign: counted, but a sacrificial starvation (putting something bigger first), never a pathology by itself. */
+  sacrificial?: true;
 }
 
 export interface LajjitadiEntry {
@@ -133,8 +141,7 @@ export interface LajjitadiInfluence {
 
 /**
  * Weighted mode: the favourable side (Garvita, Mudita) against the unfavourable one (Lajjita,
- * Kshudhita, Kshobhita, each distinct loss once; Trishita left out because it re-reads the same
- * aspects), summed per causing planet.
+ * Kshudhita, Kshobhita, Trishita, each distinct loss once), summed per causing planet.
  */
 export interface LajjitadiBalance {
   favourable: number;
@@ -156,8 +163,7 @@ export interface PlanetLajjitadi {
   required?: number;
   /**
    * Shad Bala weights: Shad Bala + Garvita + Mudita - each distinct loss once (a planet's conjunction
-   * or aspect counts once even when it makes both Kshudhita and Kshobhita or Lajjita; Trishita is
-   * left out because it re-reads the same aspects).
+   * or aspect counts once even when it makes both Kshudhita and Kshobhita or Lajjita, including losses attributed to Trishita).
    */
   net?: { value: number; severity: AvasthaSeverity };
   /** Weighted mode (either weights). */
@@ -196,8 +202,8 @@ export const LAJJITADI_METHOD = Object.freeze({
   weighted: {
     lajjita: "Joined with the Sun, Saturn or Mars, and either in the 5th rasi from the lagna or joined with Rahu or Ketu. Loses the shaming planet's weight.",
     garvita: "Exaltation sign or mulatrikona; Mercury only in Virgo 0-20 (exaltation and mulatrikona), its last 10 degrees being own sign. With Shad Bala weights it withstands losses up to its own Shad Bala, so it gains its own Shad Bala; with virupa weights it counts 60.",
-    kshudhita: "Enemy's sign (loses the sign lord's weight), enemy or Saturn joining (the joining planet's), enemy aspect of any strength (the aspecting planet's weight x aspect / 60).",
-    trishita: "Water sign and aspected by an enemy. Thirst = Shad Bala (with Garvita) - enemy aspects + aspects of benefics that are not enemies, each as Shad Bala x aspect / 60 (virupa weights: the same sum without the Shad Bala base).",
+    kshudhita: "Enemy's sign (loses the sign lord's weight), enemy or Saturn joining (the joining planet's), enemy aspect of any strength (the aspecting planet's weight x aspect / 60). In a water sign only the joining makes Kshudhita: the enemy's sign and the enemy's aspect make Trishita instead. The Sun in an enemy's sign is starved too and it counts, but the contribution is marked `sacrificial`: the Sun creates the signs, so this starvation is the person putting something bigger than themselves first, not a pathology; starved by joining or aspect, or shamed, it is.",
+    trishita: "Water sign and either an enemy's sign (the sign lord's weight) or an enemy's aspect. Thirst = Shad Bala (with Garvita) - the enemy sign lord and enemy aspects + aspects of benefics that are not enemies, each as Shad Bala x aspect / 60 (virupa weights: the same sum without the Shad Bala base).",
     mudita: "Friend's sign, friend joining, friend aspect, or Jupiter joining; gains as for Kshudhita. Saturn joining never gives Mudita; the Sun joining a planet that regards it as a friend gives Mudita and Kshobhita together.",
     kshobhita: "Joined by the Sun (loses the Sun's weight), or aspected by a malefic that is also an enemy (that planet's weight x aspect / 60). Malefics here: the Sun, Mars, Saturn and the waning Moon.",
     rules:
@@ -221,6 +227,7 @@ interface Ctx {
   aspects: "sign" | "sputa";
   specialAspects: boolean | SpecialAspectModel;
   nodeAspects: boolean;
+  mercury: MercuryRule;
   /** Signs in the chosen varga (the D1 by default). */
   signs: Record<Graha | "rahu" | "ketu", number>;
   /** Lagna sign in the chosen varga. */
@@ -253,12 +260,12 @@ const sameLord = (ctx: Ctx, a: Graha, b: Graha) =>
   a !== b && ctx.signs[a] !== ctx.signs[b] && SIGN_LORDS[ctx.signs[a]] === SIGN_LORDS[ctx.signs[b]];
 
 function benefic(ctx: Ctx, body: Graha | "rahu" | "ketu"): boolean {
-  return isNaturalBenefic(body, { longitudes: ctx.input.longitudes });
+  return isNaturalBenefic(body, { longitudes: ctx.input.longitudes, mercury: ctx.mercury });
 }
 
 /** Malefics whose aspect, as an enemy, makes Kshobhita in the weighted rules. */
 function kshobhitaMalefic(ctx: Ctx, q: Graha): boolean {
-  return KRURA_GRAHAS.includes(q) || (q === "moon" && !benefic(ctx, q));
+  return KRURA_GRAHAS.includes(q) || ((q === "moon" || q === "mercury") && !benefic(ctx, q));
 }
 
 function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, number>>): PlanetLajjitadi {
@@ -322,8 +329,18 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   // Kshudhita
   const kshudhita: LajjitadiContribution[] = [];
   const lord = SIGN_LORDS[sign];
+  // Weighted rules: in a water sign the enemy's sign and an enemy's aspect make thirst (Trishita), not hunger;
+  // only an enemy joining there is Kshudhita.
+  const watery = weighted && WATER_SIGNS.includes(sign);
+  const thirst: LajjitadiContribution[] = [];
   if (lord !== p && relationOf(ctx, p, lord) === "enemy") {
-    kshudhita.push({ planet: lord, source: "sign", relationship: relationLabel(ctx, p, lord), shadBalaDelta: -sb(lord) });
+    (watery ? thirst : kshudhita).push({
+      planet: lord,
+      source: "sign",
+      relationship: relationLabel(ctx, p, lord),
+      shadBalaDelta: -sb(lord),
+      ...(p === "sun" ? { sacrificial: true } : {}),
+    });
   }
   for (const q of others) {
     const src = joinSource(q);
@@ -340,7 +357,7 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
       enemyAspects.push({ planet: q, source: "aspect", relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: -sb(q, v) });
     }
   }
-  kshudhita.push(...enemyAspects);
+  if (!watery) kshudhita.push(...enemyAspects);
   push("kshudhita", kshudhita);
 
   // Trishita
@@ -348,11 +365,12 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
     const aspecting = [...others, ...(ctx.nodeAspects ? (["rahu", "ketu"] as const) : [])];
     const withAspect = aspecting.map((q) => ({ q, v: aspectOn(ctx, q, p) })).filter((x) => x.v > 0);
     if (weighted) {
-      if (enemyAspects.length) {
+      if (thirst.length || enemyAspects.length) {
         const helpers = withAspect.filter(
           (x): x is { q: Graha; v: number } => x.q !== "rahu" && x.q !== "ketu" && benefic(ctx, x.q) && relationOf(ctx, p, x.q) !== "enemy"
         );
         const contributions: LajjitadiContribution[] = [
+          ...thirst,
           ...enemyAspects.map((c) => ({ ...c })),
           ...helpers.map(({ q, v }) => ({
             planet: q, source: "aspect" as const, relationship: relationLabel(ctx, p, q), aspect: v, shadBalaDelta: sb(q, v),
@@ -446,6 +464,12 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
       entry.thirst = thirst;
       entry.shadBalaDelta = thirst - base;
       entry.severity = grade(thirst);
+      // Its losses count once with the others (a water sign's enemy sign and enemy aspects live only here).
+      for (const c of entry.contributions) {
+        if (c.shadBalaDelta === undefined || c.shadBalaDelta >= 0) continue;
+        const key = `${c.planet}:${c.source}`;
+        losses.set(key, Math.min(losses.get(key) ?? 0, c.shadBalaDelta));
+      }
       continue;
     }
     entry.shadBalaDelta = entry.contributions.reduce((a, c) => a + (c.shadBalaDelta ?? 0), 0);
@@ -474,7 +498,7 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
 }
 
 const FAVOURABLE_AVASTHAS: readonly LajjitadiAvastha[] = ["garvita", "mudita"];
-const UNFAVOURABLE_AVASTHAS: readonly LajjitadiAvastha[] = ["lajjita", "kshudhita", "kshobhita"];
+const UNFAVOURABLE_AVASTHAS: readonly LajjitadiAvastha[] = ["lajjita", "kshudhita", "kshobhita", "trishita"];
 
 /** Favourable and unfavourable totals per causing planet; each loss (planet and source) counts once. */
 function balanceOf(entries: readonly LajjitadiEntry[], weightOf: (c: LajjitadiContribution) => number | undefined): LajjitadiBalance {
@@ -485,7 +509,7 @@ function balanceOf(entries: readonly LajjitadiEntry[], weightOf: (c: LajjitadiCo
     if (!favourable && !UNFAVOURABLE_AVASTHAS.includes(entry.avastha)) continue;
     for (const c of entry.contributions) {
       const w = weightOf(c);
-      if (w === undefined) continue;
+      if (w === undefined || (!favourable && w >= 0)) continue;
       if (favourable) {
         gains.set(c.planet, (gains.get(c.planet) ?? 0) + w);
       } else {
@@ -533,6 +557,7 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
   if (aspects !== "sign" && aspects !== "sputa") throw new Error('aspects must be "sign" or "sputa"');
   const weights = options.weights ?? "shad-bala";
   if (weights !== "shad-bala" && weights !== "virupa") throw new Error('weights must be "shad-bala" or "virupa"');
+  if (options.mercury !== undefined && !MERCURY_RULES.includes(options.mercury)) throw new Error('mercury must be "majority" or "bphs"');
   const rules = options.rules ?? "masters";
   if (!LAJJITADI_RULES.includes(rules)) throw new Error('rules must be "masters" or "heart"');
   if (mode === "weighted" && weights === "shad-bala" && !options.shadBala) {
@@ -541,7 +566,7 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
   const bodies = [...GRAHAS, "rahu", "ketu"] as const;
   for (const b of bodies) if (!Number.isFinite(input.longitudes[b])) throw new Error(`Missing longitude for ${b}`);
   if (!Number.isFinite(input.ascendant)) throw new Error("Missing ascendant");
-  const vargaSign = (lon: number) => (varga === 1 ? signOf(lon) : getVarga(lon, varga).signIndex);
+  const vargaSign = (lon: number) => (varga === 1 ? signOf(lon) : getVarga(lon, varga, { d2: options.d2 }).signIndex);
   const signs = Object.fromEntries(bodies.map((b) => [b, vargaSign(input.longitudes[b])])) as Ctx["signs"];
   const ctx: Ctx = {
     input,
@@ -552,6 +577,7 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
     aspects,
     specialAspects: options.specialAspects ?? true,
     nodeAspects: options.nodeAspects === true,
+    mercury: options.mercury ?? "majority",
     signs,
     lagnaSign: vargaSign(input.ascendant),
     varga,
@@ -619,7 +645,7 @@ export const DEEPTADI_METHOD = Object.freeze({
   dignity:
     "Exaltation sign Deepta, own sign Svastha, great friend's sign Mudita, friend's Shanta, neutral's Dina, enemy's Dukhita, great enemy's Khala, debilitation Bhita. Compound relationships by default. The Moon is exalted only in 0-3 Taurus (its mulatrikona in the rest of Taurus also counts as Deepta) and debilitated only in 0-3 Scorpio; Mercury exalted only in 0-15 Virgo (the rest of Virgo is own sign) and debilitated only in 0-15 Pisces.",
   vikala: "Flag: joined (same rasi) with a malefic (Sun, Mars, Saturn, Rahu, Ketu).",
-  nipeedita: "Flag: overcome in planetary war: Mars to Saturn within 1 degree of longitude, the more southern declination loses. Judged only when declinations are given.",
+  nipeedita: "Flag: overcome in planetary war: Mars to Saturn within 1 degree of longitude. Venus always wins; otherwise the more southern declination loses (decidePlanetaryWar). Judged when Venus is in the war or declinations are given.",
   shakta: "Flag: retrograde (Mars to Saturn).",
   kopa: "Flag: combust, within the orb of the Sun (Moon 12, Mars 17, Mercury 14 or 12 retrograde, Jupiter 11, Venus 10 or 8 retrograde, Saturn 15).",
 });
@@ -671,13 +697,25 @@ export function getDeeptadiAvastha(
   const star = STAR_PLANETS.includes(planet);
   const shakta = star && (input.speeds?.[planet] ?? 0) < 0;
   let nipeedita: boolean | null = star ? null : false;
-  const dec = input.declinations;
-  if (star && dec && dec[planet] !== undefined) {
-    nipeedita = STAR_PLANETS.some((o) => {
-      if (o === planet || dec[o] === undefined) return false;
+  if (star) {
+    const dec = input.declinations ?? {};
+    let lost = false;
+    let undecided = false;
+    let venusWar = false;
+    for (const o of STAR_PLANETS) {
+      if (o === planet) continue;
       const gap = Math.abs(((input.longitudes[planet] - input.longitudes[o] + 540) % 360) - 180);
-      return gap < 1 && (dec[o] as number) > (dec[planet] as number);
-    });
+      if (gap >= 1) continue;
+      // Venus wins any war; the rest need declinations.
+      if (planet === "venus" || o === "venus") venusWar = true;
+      if (planet !== "venus" && o !== "venus" && (dec[planet] === undefined || dec[o] === undefined)) {
+        undecided = true;
+        continue;
+      }
+      if (decidePlanetaryWar(planet as StarPlanet, o as StarPlanet, dec).loser === planet) lost = true;
+    }
+    // Without the planet's declination and without a Venus war nothing is judged (null).
+    nipeedita = lost ? true : undecided ? null : dec[planet] !== undefined || venusWar ? false : null;
   }
   return { state, vikala, nipeedita, shakta, kopa };
 }

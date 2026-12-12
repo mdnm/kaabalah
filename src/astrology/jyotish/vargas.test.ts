@@ -5,7 +5,7 @@ import { SUPPORTED_VARGAS, getVarga, getVargaChart, isVargottama, type VargaOpti
 // Aries is an odd sign, Taurus an even sign. Expectations are counted by hand from the BPHS rules.
 const BOUNDARIES: Array<[number, number, number, number, number]> = [
   [1, 0, 0, 1, 1],
-  [2, 4, 3, 3, 4], // Hora: odd sign Sun then Moon; even sign Moon then Sun
+  [2, 0, 6, 1, 7], // Hora (default): the sign itself, then its 7th
   [3, 0, 8, 1, 9], // sign, 5th, 9th
   [4, 0, 9, 1, 10], // sign, 4th, 7th, 10th
   [7, 0, 6, 7, 1], // odd from itself, even from its 7th
@@ -56,7 +56,7 @@ describe("getVarga: boundaries", () => {
   }
   it("exact division edges start the next part", () => {
     expect(getVarga(10, 3).signIndex).toBe(4); // D3 second drekkana of Aries is Leo
-    expect(getVarga(15, 2).signIndex).toBe(3);
+    expect(getVarga(15, 2).signIndex).toBe(6); // second hora of Aries: its 7th, Libra
     expect(getVarga(30 / 9, 9).signIndex).toBe(1);
   });
 });
@@ -201,6 +201,19 @@ describe("varga variants", () => {
   // Middle of part k (1-based) of a sign of width 30/n.
   const partMiddle = (sign: string, n: number, part: number) => SIGN(sign) * 30 + (part - 0.5) * (30 / n);
 
+  it("D2: the sign itself then its 7th by default, Leo and Cancer with parasari", () => {
+    const half = (sign: string, h: number) => SIGN(sign) * 30 + (h - 0.5) * 15;
+    for (const [sign, first, second] of [["Aries", "Aries", "Libra"], ["Taurus", "Taurus", "Scorpio"], ["Pisces", "Pisces", "Virgo"]]) {
+      expect(getVarga(half(sign, 1), 2).sign).toBe(first);
+      expect(getVarga(half(sign, 2), 2, { d2: "opposite" }).sign).toBe(second);
+    }
+    expect(getVarga(half("Aries", 1), 2, { d2: "parasari" }).sign).toBe("Leo");
+    expect(getVarga(half("Aries", 2), 2, { d2: "parasari" }).sign).toBe("Cancer");
+    expect(getVarga(half("Taurus", 1), 2, { d2: "parasari" }).sign).toBe("Cancer");
+    expect(getVarga(half("Taurus", 2), 2, { d2: "parasari" }).sign).toBe("Leo");
+    expect(() => getVarga(10, 2, { d2: "bad" as never })).toThrow(/d2/);
+  });
+
   it("D10: the 4th dasamsa of Aries is Cancer in every variant", () => {
     for (const d10 of ["standard", "reverse-even", "parivritti"] as const) {
       expect(getVarga(partMiddle("Aries", 10, 4), 10, { d10 }).sign).toBe("Cancer");
@@ -267,8 +280,8 @@ describe("varga variants", () => {
   });
 
   it("options do not change the other divisions, and empty options keep every default", () => {
-    const all: VargaOptions = { d10: "reverse-even", d24: "reverse-even", d30: "equal" };
-    for (const division of SUPPORTED_VARGAS.filter((d) => d !== 10 && d !== 24 && d !== 30)) {
+    const all: VargaOptions = { d2: "parasari", d10: "reverse-even", d24: "reverse-even", d30: "equal" };
+    for (const division of SUPPORTED_VARGAS.filter((d) => d !== 2 && d !== 10 && d !== 24 && d !== 30)) {
       for (const lon of [3.3, 47.1, 101.9, 199.99, 333.3]) {
         expect(getVarga(lon, division, all)).toEqual(getVarga(lon, division));
       }
