@@ -3,10 +3,10 @@
  * Pre-publish guard: fail when the tarball npm is about to publish lacks the
  * Swiss Ephemeris runtime or the three .se1 files.
  *
- * Runs from `prepublishOnly`. `./ephe` is gitignored, so a fresh clone or a worktree
- * has no ephemeris files, and npm silently skips a symlinked `./ephe`; either way the
- * package would install but every astrology call would fail at initialisation
- * (8.13.0 shipped like that). The full install test is `npm run test:package`.
+ * Runs from `prepublishOnly`. `./ephe` and `./wasm/build` are committed, but a deleted
+ * or symlinked folder (npm silently skips symlinks) would still ship a package that
+ * installs while every astrology call fails at initialisation (8.13.0 shipped without
+ * the ephemeris that way). The full install test is `npm run test:package`.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync } from "node:fs";
@@ -33,7 +33,7 @@ function fail(message) {
 
 const ephe = join(repoRoot, "ephe");
 if (!existsSync(ephe)) {
-  fail("./ephe is missing (it is gitignored). Copy seas_18.se1, semo_18.se1 and sepl_18.se1 into ./ephe before publishing.");
+  fail("./ephe is missing. Restore it from git (`git checkout HEAD -- ephe`) before publishing.");
 }
 if (lstatSync(ephe).isSymbolicLink()) {
   fail("./ephe is a symlink, and npm does not follow symlinks: the tarball would ship without ephemeris files. Replace it with a real folder.");

@@ -1,5 +1,4 @@
 /dist
-/wasm/build
 /wasm/swisseph
 
 /node_modules
@@ -8,7 +7,6 @@
 /examples/*.wasm
 /examples/*.js
 
-/ephe/*
 
 .env
 

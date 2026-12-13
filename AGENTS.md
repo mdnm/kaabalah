@@ -33,6 +33,8 @@ The astrology module uses Swiss Ephemeris compiled to WebAssembly. Tests require
 - `WASM_PATH` — Path to swisseph.wasm (files in `wasm/build/`)
 - `EPHE_PATH` — Path to ephemeris data (files in `ephe/`)
 
+Both folders are committed: they are the runtime the package ships, and a clean checkout must build and publish without copying anything in. Keep `ephe/` a real folder (npm skips symlinks). Rebuild `wasm/build/` only with `wasm/scripts/compile.sh` and commit the result. `prepublishOnly` ends with `scripts/check-pack-contents.mjs`, which stops a publish whose tarball lacks them.
+
 ### Core: Branded NodeIds
 
 `NodeId<T>` uses branded types. Use `id(type, value)` to create and `parseId(nodeId)` to extract values. Don't construct node ID strings manually.
