@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.13.1 - 2026-12-13
+
+- Ships the Swiss Ephemeris files again (`ephe/seas_18.se1`, `semo_18.se1`, `sepl_18.se1`). The 8.13.0 tarball left them out, so every astrology call failed at initialisation with `WASM_INIT_ERROR`. Publishing now stops when the tarball would lack the ephemeris or the wasm runtime (`scripts/check-pack-contents.mjs`, run by `prepublishOnly`).
+
 ## 8.13.0 - 2026-12-12
 
 - **Changed results.** D2 now uses the natal sign for the first half and the opposite sign for the second. Use `d2: "parasari"` for Leo/Cancer. This affects varga-dependent rules and Shad Bala. Hora deities still follow sign parity.
