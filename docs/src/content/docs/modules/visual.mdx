@@ -51,7 +51,8 @@ import {
 
 ## Exports
 
-- `generateAstroWheelSvg`
+- `generateAstroWheelSvg`, `generateSynastryWheelSvg`
+- `ASTRO_WHEEL_ASPECT_NATURE`, `ASTRO_WHEEL_MAJOR_ASPECT_SPECS`
 - `generateGlyphSvg`
 - `generateAstroGlyphSvg`
 - `getAstroGlyph`
@@ -83,7 +84,7 @@ import {
 - `TREE_SPHERE_NAMES`
 - `TREE_SPHERE_IDS`
 - `TREE_PATH_IDS`
-- Types: `AstroGlyphPrimitive`, `GlyphSvgOptions`, `AstroWheelPlanetGlyphKey`, `AstroWheelAspectGlyphKey`, `AstroWheelSvgOptions`, `AstroWheelPalette`, `AstroWheelPaletteOverrides`, `AstroWheelZodiacOptions`, `AstroWheelAspectOptions`, `AstroWheelHouseOptions`, `AstroWheelPointOptions`, `AstroWheelLayoutOptions`, `AstroWheelPointConnectorMode`, `AstroWheelRailVisibilityPreset`, `AstroWheelRailVisibility`, `AstroWheelPointSource`, `AstroWheelViewBox`, `AstroWheelZodiacSegment`, `AstroWheelHouseCusp`, `AstroWheelAngleMarker`, `AstroWheelPoint`, `AstroWheelArcConnector`, `AstroWheelAspectLine`, `ArcheometerSvgOptions`, `ArcheometerPalette`, `ArcheometerPaletteOverrides`, `ArcheometerRenderModel`, `ArcheometerGeometry`, `ArcheometerElementGeometry`, `ArcheometerTriangleGeometry`, `ArcheometerRing`, `ArcheometerRingId`, `ArcheometerUtterancePoint`, `ArcheometerTriangleSpec`, `ArcheometerTriangleLabel`, `ArcheometerMusicalNote`, `ArcheometerZodiacSign`, `ArcheometerPlanetaryPoint`, `TreeSvgOptions`, `TreeSvgPalette`, `TreeSvgCustomPalette`, `TreeSvgHighlights`, `TreeTargetActivationInput`, `RouteActivationOptions`, `TreeTargetState`, `TreeSvgDaathLayer`, `TreeSvgViewBox`, `TreeLayout`, `TreeLayoutMap`, `TreeLayoutPath`, `TreeLayoutCoordinate`, `TreeRenderModel`, `TreeRenderSphere`, `TreeRenderPath`, `TreeRenderSphereGeometry`, `TreeRenderPathGeometry`, `TreeRenderHitTarget`, `TreeRenderAnchor`, `TreeSphereName`, `TreeSphereId`, `TreePathId`
+- Types: `AstroGlyphPrimitive`, `GlyphSvgOptions`, `AstroWheelPlanetGlyphKey`, `AstroWheelAspectGlyphKey`, `AstroWheelSvgOptions`, `AstroWheelPalette`, `AstroWheelPaletteOverrides`, `AstroWheelPaletteOptions`, `AstroWheelTheme`, `AstroWheelZodiacBand`, `AstroWheelPlanetStyle`, `AstroWheelAspectTightness`, `AstroWheelAspectNature`, `AstroSynastryWheelOptions`, `AstroSynastryWheelLayoutOptions`, `AstroWheelZodiacOptions`, `AstroWheelAspectOptions`, `AstroWheelHouseOptions`, `AstroWheelPointOptions`, `AstroWheelLayoutOptions`, `AstroWheelPointConnectorMode`, `AstroWheelRailVisibilityPreset`, `AstroWheelRailVisibility`, `AstroWheelPointSource`, `AstroWheelViewBox`, `AstroWheelZodiacSegment`, `AstroWheelHouseCusp`, `AstroWheelAngleMarker`, `AstroWheelPoint`, `AstroWheelArcConnector`, `AstroWheelAspectLine`, `ArcheometerSvgOptions`, `ArcheometerPalette`, `ArcheometerPaletteOverrides`, `ArcheometerRenderModel`, `ArcheometerGeometry`, `ArcheometerElementGeometry`, `ArcheometerTriangleGeometry`, `ArcheometerRing`, `ArcheometerRingId`, `ArcheometerUtterancePoint`, `ArcheometerTriangleSpec`, `ArcheometerTriangleLabel`, `ArcheometerMusicalNote`, `ArcheometerZodiacSign`, `ArcheometerPlanetaryPoint`, `TreeSvgOptions`, `TreeSvgPalette`, `TreeSvgCustomPalette`, `TreeSvgHighlights`, `TreeTargetActivationInput`, `RouteActivationOptions`, `TreeTargetState`, `TreeSvgDaathLayer`, `TreeSvgViewBox`, `TreeLayout`, `TreeLayoutMap`, `TreeLayoutPath`, `TreeLayoutCoordinate`, `TreeRenderModel`, `TreeRenderSphere`, `TreeRenderPath`, `TreeRenderSphereGeometry`, `TreeRenderPathGeometry`, `TreeRenderHitTarget`, `TreeRenderAnchor`, `TreeSphereName`, `TreeSphereId`, `TreePathId`
 
 ---
 
@@ -130,9 +131,10 @@ interface AstroWheelSvgOptions {
   height?: number | string;
   viewBox?: AstroWheelViewBox;         // default: 0 0 600 600
   background?: string | "transparent"; // default: "transparent"
-  palette?: AstroWheelPalette;
+  palette?: AstroWheelPalette;                 // "default" | "monochrome" | AstroWheelPaletteOptions
+  theme?: AstroWheelTheme;                      // "light" (default) | "dark" | "auto"
   zodiac?: boolean | AstroWheelZodiacOptions;  // segments/glyphs/ticks
-  aspects?: boolean | AstroWheelAspectOptions;  // default: true
+  aspects?: boolean | AstroWheelAspectOptions;  // edges/aspectSpecs/tightness; default: true
   houses?: boolean | AstroWheelHouseOptions;    // labels/cusp lines/angle labels
   points?: boolean | AstroWheelPointOptions;    // birth planets/nodes/vertex
   excludeBodies?: readonly string[];            // render-only body filter
@@ -170,7 +172,30 @@ generateAstroWheelSvg(chart, {
 });
 ```
 
-Planet glyphs are rendered in a conventional Planet Band. Exact ticks, true anchors, aspect endpoints, and house membership stay tied to true longitude. The default output is glyph-first; degree, sign, minutes, and retrograde details are optional compact SVG details. Override `palette.glyphHalo` when the automatic halo color should not match the wheel background.
+Planet glyphs are rendered in a conventional Planet Band. Exact ticks, true anchors, aspect endpoints, and house membership stay tied to true longitude. By default each planet is a column with its degree, sign and minutes (see below); the glyph style shows glyphs alone. Override `palette.glyphHalo` when the automatic halo color should not match the wheel background.
+
+#### Theme and zodiac band
+
+Every colour is written twice: as an attribute holding the chosen theme's colour, so PNG converters and editors draw the wheel as intended, and as a class that reads a CSS variable. In a browser, a `dark` class on the SVG or any ancestor switches the wheel to its dark colours without regenerating it. `theme: "auto"` also follows `prefers-color-scheme`; `theme: "dark"` starts dark and writes the dark colours into the attributes.
+
+```typescript
+generateAstroWheelSvg(chart, { theme: "auto" });
+
+generateAstroWheelSvg(chart, {
+  palette: {
+    base: "default",            // or "monochrome"
+    zodiacBand: "neutral",      // "filled" (default) | "neutral"
+    aspects: { trine: "#0ea5e9" },
+    dark: { background: "#000000", houseLine: "#475569" },
+  },
+});
+```
+
+`zodiacBand: "neutral"` draws a plain band with sign glyphs in element colours, grey 1° ticks, and sign boundaries across the whole band. `"filled"` paints each sign in its element colour. Both hang their ticks from the outer edge, put the angle degrees just outside the band and stop the house cusps at the band.
+
+<img src="/wheel-neutral.svg" alt="Astrology wheel with a neutral zodiac band" width="280" />
+
+Each planet is one `<g class="astro-wheel-point" data-point="moon" data-chart="birth">` with a `<title>` such as `Moon in Aries 13°58'`, so hovering a planet shows its position. Aspect lines carry `data-aspect-nature`, `data-aspect-tightness`, `data-orb` and a `<title>` such as `Sun square Mars (orb 0°30')`.
 
 #### Wheel layout
 
@@ -194,17 +219,30 @@ Planet glyphs may be angularly spaced for dense clusters, but zodiacal order is 
 
 House cusps stay fixed. The renderer does not bend house boundaries with Boundary Notches; crowded glyphs are handled through bounded angular spreading and short leaders.
 
+#### Planet columns and glyph style
+
+By default (`layout.planetStyle: "column"`) each planet is a column read toward the centre: glyph, degree, sign (in its element colour) and minutes, with the retrograde mark beside the glyph. Crowded columns move sideways as a whole, in zodiac order and within `maxPointDisplacementDegrees`, without leader lines; the true position shows as two ticks, one on the zodiac's inner edge and one on the aspect circle, where the aspect lines end. Column style gives the planet ring more room (`planets: 36, aspects: 44`); `layout.rings` still overrides it, and `layout.rails` can drop rows.
+
+`planetStyle: "glyph"` draws the glyphs alone in a narrower planet band, with short leaders when a glyph is displaced and the default ring proportions.
+
+```typescript
+generateAstroWheelSvg(chart, { layout: { planetStyle: "glyph" } });
+```
+
+<img src="/wheel-glyph.svg" alt="Astrology wheel in glyph style" width="280" />
+
 #### Compact position labels
 
-Static SVG defaults to glyph-only planet labels. Compact position details can be enabled while preserving the same true ticks, houses, and aspect anchors:
+In the glyph style, position details are off by default. Compact details can be enabled while preserving the same true ticks, houses, and aspect anchors:
 
 ```typescript
 generateAstroWheelSvg(chart, {
-  layout: { rails: "glyph-only" },
+  layout: { planetStyle: "glyph", rails: "compact" },
 });
 
 generateAstroWheelSvg(chart, {
   layout: {
+    planetStyle: "glyph",
     rails: {
       degree: true,
       minutes: true,
@@ -230,7 +268,37 @@ const svg = generateAstroWheelSvg(chart, {
 });
 ```
 
-Transit, synastry, and progressed calculations belong in `kaabalah/astrology`. Render app-specific comparison layers outside the built-in astrology wheel SVG.
+Line width shows how tight an aspect is: thick within `tightOrb` (default 1°), normal, and dotted past `wideFraction` of the aspect's orb limit (default 0.75). Hard aspects default to red, soft ones to blue and minor ones to teal (`ASTRO_WHEEL_ASPECT_NATURE`); `palette.aspects` overrides any colour.
+
+```typescript
+generateAstroWheelSvg(chart, {
+  aspects: { tightness: { tightOrb: 1.5, wideFraction: 0.8 } },
+});
+```
+
+Transit, synastry, and progressed calculations belong in `kaabalah/astrology`. The wheel draws comparison charts only in fixed layouts (the synastry wheel below; a transit wheel is on the way), never as arbitrary extra rings.
+
+### `generateSynastryWheelSvg(chartA, chartB, options?)`
+
+Two charts in one wheel, oriented by chart A's ascendant. A's ring sits inside B's ring; each ring has its own house cusps, house numbers, AC/DC/MC/IC axes and colour (`palette.chartA`, `palette.chartB`, `palette.ringFill`). Each planet is ticked at its true longitude on the zodiac's inner edge, on the side of its ring that faces the other chart and on the aspect circle, so displaced glyphs need no leaders. Points carry `data-chart="a"` or `data-chart="b"`.
+
+The centre shows only aspects between the two charts, computed the way `getSynastryFromCharts` computes them. By default these are the five major aspects (`ASTRO_WHEEL_MAJOR_ASPECT_SPECS`, with the library's orbs) between the drawn points and each chart's ascendant and MC. `aspects.angles: false` drops the ascendant and MC, `aspects.aspectSpecs` changes the aspects and orbs, and `aspects.edges` draws an exact list, such as `getSynastryFromCharts(a, b).aspects`.
+
+Every wheel draws one lunar node and one Black Moon Lilith, the mean ones, when the chart carries both variants; `points.nodeAndLilith: "true"` or `"both"` changes that.
+
+```typescript
+import { generateSynastryWheelSvg } from "kaabalah/visual";
+
+const svg = generateSynastryWheelSvg(chartA, chartB, {
+  labels: { a: "Ana", b: "Bruno" },
+  palette: { zodiacBand: "neutral" },
+  theme: "auto",
+});
+```
+
+<img src="/wheel-synastry.svg" alt="Synastry wheel with two chart rings" width="320" />
+
+The options are the natal wheel's (`zodiac`, `houses`, `points`, `excludeBodies`, `palette`, `theme`, sizing) plus `labels` and `layout.rings` (`zodiac`, `chartB`, `chartA`, `aspects`; defaults 15, 21, 21, 43).
 
 #### Wheel comparison
 
@@ -248,8 +316,8 @@ Transit, synastry, and progressed calculations belong in `kaabalah/astrology`. R
     <figcaption>aspects: false</figcaption>
   </figure>
   <figure style="text-align: center; margin: 0;">
-    <img src="/wheel-default.svg" alt="Glyph-first wheel" width="220" />
-    <figcaption>glyph-first output</figcaption>
+    <img src="/wheel-neutral.svg" alt="Wheel with a neutral zodiac band" width="220" />
+    <figcaption>zodiacBand: "neutral"</figcaption>
   </figure>
 </div>
 

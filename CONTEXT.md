@@ -121,7 +121,7 @@ The exact zodiacal boundary where one astrological house begins. A planet's hous
 _Avoid_: visual boundary, label position
 
 **Astrology Wheel Renderer**:
-A conventional static SVG projection of a **BirthChart**. It owns glyphs, fixed **House Cusps**, zodiac ticks, aspect lines, and modest visual spacing, but not app-specific interaction, arbitrary multi-chart composition, or a reusable chart layout engine.
+A conventional static SVG projection of a **BirthChart**. It owns glyphs, fixed **House Cusps**, zodiac ticks, aspect lines, theming and modest visual spacing, in three fixed layouts: natal, synastry (two charts in nested rings) and transit (transits outside the zodiac). It does not own app-specific interaction, arbitrary multi-chart composition, or a reusable chart layout engine (ADR-0009).
 _Avoid_: layout engine, custom renderer contract
 
 **House Boundary Envelope**:

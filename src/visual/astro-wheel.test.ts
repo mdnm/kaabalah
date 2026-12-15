@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   Planet,
   VirtualNodes,
+  getSynastryFromCharts,
   type BirthChart,
   type HydratedNode,
   type HydratedPlanet,
@@ -17,8 +18,10 @@ import {
   PLANET_GLYPH_PRIMITIVES,
   ZODIAC_GLYPHS,
   generateAstroGlyphSvg,
+  ASTRO_WHEEL_MAJOR_ASPECT_SPECS,
   generateAstroWheelSvg,
   generateGlyphSvg,
+  generateSynastryWheelSvg,
   getAstroGlyph,
   listAstroGlyphs,
   type AstroWheelZodiacSign,
@@ -126,23 +129,130 @@ describe("astro wheel visual module", () => {
     expect(chart.planets["true node"].name).toBe("True Node");
   });
 
-  it("renders point and angle glyphs in a final overlay after ticks and house lines", () => {
+  it("draws angle labels and then planets after the aspects, ticks and house lines", () => {
     const chart = sampleBirthChart();
     const svg = generateAstroWheelSvg(chart);
 
     const aspectIndex = svg.indexOf(`id="astro-wheel-aspects"`);
     const zodiacIndex = svg.indexOf(`id="astro-wheel-zodiac"`);
     const houseIndex = svg.indexOf(`id="astro-wheel-houses"`);
-    const planetLineIndex = svg.indexOf(`id="astro-wheel-planets"`);
     const glyphLayerIndex = svg.indexOf(`id="astro-wheel-glyph-layer"`);
+    const planetIndex = svg.indexOf(`id="astro-wheel-planets"`);
 
     expect(glyphLayerIndex).toBeGreaterThan(aspectIndex);
     expect(glyphLayerIndex).toBeGreaterThan(zodiacIndex);
     expect(glyphLayerIndex).toBeGreaterThan(houseIndex);
-    expect(glyphLayerIndex).toBeGreaterThan(planetLineIndex);
+    expect(planetIndex).toBeGreaterThan(glyphLayerIndex);
     expect(svg.indexOf(`data-zodiac-tick="`)).toBeLessThan(glyphLayerIndex);
     expect(svg.indexOf(`data-house-cusp="`)).toBeLessThan(glyphLayerIndex);
     expect(svg).toContain(`id="astro-wheel-angle-glyphs"`);
+  });
+
+  it("groups each planet with its tick, glyph and a readable title", () => {
+    const chart = sampleBirthChart();
+    const svg = generateAstroWheelSvg(chart);
+    const mercury = svg.slice(
+      svg.indexOf(`<g class="astro-wheel-point" data-point="mercury"`),
+      svg.indexOf(`<g class="astro-wheel-point" data-point="venus"`)
+    );
+
+    expect(mercury).toContain(`data-chart="birth"`);
+    expect(mercury).toContain(`<title>Mercury in Taurus 12°00'</title>`);
+    expect(mercury).toContain(`class="astro-wheel-point-tick`);
+    expect(mercury).toContain(`class="astro-wheel-point-label"`);
+  });
+
+  it("writes theme colours as attributes and as classes driven by CSS variables", () => {
+    const chart = sampleBirthChart();
+    const light = generateAstroWheelSvg(chart, { background: "#fff" });
+    const dark = generateAstroWheelSvg(chart, { background: "#fff", theme: "dark" });
+    const auto = generateAstroWheelSvg(chart, { theme: "auto" });
+
+    expect(light).toMatch(/<svg [^>]*class="astro-wheel"/);
+    expect(light).toContain(`<style>`);
+    expect(light).toContain(`.dark .astro-wheel,.astro-wheel.dark{`);
+    expect(light).toMatch(/style="[^"]*--aw-l-planet-glyph:#111827;--aw-d-planet-glyph:#f8fafc/);
+    expect(light).toMatch(/class="aw-s-house-line" stroke="#8f877f"/);
+    expect(light).toContain(`.aw-s-house-line{stroke:var(--aw-house-line)}`);
+
+    // A dark wheel writes the dark colours into the attributes too, for renderers without CSS.
+    expect(dark).toMatch(/<svg [^>]*class="astro-wheel dark"/);
+    expect(dark).toMatch(/class="aw-s-house-line" stroke="#64748b"/);
+    expect(dark).toMatch(/class="astro-wheel-background aw-f-background" fill="#0b1220"/);
+    expect(auto).toMatch(/<svg [^>]*class="astro-wheel aw-auto"/);
+    expect(auto).toContain(`@media (prefers-color-scheme:dark)`);
+    for (const svg of [light, dark, auto]) {
+      expect(svg).not.toMatch(/<[^>]*\sclass="[^"]*"[^>]*\sclass="/);
+    }
+  });
+
+  it("applies dark palette overrides and keeps caller aspect colours in both themes", () => {
+    const chart = sampleBirthChart();
+    const svg = generateAstroWheelSvg(chart, {
+      palette: { aspects: { opposition: "#123456" }, dark: { houseLine: "#abcdef" } },
+    });
+
+    expect(svg).toContain(`--aw-d-house-line:#abcdef`);
+    expect(svg).toContain(`--aw-l-aspect-opposition:#123456;--aw-d-aspect-opposition:#123456`);
+  });
+
+  it("draws a neutral zodiac band with element-coloured glyphs and outer-edge ticks", () => {
+    const chart = sampleBirthChart();
+    const filled = generateAstroWheelSvg(chart);
+    const neutral = generateAstroWheelSvg(chart, { palette: { zodiacBand: "neutral" } });
+    const center = 300;
+    const tickRadii = (svg: string, longitude: number) => {
+      const line = svg.match(new RegExp(`<line data-zodiac-tick="${longitude}" x1="([-\\d.]+)" y1="([-\\d.]+)" x2="([-\\d.]+)" y2="([-\\d.]+)"`));
+      if (!line) throw new Error(`tick ${longitude} missing`);
+      const [x1, y1, x2, y2] = line.slice(1).map(Number);
+      return [Math.hypot(x1 - center, y1 - center), Math.hypot(x2 - center, y2 - center)];
+    };
+
+    expect(neutral).toContain(`data-zodiac-band="neutral"`);
+    expect(neutral).toMatch(/data-zodiac-sign="Aries"[^>]*class="astro-wheel-zodiac-segment aw-f-band-fill aw-s-zodiac-stroke" fill="#ffffff"/);
+    expect(neutral).toMatch(/data-zodiac-glyph="Aries"[^>]*class="astro-wheel-glyph aw-c-glyph-fire" color="#e0301e"/);
+    expect(filled).toMatch(/data-zodiac-glyph="Aries"[^>]*class="astro-wheel-glyph aw-c-zodiac-glyph"/);
+
+    // A sign boundary spans the whole neutral band; minor ticks hang from the outer edge on
+    // both bands.
+    const [boundaryInner, boundaryOuter] = tickRadii(neutral, 30);
+    const [, neutralTo] = tickRadii(neutral, 13);
+    const [, filledTo] = tickRadii(filled, 13);
+    expect(boundaryOuter - boundaryInner).toBeGreaterThan(30);
+    expect(neutralTo).toBeCloseTo(boundaryOuter, 0);
+    expect(filledTo).toBeCloseTo(boundaryOuter, 0);
+  });
+
+  it("shows aspect tightness by width and dash, with hard aspects red and soft aspects blue", () => {
+    const chart = sampleBirthChart();
+    const edge = (planetA: string, planetB: string, aspect: "square" | "trine" | "opposition", orb: number) => ({
+      planetA,
+      planetB,
+      longitudeA: 0,
+      longitudeB: 0,
+      aspect,
+      aspectAngle: aspect === "square" ? 90 : aspect === "trine" ? 120 : 180,
+      delta: 0,
+      orb,
+    });
+    chart.aspects = [
+      edge("sun", "mars", "square", 0.5),
+      edge("sun", "jupiter", "trine", 3),
+      edge("moon", "saturn", "opposition", 7.5),
+    ];
+    const svg = generateAstroWheelSvg(chart);
+    const line = (aspect: string) => svg.match(new RegExp(`<line data-aspect-group="birth" data-aspect="${aspect}"[^>]+>`))?.[0] ?? "";
+    const width = (markup: string) => Number(markup.match(/stroke-width="([\d.]+)"/)?.[1]);
+
+    expect(line("square")).toContain(`data-aspect-tightness="tight"`);
+    expect(line("square")).toContain(`data-aspect-nature="hard"`);
+    expect(line("square")).toContain(`stroke="#dc2626"`);
+    expect(line("trine")).toContain(`data-aspect-tightness="normal"`);
+    expect(line("trine")).toContain(`stroke="#2563eb"`);
+    expect(line("opposition")).toContain(`data-aspect-tightness="wide"`);
+    expect(line("opposition")).toContain(`stroke-dasharray=`);
+    expect(width(line("square"))).toBeGreaterThan(width(line("trine")));
+    expect(svg).toContain(`<title>Sun square Mars (orb 0°30')</title>`);
   });
 
   it("renders glyphs with a final SVG outline filter instead of circular halos", () => {
@@ -155,28 +265,67 @@ describe("astro wheel visual module", () => {
     expect(svg).not.toContain(`class="astro-wheel-glyph-halo"`);
   });
 
-  it("keeps default angle labels inside the viewBox padding", () => {
+  it("keeps house cusps at exact longitudes and breaks them across the zodiac band", () => {
     const chart = sampleBirthChart();
-    const svg = generateAstroWheelSvg(chart, { background: "#fff" });
-    const angleTransforms = [...svg.matchAll(/class="astro-wheel-angle-glyph-label"[^>]+transform="translate\(([-\d.]+) ([-\d.]+)\)/g)];
+    const ascendant = chart.houses.ascendant.longitude;
+    for (const zodiacBand of ["filled", "neutral"] as const) {
+      const svg = generateAstroWheelSvg(chart, { palette: { zodiacBand } });
+      const segments = (attribute: string) =>
+        [...svg.matchAll(new RegExp(`<line ${attribute}="(\\d+)" x1="([-\\d.]+)" y1="([-\\d.]+)" x2="([-\\d.]+)" y2="([-\\d.]+)"`, "g"))]
+          .map(([, house, x1, y1, x2, y2]) => ({
+            house: Number(house),
+            r1: Math.hypot(Number(x1) - 300, Number(y1) - 300),
+            r2: Math.hypot(Number(x2) - 300, Number(y2) - 300),
+            angle: (Math.atan2(Number(y2) - Number(y1), Number(x2) - Number(x1)) * 180) / Math.PI,
+          }));
+      const inner = segments("data-house-cusp");
+      const outer = segments("data-house-cusp-outer");
+      // Default rings on a 600 viewBox: outer 282; houses take 7 and zodiac 13 parts of 100.
+      const zodiacInner = 282 - (282 * 20) / 100;
+      const zodiacOuter = 282 - (282 * 7) / 100;
 
-    expect(svg).toContain(`flood-color="#fff"`);
-    expect(angleTransforms).toHaveLength(4);
-    for (const [, x, y] of angleTransforms) {
-      expect(Number(x)).toBeGreaterThanOrEqual(28);
-      expect(Number(x)).toBeLessThanOrEqual(572);
-      expect(Number(y)).toBeGreaterThanOrEqual(28);
-      expect(Number(y)).toBeLessThanOrEqual(572);
+      expect(inner).toHaveLength(12);
+      expect(outer).toHaveLength(12);
+      for (const [index, segment] of inner.entries()) {
+        const expected = 180 + ascendant - chart.houses.houses[index].longitude;
+        const delta = ((((segment.angle - expected) % 360) + 540) % 360) - 180;
+        expect(Math.abs(delta)).toBeLessThan(0.2);
+        expect(segment.r2).toBeLessThanOrEqual(zodiacInner + 0.5);
+        expect(outer[index].r1).toBeGreaterThanOrEqual(zodiacOuter - 0.5);
+      }
+    }
+  });
+
+  it("keeps angle labels along the house-number ring, inside the outer circle", () => {
+    const chart = sampleBirthChart();
+    const outerRadius = 282; // 600 viewBox, 18 padding
+    for (const zodiacBand of ["filled", "neutral"] as const) {
+      const svg = generateAstroWheelSvg(chart, { background: "#fff", palette: { zodiacBand } });
+      const labels = [...svg.matchAll(/class="astro-wheel-angle-glyph-label"[^>]+transform="translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\)"/g)];
+      const fontSize = Number(svg.match(/class="astro-wheel-angle-degree[^"]*"[^>]*/)?.[0].match(/font-size="([\d.]+)"/)?.[1]
+        ?? svg.match(/font-size="([\d.]+)"[^>]*class="astro-wheel-angle-degree/)?.[1]);
+
+      expect(svg).toContain(`flood-color="#fff"`);
+      expect(labels).toHaveLength(4);
+      for (const [, x, y, rotation] of labels) {
+        const dx = Number(x) - 300;
+        const dy = Number(y) - 300;
+        // Tangent to the ring: the text baseline is perpendicular to the radius.
+        const radial = (Math.atan2(dy, dx) * 180) / Math.PI;
+        const offset = Math.abs((((Number(rotation) - radial) % 180) + 180) % 180 - 90);
+        expect(offset).toBeLessThan(0.5);
+        expect(Math.hypot(dx, dy) + fontSize / 2).toBeLessThanOrEqual(outerRadius);
+      }
     }
   });
 
   it("spreads clustered planet glyphs in the planet band while keeping true anchors", () => {
     const chart = sampleBirthChart();
-    const svg = generateAstroWheelSvg(chart);
+    const svg = generateAstroWheelSvg(chart, { layout: { planetStyle: "glyph" } });
     const mercuryLabel = pointLabel(svg, "mercury");
     const venusLabel = pointLabel(svg, "venus");
 
-    expect(svg).toContain(`class="astro-wheel-point-leader"`);
+    expect(svg).toMatch(/class="astro-wheel-point-leader[ "]/);
     expect(svg).not.toContain(`class="astro-wheel-point-connector"`);
     expect(mercuryLabel).toContain(`data-longitude="42"`);
     expect(mercuryLabel).toContain(`data-house="2"`);
@@ -191,27 +340,27 @@ describe("astro wheel visual module", () => {
     const svg = generateAstroWheelSvg(chart);
 
     const angleLabelStart = svg.indexOf(`class="astro-wheel-angle-glyph-label"`);
-    const angleLabel = svg.slice(angleLabelStart, angleLabelStart + 800);
+    const angleLabel = svg.slice(angleLabelStart, svg.indexOf("</g>", angleLabelStart));
 
-    expect(angleLabel).toContain(`class="astro-wheel-angle-degree"`);
-    expect(angleLabel).toContain(`class="astro-wheel-angle-minutes"`);
+    expect(angleLabel).toMatch(/class="astro-wheel-angle-degree[ "]/);
+    expect(angleLabel).toMatch(/class="astro-wheel-angle-minutes[ "]/);
     // No AC/DC/MC/IC key text and no sign glyph on the angle marker.
     expect(angleLabel).not.toContain(`class="astro-wheel-angle-label"`);
-    expect(angleLabel).not.toContain(`class="astro-wheel-point-sign-glyph"`);
+    expect(angleLabel).not.toContain(`astro-wheel-point-sign-glyph`);
     // The outer-rim angle tick line is gone; axes are shown by the house-cusp spokes.
     expect(svg).not.toContain(`stroke="${"#0f172a"}" stroke-width="2"`);
   });
 
-  it("defaults to glyph-first planet labels and keeps compact position details opt-in", () => {
+  it("keeps compact position details opt-in in the glyph style", () => {
     const chart = sampleBirthChart();
     chart.planets.mercury = {
       ...chart.planets.mercury,
       longitudeSpeed: -0.12,
     };
 
-    const svg = generateAstroWheelSvg(chart);
+    const svg = generateAstroWheelSvg(chart, { layout: { planetStyle: "glyph" } });
     const compactSvg = generateAstroWheelSvg(chart, {
-      layout: { rails: "compact" },
+      layout: { planetStyle: "glyph", rails: "compact" },
     });
 
     expect(svg).not.toContain(`class="astro-wheel-position-rail-label"`);
@@ -258,7 +407,7 @@ describe("astro wheel visual module", () => {
     expect(aspectLine).toContain(`data-planet-a="Mercury"`);
     expect(aspectLine).toContain(`data-planet-b="Venus"`);
     expect(mercuryLabel).not.toContain(`data-display-longitude="42"`);
-    expect(svg.indexOf(aspectLine)).toBeLessThan(svg.indexOf(`id="astro-wheel-point-glyphs"`));
+    expect(svg.indexOf(aspectLine)).toBeLessThan(svg.indexOf(`id="astro-wheel-planets"`));
   });
 
   it("keeps house cusps fixed and does not render boundary notches for cusp-adjacent conflicts", () => {
@@ -358,11 +507,11 @@ describe("astro wheel visual module", () => {
       chart.planets[key] = planet(chart.planets[key].id, chart.planets[key].name, 42, 2);
     }
 
-    const svg = generateAstroWheelSvg(chart);
+    const svg = generateAstroWheelSvg(chart, { layout: { planetStyle: "glyph" } });
     const labels = ["moon", "mercury", "venus", "mars", "jupiter"].map((key) => pointLabel(svg, key));
     const positions = labels.map((label) => pointLabelPosition(label));
 
-    expect(svg).toContain(`class="astro-wheel-point-leader"`);
+    expect(svg).toMatch(/class="astro-wheel-point-leader[ "]/);
     expect(svg).not.toContain("NaN");
     expect(svg).not.toContain("undefined");
     expect(labels.every((label) => label.includes(`data-house="2"`))).toBe(true);
@@ -370,6 +519,310 @@ describe("astro wheel visual module", () => {
     for (const position of positions) {
       expect(Math.hypot(position.x - 300, position.y - 300)).toBeLessThanOrEqual(282);
     }
+  });
+
+  describe("column planet style", () => {
+    // Column rings on a 600 viewBox: outer 282; houses 7, zodiac 13, planets 36, aspects 44.
+    const zodiacInner = 282 * 0.8;
+    const aspectRadius = 282 * 0.44;
+    const polar = (x: string | number, y: string | number) => {
+      const dx = Number(x) - 300;
+      const dy = Number(y) - 300;
+      return { r: Math.hypot(dx, dy), angle: (Math.atan2(dy, dx) * 180) / Math.PI };
+    };
+    const angleDelta = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+    const pointBlocks = (svg: string) =>
+      svg.split(`<g class="astro-wheel-point" `).slice(1).map((block) => block.slice(0, block.indexOf(`<g class="astro-wheel-point" `) >= 0 ? block.indexOf(`<g class="astro-wheel-point" `) : undefined));
+    const lineOf = (block: string, className: string) => {
+      const match = block.match(new RegExp(`<line x1="([-\\d.]+)" y1="([-\\d.]+)" x2="([-\\d.]+)" y2="([-\\d.]+)" class="${className} `));
+      if (!match) throw new Error(`${className} missing`);
+      return { from: polar(match[1], match[2]), to: polar(match[3], match[4]) };
+    };
+    const trueAngle = (longitude: number, ascendant: number) => 180 + ascendant - longitude;
+
+    it("is the default; the glyph style has no inner ticks and no rows", () => {
+      const byDefault = generateAstroWheelSvg(sampleBirthChart());
+      const glyph = generateAstroWheelSvg(sampleBirthChart(), { layout: { planetStyle: "glyph" } });
+      expect(byDefault).toContain(`astro-wheel-point-tick-inner`);
+      expect(byDefault).toContain(`data-position-rail="degree"`);
+      expect(glyph).not.toContain(`astro-wheel-point-tick-inner`);
+      expect(glyph).not.toContain(`data-position-rail="degree"`);
+    });
+
+    it("stacks glyph, degree, sign and minutes on one radius, inside the planet ring, without leaders", () => {
+      const chart = sampleBirthChart();
+      const svg = generateAstroWheelSvg(chart, { layout: { planetStyle: "column" } });
+      const blocks = pointBlocks(svg);
+
+      expect(svg).not.toContain("NaN");
+      expect(svg).not.toContain(`astro-wheel-point-leader`);
+      expect(blocks.length).toBeGreaterThan(8);
+      for (const block of blocks) {
+        const glyph = block.match(/class="astro-wheel-point-label"[^>]+transform="translate\(([-\d.]+) ([-\d.]+)\)/);
+        const glyphPolar = polar(glyph![1], glyph![2]);
+        const rows = ["degree", "sign", "minutes"].map((rail) => {
+          const match = block.match(new RegExp(`data-position-rail="${rail}" transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)`));
+          if (!match) throw new Error(`${rail} row missing`);
+          return polar(match[1], match[2]);
+        });
+
+        // Every row on the glyph's radius line, reading inward in order.
+        for (const row of rows) {
+          expect(angleDelta(row.angle, glyphPolar.angle)).toBeLessThan(0.05);
+        }
+        expect(glyphPolar.r).toBeGreaterThan(rows[0].r);
+        expect(rows[0].r).toBeGreaterThan(rows[1].r);
+        expect(rows[1].r).toBeGreaterThan(rows[2].r);
+        expect(glyphPolar.r).toBeLessThan(zodiacInner);
+        expect(rows[2].r).toBeGreaterThan(aspectRadius);
+      }
+    });
+
+    it("draws true-position ticks on the zodiac's inner edge and on the aspect circle", () => {
+      const chart = sampleBirthChart();
+      const ascendant = chart.houses.ascendant.longitude;
+      const svg = generateAstroWheelSvg(chart, { layout: { planetStyle: "column" } });
+
+      for (const block of pointBlocks(svg)) {
+        const longitude = Number(block.match(/data-longitude="([-\d.]+)"/)![1]);
+        const outer = lineOf(block, "astro-wheel-point-tick");
+        const inner = lineOf(block, "astro-wheel-point-tick astro-wheel-point-tick-inner");
+
+        expect(angleDelta(outer.from.angle, trueAngle(longitude, ascendant))).toBeLessThan(0.1);
+        expect(angleDelta(inner.from.angle, trueAngle(longitude, ascendant))).toBeLessThan(0.1);
+        expect(outer.from.r).toBeCloseTo(zodiacInner, 0);
+        expect(outer.to.r).toBeGreaterThan(outer.from.r);
+        expect(inner.from.r).toBeCloseTo(aspectRadius, 0);
+        expect(inner.to.r).toBeGreaterThan(inner.from.r);
+      }
+    });
+
+    it("moves crowded columns sideways in zodiac order, within the displacement cap", () => {
+      const chart = sampleBirthChart();
+      const keys = ["moon", "mercury", "venus", "mars", "jupiter"] as const;
+      keys.forEach((key, index) => {
+        chart.planets[key] = planet(chart.planets[key].id, chart.planets[key].name, 40 + index, 2);
+      });
+      const ascendant = chart.houses.ascendant.longitude;
+      const svg = generateAstroWheelSvg(chart, { layout: { planetStyle: "column", maxPointDisplacementDegrees: 12 } });
+      const blocks = pointBlocks(svg).filter((block) => keys.some((key) => block.startsWith(`data-point="${key}"`)));
+      const display = blocks.map((block) => {
+        const longitude = Number(block.match(/data-longitude="([-\d.]+)"/)![1]);
+        const glyph = block.match(/class="astro-wheel-point-label"[^>]+transform="translate\(([-\d.]+) ([-\d.]+)\)/)!;
+        return { longitude, angle: polar(glyph[1], glyph[2]).angle };
+      }).sort((a, b) => a.longitude - b.longitude);
+
+      expect(display).toHaveLength(5);
+      for (const point of display) {
+        expect(angleDelta(point.angle, trueAngle(point.longitude, ascendant))).toBeLessThanOrEqual(12.01);
+      }
+      // Later longitudes sit at smaller screen angles (the zodiac runs counter-clockwise).
+      for (let index = 1; index < display.length; index++) {
+        const step = ((((display[index].angle - display[index - 1].angle) % 360) + 540) % 360) - 180;
+        expect(step).toBeLessThan(0);
+      }
+    });
+
+    it("colours the sign row by element and respects narrowed rails", () => {
+      const chart = sampleBirthChart();
+      const svg = generateAstroWheelSvg(chart, { layout: { planetStyle: "column" } });
+      const narrowed = generateAstroWheelSvg(chart, { layout: { planetStyle: "column", rails: "compact" } });
+      const sun = pointBlocks(svg).find((block) => block.startsWith(`data-point="sun"`))!;
+
+      // Sun at 10° Aries: a fire sign.
+      expect(sun).toMatch(/data-zodiac-glyph="Aries"[^>]*class="astro-wheel-point-sign-glyph aw-c-glyph-fire"/);
+      expect(narrowed).toContain(`data-position-rail="degree"`);
+      expect(narrowed).not.toContain(`data-position-rail="minutes"`);
+    });
+  });
+
+  it("draws one node and one Lilith by default on the natal wheel", () => {
+    const chart = sampleBirthChart();
+    chart.planets["true node"] = planet(Planet.TRUE_NODE, "True Node", 341, 12);
+    chart.planets["lilith mean"] = planet(Planet.LILITH_MEAN, "Lilith Mean", 200, 7);
+    chart.planets["lilith true"] = planet(Planet.LILITH_TRUE, "Lilith True", 203, 7);
+    const svg = generateAstroWheelSvg(chart);
+    const both = generateAstroWheelSvg(chart, { points: { nodeAndLilith: "both" } });
+
+    expect(svg).toContain(`data-point-name="Mean Node"`);
+    expect(svg).toContain(`data-point-name="Lilith Mean"`);
+    expect(svg).not.toContain(`data-point-name="True Node"`);
+    expect(svg).not.toContain(`data-point-name="Lilith True"`);
+    expect(both).toContain(`data-point-name="True Node"`);
+    expect(both).toContain(`data-point-name="Lilith True"`);
+  });
+
+  describe("synastry wheel", () => {
+    // Synastry rings on a 600 viewBox: outer 282; zodiac 15, chart B 21, chart A 21, aspects 43.
+    const radius = (parts: number) => 282 - (282 * parts) / 100;
+    const zodiacInner = radius(15);
+    const boundary = radius(36);
+    const aspectRadius = radius(57);
+    const polar = (x: string | number, y: string | number) => {
+      const dx = Number(x) - 300;
+      const dy = Number(y) - 300;
+      return { r: Math.hypot(dx, dy), angle: (Math.atan2(dy, dx) * 180) / Math.PI };
+    };
+    const angleDelta = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+    const charts = () => {
+      const a = sampleBirthChart();
+      const b = shiftedChart(sampleBirthChart(), 55);
+      return { a, b };
+    };
+
+    it("draws both charts' points, tagged by chart, oriented by chart A's ascendant", () => {
+      const { a, b } = charts();
+      const svg = generateSynastryWheelSvg(a, b, { background: "#fff" });
+      const pointsA = [...svg.matchAll(/<g class="astro-wheel-point" data-point="([^"]+)" data-chart="a"/g)];
+      const pointsB = [...svg.matchAll(/<g class="astro-wheel-point" data-point="([^"]+)" data-chart="b"/g)];
+
+      expect(svg).toContain(`data-wheel-layout="synastry"`);
+      expect(svg).not.toContain("NaN");
+      expect(svg).not.toContain("undefined");
+      expect(svg).not.toMatch(/<[^>]*\sclass="[^"]*"[^>]*\sclass="/);
+      // Planets, Pars Fortunae and the vertex of each chart.
+      expect(pointsA).toHaveLength(Object.keys(a.planets).length + 2);
+      expect(pointsB).toHaveLength(Object.keys(b.planets).length + 2);
+      expect(svg).toContain(`<title>Mars in Cancer 10°00'</title>`);
+      expect(svg).toContain(`<title>Mars in Virgo 5°00'</title>`);
+    });
+
+    it("keeps each chart's house cusps exact and inside its own ring", () => {
+      const { a, b } = charts();
+      const svg = generateSynastryWheelSvg(a, b);
+      const ascendant = a.houses.ascendant.longitude;
+      for (const [chartId, chart, r1, r2] of [["a", a, aspectRadius, boundary], ["b", b, boundary, zodiacInner]] as const) {
+        const cusps = [...svg.matchAll(new RegExp(`<line data-chart="${chartId}" data-house-cusp="(\\d+)" x1="([-\\d.]+)" y1="([-\\d.]+)" x2="([-\\d.]+)" y2="([-\\d.]+)"`, "g"))];
+        expect(cusps).toHaveLength(12);
+        for (const [, house, x1, y1, x2, y2] of cusps) {
+          const from = polar(x1, y1);
+          const to = polar(x2, y2);
+          const expected = 180 + ascendant - chart.houses.houses[Number(house) - 1].longitude;
+          expect(angleDelta(from.angle, expected)).toBeLessThan(0.2);
+          expect(from.r).toBeCloseTo(r1, 0);
+          expect(to.r).toBeCloseTo(r2, 0);
+        }
+      }
+    });
+
+    it("ticks each point at its true longitude on the zodiac edge, the ring boundary and the aspect circle", () => {
+      const { a, b } = charts();
+      const svg = generateSynastryWheelSvg(a, b);
+      const ascendant = a.houses.ascendant.longitude;
+      const points = svg.split(`<g class="astro-wheel-point" `).slice(1);
+
+      expect(points.length).toBeGreaterThan(20);
+      for (const block of points) {
+        const longitude = Number(block.match(/data-longitude="([-\d.]+)"/)![1]);
+        const chartId = block.match(/data-chart="([ab])"/)![1];
+        const tick = (className: string) => {
+          const match = block.match(new RegExp(`<line x1="([-\\d.]+)" y1="([-\\d.]+)" x2="([-\\d.]+)" y2="([-\\d.]+)" class="${className} `));
+          if (!match) throw new Error(`${className} missing`);
+          return { from: polar(match[1], match[2]), to: polar(match[3], match[4]) };
+        };
+        const outer = tick("astro-wheel-point-tick");
+        const edge = tick("astro-wheel-point-tick astro-wheel-point-tick-boundary");
+        const inner = tick("astro-wheel-point-tick astro-wheel-point-tick-inner");
+        for (const line of [outer, edge, inner]) {
+          expect(angleDelta(line.from.angle, 180 + ascendant - longitude)).toBeLessThan(0.1);
+        }
+        expect(outer.from.r).toBeCloseTo(zodiacInner, 0);
+        expect(edge.from.r).toBeCloseTo(boundary, 0);
+        // Chart A's boundary tick points into A's ring, chart B's into B's.
+        expect(chartId === "a" ? edge.to.r < edge.from.r : edge.to.r > edge.from.r).toBe(true);
+        expect(inner.from.r).toBeCloseTo(aspectRadius, 0);
+      }
+    });
+
+    it("keeps displaced glyphs in their own ring and within the displacement cap", () => {
+      const { a, b } = charts();
+      for (const key of ["moon", "mercury", "venus", "mars", "jupiter"] as const) {
+        b.planets[key] = planet(b.planets[key].id, b.planets[key].name, 100, 4);
+      }
+      const ascendant = a.houses.ascendant.longitude;
+      const svg = generateSynastryWheelSvg(a, b, { layout: { maxPointDisplacementDegrees: 15 } });
+
+      for (const block of svg.split(`<g class="astro-wheel-point" `).slice(1)) {
+        const longitude = Number(block.match(/data-longitude="([-\d.]+)"/)![1]);
+        const chartId = block.match(/data-chart="([ab])"/)![1];
+        const glyph = block.match(/class="astro-wheel-point-label"[^>]+transform="translate\(([-\d.]+) ([-\d.]+)\)/)!;
+        const position = polar(glyph[1], glyph[2]);
+        expect(angleDelta(position.angle, 180 + ascendant - longitude)).toBeLessThanOrEqual(15.01);
+        if (chartId === "a") {
+          expect(position.r).toBeGreaterThan(aspectRadius);
+          expect(position.r).toBeLessThan(boundary);
+        } else {
+          expect(position.r).toBeGreaterThan(boundary);
+          expect(position.r).toBeLessThan(zodiacInner);
+        }
+      }
+    });
+
+    const drawnAspects = (svg: string) =>
+      [...svg.matchAll(/<line data-aspect-group="synastry" data-aspect="([a-z]+)" data-planet-a="([^"]+)" data-planet-b="([^"]+)"/g)]
+        .map(([, aspect, planetA, planetB]) => `${planetA}|${aspect}|${planetB}`)
+        .sort();
+    const namesOf = (chart: BirthChart): Record<string, string> => ({
+      ...Object.fromEntries(Object.entries(chart.planets).map(([key, value]) => [key, value.name])),
+      ascendant: "Ascendant",
+      mc: "MC",
+    });
+
+    it("draws only aspects between the two charts: by default the library's majors, angles included", () => {
+      const { a, b } = charts();
+      const svg = generateSynastryWheelSvg(a, b);
+      const namesA = namesOf(a);
+      const namesB = namesOf(b);
+      const expected = getSynastryFromCharts(a, b, { aspectSpecs: [...ASTRO_WHEEL_MAJOR_ASPECT_SPECS] }).aspects
+        .map((edge) => `${namesA[edge.planetA]}|${edge.aspect}|${namesB[edge.planetB]}`)
+        .sort();
+
+      expect(expected.some((edge) => edge.includes("Ascendant") || edge.includes("|MC"))).toBe(true);
+      expect(drawnAspects(svg)).toEqual(expected);
+      expect(svg).not.toContain(`data-aspect-group="birth"`);
+    });
+
+    it("drops the ascendant and MC aspects with angles: false", () => {
+      const { a, b } = charts();
+      const svg = generateSynastryWheelSvg(a, b, { aspects: { angles: false } });
+      const drawn = drawnAspects(svg);
+
+      expect(drawn.length).toBeGreaterThan(0);
+      expect(drawn.some((edge) => edge.includes("Ascendant") || edge.includes("MC"))).toBe(false);
+    });
+
+    it("keeps one node and one Lilith by default, in points and aspects alike", () => {
+      const { a, b } = charts();
+      for (const chart of [a, b]) {
+        const meanNode = chart.planets["mean node"];
+        chart.planets["true node"] = planet(meanNode.id, "True Node", meanNode.longitude + 1, 12);
+      }
+      const svg = generateSynastryWheelSvg(a, b, { aspects: { aspectSpecs: [...ASTRO_WHEEL_MAJOR_ASPECT_SPECS] } });
+      const both = generateSynastryWheelSvg(a, b, { points: { nodeAndLilith: "both" } });
+      const trueOnly = generateSynastryWheelSvg(a, b, { points: { nodeAndLilith: "true" } });
+
+      expect(svg).toContain(`data-point-name="Mean Node"`);
+      expect(svg).not.toContain(`data-point-name="True Node"`);
+      expect(svg).not.toContain(`="True Node"`);
+      expect(both).toContain(`data-point-name="True Node"`);
+      expect(both).toContain(`data-point-name="Mean Node"`);
+      expect(trueOnly).toContain(`data-point-name="True Node"`);
+      expect(trueOnly).not.toContain(`data-point-name="Mean Node"`);
+    });
+
+    it("matches getSynastryFromCharts when given its specs, angles included", () => {
+      const { a, b } = charts();
+      const specs = [{ name: "conjunction", angle: 0, orb: 8 }, { name: "square", angle: 90, orb: 6 }] as const;
+      const svg = generateSynastryWheelSvg(a, b, { aspects: { aspectSpecs: specs } });
+      const expected = getSynastryFromCharts(a, b, { aspectSpecs: [...specs] }).aspects;
+      const fromEdges = generateSynastryWheelSvg(a, b, { aspects: { edges: expected } });
+
+      expect(svg.match(/data-aspect-group="synastry" data-aspect=/g)?.length).toBe(expected.length);
+      expect(fromEdges.match(/data-aspect-group="synastry" data-aspect=/g)?.length).toBe(expected.length);
+      if (expected.some((edge) => edge.planetA === "ascendant" || edge.planetB === "ascendant")) {
+        expect(svg).toContain(`="Ascendant"`);
+      }
+    });
   });
 
   it("keeps small viewBox SVG coordinates finite and within the viewBox", () => {
@@ -516,6 +969,32 @@ function pointLabelPosition(label: string): { x: number; y: number } {
   return {
     x: Number(match?.[1]),
     y: Number(match?.[2]),
+  };
+}
+
+/** A second synthetic chart: every planet, node, angle and cusp moved by `offset` degrees. */
+function shiftedChart(chart: BirthChart, offset: number): BirthChart {
+  const move = (position: ZodiacPosition, house: number) =>
+    zodiacPosition(signAt(position.longitude + offset), position.longitude + offset, house);
+  const houses = chart.houses.houses.map((cusp, index) => move(cusp, index + 1));
+  return {
+    ...chart,
+    planets: Object.fromEntries(
+      Object.entries(chart.planets).map(([key, value]) => [key, planet(value.id, value.name, value.longitude + offset, 1)])
+    ) as BirthChart["planets"],
+    nodes: Object.fromEntries(
+      Object.entries(chart.nodes).map(([key, value]) => [key, node(value.id, value.name, value.longitude + offset, 1)])
+    ) as BirthChart["nodes"],
+    houses: {
+      ...chart.houses,
+      ascendant: houses[0],
+      mc: houses[9],
+      dc: houses[6],
+      ic: houses[3],
+      houses,
+      ascmc: chart.houses.ascmc?.vertex ? { vertex: move(chart.houses.ascmc.vertex, 3) } : chart.houses.ascmc,
+    },
+    aspects: [],
   };
 }
 

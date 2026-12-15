@@ -125,6 +125,7 @@ import {
   computeTransitAspects,
   DEFAULT_ASPECT_SPECS,
   SLOW_PLANETS,
+  withChartAngles,
   type AspectEdge,
   type AspectName,
   type AspectSpec,
@@ -502,7 +503,7 @@ export async function getBirthChart(
       },
     };
 
-    const aspects = computeAspects(getAspectPoints(planets, houses.ascendant.longitude, houses.mc.longitude));
+    const aspects = computeAspects(withChartAngles(planets, houses.ascendant.longitude, houses.mc.longitude));
 
     return {
       dateUtc: utcDate,
@@ -604,14 +605,6 @@ export function findHouseOf(
     }
   }
   return 1;
-}
-
-function getAspectPoints(
-  planets: Record<string, { longitude: number }>,
-  ascLon: number,
-  mcLon: number
-): Record<string, { longitude: number }> {
-  return { ...planets, ascendant: { longitude: ascLon }, mc: { longitude: mcLon } };
 }
 
 // ── Two-chart (synastry / composite) ──────────────────────────────────
@@ -720,8 +713,8 @@ export function getSynastryFromCharts(
   options: TwoChartFromChartsOptions = {}
 ): SynastryChart | SynastryChartSummary {
   const aspects = computeSynastryAspects(
-    getAspectPoints(chartA.planets, chartA.houses.ascendant.longitude, chartA.houses.mc.longitude),
-    getAspectPoints(chartB.planets, chartB.houses.ascendant.longitude, chartB.houses.mc.longitude),
+    withChartAngles(chartA.planets, chartA.houses.ascendant.longitude, chartA.houses.mc.longitude),
+    withChartAngles(chartB.planets, chartB.houses.ascendant.longitude, chartB.houses.mc.longitude),
     options.aspectSpecs
   );
   if (options.omitCharts) {

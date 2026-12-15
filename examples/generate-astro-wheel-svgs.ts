@@ -12,6 +12,7 @@ import {
   ZODIAC_GLYPHS,
   generateAstroGlyphSvg,
   generateAstroWheelSvg,
+  generateSynastryWheelSvg,
   type AspectSpec,
   type AstroWheelZodiacSign,
 } from "../src/visual/index";
@@ -35,25 +36,38 @@ const DEMO_ASPECT_SPECS: AspectSpec[] = [
   { name: "opposition", angle: 180, orb: 8 },
 ];
 
-const DEMO_ASPECT_COLORS = {
-  conjunction: "#6b7280",
-  sextile: "#2563eb",
-  square: "#dc2626",
-  trine: "#16a34a",
-  quincunx: "#7c3aed",
-  opposition: "#dc2626",
-};
-
 const chart = sampleBirthChart();
+// A second synthetic chart for the biwheel: every position moved by 55 degrees.
+const partnerChart = shiftedChart(chart, 55);
 
 const svgs: Record<string, string> = {
+  "wheel-synastry.svg": generateSynastryWheelSvg(chart, partnerChart, {
+    background: "#fff",
+    theme: "auto",
+    palette: { zodiacBand: "neutral" },
+  }),
+
   "wheel-default.svg": generateAstroWheelSvg(chart, {
     background: "#fff",
     aspects: {
       aspectSpecs: DEMO_ASPECT_SPECS,
     },
-    palette: {
-      aspects: DEMO_ASPECT_COLORS,
+  }),
+
+  "wheel-neutral.svg": generateAstroWheelSvg(chart, {
+    background: "#fff",
+    theme: "auto",
+    palette: { zodiacBand: "neutral" },
+    aspects: {
+      aspectSpecs: DEMO_ASPECT_SPECS,
+    },
+  }),
+
+  "wheel-glyph.svg": generateAstroWheelSvg(chart, {
+    background: "#fff",
+    layout: { planetStyle: "glyph" },
+    aspects: {
+      aspectSpecs: DEMO_ASPECT_SPECS,
     },
   }),
 
@@ -100,6 +114,38 @@ for (const glyph of allGlyphs) {
 console.log(`✔ ${glyphFiles.length} glyph SVGs generated`);
 
 // --- helpers ---
+
+function shiftedChart(source: WheelChart, offset: number): WheelChart {
+  const move = (position: WheelZodiacPosition, house: number) =>
+    zodiacPosition(signAt(position.longitude + offset), position.longitude + offset, house);
+  const houses = source.houses.houses.map((cusp, index) => move(cusp, index + 1));
+
+  return {
+    ...source,
+    planets: Object.fromEntries(
+      Object.entries(source.planets).map(([key, value]) => [
+        key,
+        planet(value.id as (typeof Planet)[keyof typeof Planet], value.name, value.longitude + offset, 1),
+      ])
+    ) as WheelChart["planets"],
+    nodes: Object.fromEntries(
+      Object.entries(source.nodes).map(([key, value]) => [
+        key,
+        node(value.id as (typeof VirtualNodes)[keyof typeof VirtualNodes], value.name, value.longitude + offset, 1),
+      ])
+    ) as WheelChart["nodes"],
+    houses: {
+      ...source.houses,
+      ascendant: houses[0],
+      mc: houses[9],
+      dc: houses[6],
+      ic: houses[3],
+      houses,
+      ascmc: { vertex: move(source.houses.ascmc!.vertex!, 3) },
+    },
+    aspects: [],
+  } as WheelChart;
+}
 
 function sampleBirthChart(): WheelChart {
   const houseLongitudes = [10, 40, 70, 100, 130, 160, 190, 220, 250, 280, 310, 340];

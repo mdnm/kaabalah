@@ -7,6 +7,9 @@ import type {
   HydratedPlanet,
   ZodiacPosition,
 } from "../astrology";
+// Pure aspect arithmetic, imported from its own module so the visual bundle does not load
+// the ephemeris runtime that `../astrology` re-exports.
+import { computeAspects, computeSynastryAspects, withChartAngles } from "../astrology/aspects";
 import { GLYPH_FILL } from "./astro-glyph-assets";
 import {
   ANGLE_GLYPHS,
@@ -48,10 +51,54 @@ export interface AstroWheelPaletteOverrides {
   aspectGuide?: string;
   signColors?: Partial<Record<AstroWheelZodiacSign, string>>;
   elementColors?: Partial<Record<AstroWheelElement, string>>;
+  /** Element colours for glyphs (sign glyphs on the neutral band, the sign row of planet columns). */
+  elementGlyphColors?: Partial<Record<AstroWheelElement, string>>;
   aspects?: Partial<Record<AspectName | (string & {}), string>>;
+  /** Fill of the zodiac band when `zodiacBand` is `"neutral"`. */
+  bandFill?: string;
+  /** Planet, tick and axis colour of the inner chart (A) in multi-chart wheels. */
+  chartA?: string;
+  /** Planet, tick and axis colour of the outer chart (B, or the transits) in multi-chart wheels. */
+  chartB?: string;
+  /** Fill of the chart rings in multi-chart wheels. */
+  ringFill?: string;
+  /** Background rectangle colour; used for the dark theme, where `options.background` gives the light one. */
+  background?: string;
 }
 
-export type AstroWheelPalette = "default" | "monochrome" | AstroWheelPaletteOverrides;
+/**
+ * `"filled"` paints each sign in its element colour. `"neutral"` keeps the band plain,
+ * colours the sign glyphs by element, draws grey 1° ticks with sign boundaries across the
+ * whole band. Both bands hang ticks from the outer edge, put the angle degrees just outside
+ * the band and break the house cusps across it.
+ */
+export type AstroWheelZodiacBand = "filled" | "neutral";
+
+export interface AstroWheelPaletteOptions extends AstroWheelPaletteOverrides {
+  /** Built-in palette the overrides start from. Default `"default"`. */
+  base?: "default" | "monochrome";
+  zodiacBand?: AstroWheelZodiacBand;
+  /** Overrides for the dark theme, applied over the base palette's dark colours. */
+  dark?: AstroWheelPaletteOverrides;
+}
+
+export type AstroWheelPalette = "default" | "monochrome" | AstroWheelPaletteOptions;
+
+/**
+ * Starting theme of the SVG. Colours are written as attributes (for renderers without
+ * CSS) and as classes driven by CSS variables. A `dark` class on the SVG or any ancestor
+ * switches a `"light"` or `"auto"` wheel to dark; `"auto"` also follows
+ * `prefers-color-scheme`.
+ */
+export type AstroWheelTheme = "light" | "dark" | "auto";
+
+/** How aspect lines show tightness: thick within `tightOrb`, dotted past `wideFraction` of the orb limit. */
+export interface AstroWheelAspectTightness {
+  /** Orbs at or under this many degrees draw thick. Default 1. */
+  tightOrb?: number;
+  /** Orbs over this fraction of the aspect's orb limit draw dotted. Default 0.75. */
+  wideFraction?: number;
+}
 
 export interface AstroWheelAspectOptions {
   enabled?: boolean;
@@ -62,6 +109,9 @@ export interface AstroWheelAspectOptions {
   edges?: readonly AspectEdge[];
   /** Recompute aspects from chart planets with caller-controlled orbs. */
   aspectSpecs?: readonly AspectSpec[];
+  tightness?: AstroWheelAspectTightness;
+  /** Multi-chart wheels: include aspects to each chart's ascendant and MC. Default true. */
+  angles?: boolean;
 }
 
 export interface AstroWheelZodiacOptions {
@@ -83,14 +133,30 @@ export interface AstroWheelLayoutOptions {
   pointConnectors?: AstroWheelPointConnectorMode;
   maxPointDisplacementDegrees?: number;
   rails?: AstroWheelRailVisibilityPreset | AstroWheelRailVisibility;
+  /**
+   * `"column"` (default) draws each planet as a column read toward the centre: glyph, degree,
+   * element-coloured sign, minutes. Crowded columns move sideways as a whole, without
+   * leaders; true positions show as ticks on the zodiac's inner edge and the aspect circle.
+   * `"glyph"` draws planet glyphs alone, with optional compact rails and leaders.
+   */
+  planetStyle?: AstroWheelPlanetStyle;
 }
+
+export type AstroWheelPlanetStyle = "glyph" | "column";
 
 export interface AstroWheelPointOptions {
   enabled?: boolean;
   nodes?: boolean;
   vertex?: boolean;
   collisionThresholdDegrees?: number;
+  /**
+   * Which lunar node and Black Moon Lilith to draw when the chart carries both the mean and
+   * the true one. Default `"mean"`, as the semantic Tree overlays use.
+   */
+  nodeAndLilith?: AstroWheelNodeAndLilith;
 }
+
+export type AstroWheelNodeAndLilith = "mean" | "true" | "both";
 
 export interface AstroWheelPointSource {
   key?: string;
@@ -109,6 +175,8 @@ interface AstroWheelPointGroupInput {
   points?: readonly AstroWheelPointSource[];
   color?: string;
   tickColor?: string;
+  colorToken?: PaintToken;
+  tickToken?: PaintToken;
   radius?: number | "inner" | "base" | "outer" | "external";
   radiusOffset?: number;
   glyphScale?: number;
@@ -124,6 +192,7 @@ interface AstroWheelAspectGroupInput {
   chart?: BirthChart;
   edges?: readonly AspectEdge[];
   aspectSpecs?: readonly AspectSpec[];
+  tightness?: AstroWheelAspectTightness;
   color?: string;
   colors?: Partial<Record<AspectName | (string & {}), string>>;
   radius?: number;
@@ -138,6 +207,7 @@ export interface AstroWheelSvgOptions {
   viewBox?: AstroWheelViewBox;
   background?: string | "transparent";
   palette?: AstroWheelPalette;
+  theme?: AstroWheelTheme;
   zodiac?: boolean | AstroWheelZodiacOptions;
   aspects?: boolean | AstroWheelAspectOptions;
   houses?: boolean | AstroWheelHouseOptions;
@@ -212,6 +282,10 @@ interface AstroWheelPositionRail {
   label: string;
   radius: number;
   visible: boolean;
+  /** Text size (or sign-glyph size) for this rail; defaults to a quarter of the glyph size. */
+  fontSize?: number;
+  /** Sideways offset from the column, in px along the tangent. */
+  tangentOffset?: number;
 }
 
 export interface AstroWheelPointRailLabel {
@@ -254,6 +328,10 @@ export interface AstroWheelPoint {
   nearestCuspDistanceDegrees?: number;
   zodiacPosition?: ZodiacPosition;
   tickLine: AstroWheelLine;
+  /** Second true-position tick on the aspect circle (column style). */
+  innerTickLine?: AstroWheelLine;
+  /** True-position tick on the side of a chart ring that faces the other chart (multi-chart wheels). */
+  boundaryTickLine?: AstroWheelLine;
   leaderArc?: AstroWheelArcConnector;
   leaderLine?: AstroWheelLine;
   glyphPosition: AstroWheelCoordinate;
@@ -282,13 +360,39 @@ export interface AstroWheelAspectLine {
   opacity: number;
   line: AstroWheelLine;
   strokeWidth: number;
+  nature: AstroWheelAspectNature;
+  tightness: "tight" | "normal" | "wide";
+  dashArray?: string;
 }
+
+export type AstroWheelAspectNature = "hard" | "soft" | "minor";
+
+/** Aspect families used for the default colours: red for hard, blue for soft. */
+export const ASTRO_WHEEL_ASPECT_NATURE: Record<AspectName, AstroWheelAspectNature> = {
+  conjunction: "hard",
+  octile: "hard",
+  square: "hard",
+  trioctile: "hard",
+  opposition: "hard",
+  sextile: "soft",
+  trine: "soft",
+  duodecile: "minor",
+  quincunx: "minor",
+};
+
+const DEFAULT_ASPECT_TIGHTNESS: Required<AstroWheelAspectTightness> = {
+  tightOrb: 1,
+  wideFraction: 0.75,
+};
 
 interface AstroWheelPointGroup {
   id: string;
   label?: string;
+  style: AstroWheelPlanetStyle;
   color: string;
   tickColor: string;
+  colorToken: PaintToken;
+  tickToken: PaintToken;
   radius: number;
   rails: readonly AstroWheelPositionRail[];
   points: readonly AstroWheelPoint[];
@@ -297,7 +401,11 @@ interface AstroWheelPointGroup {
 interface AstroWheelAspectGroup {
   id: string;
   label?: string;
-  aspectLines: readonly AstroWheelAspectLine[];
+  aspectLines: readonly RenderedAspectLine[];
+}
+
+interface RenderedAspectLine extends AstroWheelAspectLine {
+  colorToken?: PaintToken;
 }
 
 interface AstroWheelSvgModel {
@@ -317,6 +425,7 @@ interface AstroWheelSvgModel {
   aspectGroups: readonly AstroWheelAspectGroup[];
   positionRails: readonly AstroWheelPositionRail[];
   palette: ResolvedAstroWheelPalette;
+  theme: ResolvedAstroWheelTheme;
 }
 
 interface ResolvedZodiacOptions {
@@ -335,6 +444,8 @@ interface ResolvedAspectOptions {
   enabled: boolean;
   edges?: readonly AspectEdge[];
   aspectSpecs?: readonly AspectSpec[];
+  tightness?: AstroWheelAspectTightness;
+  angles?: boolean;
 }
 
 export interface ResolvedAstroWheelPalette {
@@ -353,7 +464,22 @@ export interface ResolvedAstroWheelPalette {
   aspectGuide: string;
   signColors: Partial<Record<AstroWheelZodiacSign, string>>;
   elementColors: Record<AstroWheelElement, string>;
+  elementGlyphColors: Record<AstroWheelElement, string>;
   aspects: Record<string, string>;
+  bandFill: string;
+  chartA: string;
+  chartB: string;
+  ringFill: string;
+  background: string;
+}
+
+interface ResolvedAstroWheelTheme {
+  theme: AstroWheelTheme;
+  zodiacBand: AstroWheelZodiacBand;
+  light: ResolvedAstroWheelPalette;
+  dark: ResolvedAstroWheelPalette;
+  /** The palette written into attributes: the dark one for `theme: "dark"`, else the light one. */
+  active: ResolvedAstroWheelPalette;
 }
 
 interface ResolvedPointOptions {
@@ -361,6 +487,7 @@ interface ResolvedPointOptions {
   nodes: boolean;
   vertex: boolean;
   collisionThresholdDegrees?: number;
+  nodeAndLilith: AstroWheelNodeAndLilith;
 }
 
 const TAU = Math.PI * 2;
@@ -370,6 +497,13 @@ const DEFAULT_ASTRO_WHEEL_RING_FRACTIONS: Record<AstroWheelRing["id"], number> =
   zodiac: 13,
   planets: 27,
   aspects: 53,
+};
+/** Column style needs a deeper planet ring: four stacked rows instead of one glyph. */
+const COLUMN_ASTRO_WHEEL_RING_FRACTIONS: Record<AstroWheelRing["id"], number> = {
+  houses: 7,
+  zodiac: 13,
+  planets: 36,
+  aspects: 44,
 };
 const DEFAULT_POINT_DISPLACEMENT_DEGREES = 20;
 
@@ -465,17 +599,63 @@ const DEFAULT_PALETTE: ResolvedAstroWheelPalette = {
     water: "#6594d0",
   },
   signColors: {},
+  elementGlyphColors: { fire: "#e0301e", earth: "#4a8d00", air: "#d97706", water: "#1d4ed8" },
   aspects: {
-    conjunction: "#6b7280",
-    duodecile: "#9a8f7a",
-    octile: "#f97316",
+    conjunction: "#dc2626",
+    duodecile: "#0f9488",
+    octile: "#dc2626",
     sextile: "#2563eb",
     square: "#dc2626",
-    trine: "#16a34a",
-    trioctile: "#f97316",
-    quincunx: "#7c3aed",
+    trine: "#2563eb",
+    trioctile: "#dc2626",
+    quincunx: "#0f9488",
     opposition: "#dc2626",
   },
+  bandFill: "#ffffff",
+  chartA: "#1e40af",
+  chartB: "#ea580c",
+  ringFill: "#f1f5f9",
+  background: "#ffffff",
+};
+
+const DEFAULT_DARK_PALETTE: ResolvedAstroWheelPalette = {
+  ringStroke: "#cbd5e1",
+  label: "#e5e7eb",
+  subtle: "#64748b",
+  zodiacStroke: "#cbd5e1",
+  zodiacGlyph: "#f1f5f9",
+  houseLine: "#64748b",
+  houseLabel: "#cbd5e1",
+  angleLine: "#f1f5f9",
+  angleLabel: "#f1f5f9",
+  planetGlyph: "#f8fafc",
+  planetTick: "#e2e8f0",
+  glyphHalo: "#0b1220",
+  aspectGuide: "#334155",
+  elementColors: {
+    fire: "#9b4a36",
+    earth: "#7d7440",
+    air: "#3f7a4c",
+    water: "#3b5f8f",
+  },
+  signColors: {},
+  elementGlyphColors: { fire: "#f87171", earth: "#84cc16", air: "#fbbf24", water: "#60a5fa" },
+  aspects: {
+    conjunction: "#f87171",
+    duodecile: "#2dd4bf",
+    octile: "#f87171",
+    sextile: "#60a5fa",
+    square: "#f87171",
+    trine: "#60a5fa",
+    trioctile: "#f87171",
+    quincunx: "#2dd4bf",
+    opposition: "#f87171",
+  },
+  bandFill: "#0b1220",
+  chartA: "#93c5fd",
+  chartB: "#fdba74",
+  ringFill: "#111a2e",
+  background: "#0b1220",
 };
 
 const MONOCHROME_PALETTE: ResolvedAstroWheelPalette = {
@@ -499,6 +679,7 @@ const MONOCHROME_PALETTE: ResolvedAstroWheelPalette = {
     water: "#e3e3e3",
   },
   signColors: {},
+  elementGlyphColors: { fire: "#222222", earth: "#222222", air: "#222222", water: "#222222" },
   aspects: {
     conjunction: "#666666",
     duodecile: "#999999",
@@ -510,6 +691,51 @@ const MONOCHROME_PALETTE: ResolvedAstroWheelPalette = {
     quincunx: "#888888",
     opposition: "#555555",
   },
+  bandFill: "#ffffff",
+  chartA: "#111111",
+  chartB: "#666666",
+  ringFill: "#f4f4f4",
+  background: "#ffffff",
+};
+
+const MONOCHROME_DARK_PALETTE: ResolvedAstroWheelPalette = {
+  ringStroke: "#d4d4d4",
+  label: "#e5e5e5",
+  subtle: "#737373",
+  zodiacStroke: "#d4d4d4",
+  zodiacGlyph: "#f5f5f5",
+  houseLine: "#737373",
+  houseLabel: "#d4d4d4",
+  angleLine: "#f5f5f5",
+  angleLabel: "#f5f5f5",
+  planetGlyph: "#fafafa",
+  planetTick: "#e5e5e5",
+  glyphHalo: "#111111",
+  aspectGuide: "#404040",
+  elementColors: {
+    fire: "#2a2a2a",
+    earth: "#333333",
+    air: "#262626",
+    water: "#2e2e2e",
+  },
+  signColors: {},
+  elementGlyphColors: { fire: "#f5f5f5", earth: "#f5f5f5", air: "#f5f5f5", water: "#f5f5f5" },
+  aspects: {
+    conjunction: "#a3a3a3",
+    duodecile: "#737373",
+    octile: "#8a8a8a",
+    sextile: "#8a8a8a",
+    square: "#b5b5b5",
+    trine: "#8a8a8a",
+    trioctile: "#8a8a8a",
+    quincunx: "#7a7a7a",
+    opposition: "#b5b5b5",
+  },
+  bandFill: "#111111",
+  chartA: "#e5e5e5",
+  chartB: "#a3a3a3",
+  ringFill: "#1a1a1a",
+  background: "#111111",
 };
 
 export interface GlyphSvgOptions {
@@ -564,8 +790,9 @@ function buildAstroWheelSvgModel(
   options: AstroWheelSvgOptions = {}
 ): AstroWheelSvgModel {
   const viewBox = normalizeViewBox(options.viewBox);
-  const palette = resolvePalette(options.palette, options.background ?? "transparent");
-  const excludedBodies = resolveExcludedBodies(options.excludeBodies);
+  const theme = resolveTheme(options.palette, options.background ?? "transparent", options.theme);
+  const palette = theme.active;
+  const excludedBodies = resolveExcludedBodies(options.excludeBodies, resolvePointOptions(options.points).nodeAndLilith);
   const scale = Math.min(
     viewBox.width / ASTRO_WHEEL_DEFAULT_VIEWBOX.width,
     viewBox.height / ASTRO_WHEEL_DEFAULT_VIEWBOX.height
@@ -578,11 +805,18 @@ function buildAstroWheelSvgModel(
   const outerRadius = round(Math.max(0, Math.min(viewBox.width, viewBox.height) / 2 - padding));
   const angleOf = (longitude: number) =>
     deg2rad(clamp360(180 + chart.houses.ascendant.longitude - longitude));
-  const rings = buildRings(outerRadius, options.layout?.rings);
+  const planetStyle = options.layout?.planetStyle ?? "column";
+  const rings = buildRings(outerRadius, {
+    ...(planetStyle === "column" ? COLUMN_ASTRO_WHEEL_RING_FRACTIONS : {}),
+    ...options.layout?.rings,
+  });
   const pointConnectorMode = options.layout?.pointConnectors ?? "auto";
   const maxPointDisplacementDegrees = options.layout?.maxPointDisplacementDegrees
     ?? DEFAULT_POINT_DISPLACEMENT_DEGREES;
-  const railVisibility = resolveRailVisibility(options.layout?.rails);
+  // A column shows degree, sign and minutes unless the caller narrows the rails.
+  const railVisibility = resolveRailVisibility(
+    options.layout?.rails ?? (planetStyle === "column" ? "full" : undefined)
+  );
   const resolvedPoints = resolvePointOptions(options.points);
   const resolvedHouses = resolveHouseOptions(options.houses);
   const resolvedAspects = resolveAspectOptions(options.aspects);
@@ -626,6 +860,7 @@ function buildAstroWheelSvgModel(
     pointConnectorMode,
     maxDisplacementDegrees: maxPointDisplacementDegrees,
     railVisibility,
+    planetStyle,
   });
   const pointGroups = [
     ...(resolvedPoints.enabled ? [basePointGroup] : []),
@@ -640,6 +875,7 @@ function buildAstroWheelSvgModel(
           chart,
           edges: resolvedAspects.edges,
           aspectSpecs: resolvedAspects.aspectSpecs,
+          tightness: resolvedAspects.tightness,
         },
         chart,
         pointByKey,
@@ -673,6 +909,7 @@ function buildAstroWheelSvgModel(
     aspectGroups,
     positionRails,
     palette,
+    theme,
   };
 }
 
@@ -681,12 +918,50 @@ export function generateAstroWheelSvg(
   options: AstroWheelSvgOptions = {}
 ): string {
   const model = buildAstroWheelSvgModel(chart, options);
+  const paint = new WheelPaint(model.theme);
   const viewBox = model.viewBox;
   const zodiacOptions = resolveZodiacOptions(options.zodiac);
   const houseOptions = resolveHouseOptions(options.houses);
   const background = options.background ?? "transparent";
-  const lines: string[] = [];
-  const push = (line: string) => lines.push(line);
+  const body: string[] = [];
+  const push = (line: string) => body.push(line);
+
+  renderSvgDefs(push, model, paint);
+
+  if (background !== "transparent") {
+    push(
+      `<rect x="${fmt(viewBox.minX)}" y="${fmt(viewBox.minY)}" width="${fmt(viewBox.width)}" height="${fmt(viewBox.height)}" ${paint.attrs({ className: "astro-wheel-background", fill: "background" })}/>`
+    );
+  }
+
+  renderAspectBoundary(push, model, paint);
+  renderAspects(push, model, paint);
+  renderZodiac(push, model, zodiacOptions, paint);
+  renderHouses(push, model, houseOptions, paint);
+  renderAngleGlyphs(push, model, paint);
+  renderPoints(push, model, paint);
+
+  return wrapWheelSvg({
+    body,
+    title: options.title ?? "Astrological birth chart wheel",
+    options,
+    model,
+    paint,
+    layout: "natal",
+  });
+}
+
+/** The root `<svg>` with its title and theme style sheet, around an already rendered body. */
+function wrapWheelSvg(params: {
+  body: readonly string[];
+  title: string;
+  options: Pick<AstroWheelSvgOptions, "width" | "height">;
+  model: AstroWheelSvgModel;
+  paint: WheelPaint;
+  layout: "natal" | "synastry" | "transit";
+}): string {
+  const { body, title, options, model, paint } = params;
+  const viewBox = model.viewBox;
   const svgAttributes = [
     `xmlns="http://www.w3.org/2000/svg"`,
     options.width !== undefined ? `width="${escapeAttr(String(options.width))}"` : "",
@@ -694,34 +969,524 @@ export function generateAstroWheelSvg(
     `viewBox="${fmt(viewBox.minX)} ${fmt(viewBox.minY)} ${fmt(viewBox.width)} ${fmt(viewBox.height)}"`,
     `preserveAspectRatio="xMidYMid meet"`,
     `role="img"`,
-    `aria-label="${escapeAttr(options.title ?? "Astrological birth chart wheel")}"`,
+    `aria-label="${escapeAttr(title)}"`,
+    `class="${paint.rootClass()}"`,
+    `data-wheel-layout="${params.layout}"`,
+    `data-zodiac-band="${model.theme.zodiacBand}"`,
+    `style="${escapeAttr(paint.rootStyle())}"`,
   ].filter(Boolean);
 
-  push(`<svg ${svgAttributes.join(" ")}>`);
-  push(`<title>${escapeText(options.title ?? "Astrological birth chart wheel")}</title>`);
+  return [
+    `<svg ${svgAttributes.join(" ")}>`,
+    `<title>${escapeText(title)}</title>`,
+    `<style>\n${paint.styleSheet()}\n</style>`,
+    ...body,
+    `</svg>`,
+  ].join("\n");
+}
 
-  renderSvgDefs(push, model);
+// ── Synastry wheel ─────────────────────────────────────────────────────────
 
+export interface AstroSynastryWheelLayoutOptions {
+  /** Ring proportions, outside in. Defaults: zodiac 15, chartB 21, chartA 21, aspects 43. */
+  rings?: Partial<Record<"zodiac" | "chartB" | "chartA" | "aspects", number>>;
+  maxPointDisplacementDegrees?: number;
+}
+
+export interface AstroSynastryWheelOptions
+  extends Omit<AstroWheelSvgOptions, "layout" | "aspects"> {
+  /**
+   * Aspects between the two charts. By default they are computed like
+   * `getSynastryFromCharts` (planets, ascendant and MC of A against those of B); pass
+   * `edges` (for example `getSynastryFromCharts(a, b).aspects`) or `aspectSpecs` to change them.
+   */
+  aspects?: boolean | AstroWheelAspectOptions;
+  layout?: AstroSynastryWheelLayoutOptions;
+  /** Names used in titles and aria labels. Defaults: "Chart A", "Chart B". */
+  labels?: { a?: string; b?: string };
+}
+
+const SYNASTRY_RING_FRACTIONS = { zodiac: 15, chartB: 21, chartA: 21, aspects: 43 };
+
+/** Major aspects with the library's default orbs: the default set for multi-chart wheels. */
+export const ASTRO_WHEEL_MAJOR_ASPECT_SPECS: readonly AspectSpec[] = ASTRO_WHEEL_DEFAULT_ASPECT_SPECS.filter((spec) =>
+  ["conjunction", "sextile", "square", "trine", "opposition"].includes(spec.name)
+);
+
+interface ChartRing {
+  chartId: "a" | "b";
+  chart: BirthChart;
+  label: string;
+  r1: number;
+  r2: number;
+  colorToken: PaintToken;
+  /** Side of the ring that faces the other chart, where the boundary tick goes. */
+  boundary: "outer" | "inner";
+}
+
+interface SynastryWheelModel extends AstroWheelSvgModel {
+  chartRings: readonly ChartRing[];
+}
+
+/**
+ * Two charts in one wheel, oriented by chart A's ascendant: A's ring inside B's ring, each
+ * with its own house cusps, axes and colour, and only the aspects between the two charts
+ * in the centre.
+ */
+export function generateSynastryWheelSvg(
+  chartA: BirthChart,
+  chartB: BirthChart,
+  options: AstroSynastryWheelOptions = {}
+): string {
+  const model = buildSynastryWheelModel(chartA, chartB, options);
+  const paint = new WheelPaint(model.theme);
+  const viewBox = model.viewBox;
+  const zodiacOptions = resolveZodiacOptions(options.zodiac);
+  const houseOptions = resolveHouseOptions(options.houses);
+  const background = options.background ?? "transparent";
+  const body: string[] = [];
+  const push = (line: string) => body.push(line);
+
+  renderSvgDefs(push, model, paint);
   if (background !== "transparent") {
     push(
-      `<rect x="${fmt(viewBox.minX)}" y="${fmt(viewBox.minY)}" width="${fmt(viewBox.width)}" height="${fmt(viewBox.height)}" fill="${escapeAttr(background)}"/>`
+      `<rect x="${fmt(viewBox.minX)}" y="${fmt(viewBox.minY)}" width="${fmt(viewBox.width)}" height="${fmt(viewBox.height)}" ${paint.attrs({ className: "astro-wheel-background", fill: "background" })}/>`
     );
   }
+  renderChartRingFills(push, model, paint);
+  renderAspectBoundary(push, model, paint);
+  renderAspects(push, model, paint);
+  renderZodiac(push, model, zodiacOptions, paint);
+  for (const ring of model.chartRings) {
+    renderChartRingHouses(push, model, ring, houseOptions, paint);
+  }
+  renderPoints(push, model, paint);
 
-  renderAspectBoundary(push, model);
-  renderAspects(push, model);
-  renderZodiac(push, model, zodiacOptions);
-  renderHouses(push, model, houseOptions);
-  renderPlanets(push, model);
-  renderGlyphOverlay(push, model);
-  push(`</svg>`);
+  const labelA = options.labels?.a ?? "Chart A";
+  const labelB = options.labels?.b ?? "Chart B";
+  const title = options.title ?? `Synastry wheel: ${labelA} and ${labelB}`;
+  return wrapWheelSvg({ body, title, options, model, paint, layout: "synastry" });
+}
 
-  return lines.join("\n");
+function buildSynastryWheelModel(
+  chartA: BirthChart,
+  chartB: BirthChart,
+  options: AstroSynastryWheelOptions
+): SynastryWheelModel {
+  const viewBox = normalizeViewBox(options.viewBox);
+  const theme = resolveTheme(options.palette, options.background ?? "transparent", options.theme);
+  const palette = theme.active;
+  const excludedBodies = resolveExcludedBodies(options.excludeBodies, resolvePointOptions(options.points).nodeAndLilith);
+  const scale = Math.min(
+    viewBox.width / ASTRO_WHEEL_DEFAULT_VIEWBOX.width,
+    viewBox.height / ASTRO_WHEEL_DEFAULT_VIEWBOX.height
+  );
+  const padding = options.padding ?? round(18 * scale);
+  const center = {
+    x: round(viewBox.minX + viewBox.width / 2),
+    y: round(viewBox.minY + viewBox.height / 2),
+  };
+  const outerRadius = round(Math.max(0, Math.min(viewBox.width, viewBox.height) / 2 - padding));
+  const ascendant = chartA.houses.ascendant.longitude;
+  const angleOf = (longitude: number) => deg2rad(clamp360(180 + ascendant - longitude));
+
+  const fractions = { ...SYNASTRY_RING_FRACTIONS, ...options.layout?.rings };
+  const bands = stackRings(outerRadius, [
+    ["zodiac", fractions.zodiac],
+    ["chartB", fractions.chartB],
+    ["chartA", fractions.chartA],
+    ["aspects", fractions.aspects],
+  ]);
+  const rings: Record<AstroWheelRing["id"], AstroWheelRing> = {
+    // No house-number ring outside the zodiac: each chart numbers its houses in its own ring.
+    houses: { id: "houses", r1: bands.zodiac.r2, r2: bands.zodiac.r2 },
+    zodiac: { id: "zodiac", ...bands.zodiac },
+    planets: { id: "planets", r1: bands.chartA.r1, r2: bands.chartB.r2 },
+    aspects: { id: "aspects", ...bands.aspects },
+  };
+  const labels = { a: options.labels?.a ?? "Chart A", b: options.labels?.b ?? "Chart B" };
+  const chartRings: ChartRing[] = [
+    { chartId: "b", chart: chartB, label: labels.b, ...bands.chartB, colorToken: "chartB", boundary: "inner" },
+    { chartId: "a", chart: chartA, label: labels.a, ...bands.chartA, colorToken: "chartA", boundary: "outer" },
+  ];
+
+  const resolvedPoints = resolvePointOptions(options.points);
+  const maxDisplacementDegrees = options.layout?.maxPointDisplacementDegrees ?? DEFAULT_POINT_DISPLACEMENT_DEGREES;
+  const pointGroups = resolvedPoints.enabled
+    ? chartRings.map((ring) =>
+        buildChartRingPointGroup({
+          ring,
+          rings,
+          center,
+          angleOf,
+          scale,
+          palette,
+          excludedBodies,
+          nodes: resolvedPoints.nodes,
+          vertex: resolvedPoints.vertex,
+          maxDisplacementDegrees,
+        })
+      )
+    : [];
+  const points = pointGroups.flatMap((group) => [...group.points]);
+  const pointByKey = Object.fromEntries(points.map((point) => [point.key, point]));
+
+  const resolvedAspects = resolveAspectOptions(options.aspects);
+  const aspectGroups = resolvedAspects.enabled
+    ? [buildCrossAspectGroup({
+        id: "synastry",
+        label: `Aspects between ${labels.a} and ${labels.b}`,
+        sides: [
+          { prefix: "a", chart: chartA },
+          { prefix: "b", chart: chartB },
+        ],
+        edges: resolvedAspects.edges,
+        aspectSpecs: resolvedAspects.aspectSpecs,
+        angles: resolvedAspects.angles,
+        tightness: resolvedAspects.tightness,
+        pointByKey,
+        center,
+        angleOf,
+        rings,
+        palette,
+        excludedBodies,
+      })]
+    : [];
+
+  return {
+    viewBox,
+    center,
+    outerRadius,
+    scale,
+    ascendantLongitude: normalizeAngle(ascendant),
+    rings,
+    zodiacSegments: buildZodiacSegments({ center, angleOf, rings, scale, palette }),
+    houseCusps: [],
+    angleMarkers: [],
+    points,
+    pointByKey,
+    aspectLines: aspectGroups.flatMap((group) => [...group.aspectLines]),
+    pointGroups,
+    aspectGroups,
+    positionRails: [],
+    palette,
+    theme,
+    chartRings,
+  };
+}
+
+/** Splits `radius` into named rings, outside in, in proportion to their fractions. */
+function stackRings<K extends string>(
+  radius: number,
+  defs: readonly (readonly [K, number])[]
+): Record<K, { r1: number; r2: number }> {
+  const valid = defs.map(([id, fr]) => [id, Number.isFinite(fr) && fr > 0 ? fr : 1] as const);
+  const total = valid.reduce((sum, [, fr]) => sum + fr, 0);
+  let cursor = radius;
+  const result = {} as Record<K, { r1: number; r2: number }>;
+  for (const [id, fr] of valid) {
+    const r2 = cursor;
+    cursor -= (radius * fr) / total;
+    result[id] = { r1: round(cursor), r2: round(r2) };
+  }
+  return result;
+}
+
+/**
+ * One chart's planets in its own ring: glyphs spread in zodiac order within the
+ * displacement cap, no leaders, and three true-position ticks (zodiac's inner edge, the
+ * side of the ring that faces the other chart, the aspect circle).
+ */
+function buildChartRingPointGroup(params: {
+  ring: ChartRing;
+  rings: Record<AstroWheelRing["id"], AstroWheelRing>;
+  center: AstroWheelCoordinate;
+  angleOf: (longitude: number) => number;
+  scale: number;
+  palette: ResolvedAstroWheelPalette;
+  excludedBodies: ReadonlySet<string>;
+  nodes: boolean;
+  vertex: boolean;
+  maxDisplacementDegrees: number;
+}): AstroWheelPointGroup {
+  const { ring, rings, center, angleOf, scale, palette, excludedBodies } = params;
+  const thickness = ring.r2 - ring.r1;
+  const glyphFontSize = clamp(thickness * 0.5, 12 * scale, 26 * scale);
+  const tickLength = 7 * scale;
+  // Glyphs sit a little outside the ring's middle, leaving the inner side for house numbers.
+  const glyphRadius = ring.r1 + thickness * 0.58;
+  const layer: AstroWheelPointGroupInput = {
+    id: ring.chartId,
+    label: ring.label,
+    chart: ring.chart,
+    nodes: params.nodes,
+    vertex: params.vertex,
+  };
+  const rails: AstroWheelPositionRail[] = [
+    {
+      id: "retrograde",
+      label: "Retrograde",
+      radius: round(glyphRadius - glyphFontSize * 0.3),
+      visible: true,
+      fontSize: round(glyphFontSize * 0.5),
+      tangentOffset: round(glyphFontSize * 0.5),
+    },
+  ];
+  const color = paintValue(palette, ring.colorToken);
+  const boundaryTick: [number, number] = ring.boundary === "outer"
+    ? [ring.r2, ring.r2 - tickLength]
+    : [ring.r1, ring.r1 + tickLength];
+
+  const intents = getPointSeeds(layer, excludedBodies).map((seed) => {
+    const tickAngle = angleOf(seed.longitude);
+    const pointGlyphFontSize = seed.kind === "vertex" ? glyphFontSize * 0.82 : glyphFontSize;
+    return {
+      seed,
+      tickAngle,
+      pointGlyphFontSize,
+      tickLine: lineFromPolar(center, rings.zodiac.r1, rings.zodiac.r1 + tickLength, tickAngle),
+      boundaryTickLine: lineFromPolar(center, boundaryTick[0], boundaryTick[1], tickAngle),
+      innerTickLine: lineFromPolar(center, rings.aspects.r2, rings.aspects.r2 + tickLength, tickAngle),
+      trueAnchor: polarToXY(center.x, center.y, rings.aspects.r2, tickAngle),
+    };
+  });
+  const solved = solveCircularLabelAngles(
+    intents.map((intent) => ({
+      item: intent,
+      idealAngle: intent.tickAngle,
+      radius: glyphRadius,
+      tangentDemandPx: intent.pointGlyphFontSize * 0.74,
+    })),
+    {
+      paddingPx: Math.max(2 * scale, 1.5),
+      maxDisplacementRad: deg2rad(clamp(params.maxDisplacementDegrees, 0, 180)),
+    }
+  );
+  const visualAngleByKey = Object.fromEntries(solved.map(({ item, visualAngle }) => [item.seed.key, visualAngle]));
+
+  const points = intents.map((intent) => {
+    const displayAngle = visualAngleByKey[intent.seed.key] ?? intent.tickAngle;
+    const point = makeAstroWheelPoint({
+      layer,
+      seed: intent.seed,
+      tickLine: intent.tickLine,
+      trueAngle: intent.tickAngle,
+      displayAngle,
+      trueAnchor: intent.trueAnchor,
+      labelAngle: displayAngle,
+      glyphPosition: polarToXY(center.x, center.y, glyphRadius, displayAngle),
+      glyphFontSize: intent.pointGlyphFontSize,
+      rails,
+      houses: ring.chart.houses.houses,
+      center,
+      color,
+      tickColor: color,
+    });
+    return { ...point, innerTickLine: intent.innerTickLine, boundaryTickLine: intent.boundaryTickLine };
+  });
+
+  return {
+    id: ring.chartId,
+    label: ring.label,
+    style: "glyph",
+    color,
+    tickColor: color,
+    colorToken: ring.colorToken,
+    tickToken: ring.colorToken,
+    radius: glyphRadius,
+    rails,
+    points,
+  };
+}
+
+/** The colour a paint token has in one palette. */
+function paintValue(palette: ResolvedAstroWheelPalette, token: PaintToken): string {
+  if (token.startsWith("sign:")) {
+    const sign = token.slice(5) as AstroWheelZodiacSign;
+    return palette.signColors[sign] ?? palette.elementColors[elementOf(sign)];
+  }
+  if (token.startsWith("element:")) {
+    return palette.elementColors[token.slice(8) as AstroWheelElement];
+  }
+  if (token.startsWith("glyph:")) {
+    return palette.elementGlyphColors[token.slice(6) as AstroWheelElement];
+  }
+  if (token.startsWith("aspect:")) {
+    return palette.aspects[token.slice(7)] ?? palette.label;
+  }
+  return palette[token as PaletteColorKey];
+}
+
+/**
+ * Aspects between two charts. Edges name chart A's point in `planetA` and chart B's in
+ * `planetB`. When none are given they come from the library's `computeSynastryAspects`
+ * over the drawn planets (one node and one Lilith unless asked otherwise) plus the
+ * ascendant and MC (`angles`), with the major aspects unless `aspectSpecs` says otherwise.
+ * Ascendant and MC endpoints sit at the angle on the aspect circle.
+ */
+function buildCrossAspectGroup(params: {
+  id: string;
+  label: string;
+  sides: readonly [{ prefix: string; chart: BirthChart }, { prefix: string; chart: BirthChart }];
+  edges?: readonly AspectEdge[];
+  aspectSpecs?: readonly AspectSpec[];
+  angles?: boolean;
+  tightness?: AstroWheelAspectTightness;
+  pointByKey: Record<string, AstroWheelPoint>;
+  center: AstroWheelCoordinate;
+  angleOf: (longitude: number) => number;
+  rings: Record<AstroWheelRing["id"], AstroWheelRing>;
+  palette: ResolvedAstroWheelPalette;
+  excludedBodies: ReadonlySet<string>;
+}): AstroWheelAspectGroup {
+  const { sides, pointByKey, center, angleOf, rings, palette, excludedBodies } = params;
+  const specs = params.aspectSpecs ?? ASTRO_WHEEL_MAJOR_ASPECT_SPECS;
+  const pointsOf = (chart: BirthChart) => {
+    const planets = Object.fromEntries(
+      Object.entries(chart.planets).filter(([key, planet]) =>
+        !isExcludedBody(key, excludedBodies) && !isExcludedBody(planet.name, excludedBodies)
+      )
+    );
+    return params.angles === false
+      ? planets
+      : withChartAngles(planets, chart.houses.ascendant.longitude, chart.houses.mc.longitude);
+  };
+  const edges = params.edges ?? computeSynastryAspects(pointsOf(sides[0].chart), pointsOf(sides[1].chart), [...specs]);
+
+  const endpoint = (side: { prefix: string; chart: BirthChart }, key: string) => {
+    const normalized = normalizePointKey(key);
+    const point = pointByKey[layerPointKey(side.prefix, normalized)];
+    if (point) {
+      return { name: point.name, anchor: point.trueAnchor };
+    }
+    const angle = angleEndpoint(side.chart, normalized);
+    return angle
+      ? { name: angle.name, anchor: polarToXY(center.x, center.y, rings.aspects.r2, angleOf(angle.longitude)) }
+      : null;
+  };
+
+  const aspectLines = edges.flatMap((edge): RenderedAspectLine[] => {
+    if (isExcludedBody(edge.planetA, excludedBodies) || isExcludedBody(edge.planetB, excludedBodies)) {
+      return [];
+    }
+    const a = endpoint(sides[0], edge.planetA);
+    const b = endpoint(sides[1], edge.planetB);
+    if (!a || !b) {
+      return [];
+    }
+    const maxOrb = findAspectSpec(edge.aspect, specs)?.orb ?? 8;
+    const tightness = aspectTightness(edge.orb, maxOrb, params.tightness);
+    return [{
+      groupId: params.id,
+      planetA: a.name,
+      planetB: b.name,
+      planetAKey: layerPointKey(sides[0].prefix, normalizePointKey(edge.planetA)),
+      planetBKey: layerPointKey(sides[1].prefix, normalizePointKey(edge.planetB)),
+      aspect: edge.aspect,
+      aspectAngle: edge.aspectAngle,
+      delta: edge.delta,
+      orb: edge.orb,
+      color: palette.aspects[edge.aspect] ?? palette.label,
+      colorToken: `aspect:${edge.aspect}` as PaintToken,
+      opacity: 0.92,
+      line: { x1: a.anchor.x, y1: a.anchor.y, x2: b.anchor.x, y2: b.anchor.y },
+      strokeWidth: tightness === "tight" ? 1.1 * 2.4 : 1.1,
+      nature: ASTRO_WHEEL_ASPECT_NATURE[edge.aspect as AspectName] ?? "minor",
+      tightness,
+      dashArray: tightness === "wide" ? "1 4" : undefined,
+    }];
+  });
+
+  return { id: params.id, label: params.label, aspectLines };
+}
+
+function angleEndpoint(chart: BirthChart, key: string): { name: string; longitude: number } | null {
+  if (key === "ascendant" || key === "asc" || key === "ac") {
+    return { name: "Ascendant", longitude: chart.houses.ascendant.longitude };
+  }
+  if (key === "mc" || key === "midheaven") {
+    return { name: "MC", longitude: chart.houses.mc.longitude };
+  }
+  return null;
+}
+
+function renderChartRingFills(
+  push: (line: string) => void,
+  model: SynastryWheelModel,
+  paint: WheelPaint
+) {
+  const outer = Math.max(...model.chartRings.map((ring) => ring.r2));
+  const inner = Math.min(...model.chartRings.map((ring) => ring.r1));
+  const { x, y } = model.center;
+  push(
+    `<path d="M ${fmt(x - outer)},${fmt(y)} a ${fmt(outer)},${fmt(outer)} 0 1 0 ${fmt(outer * 2)},0 a ${fmt(outer)},${fmt(outer)} 0 1 0 ${fmt(-outer * 2)},0 Z M ${fmt(x - inner)},${fmt(y)} a ${fmt(inner)},${fmt(inner)} 0 1 0 ${fmt(inner * 2)},0 a ${fmt(inner)},${fmt(inner)} 0 1 0 ${fmt(-inner * 2)},0 Z" fill-rule="evenodd" ${paint.attrs({ className: "astro-wheel-chart-ring-fill", fill: "ringFill" })} stroke="none"/>`
+  );
+  for (const ring of model.chartRings) {
+    if (ring.r2 >= outer) continue;
+    push(
+      `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${fmt(ring.r2)}" fill="none" ${paint.attrs({ className: "astro-wheel-chart-ring-boundary", stroke: "houseLine" })} stroke-opacity="0.7" stroke-width="${fmt(model.scale)}"/>`
+    );
+  }
+}
+
+/**
+ * One chart's houses inside its own ring: thin cusps, thicker axes in the chart's colour
+ * with their AC/DC/MC/IC label, and house numbers near the ring's inner edge.
+ */
+function renderChartRingHouses(
+  push: (line: string) => void,
+  model: SynastryWheelModel,
+  ring: ChartRing,
+  options: ResolvedHouseOptions,
+  paint: WheelPaint
+) {
+  if (!options.cuspLines && !options.labels && !options.angles) {
+    return;
+  }
+  const { center, scale } = model;
+  const thickness = ring.r2 - ring.r1;
+  const angleOf = (longitude: number) => deg2rad(clamp360(180 + model.ascendantLongitude - longitude));
+  const houses = ring.chart.houses.houses;
+  const numberFontSize = clamp(thickness * 0.2, 7 * scale, 10 * scale);
+  const axisFontSize = clamp(thickness * 0.2, 7 * scale, 10 * scale);
+  const axes: Record<number, string> = { 1: "AC", 4: "IC", 7: "DC", 10: "MC" };
+
+  push(`<g class="astro-wheel-chart-houses" data-chart="${ring.chartId}" aria-label="${escapeAttr(`${ring.label} houses`)}">`);
+  houses.forEach((cusp, index) => {
+    const house = index + 1;
+    const angle = angleOf(cusp.longitude);
+    const isAxis = house in axes;
+    if (options.cuspLines || (isAxis && options.angles)) {
+      const line = lineFromPolar(center, ring.r1, ring.r2, angle);
+      const style = isAxis && options.angles
+        ? `${paint.attrs({ stroke: ring.colorToken })} stroke-opacity="0.9" stroke-width="${fmt(2.2 * scale)}"`
+        : `${paint.attrs({ stroke: "houseLine" })} stroke-opacity="0.55" stroke-width="${fmt(0.9 * scale)}"`;
+      push(
+        `<line data-chart="${ring.chartId}" data-house-cusp="${house}" x1="${fmt(line.x1)}" y1="${fmt(line.y1)}" x2="${fmt(line.x2)}" y2="${fmt(line.y2)}" ${style}/>`
+      );
+    }
+    if (options.labels) {
+      const next = houses[(index + 1) % houses.length];
+      const middle = clamp360(cusp.longitude + clamp360(next.longitude - cusp.longitude) / 2);
+      const position = polarToXY(center.x, center.y, ring.r1 + numberFontSize * 0.9, angleOf(middle));
+      push(
+        `<text data-chart="${ring.chartId}" data-house-label="${house}" x="${fmt(position.x)}" y="${fmt(position.y)}" font-family="${textFontFamily()}" font-size="${fmt(numberFontSize)}" text-anchor="middle" dominant-baseline="middle" ${paint.attrs({ fill: "houseLabel" })} fill-opacity="0.75">${house}</text>`
+      );
+    }
+    if (isAxis && options.angles) {
+      const position = polarToXY(center.x, center.y, ring.r2 - axisFontSize * 1.1, angle);
+      push(
+        `<text data-chart="${ring.chartId}" data-angle-marker="${axes[house]}" x="${fmt(position.x)}" y="${fmt(position.y)}" font-family="${textFontFamily()}" font-size="${fmt(axisFontSize)}" font-weight="700" text-anchor="middle" dominant-baseline="middle" filter="url(#${GLYPH_OUTLINE_FILTER_ID})" ${paint.attrs({ fill: ring.colorToken })}><title>${escapeText(`${ring.label} ${axes[house]}`)}</title>${axes[house]}</text>`
+      );
+    }
+  });
+  push(`</g>`);
 }
 
 function renderSvgDefs(
   push: (line: string) => void,
-  model: AstroWheelSvgModel
+  model: AstroWheelSvgModel,
+  paint: WheelPaint
 ) {
   push(`<defs>`);
   push(
@@ -731,7 +1496,7 @@ function renderSvgDefs(
     `<feMorphology in="SourceAlpha" operator="dilate" radius="${fmt(1.75 * model.scale)}" result="dilated"/>`
   );
   push(
-    `<feFlood flood-color="${escapeAttr(model.palette.glyphHalo)}" result="haloColor"/>`
+    `<feFlood class="${paint.floodClass("glyphHalo")}" flood-color="${escapeAttr(paint.value("glyphHalo"))}" result="haloColor"/>`
   );
   push(
     `<feComposite in="haloColor" in2="dilated" operator="in" result="outline"/>`
@@ -746,7 +1511,8 @@ function renderSvgDefs(
 
 function renderAspects(
   push: (line: string) => void,
-  model: AstroWheelSvgModel
+  model: AstroWheelSvgModel,
+  paint: WheelPaint
 ) {
   if (model.aspectGroups.length === 0) {
     return;
@@ -758,8 +1524,14 @@ function renderAspects(
     push(`<g class="astro-wheel-aspect-group" data-aspect-group="${escapeAttr(layer.id)}"${layer.label ? ` aria-label="${escapeAttr(layer.label)}"` : ""}>`);
 
     for (const aspect of layer.aspectLines) {
+      const stroke = aspect.colorToken
+        ? paint.attrs({ className: "astro-wheel-aspect", stroke: aspect.colorToken })
+        : `class="astro-wheel-aspect" stroke="${escapeAttr(aspect.color)}"`;
+      const dash = aspect.dashArray
+        ? ` stroke-dasharray="${aspect.dashArray.split(/\s+/).map((part) => fmt(Number(part) * model.scale)).join(" ")}"`
+        : "";
       push(
-        `<line data-aspect-group="${escapeAttr(aspect.groupId)}" data-aspect="${escapeAttr(aspect.aspect)}" data-planet-a="${escapeAttr(aspect.planetA)}" data-planet-b="${escapeAttr(aspect.planetB)}" x1="${fmt(aspect.line.x1)}" y1="${fmt(aspect.line.y1)}" x2="${fmt(aspect.line.x2)}" y2="${fmt(aspect.line.y2)}" stroke="${escapeAttr(aspect.color)}" stroke-opacity="${fmt(aspect.opacity)}" stroke-width="${fmt(aspect.strokeWidth * model.scale)}" stroke-linecap="round"/>`
+        `<line data-aspect-group="${escapeAttr(aspect.groupId)}" data-aspect="${escapeAttr(aspect.aspect)}" data-planet-a="${escapeAttr(aspect.planetA)}" data-planet-b="${escapeAttr(aspect.planetB)}" data-aspect-nature="${aspect.nature}" data-aspect-tightness="${aspect.tightness}" data-orb="${fmt(aspect.orb)}" x1="${fmt(aspect.line.x1)}" y1="${fmt(aspect.line.y1)}" x2="${fmt(aspect.line.x2)}" y2="${fmt(aspect.line.y2)}" ${stroke} stroke-opacity="${fmt(aspect.opacity)}" stroke-width="${fmt(aspect.strokeWidth * model.scale)}"${dash} stroke-linecap="round"><title>${escapeText(aspectTitle(aspect))}</title></line>`
       );
     }
 
@@ -767,32 +1539,48 @@ function renderAspects(
   }
 
   push(
-    `<circle cx="${fmt(model.center.x)}" cy="${fmt(model.center.y)}" r="${fmt(4 * model.scale)}" fill="${escapeAttr(model.palette.aspectGuide)}" fill-opacity="0.75" stroke="none"/>`
+    `<circle cx="${fmt(model.center.x)}" cy="${fmt(model.center.y)}" r="${fmt(4 * model.scale)}" ${paint.attrs({ fill: "aspectGuide" })} fill-opacity="0.75" stroke="none"/>`
   );
 
   push(`</g>`);
 }
 
+function aspectTitle(aspect: AstroWheelAspectLine) {
+  return `${aspect.planetA} ${aspect.aspect} ${aspect.planetB} (orb ${formatDegreesMinutes(aspect.orb)})`;
+}
+
+function formatDegreesMinutes(value: number) {
+  let degrees = Math.floor(Math.abs(value));
+  let minutes = Math.round((Math.abs(value) - degrees) * 60);
+  if (minutes === 60) {
+    degrees += 1;
+    minutes = 0;
+  }
+  return `${degrees}°${String(minutes).padStart(2, "0")}'`;
+}
+
 function renderAspectBoundary(
   push: (line: string) => void,
-  model: AstroWheelSvgModel
+  model: AstroWheelSvgModel,
+  paint: WheelPaint
 ) {
   push(
-    `<circle id="astro-wheel-aspect-boundary" cx="${fmt(model.center.x)}" cy="${fmt(model.center.y)}" r="${fmt(model.rings.aspects.r2)}" fill="none" stroke="${escapeAttr(model.palette.aspectGuide)}" stroke-opacity="0.9" stroke-width="${fmt(1.25 * model.scale)}"/>`
+    `<circle id="astro-wheel-aspect-boundary" cx="${fmt(model.center.x)}" cy="${fmt(model.center.y)}" r="${fmt(model.rings.aspects.r2)}" fill="none" ${paint.attrs({ stroke: "aspectGuide" })} stroke-opacity="0.9" stroke-width="${fmt(1.25 * model.scale)}"/>`
   );
 }
 
 function renderZodiac(
   push: (line: string) => void,
   model: AstroWheelSvgModel,
-  options: ResolvedZodiacOptions
+  options: ResolvedZodiacOptions,
+  paint: WheelPaint
 ) {
   if (!options.segments && !options.glyphs && !options.ticks) {
     return;
   }
 
-  const tickEvery = 1;
-  const { center, rings, palette, scale } = model;
+  const neutral = model.theme.zodiacBand === "neutral";
+  const { center, rings, scale } = model;
   const thickness = rings.zodiac.r2 - rings.zodiac.r1;
   const angleOf = (longitude: number) =>
     deg2rad(clamp360(180 + model.ascendantLongitude - longitude));
@@ -800,51 +1588,33 @@ function renderZodiac(
   push(`<g id="astro-wheel-zodiac" aria-label="zodiac">`);
   if (options.segments) {
     for (const segment of model.zodiacSegments) {
+      const fill = paint.attrs({
+        className: "astro-wheel-zodiac-segment",
+        fill: neutral ? "bandFill" : (`sign:${segment.sign}` as PaintToken),
+        stroke: "zodiacStroke",
+      });
       push(
-        `<path data-zodiac-sign="${escapeAttr(segment.sign)}" data-zodiac-element="${escapeAttr(segment.element)}" d="${segment.path}" fill="${escapeAttr(segment.fill)}" fill-opacity="0.82" stroke="${escapeAttr(palette.zodiacStroke)}" stroke-width="${fmt(model.scale)}"/>`
+        `<path data-zodiac-sign="${escapeAttr(segment.sign)}" data-zodiac-element="${escapeAttr(segment.element)}" d="${segment.path}" ${fill}${neutral ? "" : ` fill-opacity="0.82"`} stroke-width="${fmt(model.scale)}"/>`
       );
     }
   }
 
   if (options.glyphs) {
     for (const segment of model.zodiacSegments) {
-      renderZodiacGlyph(push, segment, palette);
+      renderZodiacGlyph(push, segment, paint, neutral ? (`glyph:${segment.element}` as PaintToken) : "zodiacGlyph");
     }
   }
 
   if (options.ticks) {
-    for (let index = 0; index < 360 / tickEvery; index++) {
-      const longitude = index * tickEvery;
-      const signDegree = longitude % 30;
+    for (let longitude = 0; longitude < 360; longitude++) {
+      const tick = zodiacTick(longitude % 30, thickness, scale, neutral);
       const angle = angleOf(longitude);
-
-      const isSignBoundary = signDegree === 0;
-      const isTen = signDegree % 10 === 0;
-      const isFive = signDegree % 5 === 0;
-
-      const length = isSignBoundary
-        ? thickness * 0.58
-        : isTen
-          ? thickness * 0.42
-          : isFive
-            ? thickness * 0.29
-            : thickness * 0.18;
-
-      const strokeWidth = isSignBoundary
-        ? 2.2 * scale
-        : isTen
-          ? 1.55 * scale
-          : isFive
-            ? 1.1 * scale
-            : 0.75 * scale;
-
-      const opacity = isSignBoundary ? 0.95 : isFive ? 0.82 : 0.62;
-
-      const inner = polarToXY(center.x, center.y, rings.zodiac.r2 - length, angle);
-      const outer = polarToXY(center.x, center.y, rings.zodiac.r2, angle);
+      const [from, to] = [rings.zodiac.r2 - tick.length, rings.zodiac.r2];
+      const inner = polarToXY(center.x, center.y, from, angle);
+      const outer = polarToXY(center.x, center.y, to, angle);
 
       push(
-        `<line data-zodiac-tick="${longitude}" x1="${fmt(inner.x)}" y1="${fmt(inner.y)}" x2="${fmt(outer.x)}" y2="${fmt(outer.y)}" stroke="${escapeAttr(palette.zodiacStroke)}" stroke-opacity="${fmt(opacity)}" stroke-width="${fmt(strokeWidth)}"/>`
+        `<line data-zodiac-tick="${longitude}" x1="${fmt(inner.x)}" y1="${fmt(inner.y)}" x2="${fmt(outer.x)}" y2="${fmt(outer.y)}" ${paint.attrs({ stroke: tick.subtle ? "subtle" : "zodiacStroke" })} stroke-opacity="${fmt(tick.opacity)}" stroke-width="${fmt(tick.strokeWidth)}"/>`
       );
     }
   }
@@ -852,27 +1622,63 @@ function renderZodiac(
   push(`</g>`);
 }
 
+/**
+ * Zodiac tick sizes. Both bands hang ticks from the outer edge. The neutral band draws sign
+ * boundaries across the whole band, 10° and 5° ticks in the ring colour and 1° ticks in
+ * the subtle colour.
+ */
+function zodiacTick(signDegree: number, thickness: number, scale: number, neutral: boolean) {
+  const isSignBoundary = signDegree === 0;
+  const isTen = signDegree % 10 === 0;
+  const isFive = signDegree % 5 === 0;
+
+  if (neutral) {
+    return {
+      length: isSignBoundary ? thickness : isTen ? thickness * 0.45 : thickness * 0.3,
+      strokeWidth: (isSignBoundary ? 1.8 : isTen ? 1.4 : isFive ? 1.05 : 0.7) * scale,
+      opacity: isFive ? 0.95 : 0.8,
+      subtle: !isFive,
+    };
+  }
+
+  return {
+    length: isSignBoundary
+      ? thickness * 0.58
+      : isTen
+        ? thickness * 0.42
+        : isFive
+          ? thickness * 0.29
+          : thickness * 0.18,
+    strokeWidth: (isSignBoundary ? 2.2 : isTen ? 1.55 : isFive ? 1.1 : 0.75) * scale,
+    opacity: isSignBoundary ? 0.95 : isFive ? 0.82 : 0.62,
+    subtle: false,
+  };
+}
+
 function renderZodiacGlyph(
   push: (line: string) => void,
   segment: AstroWheelZodiacSegment,
-  palette: ResolvedAstroWheelPalette
+  paint: WheelPaint,
+  colorToken: PaintToken
 ) {
   const glyph = ZODIAC_GLYPHS[segment.sign];
   const glyphScale = segment.labelFontSize * 0.72;
   const strokeWidth = clamp(0.11 / Math.max(glyphScale / 10, 0.6), 0.08, 0.16);
+  const color = paint.value(colorToken);
 
   push(
-    `<g class="astro-wheel-glyph" data-astro-glyph="${escapeAttr(glyph.key)}" data-astro-glyph-category="${glyph.category}" data-zodiac-glyph="${escapeAttr(segment.sign)}" data-zodiac-symbol="${escapeAttr(segment.glyph)}" transform="translate(${fmt(segment.labelPosition.x)} ${fmt(segment.labelPosition.y)}) scale(${fmt(glyphScale)})" color="${escapeAttr(palette.zodiacGlyph)}" fill="none" stroke="${escapeAttr(palette.zodiacGlyph)}" stroke-width="${fmt(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round">`
+    `<g data-astro-glyph="${escapeAttr(glyph.key)}" data-astro-glyph-category="${glyph.category}" data-zodiac-glyph="${escapeAttr(segment.sign)}" data-zodiac-symbol="${escapeAttr(segment.glyph)}" transform="translate(${fmt(segment.labelPosition.x)} ${fmt(segment.labelPosition.y)}) scale(${fmt(glyphScale)})" ${paint.attrs({ className: "astro-wheel-glyph", color: colorToken })} fill="none" stroke-width="${fmt(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round">`
   );
   push(`<title>${escapeText(`${segment.sign} ${segment.glyph}`)}</title>`);
-  renderGlyphPrimitives(push, glyph.primitives, { color: palette.zodiacGlyph });
+  renderGlyphPrimitives(push, glyph.primitives, { color, glyphFill: paint.inlineVar("glyphHalo") });
   push(`</g>`);
 }
 
 function renderHouses(
   push: (line: string) => void,
   model: AstroWheelSvgModel,
-  options: ResolvedHouseOptions
+  options: ResolvedHouseOptions,
+  paint: WheelPaint
 ) {
   if (!options.cuspLines && !options.labels && !options.angles) {
     return;
@@ -880,11 +1686,20 @@ function renderHouses(
 
   push(`<g id="astro-wheel-houses" aria-label="houses">`);
   if (options.cuspLines) {
+    // Cusps stop at the zodiac band, so they never run over its ticks or glyphs, and resume
+    // as a stub in the house-number ring.
     for (const cusp of model.houseCusps) {
       const isAngleHouse = cusp.house === 1 || cusp.house === 4 || cusp.house === 7 || cusp.house === 10;
+      const style = `${paint.attrs({ stroke: "houseLine" })} stroke-opacity="${fmt(isAngleHouse ? 0.72 : 0.42)}" stroke-width="${fmt(isAngleHouse ? 1.8 * model.scale : 0.95 * model.scale)}"`;
+      const angle = deg2rad(clamp360(180 + model.ascendantLongitude - cusp.longitude));
+      const inner = lineFromPolar(model.center, model.rings.aspects.r2, model.rings.zodiac.r1, angle);
+      const outer = lineFromPolar(model.center, model.rings.zodiac.r2, model.rings.houses.r2 + 4 * model.scale, angle);
 
       push(
-        `<line data-house-cusp="${cusp.house}" x1="${fmt(cusp.line.x1)}" y1="${fmt(cusp.line.y1)}" x2="${fmt(cusp.line.x2)}" y2="${fmt(cusp.line.y2)}" stroke="${escapeAttr(model.palette.houseLine)}" stroke-opacity="${fmt(isAngleHouse ? 0.72 : 0.42)}" stroke-width="${fmt(isAngleHouse ? 1.8 * model.scale : 0.95 * model.scale)}"/>`
+        `<line data-house-cusp="${cusp.house}" x1="${fmt(inner.x1)}" y1="${fmt(inner.y1)}" x2="${fmt(inner.x2)}" y2="${fmt(inner.y2)}" ${style}/>`
+      );
+      push(
+        `<line data-house-cusp-outer="${cusp.house}" x1="${fmt(outer.x1)}" y1="${fmt(outer.y1)}" x2="${fmt(outer.x2)}" y2="${fmt(outer.y2)}" ${style}/>`
       );
     }
   }
@@ -892,20 +1707,20 @@ function renderHouses(
   if (options.labels) {
     for (const cusp of model.houseCusps) {
       push(
-        `<text data-house-label="${cusp.house}" x="${fmt(cusp.labelPosition.x)}" y="${fmt(cusp.labelPosition.y)}" font-family="${textFontFamily()}" font-size="${fmt(cusp.labelFontSize)}" text-anchor="middle" dominant-baseline="middle" fill="${escapeAttr(model.palette.houseLabel)}">${cusp.house}</text>`
+        `<text data-house-label="${cusp.house}" x="${fmt(cusp.labelPosition.x)}" y="${fmt(cusp.labelPosition.y)}" font-family="${textFontFamily()}" font-size="${fmt(cusp.labelFontSize)}" text-anchor="middle" dominant-baseline="middle" ${paint.attrs({ fill: "houseLabel" })}>${cusp.house}</text>`
       );
     }
   }
 
   // Angle axes are drawn by the thicker house-cusp spokes (houses 1/4/7/10); the angle
-  // markers only contribute their degree/minutes label (rendered in the glyph overlay), with
-  // no extra outer-rim tick.
+  // markers only contribute their degree/minutes label, with no extra outer-rim tick.
   push(`</g>`);
 }
 
-function renderPlanets(
+function renderPoints(
   push: (line: string) => void,
-  model: AstroWheelSvgModel
+  model: AstroWheelSvgModel,
+  paint: WheelPaint
 ) {
   if (model.pointGroups.length === 0) {
     return;
@@ -914,36 +1729,90 @@ function renderPlanets(
   push(`<g id="astro-wheel-planets" aria-label="planets">`);
 
   for (const layer of model.pointGroups) {
-    renderPointGroupGuide(push, layer, model);
+    renderPointGroupGuide(push, layer, model, paint);
   }
 
   for (const layer of model.pointGroups) {
     push(`<g class="astro-wheel-point-group" data-point-group="${escapeAttr(layer.id)}"${layer.label ? ` aria-label="${escapeAttr(layer.label)}"` : ""}>`);
 
     for (const point of layer.points) {
-      push(
-        `<g class="astro-wheel-point" data-point-group="${escapeAttr(point.groupId)}" data-point-key="${escapeAttr(point.key)}" data-point-name="${escapeAttr(point.name)}" data-point-kind="${point.kind}" data-longitude="${fmt(point.longitude)}">`
-      );
-
-      push(`<title>${escapeText(point.name)} ${fmt(point.longitude)}°</title>`);
-
-      push(
-        `<line x1="${fmt(point.tickLine.x1)}" y1="${fmt(point.tickLine.y1)}" x2="${fmt(point.tickLine.x2)}" y2="${fmt(point.tickLine.y2)}" stroke="${escapeAttr(point.tickColor)}" stroke-opacity="0.82" stroke-width="${fmt(model.scale)}" stroke-linecap="round"/>`
-      );
-
-      if (point.leaderArc) {
-        push(
-          `<path class="astro-wheel-point-leader" d="${escapeAttr(point.leaderArc.path)}" fill="none" stroke="${escapeAttr(point.tickColor)}" stroke-opacity="0.52" stroke-width="${fmt(0.9 * model.scale)}" stroke-linecap="round" stroke-linejoin="round"/>`
-        );
-      } else if (point.leaderLine) {
-        push(
-          `<line class="astro-wheel-point-leader" x1="${fmt(point.leaderLine.x1)}" y1="${fmt(point.leaderLine.y1)}" x2="${fmt(point.leaderLine.x2)}" y2="${fmt(point.leaderLine.y2)}" stroke="${escapeAttr(point.tickColor)}" stroke-opacity="0.52" stroke-width="${fmt(0.9 * model.scale)}" stroke-linecap="round"/>`
-        );
-      }
-
-      push(`</g>`);
+      renderPoint(push, point, layer, model, paint);
     }
 
+    push(`</g>`);
+  }
+
+  push(`</g>`);
+}
+
+/**
+ * One planet: a group carrying `data-point`/`data-chart` and a readable `<title>`, holding
+ * its true-position tick, its leader (when the glyph is displaced), the glyph and any rails.
+ */
+function renderPoint(
+  push: (line: string) => void,
+  point: AstroWheelPoint,
+  layer: AstroWheelPointGroup,
+  model: AstroWheelSvgModel,
+  paint: WheelPaint
+) {
+  const pointId = point.key.startsWith(`${point.groupId}:`)
+    ? point.key.slice(point.groupId.length + 1)
+    : point.key;
+
+  push(
+    `<g class="astro-wheel-point" data-point="${escapeAttr(pointId)}" data-chart="${escapeAttr(point.groupId)}" data-point-group="${escapeAttr(point.groupId)}" data-point-key="${escapeAttr(point.key)}" data-point-name="${escapeAttr(point.name)}" data-point-kind="${point.kind}" data-longitude="${fmt(point.longitude)}">`
+  );
+  push(`<title>${escapeText(pointLabelTitle(point))}</title>`);
+
+  push(
+    `<line x1="${fmt(point.tickLine.x1)}" y1="${fmt(point.tickLine.y1)}" x2="${fmt(point.tickLine.x2)}" y2="${fmt(point.tickLine.y2)}" ${paint.attrs({ className: "astro-wheel-point-tick", stroke: layer.tickToken })} stroke-opacity="0.82" stroke-width="${fmt((layer.style === "column" ? 1.6 : 1) * model.scale)}" stroke-linecap="round"/>`
+  );
+  if (point.innerTickLine) {
+    push(
+      `<line x1="${fmt(point.innerTickLine.x1)}" y1="${fmt(point.innerTickLine.y1)}" x2="${fmt(point.innerTickLine.x2)}" y2="${fmt(point.innerTickLine.y2)}" ${paint.attrs({ className: "astro-wheel-point-tick astro-wheel-point-tick-inner", stroke: layer.tickToken })} stroke-opacity="0.82" stroke-width="${fmt(1.2 * model.scale)}" stroke-linecap="round"/>`
+    );
+  }
+  if (point.boundaryTickLine) {
+    push(
+      `<line x1="${fmt(point.boundaryTickLine.x1)}" y1="${fmt(point.boundaryTickLine.y1)}" x2="${fmt(point.boundaryTickLine.x2)}" y2="${fmt(point.boundaryTickLine.y2)}" ${paint.attrs({ className: "astro-wheel-point-tick astro-wheel-point-tick-boundary", stroke: layer.tickToken })} stroke-opacity="0.82" stroke-width="${fmt(1.2 * model.scale)}" stroke-linecap="round"/>`
+    );
+  }
+
+  if (point.leaderArc) {
+    push(
+      `<path d="${escapeAttr(point.leaderArc.path)}" fill="none" ${paint.attrs({ className: "astro-wheel-point-leader", stroke: layer.tickToken })} stroke-opacity="0.52" stroke-width="${fmt(0.9 * model.scale)}" stroke-linecap="round" stroke-linejoin="round"/>`
+    );
+  } else if (point.leaderLine) {
+    push(
+      `<line x1="${fmt(point.leaderLine.x1)}" y1="${fmt(point.leaderLine.y1)}" x2="${fmt(point.leaderLine.x2)}" y2="${fmt(point.leaderLine.y2)}" ${paint.attrs({ className: "astro-wheel-point-leader", stroke: layer.tickToken })} stroke-opacity="0.52" stroke-width="${fmt(0.9 * model.scale)}" stroke-linecap="round"/>`
+    );
+  }
+
+  push(
+    `<g class="astro-wheel-point-label" data-point-group="${escapeAttr(point.groupId)}" data-point-key="${escapeAttr(point.key)}" data-point-name="${escapeAttr(point.name)}" data-point-kind="${point.kind}" data-longitude="${fmt(point.longitude)}" data-display-longitude="${fmt(point.displayLongitude)}" data-house="${point.house ?? ""}" transform="translate(${fmt(point.glyphPosition.x)} ${fmt(point.glyphPosition.y)})" filter="url(#${GLYPH_OUTLINE_FILTER_ID})">`
+  );
+  renderPointGlyph(push, point, 0, 0, point.glyphScale, layer.colorToken, paint);
+  push(`</g>`);
+
+  for (const label of point.railLabels) {
+    if (!label.visible) continue;
+    push(
+      `<g class="astro-wheel-position-rail-label" data-point-group="${escapeAttr(point.groupId)}" data-point-key="${escapeAttr(point.key)}" data-point-name="${escapeAttr(point.name)}" data-position-rail="${label.railId}" transform="translate(${fmt(label.position.x)} ${fmt(label.position.y)})" filter="url(#${GLYPH_OUTLINE_FILTER_ID})">`
+    );
+    if (label.railId === "sign" && label.sign) {
+      // Columns colour the sign by element, as the neutral band does.
+      const signToken: PaintToken = layer.style === "column"
+        ? `glyph:${elementOf(label.sign)}`
+        : layer.colorToken;
+      renderInlineSignGlyph(push, label.sign, 0, 0, label.glyphScale ?? label.fontSize, signToken, paint);
+    } else if (label.railId === "retrograde") {
+      renderRetrogradeMarker(push, 0, 0, label.fontSize, layer.colorToken, paint);
+    } else {
+      push(
+        `<text x="0" y="0" font-family="${textFontFamily()}" font-size="${fmt(label.fontSize)}" text-anchor="middle" dominant-baseline="middle" ${paint.attrs({ className: `astro-wheel-point-${label.railId}`, fill: layer.colorToken })} fill-opacity="${layer.style === "column" ? 1 : 0.9}">${escapeText(label.text)}</text>`
+      );
+    }
     push(`</g>`);
   }
 
@@ -953,7 +1822,8 @@ function renderPlanets(
 function renderPointGroupGuide(
   push: (line: string) => void,
   layer: AstroWheelPointGroup,
-  model: AstroWheelSvgModel
+  model: AstroWheelSvgModel,
+  paint: WheelPaint
 ) {
   const isExternal = layer.radius > model.rings.houses.r2 + model.scale;
   if (!isExternal) {
@@ -961,62 +1831,48 @@ function renderPointGroupGuide(
   }
 
   push(
-    `<circle class="astro-wheel-external-point-ring" data-point-group="${escapeAttr(layer.id)}" cx="${fmt(model.center.x)}" cy="${fmt(model.center.y)}" r="${fmt(layer.radius)}" fill="none" stroke="${escapeAttr(layer.tickColor)}" stroke-opacity="0.32" stroke-width="${fmt(1.15 * model.scale)}"/>`
+    `<circle data-point-group="${escapeAttr(layer.id)}" cx="${fmt(model.center.x)}" cy="${fmt(model.center.y)}" r="${fmt(layer.radius)}" fill="none" ${paint.attrs({ className: "astro-wheel-external-point-ring", stroke: layer.tickToken })} stroke-opacity="0.32" stroke-width="${fmt(1.15 * model.scale)}"/>`
   );
 }
 
-function renderGlyphOverlay(
+function renderAngleGlyphs(
   push: (line: string) => void,
-  model: AstroWheelSvgModel
+  model: AstroWheelSvgModel,
+  paint: WheelPaint
 ) {
-  if (model.angleMarkers.length === 0 && model.pointGroups.length === 0) {
+  if (model.angleMarkers.length === 0) {
     return;
   }
 
   push(`<g id="astro-wheel-glyph-layer" aria-label="chart glyphs">`);
-
-  if (model.angleMarkers.length > 0) {
-    push(`<g id="astro-wheel-angle-glyphs" aria-label="angle glyphs">`);
-    for (const marker of model.angleMarkers) {
-      renderAngleGlyph(push, marker, model);
-    }
-    push(`</g>`);
+  push(`<g id="astro-wheel-angle-glyphs" aria-label="angle glyphs">`);
+  for (const marker of model.angleMarkers) {
+    renderAngleGlyph(push, marker, model, paint);
   }
-
-  if (model.pointGroups.length > 0) {
-    push(`<g id="astro-wheel-point-glyphs" aria-label="planet glyphs">`);
-    for (const layer of model.pointGroups) {
-      push(`<g class="astro-wheel-point-glyph-layer" data-point-group="${escapeAttr(layer.id)}"${layer.label ? ` aria-label="${escapeAttr(layer.label)} glyphs"` : ""}>`);
-      for (const point of layer.points) {
-        renderPointLabelGroup(push, point, model);
-      }
-      push(`</g>`);
-    }
-    push(`</g>`);
-  }
-
+  push(`</g>`);
   push(`</g>`);
 }
 
 function renderAngleGlyph(
   push: (line: string) => void,
   marker: AstroWheelAngleMarker,
-  model: AstroWheelSvgModel
+  model: AstroWheelSvgModel,
+  paint: WheelPaint
 ) {
   const label = angleDisplayLabel(marker.key);
   const position = formatInlinePosition(marker.zodiacPosition);
 
   // Angle axes (AC/DC/MC/IC) are already identified by their thicker house-cusp spokes, so
   // the marker only needs its degree and minutes — no key text, no sign glyph.
-  const positionFontSize = clamp(marker.labelFontSize * 0.62, 6 * model.scale, 10 * model.scale);
+  // The label sits in the house-number ring and may use most of its width.
+  const positionFontSize = clamp((model.rings.houses.r2 - model.rings.houses.r1) * 0.5, 7 * model.scale, 12 * model.scale);
   const gap = clamp(3 * model.scale, 2, 5);
 
   const degreeWidth = estimateTextWidth(position.degreesText, positionFontSize);
   const minutesWidth = estimateTextWidth(position.minutesText, positionFontSize);
   const totalWidth = degreeWidth + gap + minutesWidth;
-  const startX = -totalWidth / 2;
-
-  const degreeX = startX;
+  // Start just past the axis line so the line does not split the label.
+  const degreeX = gap * 1.5;
   const minutesX = degreeX + degreeWidth + gap;
 
   push(
@@ -1026,11 +1882,11 @@ function renderAngleGlyph(
   push(`<title>${escapeText(`${label} ${position.degreesText} ${position.sign} ${position.minutesText}`)}</title>`);
 
   push(
-    `<text class="astro-wheel-angle-degree" x="${fmt(degreeX)}" y="0" font-family="${textFontFamily()}" font-size="${fmt(positionFontSize)}" text-anchor="start" dominant-baseline="middle" fill="${escapeAttr(model.palette.angleLabel)}">${escapeText(position.degreesText)}</text>`
+    `<text x="${fmt(degreeX)}" y="0" font-family="${textFontFamily()}" font-size="${fmt(positionFontSize)}" text-anchor="start" dominant-baseline="middle" ${paint.attrs({ className: "astro-wheel-angle-degree", fill: "angleLabel" })}>${escapeText(position.degreesText)}</text>`
   );
 
   push(
-    `<text class="astro-wheel-angle-minutes" x="${fmt(minutesX)}" y="0" font-family="${textFontFamily()}" font-size="${fmt(positionFontSize)}" text-anchor="start" dominant-baseline="middle" fill="${escapeAttr(model.palette.angleLabel)}">${escapeText(position.minutesText)}</text>`
+    `<text x="${fmt(minutesX)}" y="0" font-family="${textFontFamily()}" font-size="${fmt(positionFontSize)}" text-anchor="start" dominant-baseline="middle" ${paint.attrs({ className: "astro-wheel-angle-minutes", fill: "angleLabel" })}>${escapeText(position.minutesText)}</text>`
   );
 
   push(`</g>`);
@@ -1042,58 +1898,27 @@ function angleDisplayLabel(key: AstroWheelAngleMarker["key"]) {
   return key;
 }
 
-function renderPointLabelGroup(
-  push: (line: string) => void,
-  point: AstroWheelPoint,
-  model: AstroWheelSvgModel
-) {
-  push(
-    `<g class="astro-wheel-point-label" data-point-group="${escapeAttr(point.groupId)}" data-point-key="${escapeAttr(point.key)}" data-point-name="${escapeAttr(point.name)}" data-point-kind="${point.kind}" data-longitude="${fmt(point.longitude)}" data-display-longitude="${fmt(point.displayLongitude)}" data-house="${point.house ?? ""}" transform="translate(${fmt(point.glyphPosition.x)} ${fmt(point.glyphPosition.y)})" filter="url(#${GLYPH_OUTLINE_FILTER_ID})">`
-  );
-
-  push(`<title>${escapeText(pointLabelTitle(point))}</title>`);
-
-  renderPointGlyph(push, point, 0, 0, point.glyphScale, model.palette.glyphHalo);
-  push(`</g>`);
-
-  for (const label of point.railLabels) {
-    if (!label.visible) continue;
-    push(
-      `<g class="astro-wheel-position-rail-label" data-point-group="${escapeAttr(point.groupId)}" data-point-key="${escapeAttr(point.key)}" data-point-name="${escapeAttr(point.name)}" data-position-rail="${label.railId}" transform="translate(${fmt(label.position.x)} ${fmt(label.position.y)})" filter="url(#${GLYPH_OUTLINE_FILTER_ID})">`
-    );
-    if (label.railId === "sign" && label.sign) {
-      renderInlineSignGlyph(push, label.sign, 0, 0, label.glyphScale ?? label.fontSize, point.color);
-    } else if (label.railId === "retrograde") {
-      renderRetrogradeMarker(push, 0, 0, label.fontSize, point.color);
-    } else {
-      push(
-        `<text class="astro-wheel-point-${label.railId}" x="0" y="0" font-family="${textFontFamily()}" font-size="${fmt(label.fontSize)}" text-anchor="middle" dominant-baseline="middle" fill="${escapeAttr(point.color)}" fill-opacity="0.9">${escapeText(label.text)}</text>`
-      );
-    }
-    push(`</g>`);
-  }
-}
-
 function renderPointGlyph(
   push: (line: string) => void,
   point: AstroWheelPoint,
   x: number,
   y: number,
   glyphScale: number,
-  glyphFill: string
+  colorToken: PaintToken,
+  paint: WheelPaint
 ) {
   const glyph = point.glyphKey ? getAstroGlyph(point.glyphKey) : resolvePointGlyph(point.name);
 
   if (glyph) {
     const strokeWidth = clamp(0.12 / Math.max(glyphScale / 10, 0.6), 0.1, 0.18);
     push(
-      `<g class="astro-wheel-glyph" data-astro-glyph="${escapeAttr(glyph.key)}" data-astro-glyph-category="${glyph.category}" data-point-glyph="${escapeAttr(point.name)}" transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(glyphScale)})" color="${escapeAttr(point.color)}" fill="none" stroke="${escapeAttr(point.color)}" stroke-width="${fmt(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round">`
+      `<g data-astro-glyph="${escapeAttr(glyph.key)}" data-astro-glyph-category="${glyph.category}" data-point-glyph="${escapeAttr(point.name)}" transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(glyphScale)})" ${paint.attrs({ className: "astro-wheel-glyph", color: colorToken })} fill="none" stroke-width="${fmt(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round">`
     );
-    renderGlyphPrimitives(push, glyph.primitives, { color: point.color, glyphFill });
+    renderGlyphPrimitives(push, glyph.primitives, { color: paint.value(colorToken), glyphFill: paint.inlineVar("glyphHalo") });
     push(`</g>`);
   } else {
     push(
-      `<text class="astro-wheel-glyph" data-point-glyph="${escapeAttr(point.name)}" x="${fmt(x)}" y="${fmt(y)}" font-family="${symbolFontFamily()}" font-size="${fmt(point.glyphFontSize)}" text-anchor="middle" dominant-baseline="middle" fill="${escapeAttr(point.color)}">${escapeText(point.glyph)}</text>`
+      `<text data-point-glyph="${escapeAttr(point.name)}" x="${fmt(x)}" y="${fmt(y)}" font-family="${symbolFontFamily()}" font-size="${fmt(point.glyphFontSize)}" text-anchor="middle" dominant-baseline="middle" ${paint.attrs({ className: "astro-wheel-glyph", fill: colorToken })}>${escapeText(point.glyph)}</text>`
     );
   }
 }
@@ -1103,7 +1928,8 @@ function renderRetrogradeMarker(
   x: number,
   y: number,
   fontSize: number,
-  color: string
+  colorToken: PaintToken,
+  paint: WheelPaint
 ) {
   const glyph = resolvePointGlyph("retrograde");
 
@@ -1112,15 +1938,15 @@ function renderRetrogradeMarker(
     const strokeWidth = clamp(0.12 / Math.max(glyphScale / 10, 0.6), 0.1, 0.18);
 
     push(
-      `<g class="astro-wheel-point-retrograde" data-astro-glyph="${escapeAttr(glyph.key)}" data-astro-glyph-category="${glyph.category}" transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(glyphScale)})" color="${escapeAttr(color)}" fill="none" stroke="${escapeAttr(color)}" stroke-width="${fmt(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round">`
+      `<g data-astro-glyph="${escapeAttr(glyph.key)}" data-astro-glyph-category="${glyph.category}" transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(glyphScale)})" ${paint.attrs({ className: "astro-wheel-point-retrograde", color: colorToken })} fill="none" stroke-width="${fmt(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round">`
     );
-    renderGlyphPrimitives(push, glyph.primitives, { color });
+    renderGlyphPrimitives(push, glyph.primitives, { color: paint.value(colorToken) });
     push(`</g>`);
     return;
   }
 
   push(
-    `<text class="astro-wheel-point-retrograde" x="${fmt(x)}" y="${fmt(y)}" font-family="${textFontFamily()}" font-size="${fmt(fontSize)}" text-anchor="middle" dominant-baseline="middle" fill="${escapeAttr(color)}" font-weight="700">R</text>`
+    `<text x="${fmt(x)}" y="${fmt(y)}" font-family="${textFontFamily()}" font-size="${fmt(fontSize)}" text-anchor="middle" dominant-baseline="middle" ${paint.attrs({ className: "astro-wheel-point-retrograde", fill: colorToken })} font-weight="700">R</text>`
   );
 }
 
@@ -1130,22 +1956,23 @@ function renderInlineSignGlyph(
   x: number,
   y: number,
   glyphScale: number,
-  color: string
+  colorToken: PaintToken,
+  paint: WheelPaint
 ) {
   const glyph = ZODIAC_GLYPHS[sign as AstroWheelZodiacSign];
 
   if (glyph) {
     const strokeWidth = clamp(0.11 / Math.max(glyphScale / 10, 0.6), 0.08, 0.16);
     push(
-      `<g class="astro-wheel-point-sign-glyph" data-astro-glyph="${escapeAttr(glyph.key)}" data-astro-glyph-category="${glyph.category}" data-zodiac-glyph="${escapeAttr(sign)}" transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(glyphScale)})" color="${escapeAttr(color)}" fill="none" stroke="${escapeAttr(color)}" stroke-width="${fmt(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round">`
+      `<g data-astro-glyph="${escapeAttr(glyph.key)}" data-astro-glyph-category="${glyph.category}" data-zodiac-glyph="${escapeAttr(sign)}" transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(glyphScale)})" ${paint.attrs({ className: "astro-wheel-point-sign-glyph", color: colorToken })} fill="none" stroke-width="${fmt(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round">`
     );
-    renderGlyphPrimitives(push, glyph.primitives, { color });
+    renderGlyphPrimitives(push, glyph.primitives, { color: paint.value(colorToken) });
     push(`</g>`);
     return;
   }
 
   push(
-    `<text class="astro-wheel-point-sign-glyph" x="${fmt(x)}" y="${fmt(y)}" font-family="${symbolFontFamily()}" font-size="${fmt(glyphScale)}" text-anchor="middle" dominant-baseline="middle" fill="${escapeAttr(color)}">${escapeText(sign.charAt(0).toUpperCase())}</text>`
+    `<text x="${fmt(x)}" y="${fmt(y)}" font-family="${symbolFontFamily()}" font-size="${fmt(glyphScale)}" text-anchor="middle" dominant-baseline="middle" ${paint.attrs({ className: "astro-wheel-point-sign-glyph", fill: colorToken })}>${escapeText(sign.charAt(0).toUpperCase())}</text>`
   );
 }
 
@@ -1177,8 +2004,8 @@ function pointLabelTitle(point: AstroWheelPoint) {
     return `${point.name} ${fmt(point.longitude)}°`;
   }
 
-  const retrograde = point.retrograde ? " Rx" : "";
-  return `${point.name} ${position.degreesText} ${position.sign} ${position.minutesText}${retrograde}`;
+  const retrograde = point.retrograde ? " R" : "";
+  return `${point.name} in ${position.sign} ${position.degreesText}${position.minutesText}${retrograde}`;
 }
 
 function estimateTextWidth(value: string, fontSize: number) {
@@ -1312,9 +2139,9 @@ function buildAngleMarkers(params: {
   const { chart, center, angleOf, rings, scale } = params;
   const ring = rings.houses;
   const labelFontSize = clamp((ring.r2 - ring.r1) * 0.32, 8 * scale, 18 * scale);
-  // Sit the degree/minutes inside the colored sign band (between the inner and outer zodiac
-  // circles), slightly below the sign-glyph row so the two don't clash.
-  const labelRadius = rings.zodiac.r1 + (rings.zodiac.r2 - rings.zodiac.r1) * 0.32;
+  // The degree/minutes sit just outside the zodiac band, in the house-number ring, at the
+  // angle itself (house numbers sit mid-house, so they rarely meet).
+  const labelRadius = (ring.r1 + ring.r2) / 2;
 
   const markers = [
     { key: "ASC" as const, position: chart.houses.ascendant },
@@ -1326,8 +2153,10 @@ function buildAngleMarkers(params: {
   return markers.map((marker) => {
     const angle = angleOf(marker.position.longitude);
     const angleDeg = clamp360(angle * (180 / Math.PI));
-    let labelRotation = angleDeg;
-    if (labelRotation > 90 && labelRotation < 270) {
+    // Run the label along the ring (tangent to it) so it fits the ring's thickness at every
+    // angle, turned so it never reads upside down.
+    let labelRotation = clamp360(angleDeg + 90);
+    if (labelRotation > 90 && labelRotation <= 270) {
       labelRotation -= 180;
     }
 
@@ -1361,6 +2190,7 @@ function buildPointGroup(params: {
   pointConnectorMode: AstroWheelPointConnectorMode;
   maxDisplacementDegrees: number;
   railVisibility: Required<AstroWheelRailVisibility>;
+  planetStyle?: AstroWheelPlanetStyle;
 }): AstroWheelPointGroup {
   const {
     layer,
@@ -1373,22 +2203,34 @@ function buildPointGroup(params: {
     pointConnectorMode,
     maxDisplacementDegrees,
     railVisibility,
+    planetStyle = "glyph",
   } = params;
   const ring = rings.planets;
   const requestedRadius = resolvePointGroupRadius(layer, rings);
   const requestedExternalLayer = requestedRadius > rings.houses.r2 + scale;
 
   const thickness = ring.r2 - ring.r1;
-  const glyphFontSize = clamp(thickness * 0.68, 14 * scale, 30 * scale) * (layer.glyphScale ?? 1);
+  const baseGlyphFontSize = clamp(thickness * 0.68, 14 * scale, 30 * scale) * (layer.glyphScale ?? 1);
 
   const autoPlanetRail = layer.radius === undefined || layer.radius === "base";
-  const radius = !requestedExternalLayer && autoPlanetRail
-    ? clamp(
-        ring.r2 - glyphFontSize * 0.58 - Math.max(3 * scale, 2),
-        ring.r1 + glyphFontSize * 0.65,
-        ring.r2 - glyphFontSize * 0.48
-      )
-    : requestedRadius;
+  const column = planetStyle === "column" && !requestedExternalLayer && autoPlanetRail
+    ? buildPlanetColumnLayout({
+        rings,
+        scale,
+        glyphFontSize: baseGlyphFontSize,
+        visibility: layer.rails ? resolveRailVisibility(layer.rails) : railVisibility,
+      })
+    : null;
+  const glyphFontSize = column?.glyphFontSize ?? baseGlyphFontSize;
+  const radius = column
+    ? column.glyphRadius
+    : !requestedExternalLayer && autoPlanetRail
+      ? clamp(
+          ring.r2 - glyphFontSize * 0.58 - Math.max(3 * scale, 2),
+          ring.r1 + glyphFontSize * 0.65,
+          ring.r2 - glyphFontSize * 0.48
+        )
+      : requestedRadius;
 
   const isExternalLayer = radius > rings.houses.r2 + scale;
   const tickLength = Math.min(14 * scale, thickness * 0.34);
@@ -1397,7 +2239,7 @@ function buildPointGroup(params: {
     fallback: railVisibility,
     external: isExternalLayer,
   });
-  const rails = buildPositionRails({
+  const rails = column?.rails ?? buildPositionRails({
     ring,
     scale,
     visibility: layerRailVisibility,
@@ -1405,6 +2247,8 @@ function buildPointGroup(params: {
     external: isExternalLayer,
     glyphFontSize,
   });
+  // Columns show displacement by their two true ticks, never by leaders.
+  const connectorMode: AstroWheelPointConnectorMode = column ? "never" : pointConnectorMode;
 
   const collisionPadding = Math.max(2 * scale, 1.5);
   const zodiacKeepOutGap = Math.max(5 * scale, 4);
@@ -1422,7 +2266,7 @@ function buildPointGroup(params: {
       : glyphFontSize;
 
     const rawGlyphRadius = radius;
-    const glyphRadius = isExternalLayer
+    const glyphRadius = isExternalLayer || column
       ? rawGlyphRadius
       : clamp(
           rawGlyphRadius,
@@ -1432,7 +2276,9 @@ function buildPointGroup(params: {
 
     const connectorRadius = glyphRadius;
     const glyphClearance = pointGlyphFontSize * 0.34;
-    const tickLine = isExternalLayer
+    const tickLine = column
+      ? lineFromPolar(center, column.outerTick[0], column.outerTick[1], tickAngle)
+      : isExternalLayer
       ? lineFromPolar(
           center,
           Math.max(rings.aspects.r1, rings.aspects.r2 - tickLength * 0.5),
@@ -1465,7 +2311,13 @@ function buildPointGroup(params: {
     });
     // Minimum tangential gap between adjacent glyph centres. A glyph is only ~0.45×fontSize
     // wide, so this keeps clusters tight while still preventing glyphs from overlapping.
-    const labelTangentDemandPx = pointGlyphFontSize * 0.72;
+    // A column is as wide as its widest row; text rows sit nearer the centre, where the same
+    // width costs more angle, so scale them to the glyph's radius.
+    const columnTextDemandPx = column
+      ? estimateTextWidth("29'", column.rails.find((rail) => rail.id === "degree")?.fontSize ?? 0)
+        * (glyphRadius / Math.max(column.innerRadius, 1))
+      : 0;
+    const labelTangentDemandPx = Math.max(pointGlyphFontSize * 0.72, columnTextDemandPx);
     const configuredTangentDemandPx = layer.collisionThresholdDegrees
       ? deg2rad(clamp(layer.collisionThresholdDegrees, 0, 30)) * glyphRadius
       : 0;
@@ -1474,6 +2326,9 @@ function buildPointGroup(params: {
     return {
       seed,
       tickAngle,
+      innerTickLine: column
+        ? lineFromPolar(center, column.innerTick[0], column.innerTick[1], tickAngle)
+        : undefined,
       tickLine,
       trueAnchor,
       connectorRadius,
@@ -1525,18 +2380,19 @@ function buildPointGroup(params: {
       labelAngle: visualAngle,
       connectorRadius: intent.connectorRadius,
       glyphPosition,
-      mode: pointConnectorMode,
+      mode: connectorMode,
     });
     const connector = buildPointLineConnector({
       trueAnchor: point.trueAnchor,
       glyphPosition,
-      mode: pointConnectorMode,
+      mode: connectorMode,
       tickAngle: intent.tickAngle,
       displayAngle: visualAngle,
     });
 
     return {
       ...point,
+      innerTickLine: intent.innerTickLine,
       leaderArc,
       connector,
     };
@@ -1544,8 +2400,11 @@ function buildPointGroup(params: {
   return {
     id: layer.id,
     label: layer.label,
+    style: column ? "column" : "glyph",
     color,
     tickColor,
+    colorToken: layer.colorToken ?? "planetGlyph",
+    tickToken: layer.tickToken ?? layer.colorToken ?? "planetTick",
     radius,
     rails,
     points,
@@ -1706,6 +2565,86 @@ function buildPositionRails(params: {
   ];
 }
 
+interface PlanetColumnLayout {
+  glyphFontSize: number;
+  glyphRadius: number;
+  /** Radius of the column's innermost edge, where tangential room is tightest. */
+  innerRadius: number;
+  rails: AstroWheelPositionRail[];
+  outerTick: [number, number];
+  innerTick: [number, number];
+}
+
+/**
+ * Stacks a planet column between the zodiac's inner edge and the aspect circle: glyph,
+ * degree, sign, minutes, toward the centre, with the retrograde mark beside the glyph.
+ * Sizes are proportions of the glyph size, shrunk together when the ring is too thin.
+ */
+function buildPlanetColumnLayout(params: {
+  rings: Record<AstroWheelRing["id"], AstroWheelRing>;
+  scale: number;
+  glyphFontSize: number;
+  visibility: Required<AstroWheelRailVisibility>;
+}): PlanetColumnLayout {
+  const { rings, scale, visibility } = params;
+  const tickLength = 8 * scale;
+  const top = rings.zodiac.r1;
+  const bottom = rings.aspects.r2 + tickLength + 3 * scale;
+  // Sizes in glyph-size units. Text rows are horizontal, so where a column runs sideways
+  // (near the ascendant and descendant) a row takes its width along the column: each row
+  // gets room for its width ("29°" is about three characters).
+  const fonts = { degree: 0.42, sign: 0.46, minutes: 0.38 };
+  const room = {
+    topGap: 0.16,
+    glyph: 0.66,
+    degree: estimateTextWidth("29°", fonts.degree),
+    sign: fonts.sign,
+    minutes: estimateTextWidth("59'", fonts.minutes),
+    gap: 0.1,
+  };
+  const units = room.topGap + room.glyph
+    + (visibility.degree ? room.gap + room.degree : 0)
+    + (visibility.sign ? room.gap + room.sign : 0)
+    + (visibility.minutes ? room.gap + room.minutes : 0);
+  const size = Math.min(params.glyphFontSize, (top - bottom) / units);
+
+  let cursor = top - size * room.topGap;
+  const glyphRadius = cursor - (size * room.glyph) / 2;
+  cursor -= size * room.glyph;
+  const rails: AstroWheelPositionRail[] = [];
+  const stack = (id: AstroWheelPositionRailId, label: string, rowRoom: number, fontSize: number, visible: boolean) => {
+    if (!visible) {
+      rails.push({ id, label, radius: round(cursor), visible: false });
+      return;
+    }
+    cursor -= size * room.gap;
+    rails.push({ id, label, radius: round(cursor - (size * rowRoom) / 2), visible: true, fontSize: round(size * fontSize) });
+    cursor -= size * rowRoom;
+  };
+  stack("degree", "Degree", room.degree, fonts.degree, visibility.degree);
+  // Rail labels draw sign glyphs at 0.78 of the rail size, so size the rail to get the
+  // intended glyph height.
+  stack("sign", "Sign", room.sign, fonts.sign / 0.78, visibility.sign);
+  stack("minutes", "Minutes", room.minutes, fonts.minutes, visibility.minutes);
+  rails.push({
+    id: "retrograde",
+    label: "Retrograde",
+    radius: round(glyphRadius - size * 0.26),
+    visible: visibility.retrograde,
+    fontSize: round(size * 0.65),
+    tangentOffset: round(size * 0.55),
+  });
+
+  return {
+    glyphFontSize: size,
+    glyphRadius,
+    innerRadius: cursor,
+    rails,
+    outerTick: [rings.zodiac.r1, rings.zodiac.r1 + tickLength],
+    innerTick: [rings.aspects.r2, rings.aspects.r2 + tickLength],
+  };
+}
+
 function buildPointRailLabels(params: {
   seed: PointSeed;
   rails: readonly AstroWheelPositionRail[];
@@ -1715,8 +2654,9 @@ function buildPointRailLabels(params: {
   glyphFontSize: number;
 }): AstroWheelPointRailLabel[] {
   const position = params.seed.zodiacPosition ? formatInlinePosition(params.seed.zodiacPosition) : null;
-  const fontSize = clamp(params.glyphFontSize * 0.25, 5, 8);
+  const defaultFontSize = clamp(params.glyphFontSize * 0.25, 5, 8);
   return params.rails.flatMap((rail) => {
+    const fontSize = rail.fontSize ?? defaultFontSize;
     let text = "";
     let sign: AstroWheelZodiacSign | undefined;
     let glyphScale: number | undefined;
@@ -1733,7 +2673,7 @@ function buildPointRailLabels(params: {
       railId: rail.id,
       text,
       sign,
-      position: polarToXY(params.center.x, params.center.y, rail.radius, params.displayAngle),
+      position: polarWithNudge(params.center.x, params.center.y, rail.radius, params.displayAngle, 0, rail.tangentOffset ?? 0),
       angle: params.displayAngle,
       fontSize,
       glyphScale,
@@ -1828,7 +2768,12 @@ function buildAspectGroup(params: {
 
     const spec = findAspectSpec(edge.aspect, layer.aspectSpecs);
     const maxOrb = spec?.orb ?? 8;
-    const opacity = clamp((1 - edge.orb / Math.max(maxOrb, 0.001)) * (layer.opacityScale ?? 1), 0.25, 0.92);
+    const tightness = aspectTightness(edge.orb, maxOrb, layer.tightness);
+    const nature = ASTRO_WHEEL_ASPECT_NATURE[edge.aspect as AspectName] ?? "minor";
+    const baseWidth = layer.strokeWidth ?? 1.1;
+    const strokeWidth = tightness === "tight" ? baseWidth * 2.4 : baseWidth;
+    const opacity = clamp(0.92 * (layer.opacityScale ?? 1), 0.1, 1);
+    const explicitColor = layer.color ?? layer.colors?.[edge.aspect];
     const a = layer.radius || layer.radiusScale
       ? polarToXY(center.x, center.y, aspectRadius, angleOf(planetA.longitude))
       : planetA.trueAnchor;
@@ -1846,7 +2791,8 @@ function buildAspectGroup(params: {
       aspectAngle: edge.aspectAngle,
       delta: edge.delta,
       orb: edge.orb,
-      color: layer.color ?? layer.colors?.[edge.aspect] ?? palette.aspects[edge.aspect] ?? palette.label,
+      color: explicitColor ?? palette.aspects[edge.aspect] ?? palette.label,
+      colorToken: explicitColor ? undefined : (`aspect:${edge.aspect}` as PaintToken),
       opacity,
       line: {
         x1: a.x,
@@ -1854,7 +2800,10 @@ function buildAspectGroup(params: {
         x2: b.x,
         y2: b.y,
       },
-      strokeWidth: layer.strokeWidth ?? 1.25,
+      strokeWidth,
+      nature,
+      tightness,
+      dashArray: tightness === "wide" ? "1 4" : undefined,
     }];
   });
 
@@ -1863,6 +2812,18 @@ function buildAspectGroup(params: {
     label: layer.label,
     aspectLines,
   };
+}
+
+function aspectTightness(
+  orb: number,
+  maxOrb: number,
+  options: AstroWheelAspectTightness | undefined
+): AstroWheelAspectLine["tightness"] {
+  const tightOrb = options?.tightOrb ?? DEFAULT_ASPECT_TIGHTNESS.tightOrb;
+  const wideFraction = options?.wideFraction ?? DEFAULT_ASPECT_TIGHTNESS.wideFraction;
+  if (orb <= tightOrb) return "tight";
+  if (orb > wideFraction * maxOrb) return "wide";
+  return "normal";
 }
 
 function getPointSeeds(
@@ -2203,64 +3164,12 @@ function getSourceAspectEdges(
   }
 
   if (options.aspectSpecs) {
-    return computeAspectEdges(chart.planets, options.aspectSpecs);
+    return computeAspects(chart.planets, [...options.aspectSpecs]);
   }
 
   return chart.aspects?.length
     ? chart.aspects
-    : computeAspectEdges(chart.planets, ASTRO_WHEEL_DEFAULT_ASPECT_SPECS);
-}
-
-function computeAspectEdges(
-  planets: Record<string, { longitude: number }>,
-  specs: readonly AspectSpec[]
-): AspectEdge[] {
-  const keys = Object.keys(planets);
-  const edges: AspectEdge[] = [];
-
-  for (let i = 0; i < keys.length; i++) {
-    for (let j = i + 1; j < keys.length; j++) {
-      const planetA = planets[keys[i]];
-      const planetB = planets[keys[j]];
-      const match = getAspectMatch(planetA.longitude, planetB.longitude, specs);
-      if (!match) {
-        continue;
-      }
-
-      edges.push({
-        planetA: keys[i],
-        planetB: keys[j],
-        longitudeA: normalizeAngle(planetA.longitude),
-        longitudeB: normalizeAngle(planetB.longitude),
-        aspect: match.spec.name,
-        aspectAngle: match.spec.angle,
-        delta: match.delta,
-        orb: match.orb,
-      });
-    }
-  }
-
-  return edges;
-}
-
-function getAspectMatch(
-  lonA: number,
-  lonB: number,
-  specs: readonly AspectSpec[]
-): { spec: AspectSpec; orb: number; delta: number } | null {
-  const delta = Math.min(
-    normalizeAngle(lonB - lonA),
-    normalizeAngle(lonA - lonB)
-  );
-
-  for (const spec of specs) {
-    const orb = Math.abs(delta - spec.angle);
-    if (orb <= spec.orb) {
-      return { spec, orb, delta };
-    }
-  }
-
-  return null;
+    : computeAspects(chart.planets, [...ASTRO_WHEEL_DEFAULT_ASPECT_SPECS]);
 }
 
 function shortestLongitudeDistance(a: number, b: number) {
@@ -2324,39 +3233,197 @@ function buildRingMap(
   return result;
 }
 
-function resolvePalette(
+function resolveTheme(
   palette: AstroWheelPalette = "default",
-  background: string | "transparent" = "transparent"
-): ResolvedAstroWheelPalette {
-  const base = palette === "monochrome" ? MONOCHROME_PALETTE : DEFAULT_PALETTE;
-  if (palette === "default" || palette === "monochrome") {
-    return {
-      ...clonePalette(base),
-      glyphHalo: defaultGlyphHalo(background),
-    };
+  background: string | "transparent" = "transparent",
+  theme: AstroWheelTheme = "light"
+): ResolvedAstroWheelTheme {
+  const options: AstroWheelPaletteOptions = typeof palette === "string" ? { base: palette } : palette;
+  const baseName = options.base ?? "default";
+  const zodiacBand = options.zodiacBand ?? "filled";
+  const { dark: darkOverrides, base: _base, zodiacBand: _band, ...lightOverrides } = options;
+  void _base;
+  void _band;
+
+  const lightBase = clonePalette(baseName === "monochrome" ? MONOCHROME_PALETTE : DEFAULT_PALETTE);
+  const darkBase = clonePalette(baseName === "monochrome" ? MONOCHROME_DARK_PALETTE : DEFAULT_DARK_PALETTE);
+  if (background !== "transparent") {
+    lightBase.background = background;
   }
+  lightBase.glyphHalo = background === "transparent" ? "#fff" : background;
+
+  const light = applyPaletteOverrides(lightBase, lightOverrides);
+  // The dark theme inherits the caller's sign/element/aspect choices unless it overrides them.
+  const dark = applyPaletteOverrides(
+    {
+      ...darkBase,
+      signColors: { ...darkBase.signColors, ...(lightOverrides.signColors ?? {}) },
+      elementColors: { ...darkBase.elementColors, ...(lightOverrides.elementColors ?? {}) },
+      elementGlyphColors: { ...darkBase.elementGlyphColors, ...(lightOverrides.elementGlyphColors ?? {}) },
+      aspects: { ...darkBase.aspects, ...(lightOverrides.aspects ?? {}) },
+    },
+    { glyphHalo: darkOverrides?.background, ...darkOverrides }
+  );
 
   return {
-    ...base,
-    ...palette,
-    glyphHalo: palette.glyphHalo ?? defaultGlyphHalo(background),
-    signColors: {
-      ...base.signColors,
-      ...(palette.signColors ?? {}),
-    },
-    elementColors: {
-      ...base.elementColors,
-      ...(palette.elementColors ?? {}),
-    },
-    aspects: {
-      ...base.aspects,
-      ...(palette.aspects ?? {}),
-    },
+    theme,
+    zodiacBand,
+    light,
+    dark,
+    active: theme === "dark" ? dark : light,
   };
 }
 
-function defaultGlyphHalo(background: string | "transparent") {
-  return background === "transparent" ? "#fff" : background;
+type PaletteColorKey = Exclude<keyof ResolvedAstroWheelPalette, "signColors" | "elementColors" | "elementGlyphColors" | "aspects">;
+
+/**
+ * A colour slot of the wheel: a palette key, `sign:<Sign>`, `element:<element>` or
+ * `aspect:<name>`. Each slot becomes one CSS variable.
+ */
+type PaintToken =
+  | PaletteColorKey
+  | `sign:${AstroWheelZodiacSign}`
+  | `element:${AstroWheelElement}`
+  | `glyph:${AstroWheelElement}`
+  | `aspect:${string}`;
+
+interface PaintSpec {
+  className?: string;
+  fill?: PaintToken;
+  stroke?: PaintToken;
+  /** Sets `color` and `stroke`, for glyph groups whose primitives use `currentColor`. */
+  color?: PaintToken;
+}
+
+/**
+ * Writes colours twice: as presentation attributes holding the active theme's colour
+ * (read by renderers without CSS variables, such as librsvg) and as classes whose rules
+ * read CSS variables, so browsers can switch the theme with a `dark` class.
+ */
+class WheelPaint {
+  private readonly used = new Set<string>();
+
+  constructor(readonly theme: ResolvedAstroWheelTheme) {}
+
+  value(token: PaintToken, palette: ResolvedAstroWheelPalette = this.theme.active): string {
+    return paintValue(palette, token);
+  }
+
+  attrs(spec: PaintSpec): string {
+    const classes = spec.className ? [spec.className] : [];
+    const attributes: string[] = [];
+    if (spec.fill) {
+      classes.push(this.className("f", spec.fill));
+      attributes.push(`fill="${escapeAttr(this.value(spec.fill))}"`);
+    }
+    if (spec.stroke) {
+      classes.push(this.className("s", spec.stroke));
+      attributes.push(`stroke="${escapeAttr(this.value(spec.stroke))}"`);
+    }
+    if (spec.color) {
+      classes.push(this.className("c", spec.color));
+      const color = escapeAttr(this.value(spec.color));
+      attributes.push(`color="${color}"`, `stroke="${color}"`);
+    }
+    return [`class="${classes.join(" ")}"`, ...attributes].join(" ");
+  }
+
+  /** A `var()` with the active colour as fallback, for colours inside raw glyph markup. */
+  inlineVar(token: PaintToken): string {
+    this.used.add(`v:${token}`);
+    return `var(${this.variable(token)}, ${this.value(token)})`;
+  }
+
+  floodClass(token: PaintToken): string {
+    return this.className("flood", token);
+  }
+
+  rootClass(): string {
+    return ["astro-wheel", this.theme.theme === "dark" ? "dark" : "", this.theme.theme === "auto" ? "aw-auto" : ""]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  rootStyle(): string {
+    return this.tokens()
+      .map((token) => `${this.variable(token, "l")}:${this.value(token, this.theme.light)};${this.variable(token, "d")}:${this.value(token, this.theme.dark)}`)
+      .join(";");
+  }
+
+  styleSheet(): string {
+    const tokens = this.tokens();
+    const assign = (scheme: "l" | "d") =>
+      tokens.map((token) => `${this.variable(token)}:var(${this.variable(token, scheme)})`).join(";");
+    const rules = [
+      `.astro-wheel{${assign("l")}}`,
+      `.dark .astro-wheel,.astro-wheel.dark{${assign("d")}}`,
+      `@media (prefers-color-scheme:dark){.astro-wheel.aw-auto{${assign("d")}}}`,
+    ];
+    const properties = { f: "fill", s: "stroke", flood: "flood-color" } as const;
+    for (const entry of [...this.used].sort()) {
+      const [usage, ...rest] = entry.split(":");
+      const token = rest.join(":") as PaintToken;
+      if (usage === "v") continue;
+      const variable = `var(${this.variable(token)})`;
+      const declarations = usage === "c"
+        ? `color:${variable};stroke:${variable}`
+        : `${properties[usage as keyof typeof properties]}:${variable}`;
+      rules.push(`.${this.classFor(usage, token)}{${declarations}}`);
+    }
+    return rules.join("\n");
+  }
+
+  private tokens(): PaintToken[] {
+    const tokens = new Set<PaintToken>();
+    for (const entry of this.used) {
+      tokens.add(entry.slice(entry.indexOf(":") + 1) as PaintToken);
+    }
+    return [...tokens].sort();
+  }
+
+  private className(usage: string, token: PaintToken): string {
+    this.used.add(`${usage}:${token}`);
+    return this.classFor(usage, token);
+  }
+
+  private classFor(usage: string, token: PaintToken): string {
+    return `aw-${usage}-${tokenSlug(token)}`;
+  }
+
+  private variable(token: PaintToken, scheme?: "l" | "d"): string {
+    return `--aw-${scheme ? `${scheme}-` : ""}${tokenSlug(token)}`;
+  }
+}
+
+function elementOf(sign: AstroWheelZodiacSign): AstroWheelElement {
+  return ASTRO_WHEEL_ZODIAC_SIGNS.find((entry) => entry.sign === sign)?.element ?? "fire";
+}
+
+function tokenSlug(token: string): string {
+  return token
+    .replace(/:/g, "-")
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function applyPaletteOverrides(
+  base: ResolvedAstroWheelPalette,
+  overrides: AstroWheelPaletteOverrides
+): ResolvedAstroWheelPalette {
+  const defined = Object.fromEntries(
+    Object.entries(overrides).filter(([, value]) => value !== undefined)
+  ) as AstroWheelPaletteOverrides;
+  return {
+    ...base,
+    ...defined,
+    signColors: { ...base.signColors, ...(defined.signColors ?? {}) },
+    elementColors: { ...base.elementColors, ...(defined.elementColors ?? {}) },
+    elementGlyphColors: { ...base.elementGlyphColors, ...(defined.elementGlyphColors ?? {}) },
+    aspects: { ...base.aspects, ...(defined.aspects ?? {}) },
+  } as ResolvedAstroWheelPalette;
 }
 
 function clonePalette(palette: ResolvedAstroWheelPalette): ResolvedAstroWheelPalette {
@@ -2364,6 +3431,7 @@ function clonePalette(palette: ResolvedAstroWheelPalette): ResolvedAstroWheelPal
     ...palette,
     signColors: { ...palette.signColors },
     elementColors: { ...palette.elementColors },
+    elementGlyphColors: { ...palette.elementGlyphColors },
     aspects: { ...palette.aspects },
   };
 }
@@ -2402,11 +3470,11 @@ function resolveHouseOptions(options: boolean | AstroWheelHouseOptions | undefin
 
 function resolvePointOptions(options: boolean | AstroWheelPointOptions | undefined): ResolvedPointOptions {
   if (options === false) {
-    return { enabled: false, nodes: false, vertex: false };
+    return { enabled: false, nodes: false, vertex: false, nodeAndLilith: "mean" };
   }
 
   if (options === true || options === undefined) {
-    return { enabled: true, nodes: true, vertex: true };
+    return { enabled: true, nodes: true, vertex: true, nodeAndLilith: "mean" };
   }
 
   return {
@@ -2414,6 +3482,7 @@ function resolvePointOptions(options: boolean | AstroWheelPointOptions | undefin
     nodes: options.nodes ?? true,
     vertex: options.vertex ?? true,
     collisionThresholdDegrees: options.collisionThresholdDegrees,
+    nodeAndLilith: options.nodeAndLilith ?? "mean",
   };
 }
 
@@ -2430,6 +3499,8 @@ function resolveAspectOptions(options: boolean | AstroWheelAspectOptions | undef
     enabled: options.enabled ?? true,
     edges: options.edges,
     aspectSpecs: options.aspectSpecs,
+    tightness: options.tightness,
+    angles: options.angles,
   };
 }
 
@@ -2473,8 +3544,16 @@ function pointGlyphKey(name: string) {
   return POINT_GLYPH_ALIASES[key] ?? key;
 }
 
-function resolveExcludedBodies(excludeBodies: readonly string[] | undefined) {
-  return new Set((excludeBodies ?? []).map((body) => normalizePointKey(body)));
+function resolveExcludedBodies(
+  excludeBodies: readonly string[] | undefined,
+  nodeAndLilith: AstroWheelNodeAndLilith = "mean"
+) {
+  const hidden = nodeAndLilith === "mean"
+    ? ["true node", "lilith true", "true lilith"]
+    : nodeAndLilith === "true"
+      ? ["mean node", "lilith mean", "mean lilith"]
+      : [];
+  return new Set([...(excludeBodies ?? []), ...hidden].map((body) => normalizePointKey(body)));
 }
 
 function isExcludedBody(name: string, excludedBodies: ReadonlySet<string>) {

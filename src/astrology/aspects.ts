@@ -1,4 +1,7 @@
-import { normalizeAngle } from "./swisseph";
+// The pure angle helper lives in the WASM wrapper's source module, which has no runtime
+// imports; importing it from "./swisseph" would load the WASM runtime, and this module is
+// also used by `kaabalah/visual`.
+import { normalizeAngle } from "../../wasm/src/swisseph";
 
 export type AspectName =
   | "conjunction"
@@ -86,6 +89,15 @@ export function computeAspects(
     }
   }
   return edges;
+}
+
+/** A chart's aspect points: its planets plus the ascendant and MC, keyed `ascendant` and `mc`. */
+export function withChartAngles(
+  planets: Record<string, { longitude: number }>,
+  ascendantLongitude: number,
+  mcLongitude: number
+): Record<string, { longitude: number }> {
+  return { ...planets, ascendant: { longitude: ascendantLongitude }, mc: { longitude: mcLongitude } };
 }
 
 export function computeSynastryAspects(

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted (multi-chart scope superseded by ADR-0009)
 supersedes:
   - ADR-0003
   - astrology-wheel portions of ADR-0002
