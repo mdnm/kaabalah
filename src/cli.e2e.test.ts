@@ -1193,6 +1193,42 @@ describe("CLI contract", () => {
     expect(readFileSync(outputPath, "utf8")).toContain(`id="astro-wheel-zodiac"`);
   });
 
+  it("draws a transit wheel from --transit-date and refuses it beside a second chart", () => {
+    const base = [
+      "astrology:wheel",
+      "1990-01-15",
+      "14:30",
+      "--lat=40.7128",
+      "--lon=-74.006",
+      "--timezone=America/New_York",
+      "--wasm-path",
+      REAL_WASM_PATH,
+      "--ephe-path",
+      REAL_EPHE_PATH,
+      "--json",
+      "--compact",
+    ];
+    const result = runCli([...base, "--transit-date=2026-03-20", "--transit-time=09:00", "--transit-timezone=UTC"]);
+    assertSuccess(result, "astrology:wheel --transit-date");
+
+    const payload = JSON.parse(result.stdout) as {
+      svg: string;
+      input: { natal: { date: string }; transit: { date: string; time: string; latitude: number; dateUtc: string } };
+      options: { layout: string };
+    };
+    expect(payload.options.layout).toBe("transit");
+    expect(payload.input.natal.date).toBe("1990-01-15");
+    expect(payload.input.transit).toMatchObject({ date: "2026-03-20", time: "09:00", latitude: 40.7128, dateUtc: "2026-03-20T09:00:00.000Z" });
+    expect(payload.svg).toContain(`data-wheel-layout="transit"`);
+    expect(payload.svg).toContain(`data-chart="natal"`);
+    expect(payload.svg).toContain(`data-chart="transit"`);
+    expect(payload.svg).not.toContain("NaN");
+
+    const both = runCli([...base, "--transit-date=2026-03-20", "--b-date=1992-06-03", "--b-lat=51.5", "--b-lon=-0.12"]);
+    expect(both.status).toBe(1);
+    expect(JSON.parse(both.stdout)).toMatchObject({ error: true, code: "INVALID_ARGUMENT" });
+  });
+
   it("supports --input-json=- to read a JSON object from stdin", () => {
     const result = runCli(
       ["numerology", "--input-json=-", "--json", "--compact", "--fields=kaabalistic.lifePath.reducedValue"],

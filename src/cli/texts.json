@@ -1123,6 +1123,18 @@
     "en": "Unknown value \"{0}\" for --{1}. Expected one of: {2}.",
     "pt": "Valor desconhecido \"{0}\" para --{1}. Use um destes: {2}."
   },
+  "A wheel takes either a second chart (--b-*) or a transit date (--transit-date), not both.": {
+    "en": "A wheel takes either a second chart (--b-*) or a transit date (--transit-date), not both.",
+    "pt": "A roda aceita um segundo mapa (--b-*) ou uma data de trânsito (--transit-date), não os dois."
+  },
+  "--transit-lat must be a number from -90 to 90.": {
+    "en": "--transit-lat must be a number from -90 to 90.",
+    "pt": "--transit-lat deve ser um número de -90 a 90."
+  },
+  "--transit-lon must be a number from -180 to 180.": {
+    "en": "--transit-lon must be a number from -180 to 180.",
+    "pt": "--transit-lon deve ser um número de -180 a 180."
+  },
   "--padding must be a non-negative number.": {
     "en": "--padding must be a non-negative number.",
     "pt": "--padding deve ser um número não negativo."

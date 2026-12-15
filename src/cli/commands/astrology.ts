@@ -1535,7 +1535,46 @@ function chartFromPrefixedFlags(flags: Flags, prefix: string): Record<string, un
 }
 
 /**
- * Synastry wheel aspect specs from `--aspect-types` and `--max-orb`: the named aspects (else
+ * The transit moment of a transit wheel: `--transit-date` (required to get one), `--transit-time`
+ * (default 12:00), `--transit-lat`/`--transit-lon` (default: the natal place) and
+ * `--transit-timezone` (default: resolved from the coordinates), or the same keys in camel case
+ * in `--input-json`.
+ */
+function parseWheelTransitInput(
+  flags: Flags,
+  inputPayload: InputPayload,
+  natal: { latitude: number; longitude: number }
+) {
+  const dateStr = getInputString(inputPayload, "transitDate") ?? getFlagString(flags, "transit-date");
+  if (!dateStr) {
+    return undefined;
+  }
+  validateDateString(dateStr, flags);
+  const timeStr = getInputString(inputPayload, "transitTime") ?? getFlagString(flags, "transit-time") ?? "12:00";
+  const { hour, minute, second } = parseTimeValue(timeStr, flags, {
+    invalidFormat: (v) => cliText("Invalid transit time format: \"{0}\". Use HH:MM or HH:MM:SS.", [v]),
+    invalidValue: (v) => cliText("Invalid transit time: \"{0}\". Hours 0-23, minutes and seconds 0-59.", [v]),
+  });
+  const latitude = inputPayload?.transitLat != null ? Number(inputPayload.transitLat) : getFlagNumber(flags, "transit-lat");
+  const longitude = inputPayload?.transitLon != null ? Number(inputPayload.transitLon) : getFlagNumber(flags, "transit-lon");
+  if (latitude != null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) {
+    exitWithError("INVALID_ARGUMENT", cliText("--transit-lat must be a number from -90 to 90."), flags);
+  }
+  if (longitude != null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180)) {
+    exitWithError("INVALID_ARGUMENT", cliText("--transit-lon must be a number from -180 to 180."), flags);
+  }
+  return {
+    dateStr,
+    timeStr,
+    date: buildBirthDate(dateStr, hour, minute, second),
+    latitude: latitude ?? natal.latitude,
+    longitude: longitude ?? natal.longitude,
+    timezone: getInputString(inputPayload, "transitTimezone") ?? getFlagString(flags, "transit-timezone"),
+  };
+}
+
+/**
+ * Multi-chart wheel aspect specs from `--aspect-types` and `--max-orb`: the named aspects (else
  * the wheel's majors) with their orbs capped at the maximum. Undefined keeps the wheel default.
  */
 function synastryWheelAspectSpecs(params: {
@@ -1584,6 +1623,16 @@ export async function cmdAstrologyWheel(
     a: getInputString(inputPayload, "labelA") ?? getFlagString(flags, "a-label"),
     b: getInputString(inputPayload, "labelB") ?? getFlagString(flags, "b-label"),
   };
+  // A transit date (transitDate in --input-json, or --transit-date) draws a transit wheel
+  // around the positional chart. There is no implicit "today": the date selects the layout.
+  const transitInput = parseWheelTransitInput(flags, inputPayload, input);
+  if (transitInput && chartBInput) {
+    exitWithError(
+      "INVALID_ARGUMENT",
+      cliText("A wheel takes either a second chart (--b-*) or a transit date (--transit-date), not both."),
+      flags
+    );
+  }
 
   try {
     await initWasm(runtimePaths, executionContext);
@@ -1641,6 +1690,44 @@ export async function cmdAstrologyWheel(
       });
       inputEcho = { chartA: formatSingleChartInputEcho(input), chartB: formatSingleChartInputEcho(chartBInput) };
       serializedOptions = { ...serializeAstroWheelOptions(wheelOptions), layout: "synastry", planetStyle: "glyph" };
+    } else if (transitInput) {
+      const transitChart = await astroModule.getBirthChart({
+        date: transitInput.date,
+        latitude: transitInput.latitude,
+        longitude: transitInput.longitude,
+        houseSystem: input.houseSystemCode as unknown as typeof HouseSystem[keyof typeof HouseSystem],
+        timeZoneSettings: transitInput.timezone ? { timeZone: transitInput.timezone } : { autoTimeZone: true },
+      });
+      executionContext.throwIfInterrupted();
+      const aspectSpecs = synastryWheelAspectSpecs({
+        aspectFilter,
+        maxOrb,
+        allSpecs: astroModule.DEFAULT_ASPECT_SPECS,
+        defaultSpecs: visual.ASTRO_WHEEL_MAJOR_ASPECT_SPECS,
+      });
+      const aspects = wheelOptions.aspects === false
+        ? false
+        : {
+            ...(typeof wheelOptions.aspects === "object" ? wheelOptions.aspects : {}),
+            ...(aspectSpecs ? { aspectSpecs } : {}),
+          };
+      svg = visual.generateTransitWheelSvg(chart, transitChart, {
+        ...wheelOptions,
+        layout: { maxPointDisplacementDegrees: wheelOptions.layout?.maxPointDisplacementDegrees },
+        aspects,
+      });
+      inputEcho = {
+        natal: formatSingleChartInputEcho(input),
+        transit: {
+          date: transitInput.dateStr,
+          time: transitInput.timeStr,
+          latitude: transitInput.latitude,
+          longitude: transitInput.longitude,
+          timezone: transitInput.timezone ?? "auto",
+          dateUtc: transitChart.dateUtc.toISOString(),
+        },
+      };
+      serializedOptions = { ...serializeAstroWheelOptions(wheelOptions), layout: "transit", planetStyle: "compact" };
     } else {
       svg = visual.generateAstroWheelSvg(filteredChart, wheelOptions);
       inputEcho = formatSingleChartInputEcho(input);
