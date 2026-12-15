@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 8.14.0 - 2026-12-15
 
 - **Changed look.** The astrology wheel draws each planet as a column (glyph, degree, element-coloured sign, minutes) with true-position ticks on the zodiac's inner edge and the aspect circle; `layout.planetStyle: "glyph"` keeps the glyph-only style. Ticks hang from the zodiac band's outer edge, the angle degrees sit just outside the band, house cusps stop at the band, and aspect lines show tightness by width and dash (hard aspects red, soft blue). Wheels draw one lunar node and one Lilith, the mean ones (`points.nodeAndLilith`).
 - Wheel themes: colours are written as attributes and as classes driven by CSS variables, so a `dark` class or `theme: "auto"` switches a wheel in the browser while PNG converters still draw it. Palettes take `base`, `zodiacBand: "neutral"` (plain band, element-coloured glyphs) and `dark` overrides. Planets carry `data-point`, `data-chart` and a readable title; aspect lines carry nature, tightness, orb and a title.
