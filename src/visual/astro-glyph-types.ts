@@ -53,7 +53,11 @@ export type AstroWheelAspectGlyphKey =
   | "semisquare"
   | "sesquisquare"
   | "inconjunct"
-  | "semisextile";
+  | "semisextile"
+  | "quintile"
+  | "biquintile"
+  | "parallel"
+  | "contraparallel";
 
 export type AstroWheelAngleGlyphKey = "asc" | "mc" | "dsc" | "ic" | "vertex";
 

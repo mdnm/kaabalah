@@ -101,4 +101,8 @@ export const SOURCE_ASPECT_GLYPH_PRIMITIVES = {
   "sesquisquare": strokedGlyph(`<path d="M-30,-34 L30,-34 L30,20 L-30,20 Z M0,20 L0,42 L30,42"/>`),
   "semisextile": strokedGlyph(`<path d="M-34,34 L34,34 M-24,-32 L0,28 L24,-32"/>`),
   "inconjunct": strokedGlyph(`<path d="M-34,-32 L34,-32 M-24,-26 L-8,36 M24,-26 L8,36"/>`),
+  "quintile": strokedGlyph(`<circle cx="0" cy="-4" r="31"/><path d="M8,14 L32,40"/>`),
+  "biquintile": strokedGlyph(`<path d="M-42,-38 L-42,22"/><circle cx="-30" cy="10" r="12"/><circle cx="16" cy="-4" r="24"/><path d="M22,12 L40,34"/>`),
+  "parallel": strokedGlyph(`<path d="M-14,-40 L-14,40 M14,-40 L14,40"/>`),
+  "contraparallel": strokedGlyph(`<path d="M-14,-40 L-14,40 M14,-40 L14,40 M-34,0 L34,0"/>`),
 } satisfies Record<AstroWheelAspectGlyphKey, readonly AstroGlyphPrimitive[]>;

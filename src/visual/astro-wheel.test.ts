@@ -1107,6 +1107,7 @@ describe("astro wheel visual module", () => {
     const expected: (keyof typeof ASPECT_GLYPH_PRIMITIVES)[] = [
       "conjunction", "opposition", "square", "trine", "sextile",
       "semisquare", "sesquisquare", "inconjunct", "semisextile",
+      "quintile", "biquintile", "parallel", "contraparallel",
     ];
 
     for (const key of expected) {
