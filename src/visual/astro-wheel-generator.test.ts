@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const docsPublic = resolve(repoRoot, "docs/public");
 
 describe("astro wheel SVG generator", () => {
-  it("generates the supported docs wheel SVGs without a transit wheel", () => {
+  it("generates the natal, synastry and transit docs wheel SVGs", () => {
     execFileSync("npm", ["run", "generate:wheel"], {
       cwd: repoRoot,
       encoding: "utf8",
@@ -16,7 +16,7 @@ describe("astro wheel SVG generator", () => {
     });
 
     const natal = ["wheel-default.svg", "wheel-neutral.svg", "wheel-glyph.svg", "wheel-monochrome.svg", "wheel-no-aspects.svg"];
-    for (const file of [...natal, "wheel-synastry.svg"]) {
+    for (const file of [...natal, "wheel-synastry.svg", "wheel-transit.svg"]) {
       const svg = readFileSync(resolve(docsPublic, file), "utf8");
 
       expect(svg).toContain(`<svg xmlns="http://www.w3.org/2000/svg"`);
@@ -24,7 +24,6 @@ describe("astro wheel SVG generator", () => {
       expect(svg).toContain(`id="astro-wheel-planets"`);
       expect(svg).not.toContain("NaN");
       expect(svg).not.toContain("undefined");
-      expect(svg).not.toContain(`data-point-group="transit"`);
       expect(svg).not.toContain(`class="astro-wheel-boundary-notch"`);
     }
     for (const file of natal) {
@@ -43,6 +42,10 @@ describe("astro wheel SVG generator", () => {
       .not.toContain(`class="astro-wheel-position-rail-label"`);
     expect(readFileSync(resolve(docsPublic, "wheel-no-aspects.svg"), "utf8"))
       .not.toContain(`id="astro-wheel-aspects"`);
-    expect(existsSync(resolve(docsPublic, "wheel-transit.svg"))).toBe(false);
+    const transit = readFileSync(resolve(docsPublic, "wheel-transit.svg"), "utf8");
+    expect(transit).toContain(`data-wheel-layout="transit"`);
+    expect(transit).toContain(`data-chart="natal"`);
+    expect(transit).toContain(`data-chart="transit"`);
+    expect(transit).toContain(`data-aspect-group="transit"`);
   });
 });

@@ -9,6 +9,7 @@ import {
   type HydratedPlanet,
   type ZodiacPosition,
 } from "../astrology";
+import { computeTransitAspects, type AspectSpec } from "../astrology/aspects";
 import {
   ASPECT_GLYPH_PRIMITIVES,
   ASPECT_GLYPHS,
@@ -22,6 +23,7 @@ import {
   generateAstroWheelSvg,
   generateGlyphSvg,
   generateSynastryWheelSvg,
+  generateTransitWheelSvg,
   getAstroGlyph,
   listAstroGlyphs,
   type AstroWheelZodiacSign,
@@ -821,6 +823,213 @@ describe("astro wheel visual module", () => {
       expect(fromEdges.match(/data-aspect-group="synastry" data-aspect=/g)?.length).toBe(expected.length);
       if (expected.some((edge) => edge.planetA === "ascendant" || edge.planetB === "ascendant")) {
         expect(svg).toContain(`="Ascendant"`);
+      }
+    });
+  });
+
+  describe("transit wheel", () => {
+    // Transit rings on a 600 viewBox: outer 288; transit 22, zodiac 13, natal 25, aspects 40.
+    const radius = (parts: number) => 288 - (288 * parts) / 100;
+    const outer = radius(0);
+    const zodiacOuter = radius(22);
+    const zodiacInner = radius(35);
+    const aspectRadius = radius(60);
+    const polar = (x: string | number, y: string | number) => {
+      const dx = Number(x) - 300;
+      const dy = Number(y) - 300;
+      return { r: Math.hypot(dx, dy), angle: (Math.atan2(dy, dx) * 180) / Math.PI };
+    };
+    const angleDelta = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+    const charts = () => {
+      const natal = sampleBirthChart();
+      const transit = shiftedChart(sampleBirthChart(), 25);
+      transit.planets.saturn = { ...transit.planets.saturn, longitudeSpeed: -0.03 };
+      return { natal, transit };
+    };
+    const blocks = (svg: string) => svg.split(`<g class="astro-wheel-point" `).slice(1);
+
+    it("draws natal points inside the zodiac and transit points outside it, with compact positions", () => {
+      const { natal, transit } = charts();
+      const svg = generateTransitWheelSvg(natal, transit, { background: "#fff" });
+      const natalPoints = [...svg.matchAll(/<g class="astro-wheel-point" data-point="[^"]+" data-chart="natal"/g)];
+      const transitPoints = [...svg.matchAll(/<g class="astro-wheel-point" data-point="[^"]+" data-chart="transit"/g)];
+
+      expect(svg).toContain(`data-wheel-layout="transit"`);
+      expect(svg).not.toContain("NaN");
+      expect(svg).not.toContain("undefined");
+      expect(svg).not.toMatch(/<[^>]*\sclass="[^"]*"[^>]*\sclass="/);
+      // Planets, Pars Fortunae and the vertex of each chart.
+      expect(natalPoints).toHaveLength(Object.keys(natal.planets).length + 2);
+      expect(transitPoints).toHaveLength(Object.keys(transit.planets).length + 2);
+      expect(svg).toContain(`<title>Saturn in Capricorn 10°00'</title>`);
+      expect(svg).toContain(`<title>Saturn in Aquarius 5°00' R</title>`);
+      // Every point carries its degree and minutes; no sign row (the zodiac beside it shows the sign).
+      for (const block of blocks(svg)) {
+        expect(block).toContain(`data-position-rail="degree"`);
+        expect(block).toContain(`data-position-rail="minutes"`);
+        expect(block).not.toContain(`data-position-rail="sign"`);
+      }
+    });
+
+    it("keeps both charts' house cusps exact and inside their own rings", () => {
+      const { natal, transit } = charts();
+      const svg = generateTransitWheelSvg(natal, transit);
+      const ascendant = natal.houses.ascendant.longitude;
+      for (const [chartId, chart, r1, r2] of [["natal", natal, aspectRadius, zodiacInner], ["transit", transit, zodiacOuter, outer]] as const) {
+        const cusps = [...svg.matchAll(new RegExp(`<line data-chart="${chartId}" data-house-cusp="(\\d+)" x1="([-\\d.]+)" y1="([-\\d.]+)" x2="([-\\d.]+)" y2="([-\\d.]+)"`, "g"))];
+        expect(cusps).toHaveLength(12);
+        for (const [, house, x1, y1, x2, y2] of cusps) {
+          const from = polar(x1, y1);
+          const to = polar(x2, y2);
+          const expected = 180 + ascendant - chart.houses.houses[Number(house) - 1].longitude;
+          expect(angleDelta(from.angle, expected)).toBeLessThan(0.2);
+          expect(from.r).toBeCloseTo(r1, 0);
+          expect(to.r).toBeCloseTo(r2, 0);
+        }
+      }
+    });
+
+    it("ticks each point at its true longitude on the zodiac edge facing it and on the aspect circle", () => {
+      const { natal, transit } = charts();
+      const svg = generateTransitWheelSvg(natal, transit);
+      const ascendant = natal.houses.ascendant.longitude;
+
+      expect(blocks(svg).length).toBeGreaterThan(20);
+      for (const block of blocks(svg)) {
+        const longitude = Number(block.match(/data-longitude="([-\d.]+)"/)![1]);
+        const chartId = block.match(/data-chart="(natal|transit)"/)![1];
+        const tick = (className: string) => {
+          const match = block.match(new RegExp(`<line x1="([-\\d.]+)" y1="([-\\d.]+)" x2="([-\\d.]+)" y2="([-\\d.]+)" class="${className} `));
+          if (!match) throw new Error(`${className} missing`);
+          return { from: polar(match[1], match[2]), to: polar(match[3], match[4]) };
+        };
+        const edge = tick("astro-wheel-point-tick");
+        const inner = tick("astro-wheel-point-tick astro-wheel-point-tick-inner");
+        for (const line of [edge, inner]) {
+          expect(angleDelta(line.from.angle, 180 + ascendant - longitude)).toBeLessThan(0.1);
+        }
+        expect(block).not.toContain("astro-wheel-point-tick-boundary");
+        // Natal ticks hang inward from the zodiac's inner edge, transit ticks outward from its outer edge.
+        if (chartId === "natal") {
+          expect(edge.from.r).toBeCloseTo(zodiacInner, 0);
+          expect(edge.to.r).toBeLessThan(edge.from.r);
+        } else {
+          expect(edge.from.r).toBeCloseTo(zodiacOuter, 0);
+          expect(edge.to.r).toBeGreaterThan(edge.from.r);
+        }
+        expect(inner.from.r).toBeCloseTo(aspectRadius, 0);
+      }
+    });
+
+    it("keeps displaced glyphs and their positions in their own ring and within the displacement cap", () => {
+      const { natal, transit } = charts();
+      for (const key of ["moon", "mercury", "venus", "mars", "jupiter"] as const) {
+        transit.planets[key] = planet(transit.planets[key].id, transit.planets[key].name, 100, 4);
+      }
+      const ascendant = natal.houses.ascendant.longitude;
+      const svg = generateTransitWheelSvg(natal, transit, { layout: { maxPointDisplacementDegrees: 15 } });
+
+      for (const block of blocks(svg)) {
+        const longitude = Number(block.match(/data-longitude="([-\d.]+)"/)![1]);
+        const chartId = block.match(/data-chart="(natal|transit)"/)![1];
+        const [r1, r2] = chartId === "natal" ? [aspectRadius, zodiacInner] : [zodiacOuter, outer];
+        const glyph = block.match(/class="astro-wheel-point-label"[^>]+transform="translate\(([-\d.]+) ([-\d.]+)\)/)!;
+        const position = polar(glyph[1], glyph[2]);
+        expect(angleDelta(position.angle, 180 + ascendant - longitude)).toBeLessThanOrEqual(15.01);
+        for (const [, x, y] of block.matchAll(/class="astro-wheel-position-rail-label"[^>]+transform="translate\(([-\d.]+) ([-\d.]+)\)/g)) {
+          const label = polar(x, y);
+          expect(label.r).toBeGreaterThan(r1);
+          expect(label.r).toBeLessThan(r2);
+        }
+        expect(position.r).toBeGreaterThan(r1);
+        expect(position.r).toBeLessThan(r2);
+      }
+    });
+
+    it("spaces degree and minutes for their angle, so sideways rows near the horizon do not touch", () => {
+      const { natal, transit } = charts();
+      const svg = generateTransitWheelSvg(natal, transit);
+      const label = (block: string, rail: string) => {
+        const match = block.match(new RegExp(`data-position-rail="${rail}" transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"[^>]*>\\s*<text[^>]+font-size="([\\d.]+)"[^>]*>([^<]+)<`))!;
+        return { ...polar(match[1], match[2]), fontSize: Number(match[3]), text: match[4] };
+      };
+      let sideways = 0;
+      for (const block of blocks(svg)) {
+        const degree = label(block, "degree");
+        const minutes = label(block, "minutes");
+        const cos = Math.abs(Math.cos((degree.angle * Math.PI) / 180));
+        // Half of each row's extent along the column, with the renderer's text width estimate.
+        const halfExtents = [degree, minutes].reduce(
+          (sum, row) => sum + (cos * row.text.length * row.fontSize * 0.56 + (1 - cos) * row.fontSize) / 2,
+          0
+        );
+        expect(Math.abs(degree.r - minutes.r)).toBeGreaterThan(halfExtents);
+        if (cos > 0.9) sideways++;
+      }
+      expect(sideways).toBeGreaterThan(2);
+    });
+
+    const drawnAspects = (svg: string) =>
+      [...svg.matchAll(/<line data-aspect-group="transit" data-aspect="([a-z]+)" data-planet-a="([^"]+)" data-planet-b="([^"]+)"/g)]
+        .map(([, aspect, planetA, planetB]) => `${planetA}|${aspect}|${planetB}`)
+        .sort();
+    const namesOf = (chart: BirthChart): Record<string, string> => ({
+      ...Object.fromEntries(Object.entries(chart.planets).map(([key, value]) => [key, value.name])),
+      ascendant: "Ascendant",
+      mc: "MC",
+    });
+    // What getTransitChartFromChart computes: transit planets against natal planets and angles held still.
+    const libraryEdges = (natal: BirthChart, transit: BirthChart, specs: readonly AspectSpec[]) =>
+      computeTransitAspects(
+        transit.planets,
+        Object.fromEntries(Object.entries({
+          ...natal.planets,
+          ascendant: natal.houses.ascendant,
+          mc: natal.houses.mc,
+        }).map(([key, value]) => [key, { longitude: value.longitude, longitudeSpeed: 0 }])),
+        [...specs]
+      );
+
+    it("draws only transit-to-natal aspects: by default the library's majors, natal angles included", () => {
+      const { natal, transit } = charts();
+      const svg = generateTransitWheelSvg(natal, transit);
+      const namesT = namesOf(transit);
+      const namesN = namesOf(natal);
+      const expected = libraryEdges(natal, transit, ASTRO_WHEEL_MAJOR_ASPECT_SPECS)
+        .map((edge) => `${namesT[edge.planetA]}|${edge.aspect}|${namesN[edge.planetB]}`)
+        .sort();
+
+      expect(expected.some((edge) => edge.endsWith("|Ascendant") || edge.endsWith("|MC"))).toBe(true);
+      expect(drawnAspects(svg)).toEqual(expected);
+      expect(svg).toMatch(/<title>Transit [A-Za-z ]+ [a-z]+ Natal [A-Za-z ]+ \(orb \d+°\d\d'\)<\/title>/);
+      expect(svg).not.toContain(`data-aspect-group="birth"`);
+      expect(svg).not.toContain(`data-aspect-group="synastry"`);
+    });
+
+    it("takes edges as given and drops the natal angles with angles: false", () => {
+      const { natal, transit } = charts();
+      const specs = [{ name: "conjunction", angle: 0, orb: 8 }, { name: "square", angle: 90, orb: 6 }] as const;
+      const edges = libraryEdges(natal, transit, specs);
+      const fromEdges = generateTransitWheelSvg(natal, transit, { aspects: { edges } });
+      const noAngles = drawnAspects(generateTransitWheelSvg(natal, transit, { aspects: { angles: false } }));
+
+      expect(fromEdges.match(/data-aspect-group="transit" data-aspect=/g)?.length).toBe(edges.length);
+      expect(noAngles.length).toBeGreaterThan(0);
+      expect(noAngles.some((edge) => edge.endsWith("|Ascendant") || edge.endsWith("|MC"))).toBe(false);
+    });
+
+    it("keeps coordinates finite and inside a small viewBox", () => {
+      const { natal, transit } = charts();
+      const svg = generateTransitWheelSvg(natal, transit, { viewBox: { minX: 0, minY: 0, width: 240, height: 240 } });
+      const positions = [...svg.matchAll(/class="astro-wheel-point-label"[^>]+transform="translate\(([-\d.]+) ([-\d.]+)\)/g)];
+
+      expect(svg).not.toContain("NaN");
+      expect(positions.length).toBeGreaterThan(20);
+      for (const [, x, y] of positions) {
+        for (const value of [Number(x), Number(y)]) {
+          expect(value).toBeGreaterThanOrEqual(0);
+          expect(value).toBeLessThanOrEqual(240);
+        }
       }
     });
   });

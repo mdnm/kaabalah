@@ -9,7 +9,7 @@ import type {
 } from "../astrology";
 // Pure aspect arithmetic, imported from its own module so the visual bundle does not load
 // the ephemeris runtime that `../astrology` re-exports.
-import { computeAspects, computeSynastryAspects, withChartAngles } from "../astrology/aspects";
+import { computeAspects, computeSynastryAspects, computeTransitAspects, withChartAngles } from "../astrology/aspects";
 import { GLYPH_FILL } from "./astro-glyph-assets";
 import {
   ANGLE_GLYPHS,
@@ -406,6 +406,8 @@ interface AstroWheelAspectGroup {
 
 interface RenderedAspectLine extends AstroWheelAspectLine {
   colorToken?: PaintToken;
+  /** Tooltip text; defaults to `aspectTitle`. */
+  title?: string;
 }
 
 interface AstroWheelSvgModel {
@@ -1014,14 +1016,21 @@ export const ASTRO_WHEEL_MAJOR_ASPECT_SPECS: readonly AspectSpec[] = ASTRO_WHEEL
 );
 
 interface ChartRing {
-  chartId: "a" | "b";
+  chartId: "a" | "b" | "natal" | "transit";
   chart: BirthChart;
   label: string;
   r1: number;
   r2: number;
   colorToken: PaintToken;
-  /** Side of the ring that faces the other chart, where the boundary tick goes. */
+  /** Side of the ring that faces the other chart (synastry) or the zodiac (transit), where the boundary tick goes. */
   boundary: "outer" | "inner";
+  /**
+   * `"glyph"`: glyphs only, ticked on the zodiac's inner edge, the boundary and the aspect
+   * circle (synastry). `"compact"`: glyph, degree and minutes read away from the boundary,
+   * ticked on the boundary and the aspect circle, with house numbers and axis labels on the
+   * far edge (transit).
+   */
+  style: "glyph" | "compact";
 }
 
 interface SynastryWheelModel extends AstroWheelSvgModel {
@@ -1106,8 +1115,8 @@ function buildSynastryWheelModel(
   };
   const labels = { a: options.labels?.a ?? "Chart A", b: options.labels?.b ?? "Chart B" };
   const chartRings: ChartRing[] = [
-    { chartId: "b", chart: chartB, label: labels.b, ...bands.chartB, colorToken: "chartB", boundary: "inner" },
-    { chartId: "a", chart: chartA, label: labels.a, ...bands.chartA, colorToken: "chartA", boundary: "outer" },
+    { chartId: "b", chart: chartB, label: labels.b, ...bands.chartB, colorToken: "chartB", boundary: "inner", style: "glyph" },
+    { chartId: "a", chart: chartA, label: labels.a, ...bands.chartA, colorToken: "chartA", boundary: "outer", style: "glyph" },
   ];
 
   const resolvedPoints = resolvePointOptions(options.points);
@@ -1139,6 +1148,182 @@ function buildSynastryWheelModel(
         sides: [
           { prefix: "a", chart: chartA },
           { prefix: "b", chart: chartB },
+        ],
+        edges: resolvedAspects.edges,
+        aspectSpecs: resolvedAspects.aspectSpecs,
+        angles: resolvedAspects.angles,
+        tightness: resolvedAspects.tightness,
+        pointByKey,
+        center,
+        angleOf,
+        rings,
+        palette,
+        excludedBodies,
+      })]
+    : [];
+
+  return {
+    viewBox,
+    center,
+    outerRadius,
+    scale,
+    ascendantLongitude: normalizeAngle(ascendant),
+    rings,
+    zodiacSegments: buildZodiacSegments({ center, angleOf, rings, scale, palette }),
+    houseCusps: [],
+    angleMarkers: [],
+    points,
+    pointByKey,
+    aspectLines: aspectGroups.flatMap((group) => [...group.aspectLines]),
+    pointGroups,
+    aspectGroups,
+    positionRails: [],
+    palette,
+    theme,
+    chartRings,
+  };
+}
+
+// ── Transit wheel ──────────────────────────────────────────────────────────
+
+export interface AstroTransitWheelLayoutOptions {
+  /** Ring proportions, outside in. Defaults: transit 22, zodiac 13, natal 25, aspects 40. */
+  rings?: Partial<Record<"transit" | "zodiac" | "natal" | "aspects", number>>;
+  maxPointDisplacementDegrees?: number;
+}
+
+export interface AstroTransitWheelOptions
+  extends Omit<AstroWheelSvgOptions, "layout" | "aspects"> {
+  /**
+   * Aspects from the transit planets to the natal chart. By default they are computed like
+   * `getTransitChartFromChart` (transit planets against natal planets, ascendant and MC)
+   * with the major aspects; pass `edges` (for example `getTransitChartFromChart(...).aspects`,
+   * transit point in `planetA`) or `aspectSpecs` to change them, `angles: false` to drop
+   * the natal ascendant and MC.
+   */
+  aspects?: boolean | AstroWheelAspectOptions;
+  layout?: AstroTransitWheelLayoutOptions;
+  /** Names used in titles and aria labels. Defaults: "Natal", "Transit". */
+  labels?: { natal?: string; transit?: string };
+}
+
+const TRANSIT_RING_FRACTIONS = { transit: 22, zodiac: 13, natal: 25, aspects: 40 };
+
+/**
+ * A transit chart around a natal chart, oriented by the natal ascendant: the natal chart
+ * inside the zodiac and the transit planets and house cusps in a ring outside it, each
+ * planet with its degree and minutes, and the transit-to-natal aspects in the centre.
+ * `transit` is the sky at the transit moment, as `getBirthChart` gives it for that date
+ * and place (its houses are the transit houses).
+ */
+export function generateTransitWheelSvg(
+  natal: BirthChart,
+  transit: BirthChart,
+  options: AstroTransitWheelOptions = {}
+): string {
+  const model = buildTransitWheelModel(natal, transit, options);
+  const paint = new WheelPaint(model.theme);
+  const viewBox = model.viewBox;
+  const zodiacOptions = resolveZodiacOptions(options.zodiac);
+  const houseOptions = resolveHouseOptions(options.houses);
+  const background = options.background ?? "transparent";
+  const body: string[] = [];
+  const push = (line: string) => body.push(line);
+
+  renderSvgDefs(push, model, paint);
+  if (background !== "transparent") {
+    push(
+      `<rect x="${fmt(viewBox.minX)}" y="${fmt(viewBox.minY)}" width="${fmt(viewBox.width)}" height="${fmt(viewBox.height)}" ${paint.attrs({ className: "astro-wheel-background", fill: "background" })}/>`
+    );
+  }
+  renderChartRingFills(push, model, paint);
+  renderAspectBoundary(push, model, paint);
+  renderAspects(push, model, paint);
+  renderZodiac(push, model, zodiacOptions, paint);
+  for (const ring of model.chartRings) {
+    renderChartRingHouses(push, model, ring, houseOptions, paint);
+  }
+  renderPoints(push, model, paint);
+
+  const labelNatal = options.labels?.natal ?? "Natal";
+  const labelTransit = options.labels?.transit ?? "Transit";
+  const title = options.title ?? `Transit wheel: ${labelTransit} over ${labelNatal}`;
+  return wrapWheelSvg({ body, title, options, model, paint, layout: "transit" });
+}
+
+function buildTransitWheelModel(
+  natal: BirthChart,
+  transit: BirthChart,
+  options: AstroTransitWheelOptions
+): SynastryWheelModel {
+  const viewBox = normalizeViewBox(options.viewBox);
+  const theme = resolveTheme(options.palette, options.background ?? "transparent", options.theme);
+  const palette = theme.active;
+  const resolvedPoints = resolvePointOptions(options.points);
+  const excludedBodies = resolveExcludedBodies(options.excludeBodies, resolvedPoints.nodeAndLilith);
+  const scale = Math.min(
+    viewBox.width / ASTRO_WHEEL_DEFAULT_VIEWBOX.width,
+    viewBox.height / ASTRO_WHEEL_DEFAULT_VIEWBOX.height
+  );
+  const padding = options.padding ?? round(12 * scale);
+  const center = {
+    x: round(viewBox.minX + viewBox.width / 2),
+    y: round(viewBox.minY + viewBox.height / 2),
+  };
+  const outerRadius = round(Math.max(0, Math.min(viewBox.width, viewBox.height) / 2 - padding));
+  const ascendant = natal.houses.ascendant.longitude;
+  const angleOf = (longitude: number) => deg2rad(clamp360(180 + ascendant - longitude));
+
+  const fractions = { ...TRANSIT_RING_FRACTIONS, ...options.layout?.rings };
+  const bands = stackRings(outerRadius, [
+    ["transit", fractions.transit],
+    ["zodiac", fractions.zodiac],
+    ["natal", fractions.natal],
+    ["aspects", fractions.aspects],
+  ]);
+  const rings: Record<AstroWheelRing["id"], AstroWheelRing> = {
+    // The house ring is the wheel's outer edge: every chart numbers its houses in its own ring.
+    houses: { id: "houses", r1: bands.transit.r2, r2: bands.transit.r2 },
+    zodiac: { id: "zodiac", ...bands.zodiac },
+    planets: { id: "planets", r1: bands.natal.r1, r2: bands.transit.r2 },
+    aspects: { id: "aspects", ...bands.aspects },
+  };
+  const labels = { natal: options.labels?.natal ?? "Natal", transit: options.labels?.transit ?? "Transit" };
+  const chartRings: ChartRing[] = [
+    { chartId: "transit", chart: transit, label: labels.transit, ...bands.transit, colorToken: "chartB", boundary: "inner", style: "compact" },
+    { chartId: "natal", chart: natal, label: labels.natal, ...bands.natal, colorToken: "chartA", boundary: "outer", style: "compact" },
+  ];
+
+  const maxDisplacementDegrees = options.layout?.maxPointDisplacementDegrees ?? DEFAULT_POINT_DISPLACEMENT_DEGREES;
+  const pointGroups = resolvedPoints.enabled
+    ? chartRings.map((ring) =>
+        buildChartRingPointGroup({
+          ring,
+          rings,
+          center,
+          angleOf,
+          scale,
+          palette,
+          excludedBodies,
+          nodes: resolvedPoints.nodes,
+          vertex: resolvedPoints.vertex,
+          maxDisplacementDegrees,
+        })
+      )
+    : [];
+  const points = pointGroups.flatMap((group) => [...group.points]);
+  const pointByKey = Object.fromEntries(points.map((point) => [point.key, point]));
+
+  const resolvedAspects = resolveAspectOptions(options.aspects);
+  const aspectGroups = resolvedAspects.enabled
+    ? [buildCrossAspectGroup({
+        id: "transit",
+        label: `Aspects from ${labels.transit} to ${labels.natal}`,
+        mode: "transit",
+        titleWords: [labels.transit, labels.natal],
+        sides: [
+          { prefix: "transit", chart: transit },
+          { prefix: "natal", chart: natal },
         ],
         edges: resolvedAspects.edges,
         aspectSpecs: resolvedAspects.aspectSpecs,
@@ -1210,11 +1395,11 @@ function buildChartRingPointGroup(params: {
   maxDisplacementDegrees: number;
 }): AstroWheelPointGroup {
   const { ring, rings, center, angleOf, scale, palette, excludedBodies } = params;
-  const thickness = ring.r2 - ring.r1;
-  const glyphFontSize = clamp(thickness * 0.5, 12 * scale, 26 * scale);
+  const compact = ring.style === "compact";
   const tickLength = 7 * scale;
-  // Glyphs sit a little outside the ring's middle, leaving the inner side for house numbers.
-  const glyphRadius = ring.r1 + thickness * 0.58;
+  const { glyphFontSize, glyphRadius, rails, railsAt } = compact
+    ? compactRingLayout(ring, scale, tickLength)
+    : glyphRingLayout(ring, scale);
   const layer: AstroWheelPointGroupInput = {
     id: ring.chartId,
     label: ring.label,
@@ -1222,16 +1407,6 @@ function buildChartRingPointGroup(params: {
     nodes: params.nodes,
     vertex: params.vertex,
   };
-  const rails: AstroWheelPositionRail[] = [
-    {
-      id: "retrograde",
-      label: "Retrograde",
-      radius: round(glyphRadius - glyphFontSize * 0.3),
-      visible: true,
-      fontSize: round(glyphFontSize * 0.5),
-      tangentOffset: round(glyphFontSize * 0.5),
-    },
-  ];
   const color = paintValue(palette, ring.colorToken);
   const boundaryTick: [number, number] = ring.boundary === "outer"
     ? [ring.r2, ring.r2 - tickLength]
@@ -1240,12 +1415,16 @@ function buildChartRingPointGroup(params: {
   const intents = getPointSeeds(layer, excludedBodies).map((seed) => {
     const tickAngle = angleOf(seed.longitude);
     const pointGlyphFontSize = seed.kind === "vertex" ? glyphFontSize * 0.82 : glyphFontSize;
+    const boundaryTickLine = lineFromPolar(center, boundaryTick[0], boundaryTick[1], tickAngle);
     return {
       seed,
       tickAngle,
       pointGlyphFontSize,
-      tickLine: lineFromPolar(center, rings.zodiac.r1, rings.zodiac.r1 + tickLength, tickAngle),
-      boundaryTickLine: lineFromPolar(center, boundaryTick[0], boundaryTick[1], tickAngle),
+      // A compact ring touches the zodiac, so its boundary tick is the zodiac-edge tick.
+      tickLine: compact
+        ? boundaryTickLine
+        : lineFromPolar(center, rings.zodiac.r1, rings.zodiac.r1 + tickLength, tickAngle),
+      boundaryTickLine: compact ? undefined : boundaryTickLine,
       innerTickLine: lineFromPolar(center, rings.aspects.r2, rings.aspects.r2 + tickLength, tickAngle),
       trueAnchor: polarToXY(center.x, center.y, rings.aspects.r2, tickAngle),
     };
@@ -1276,7 +1455,7 @@ function buildChartRingPointGroup(params: {
       labelAngle: displayAngle,
       glyphPosition: polarToXY(center.x, center.y, glyphRadius, displayAngle),
       glyphFontSize: intent.pointGlyphFontSize,
-      rails,
+      rails: railsAt ? railsAt(displayAngle, intent.seed.zodiacPosition) : rails,
       houses: ring.chart.houses.houses,
       center,
       color,
@@ -1297,6 +1476,103 @@ function buildChartRingPointGroup(params: {
     rails,
     points,
   };
+}
+
+interface ChartRingLayout {
+  glyphFontSize: number;
+  glyphRadius: number;
+  rails: AstroWheelPositionRail[];
+  /** Rails for one point at its display angle, when their radii depend on it. */
+  railsAt?: (angle: number, position: ZodiacPosition | undefined) => AstroWheelPositionRail[];
+}
+
+/** Synastry rings: the glyph a little outside the ring's middle, house numbers on the inner side. */
+function glyphRingLayout(ring: ChartRing, scale: number): ChartRingLayout {
+  const thickness = ring.r2 - ring.r1;
+  const glyphFontSize = clamp(thickness * 0.5, 12 * scale, 26 * scale);
+  const glyphRadius = ring.r1 + thickness * 0.58;
+  return {
+    glyphFontSize,
+    glyphRadius,
+    rails: [{
+      id: "retrograde",
+      label: "Retrograde",
+      radius: round(glyphRadius - glyphFontSize * 0.3),
+      visible: true,
+      fontSize: round(glyphFontSize * 0.5),
+      tangentOffset: round(glyphFontSize * 0.5),
+    }],
+  };
+}
+
+/**
+ * Compact rings, read away from the boundary: tick, glyph, degree, minutes, then room for
+ * the house numbers on the far edge. Sizes are glyph-size units, shrunk together when the
+ * ring is thin.
+ *
+ * Text rows are horizontal, so the room a row takes along the column depends on the angle:
+ * its height where the column is vertical (near the MC and IC), its width where the column
+ * runs sideways (near the ascendant and descendant). The ring is sized for the widest rows
+ * ("29°", "59'") lying sideways, and each point spaces its own rows for its angle and text.
+ */
+function compactRingLayout(ring: ChartRing, scale: number, tickLength: number): ChartRingLayout {
+  const thickness = ring.r2 - ring.r1;
+  const fonts = { degree: 0.44, minutes: 0.38 };
+  const room = { topGap: 0.14, glyph: 0.66, gap: 0.1 };
+  const units = room.topGap + room.glyph
+    + room.gap + estimateTextWidth("29°", fonts.degree)
+    + room.gap + estimateTextWidth("59'", fonts.minutes);
+  const available = thickness - tickLength - compactRingNumberRoom(ring, scale);
+  const size = clamp(available / units, 8 * scale, 24 * scale);
+  // Distance from the boundary, into the ring.
+  const step = ring.boundary === "outer" ? -1 : 1;
+  const edge = ring.boundary === "outer" ? ring.r2 : ring.r1;
+  const at = (distance: number) => round(edge + step * distance);
+  const glyphDistance = tickLength + size * (room.topGap + room.glyph / 2);
+  const retrograde: AstroWheelPositionRail = {
+    id: "retrograde",
+    label: "Retrograde",
+    radius: at(glyphDistance + size * 0.26),
+    visible: true,
+    fontSize: round(size * 0.6),
+    tangentOffset: round(size * 0.55),
+  };
+
+  const railsAt = (angle: number, position: ZodiacPosition | undefined): AstroWheelPositionRail[] => {
+    const text = position ? formatInlinePosition(position) : { degreesText: "29°", minutesText: "59'" };
+    // 1 where the column runs sideways, 0 where it is vertical.
+    const sideways = Math.abs(Math.cos(angle));
+    const extent = (value: string, font: number) =>
+      // A row's height includes some leading, so stacked rows do not touch.
+      size * (sideways * estimateTextWidth(value, font) + (1 - sideways) * font * 1.25);
+    const degreeExtent = extent(text.degreesText, fonts.degree);
+    const minutesExtent = extent(text.minutesText, fonts.minutes);
+    let cursor = glyphDistance + size * (room.glyph / 2 + room.gap);
+    const degreeDistance = cursor + degreeExtent / 2;
+    cursor += degreeExtent + size * room.gap;
+    const minutesDistance = cursor + minutesExtent / 2;
+    return [
+      { id: "degree", label: "Degree", radius: at(degreeDistance), visible: true, fontSize: round(size * fonts.degree) },
+      { id: "minutes", label: "Minutes", radius: at(minutesDistance), visible: true, fontSize: round(size * fonts.minutes) },
+      retrograde,
+    ];
+  };
+
+  return {
+    glyphFontSize: size,
+    glyphRadius: at(glyphDistance),
+    rails: railsAt(Math.PI, undefined),
+    railsAt,
+  };
+}
+
+function chartRingNumberFontSize(ring: ChartRing, scale: number) {
+  return clamp((ring.r2 - ring.r1) * 0.2, 7 * scale, 10 * scale);
+}
+
+/** Room a compact ring keeps on its far edge for house numbers and axis labels. */
+function compactRingNumberRoom(ring: ChartRing, scale: number) {
+  return chartRingNumberFontSize(ring, scale) * 1.6;
 }
 
 /** The colour a paint token has in one palette. */
@@ -1327,6 +1603,10 @@ function paintValue(palette: ResolvedAstroWheelPalette, token: PaintToken): stri
 function buildCrossAspectGroup(params: {
   id: string;
   label: string;
+  /** `"transit"`: side 0 is the transit chart, side 1 the natal chart. */
+  mode?: "synastry" | "transit";
+  /** Words put before each side's point name in the line titles, such as "transit" and "natal". */
+  titleWords?: readonly [string, string];
   sides: readonly [{ prefix: string; chart: BirthChart }, { prefix: string; chart: BirthChart }];
   edges?: readonly AspectEdge[];
   aspectSpecs?: readonly AspectSpec[];
@@ -1341,6 +1621,8 @@ function buildCrossAspectGroup(params: {
 }): AstroWheelAspectGroup {
   const { sides, pointByKey, center, angleOf, rings, palette, excludedBodies } = params;
   const specs = params.aspectSpecs ?? ASTRO_WHEEL_MAJOR_ASPECT_SPECS;
+  // Transit wheels aspect transit planets to natal planets and angles, as transit charts
+  // do, so only the natal side gains the ascendant and MC.
   const pointsOf = (chart: BirthChart) => {
     const planets = Object.fromEntries(
       Object.entries(chart.planets).filter(([key, planet]) =>
@@ -1351,7 +1633,9 @@ function buildCrossAspectGroup(params: {
       ? planets
       : withChartAngles(planets, chart.houses.ascendant.longitude, chart.houses.mc.longitude);
   };
-  const edges = params.edges ?? computeSynastryAspects(pointsOf(sides[0].chart), pointsOf(sides[1].chart), [...specs]);
+  const edges = params.edges ?? (params.mode === "transit"
+    ? transitEdges(sides[0].chart, pointsOf(sides[1].chart), specs, excludedBodies)
+    : computeSynastryAspects(pointsOf(sides[0].chart), pointsOf(sides[1].chart), [...specs]));
 
   const endpoint = (side: { prefix: string; chart: BirthChart }, key: string) => {
     const normalized = normalizePointKey(key);
@@ -1394,10 +1678,35 @@ function buildCrossAspectGroup(params: {
       nature: ASTRO_WHEEL_ASPECT_NATURE[edge.aspect as AspectName] ?? "minor",
       tightness,
       dashArray: tightness === "wide" ? "1 4" : undefined,
+      title: params.titleWords
+        ? `${params.titleWords[0]} ${a.name} ${edge.aspect} ${params.titleWords[1]} ${b.name} (orb ${formatDegreesMinutes(edge.orb)})`
+        : undefined,
     }];
   });
 
   return { id: params.id, label: params.label, aspectLines };
+}
+
+/**
+ * Transit-to-natal edges as `getTransitChartFromChart` computes them: transit planets with
+ * their speeds against natal points held still (so applying and separating follow the
+ * transit planet alone).
+ */
+function transitEdges(
+  transit: BirthChart,
+  natalPoints: Record<string, { longitude: number }>,
+  specs: readonly AspectSpec[],
+  excludedBodies: ReadonlySet<string>
+): AspectEdge[] {
+  const transitPoints = Object.fromEntries(
+    Object.entries(transit.planets)
+      .filter(([key, planet]) => !isExcludedBody(key, excludedBodies) && !isExcludedBody(planet.name, excludedBodies))
+      .map(([key, planet]) => [key, { longitude: planet.longitude, longitudeSpeed: planet.longitudeSpeed }])
+  );
+  const still = Object.fromEntries(
+    Object.entries(natalPoints).map(([key, point]) => [key, { longitude: point.longitude, longitudeSpeed: 0 }])
+  );
+  return computeTransitAspects(transitPoints, still, [...specs]);
 }
 
 function angleEndpoint(chart: BirthChart, key: string): { name: string; longitude: number } | null {
@@ -1444,12 +1753,18 @@ function renderChartRingHouses(
     return;
   }
   const { center, scale } = model;
-  const thickness = ring.r2 - ring.r1;
   const angleOf = (longitude: number) => deg2rad(clamp360(180 + model.ascendantLongitude - longitude));
   const houses = ring.chart.houses.houses;
-  const numberFontSize = clamp(thickness * 0.2, 7 * scale, 10 * scale);
-  const axisFontSize = clamp(thickness * 0.2, 7 * scale, 10 * scale);
+  const numberFontSize = chartRingNumberFontSize(ring, scale);
+  const axisFontSize = numberFontSize;
   const axes: Record<number, string> = { 1: "AC", 4: "IC", 7: "DC", 10: "MC" };
+  // Glyph rings number houses on the inner side and label axes on the outer side; compact
+  // rings put both on the edge away from the zodiac, leaving the near side to the planets.
+  const farEdgeInner = ring.style === "compact" ? ring.boundary === "outer" : true;
+  const numberRadius = farEdgeInner ? ring.r1 + numberFontSize * 0.9 : ring.r2 - numberFontSize * 0.9;
+  const axisRadius = ring.style === "compact"
+    ? (farEdgeInner ? ring.r1 + axisFontSize * 1.1 : ring.r2 - axisFontSize * 1.1)
+    : ring.r2 - axisFontSize * 1.1;
 
   push(`<g class="astro-wheel-chart-houses" data-chart="${ring.chartId}" aria-label="${escapeAttr(`${ring.label} houses`)}">`);
   houses.forEach((cusp, index) => {
@@ -1468,19 +1783,44 @@ function renderChartRingHouses(
     if (options.labels) {
       const next = houses[(index + 1) % houses.length];
       const middle = clamp360(cusp.longitude + clamp360(next.longitude - cusp.longitude) / 2);
-      const position = polarToXY(center.x, center.y, ring.r1 + numberFontSize * 0.9, angleOf(middle));
+      const position = polarToXY(center.x, center.y, numberRadius, angleOf(middle));
       push(
         `<text data-chart="${ring.chartId}" data-house-label="${house}" x="${fmt(position.x)}" y="${fmt(position.y)}" font-family="${textFontFamily()}" font-size="${fmt(numberFontSize)}" text-anchor="middle" dominant-baseline="middle" ${paint.attrs({ fill: "houseLabel" })} fill-opacity="0.75">${house}</text>`
       );
     }
     if (isAxis && options.angles) {
-      const position = polarToXY(center.x, center.y, ring.r2 - axisFontSize * 1.1, angle);
+      const position = ring.style === "compact"
+        ? compactAxisLabelPosition(model, ring, axisRadius, angle, axisFontSize)
+        : polarToXY(center.x, center.y, axisRadius, angle);
       push(
         `<text data-chart="${ring.chartId}" data-angle-marker="${axes[house]}" x="${fmt(position.x)}" y="${fmt(position.y)}" font-family="${textFontFamily()}" font-size="${fmt(axisFontSize)}" font-weight="700" text-anchor="middle" dominant-baseline="middle" filter="url(#${GLYPH_OUTLINE_FILTER_ID})" ${paint.attrs({ fill: ring.colorToken })}><title>${escapeText(`${ring.label} ${axes[house]}`)}</title>${axes[house]}</text>`
       );
     }
   });
   push(`</g>`);
+}
+
+/**
+ * Compact rings set an axis label beside its axis rather than on it, so a planet on the axis
+ * keeps its column clear: on the first side (near, then a step farther) that keeps clear of
+ * the ring's glyphs and position labels, else wherever the nearest of them is farthest.
+ */
+function compactAxisLabelPosition(
+  model: SynastryWheelModel,
+  ring: ChartRing,
+  radius: number,
+  angle: number,
+  fontSize: number
+): AstroWheelCoordinate {
+  const { center } = model;
+  const obstacles = model.points
+    .filter((point) => point.groupId === ring.chartId)
+    .flatMap((point) => [point.glyphPosition, ...point.railLabels.filter((label) => label.visible).map((label) => label.position)]);
+  const clearance = (position: AstroWheelCoordinate) =>
+    obstacles.reduce((nearest, other) => Math.min(nearest, Math.hypot(other.x - position.x, other.y - position.y)), Infinity);
+  const candidates = [1.3, -1.3, 2.4, -2.4].map((offset) => polarWithNudge(center.x, center.y, radius, angle, 0, fontSize * offset));
+  return candidates.find((position) => clearance(position) >= fontSize * 1.6)
+    ?? candidates.reduce((best, position) => (clearance(position) > clearance(best) ? position : best));
 }
 
 function renderSvgDefs(
@@ -1531,7 +1871,7 @@ function renderAspects(
         ? ` stroke-dasharray="${aspect.dashArray.split(/\s+/).map((part) => fmt(Number(part) * model.scale)).join(" ")}"`
         : "";
       push(
-        `<line data-aspect-group="${escapeAttr(aspect.groupId)}" data-aspect="${escapeAttr(aspect.aspect)}" data-planet-a="${escapeAttr(aspect.planetA)}" data-planet-b="${escapeAttr(aspect.planetB)}" data-aspect-nature="${aspect.nature}" data-aspect-tightness="${aspect.tightness}" data-orb="${fmt(aspect.orb)}" x1="${fmt(aspect.line.x1)}" y1="${fmt(aspect.line.y1)}" x2="${fmt(aspect.line.x2)}" y2="${fmt(aspect.line.y2)}" ${stroke} stroke-opacity="${fmt(aspect.opacity)}" stroke-width="${fmt(aspect.strokeWidth * model.scale)}"${dash} stroke-linecap="round"><title>${escapeText(aspectTitle(aspect))}</title></line>`
+        `<line data-aspect-group="${escapeAttr(aspect.groupId)}" data-aspect="${escapeAttr(aspect.aspect)}" data-planet-a="${escapeAttr(aspect.planetA)}" data-planet-b="${escapeAttr(aspect.planetB)}" data-aspect-nature="${aspect.nature}" data-aspect-tightness="${aspect.tightness}" data-orb="${fmt(aspect.orb)}" x1="${fmt(aspect.line.x1)}" y1="${fmt(aspect.line.y1)}" x2="${fmt(aspect.line.x2)}" y2="${fmt(aspect.line.y2)}" ${stroke} stroke-opacity="${fmt(aspect.opacity)}" stroke-width="${fmt(aspect.strokeWidth * model.scale)}"${dash} stroke-linecap="round"><title>${escapeText(aspect.title ?? aspectTitle(aspect))}</title></line>`
       );
     }
 

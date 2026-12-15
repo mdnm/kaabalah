@@ -13,6 +13,7 @@ import {
   generateAstroGlyphSvg,
   generateAstroWheelSvg,
   generateSynastryWheelSvg,
+  generateTransitWheelSvg,
   type AspectSpec,
   type AstroWheelZodiacSign,
 } from "../src/visual/index";
@@ -40,7 +41,16 @@ const chart = sampleBirthChart();
 // A second synthetic chart for the biwheel: every position moved by 55 degrees.
 const partnerChart = shiftedChart(chart, 55);
 
+// A synthetic transit sky: its own planet spread, house cusps 25 degrees on, Saturn retrograde.
+const transitSky = transitChart(chart);
+
 const svgs: Record<string, string> = {
+  "wheel-transit.svg": generateTransitWheelSvg(chart, transitSky, {
+    background: "#fff",
+    theme: "auto",
+    palette: { zodiacBand: "neutral" },
+  }),
+
   "wheel-synastry.svg": generateSynastryWheelSvg(chart, partnerChart, {
     background: "#fff",
     theme: "auto",
@@ -145,6 +155,22 @@ function shiftedChart(source: WheelChart, offset: number): WheelChart {
     },
     aspects: [],
   } as WheelChart;
+}
+
+function transitChart(natal: WheelChart): WheelChart {
+  const base = shiftedChart(natal, 25);
+  const longitudes: Record<string, number> = {
+    sun: 274, moon: 131, mercury: 262, venus: 301, mars: 14,
+    jupiter: 72, saturn: 352, chiron: 22, "mean node": 6,
+  };
+  const planets = Object.fromEntries(
+    Object.entries(natal.planets).map(([key, value]) => {
+      const transitPlanet = planet(value.id as (typeof Planet)[keyof typeof Planet], value.name, longitudes[key], 1);
+      // Saturn is retrograde; everything else moves forward.
+      return [key, { ...transitPlanet, longitudeSpeed: key === "saturn" ? -0.02 : 0.5 }];
+    })
+  ) as WheelChart["planets"];
+  return { ...base, dateUtc: new Date("2026-01-01T12:00:00.000Z"), planets, nodes: {} as WheelChart["nodes"] };
 }
 
 function sampleBirthChart(): WheelChart {

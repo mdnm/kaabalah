@@ -51,7 +51,7 @@ import {
 
 ## Exports
 
-- `generateAstroWheelSvg`, `generateSynastryWheelSvg`
+- `generateAstroWheelSvg`, `generateSynastryWheelSvg`, `generateTransitWheelSvg`
 - `ASTRO_WHEEL_ASPECT_NATURE`, `ASTRO_WHEEL_MAJOR_ASPECT_SPECS`
 - `generateGlyphSvg`
 - `generateAstroGlyphSvg`
@@ -84,7 +84,7 @@ import {
 - `TREE_SPHERE_NAMES`
 - `TREE_SPHERE_IDS`
 - `TREE_PATH_IDS`
-- Types: `AstroGlyphPrimitive`, `GlyphSvgOptions`, `AstroWheelPlanetGlyphKey`, `AstroWheelAspectGlyphKey`, `AstroWheelSvgOptions`, `AstroWheelPalette`, `AstroWheelPaletteOverrides`, `AstroWheelPaletteOptions`, `AstroWheelTheme`, `AstroWheelZodiacBand`, `AstroWheelPlanetStyle`, `AstroWheelAspectTightness`, `AstroWheelAspectNature`, `AstroSynastryWheelOptions`, `AstroSynastryWheelLayoutOptions`, `AstroWheelZodiacOptions`, `AstroWheelAspectOptions`, `AstroWheelHouseOptions`, `AstroWheelPointOptions`, `AstroWheelLayoutOptions`, `AstroWheelPointConnectorMode`, `AstroWheelRailVisibilityPreset`, `AstroWheelRailVisibility`, `AstroWheelPointSource`, `AstroWheelViewBox`, `AstroWheelZodiacSegment`, `AstroWheelHouseCusp`, `AstroWheelAngleMarker`, `AstroWheelPoint`, `AstroWheelArcConnector`, `AstroWheelAspectLine`, `ArcheometerSvgOptions`, `ArcheometerPalette`, `ArcheometerPaletteOverrides`, `ArcheometerRenderModel`, `ArcheometerGeometry`, `ArcheometerElementGeometry`, `ArcheometerTriangleGeometry`, `ArcheometerRing`, `ArcheometerRingId`, `ArcheometerUtterancePoint`, `ArcheometerTriangleSpec`, `ArcheometerTriangleLabel`, `ArcheometerMusicalNote`, `ArcheometerZodiacSign`, `ArcheometerPlanetaryPoint`, `TreeSvgOptions`, `TreeSvgPalette`, `TreeSvgCustomPalette`, `TreeSvgHighlights`, `TreeTargetActivationInput`, `RouteActivationOptions`, `TreeTargetState`, `TreeSvgDaathLayer`, `TreeSvgViewBox`, `TreeLayout`, `TreeLayoutMap`, `TreeLayoutPath`, `TreeLayoutCoordinate`, `TreeRenderModel`, `TreeRenderSphere`, `TreeRenderPath`, `TreeRenderSphereGeometry`, `TreeRenderPathGeometry`, `TreeRenderHitTarget`, `TreeRenderAnchor`, `TreeSphereName`, `TreeSphereId`, `TreePathId`
+- Types: `AstroGlyphPrimitive`, `GlyphSvgOptions`, `AstroWheelPlanetGlyphKey`, `AstroWheelAspectGlyphKey`, `AstroWheelSvgOptions`, `AstroWheelPalette`, `AstroWheelPaletteOverrides`, `AstroWheelPaletteOptions`, `AstroWheelTheme`, `AstroWheelZodiacBand`, `AstroWheelPlanetStyle`, `AstroWheelAspectTightness`, `AstroWheelAspectNature`, `AstroSynastryWheelOptions`, `AstroSynastryWheelLayoutOptions`, `AstroTransitWheelOptions`, `AstroTransitWheelLayoutOptions`, `AstroWheelZodiacOptions`, `AstroWheelAspectOptions`, `AstroWheelHouseOptions`, `AstroWheelPointOptions`, `AstroWheelLayoutOptions`, `AstroWheelPointConnectorMode`, `AstroWheelRailVisibilityPreset`, `AstroWheelRailVisibility`, `AstroWheelPointSource`, `AstroWheelViewBox`, `AstroWheelZodiacSegment`, `AstroWheelHouseCusp`, `AstroWheelAngleMarker`, `AstroWheelPoint`, `AstroWheelArcConnector`, `AstroWheelAspectLine`, `ArcheometerSvgOptions`, `ArcheometerPalette`, `ArcheometerPaletteOverrides`, `ArcheometerRenderModel`, `ArcheometerGeometry`, `ArcheometerElementGeometry`, `ArcheometerTriangleGeometry`, `ArcheometerRing`, `ArcheometerRingId`, `ArcheometerUtterancePoint`, `ArcheometerTriangleSpec`, `ArcheometerTriangleLabel`, `ArcheometerMusicalNote`, `ArcheometerZodiacSign`, `ArcheometerPlanetaryPoint`, `TreeSvgOptions`, `TreeSvgPalette`, `TreeSvgCustomPalette`, `TreeSvgHighlights`, `TreeTargetActivationInput`, `RouteActivationOptions`, `TreeTargetState`, `TreeSvgDaathLayer`, `TreeSvgViewBox`, `TreeLayout`, `TreeLayoutMap`, `TreeLayoutPath`, `TreeLayoutCoordinate`, `TreeRenderModel`, `TreeRenderSphere`, `TreeRenderPath`, `TreeRenderSphereGeometry`, `TreeRenderPathGeometry`, `TreeRenderHitTarget`, `TreeRenderAnchor`, `TreeSphereName`, `TreeSphereId`, `TreePathId`
 
 ---
 
@@ -276,7 +276,7 @@ generateAstroWheelSvg(chart, {
 });
 ```
 
-Transit, synastry, and progressed calculations belong in `kaabalah/astrology`. The wheel draws comparison charts only in fixed layouts (the synastry wheel below; a transit wheel is on the way), never as arbitrary extra rings.
+Transit, synastry, and progressed calculations belong in `kaabalah/astrology`. The wheel draws comparison charts only in fixed layouts (the synastry and transit wheels below), never as arbitrary extra rings.
 
 ### `generateSynastryWheelSvg(chartA, chartB, options?)`
 
@@ -299,6 +299,27 @@ const svg = generateSynastryWheelSvg(chartA, chartB, {
 <img src="/wheel-synastry.svg" alt="Synastry wheel with two chart rings" width="320" />
 
 The options are the natal wheel's (`zodiac`, `houses`, `points`, `excludeBodies`, `palette`, `theme`, sizing) plus `labels` and `layout.rings` (`zodiac`, `chartB`, `chartA`, `aspects`; defaults 15, 21, 21, 43).
+
+### `generateTransitWheelSvg(natal, transit, options?)`
+
+A transit chart around a natal chart, oriented by the natal ascendant. `transit` is a `BirthChart` for the transit moment and place (`getBirthChart` with the transit date), so the wheel can draw the transit house cusps. The natal chart sits inside the zodiac with its houses and axes; the transit planets, house cusps and axes sit in a ring outside it. Every planet shows its glyph, degree and minutes, read away from the zodiac, and is ticked at its true longitude on the zodiac edge that faces it and on the aspect circle. Points carry `data-chart="natal"` or `data-chart="transit"`; the natal ring uses `palette.chartA`, the transit ring `palette.chartB`.
+
+The centre shows the aspects from the transit planets to the natal chart, computed the way `getTransitChartFromChart` computes them: by default the five major aspects to the natal planets, ascendant and MC (transit angles are not aspected). `aspects.angles: false` drops the natal ascendant and MC, `aspects.aspectSpecs` changes the aspects and orbs, and `aspects.edges` draws an exact list, such as `getTransitChartFromChart(natal, options).aspects` (transit point in `planetA`).
+
+```typescript
+import { getBirthChart } from "kaabalah/astrology";
+import { generateTransitWheelSvg } from "kaabalah/visual";
+
+const transit = await getBirthChart({ date: new Date("2026-03-20T13:00:00Z"), latitude, longitude });
+const svg = generateTransitWheelSvg(natal, transit, {
+  palette: { zodiacBand: "neutral" },
+  theme: "auto",
+});
+```
+
+<img src="/wheel-transit.svg" alt="Transit wheel with the transit ring outside the zodiac" width="320" />
+
+The options are the natal wheel's plus `labels` (`natal`, `transit`) and `layout.rings` (`transit`, `zodiac`, `natal`, `aspects`; defaults 22, 13, 25, 40).
 
 #### Wheel comparison
 
@@ -1167,6 +1188,13 @@ Give a second chart with `--b-date`, `--b-time`, `--b-lat`, `--b-lon` and `--b-t
 kaabalah astrology:wheel 1990-01-15 14:30 --lat=40.7128 --lon=-74.006 \
   --b-date=1992-06-03 --b-time=08:15 --b-lat=51.5074 --b-lon=-0.1278 \
   --zodiac-band=neutral --output=synastry.svg --json
+```
+
+Give a transit moment with `--transit-date` (and `--transit-time`, default 12:00; `--transit-lat`/`--transit-lon`, default the natal place; `--transit-timezone`, default resolved from the coordinates), or `transitDate`, `transitTime`, `transitLat`, `transitLon` and `transitTimezone` in `--input-json`, to draw a transit wheel around the positional chart. There is no default date: the flag chooses the layout, so the output stays reproducible. It cannot be combined with a second chart. `--aspect-types` and `--max-orb` choose the transit aspects.
+
+```bash
+kaabalah astrology:wheel 1990-01-15 14:30 --lat=40.7128 --lon=-74.006 \
+  --transit-date=2026-03-20 --transit-time=09:00 --output=transit.svg --json
 ```
 
 Pass advanced static SVG options through `--input-json` as `wheelOptions`:
