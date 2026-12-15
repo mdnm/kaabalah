@@ -1119,6 +1119,10 @@
     "en": "Unknown astrology wheel palette \"{0}\". Expected \"default\" or \"monochrome\".",
     "pt": "Paleta da roda astrológica desconhecida: \"{0}\". Use \"default\" ou \"monochrome\"."
   },
+  "Unknown value \"{0}\" for --{1}. Expected one of: {2}.": {
+    "en": "Unknown value \"{0}\" for --{1}. Expected one of: {2}.",
+    "pt": "Valor desconhecido \"{0}\" para --{1}. Use um destes: {2}."
+  },
   "--padding must be a non-negative number.": {
     "en": "--padding must be a non-negative number.",
     "pt": "--padding deve ser um número não negativo."

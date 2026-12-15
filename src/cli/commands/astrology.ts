@@ -400,6 +400,36 @@ function buildAstroWheelSvgOptions(
     options.palette = palette;
   }
 
+  const wheelEnum = <T extends string>(inputKey: string, flag: string, allowed: readonly T[]): T | undefined => {
+    const value = getInputString(inputPayload, inputKey) ?? getFlagString(flags, flag);
+    if (value === undefined) return undefined;
+    if (!(allowed as readonly string[]).includes(value)) {
+      exitWithError(
+        "INVALID_ARGUMENT",
+        cliText("Unknown value \"{0}\" for --{1}. Expected one of: {2}.", [value, flag, allowed.join(", ")]),
+        flags
+      );
+    }
+    return value as T;
+  };
+  const theme = wheelEnum("theme", "theme", ["light", "dark", "auto"] as const);
+  const zodiacBand = wheelEnum("zodiacBand", "zodiac-band", ["filled", "neutral"] as const);
+  const planetStyle = wheelEnum("planetStyle", "planet-style", ["column", "glyph"] as const);
+  const nodeAndLilith = wheelEnum("nodeAndLilith", "node-lilith", ["mean", "true", "both"] as const);
+  if (theme) {
+    options.theme = theme;
+  }
+  if (zodiacBand) {
+    const base = typeof options.palette === "string" ? { base: options.palette } : options.palette ?? {};
+    options.palette = { ...base, zodiacBand };
+  }
+  if (planetStyle) {
+    options.layout = { ...options.layout, planetStyle };
+  }
+  if (nodeAndLilith) {
+    options.points = { ...(typeof options.points === "object" ? options.points : {}), nodeAndLilith };
+  }
+
   const width = getInputStringOrNumber(inputPayload, "width") ?? getFlagString(flags, "width");
   const height = getInputStringOrNumber(inputPayload, "height") ?? getFlagString(flags, "height");
   const background = getInputString(inputPayload, "background") ?? getFlagString(flags, "background");
@@ -464,7 +494,17 @@ function serializeAstroWheelOptions(options: AstroWheelSvgOptions) {
     width: options.width ?? null,
     height: options.height ?? null,
     background: options.background ?? "transparent",
-    palette: typeof options.palette === "string" ? options.palette : options.palette ? "custom" : "default",
+    palette: typeof options.palette === "string"
+      ? options.palette
+      : options.palette
+        ? options.palette.base && Object.keys(options.palette).every((key) => key === "base" || key === "zodiacBand")
+          ? options.palette.base
+          : Object.keys(options.palette).every((key) => key === "zodiacBand") ? "default" : "custom"
+        : "default",
+    theme: options.theme ?? "light",
+    zodiacBand: typeof options.palette === "object" ? options.palette.zodiacBand ?? "filled" : "filled",
+    planetStyle: options.layout?.planetStyle ?? "column",
+    nodeAndLilith: typeof options.points === "object" ? options.points.nodeAndLilith ?? "mean" : "mean",
     viewBox: options.viewBox ?? null,
     zodiac: options.zodiac ?? true,
     houses: options.houses ?? true,
@@ -1484,6 +1524,36 @@ export function cmdAstrologyDodecatemoria(
   console.log();
 }
 
+/** A chart given as `--{prefix}-date`, `-time`, `-lat`, `-lon` and `-timezone` flags, if any is set. */
+function chartFromPrefixedFlags(flags: Flags, prefix: string): Record<string, unknown> | undefined {
+  const value = (key: string) => {
+    const raw = flags[`${prefix}-${key}`];
+    return (typeof raw === "string" && raw !== "") || typeof raw === "number" ? String(raw) : undefined;
+  };
+  const chart = { date: value("date"), time: value("time"), lat: value("lat"), lon: value("lon"), timezone: value("timezone") };
+  return Object.values(chart).some((entry) => entry !== undefined) ? chart : undefined;
+}
+
+/**
+ * Synastry wheel aspect specs from `--aspect-types` and `--max-orb`: the named aspects (else
+ * the wheel's majors) with their orbs capped at the maximum. Undefined keeps the wheel default.
+ */
+function synastryWheelAspectSpecs(params: {
+  aspectFilter?: string[];
+  maxOrb?: number;
+  allSpecs: readonly AstroWheelAspectSpec[];
+  defaultSpecs: readonly AstroWheelAspectSpec[];
+}): AstroWheelAspectSpec[] | undefined {
+  const { aspectFilter, maxOrb } = params;
+  if (!aspectFilter && maxOrb === undefined) {
+    return undefined;
+  }
+  const base = aspectFilter
+    ? params.allSpecs.filter((spec) => aspectFilter.includes(spec.name))
+    : params.defaultSpecs;
+  return base.map((spec) => ({ ...spec, orb: maxOrb === undefined ? spec.orb : Math.min(spec.orb, maxOrb) }));
+}
+
 export async function cmdAstrologyWheel(
   args: string[],
   flags: Flags,
@@ -1501,6 +1571,19 @@ export async function cmdAstrologyWheel(
   const aspectFilter = parseAspectTypeFilter(flags, inputPayload);
   const wheelOptions = buildAstroWheelSvgOptions(flags, inputPayload);
   const outputPathFlag = getFlagString(flags, "output") ?? getInputString(inputPayload, "output");
+  // A second chart (chartB in --input-json, or --b-date/--b-time/--b-lat/--b-lon/--b-timezone)
+  // turns the wheel into a synastry wheel with the positional chart as chart A.
+  const chartBRaw = (inputPayload?.chartB as Record<string, unknown> | undefined) ?? chartFromPrefixedFlags(flags, "b");
+  const chartBInput = chartBRaw
+    ? parseChartInput(chartBRaw, "chartB", flags, {
+        houseSystem: getFlagString(flags, "house-system"),
+        timezone: getFlagString(flags, "timezone"),
+      })
+    : undefined;
+  const labels = {
+    a: getInputString(inputPayload, "labelA") ?? getFlagString(flags, "a-label"),
+    b: getInputString(inputPayload, "labelB") ?? getFlagString(flags, "b-label"),
+  };
 
   try {
     await initWasm(runtimePaths, executionContext);
@@ -1529,13 +1612,40 @@ export async function cmdAstrologyWheel(
       timeZoneSettings: input.timeZoneSettings as any,
     });
     const filteredChart = filterChartAspects(chart, { maxOrb, aspectFilter });
-    const { generateAstroWheelSvg } = await import("../../visual");
+    const visual = await import("../../visual");
     executionContext.throwIfInterrupted();
 
-    const inputEcho = formatSingleChartInputEcho(input);
-    const serializedOptions = serializeAstroWheelOptions(wheelOptions);
-
-    const svg = generateAstroWheelSvg(filteredChart, wheelOptions);
+    let svg: string;
+    let inputEcho: Record<string, unknown>;
+    let serializedOptions: Record<string, unknown>;
+    if (chartBInput) {
+      const chartB = await astroModule.getBirthChart(buildBirthChartOptions(chartBInput, HouseSystem));
+      executionContext.throwIfInterrupted();
+      const aspectSpecs = synastryWheelAspectSpecs({
+        aspectFilter,
+        maxOrb,
+        allSpecs: astroModule.DEFAULT_ASPECT_SPECS,
+        defaultSpecs: visual.ASTRO_WHEEL_MAJOR_ASPECT_SPECS,
+      });
+      const aspects = wheelOptions.aspects === false
+        ? false
+        : {
+            ...(typeof wheelOptions.aspects === "object" ? wheelOptions.aspects : {}),
+            ...(aspectSpecs ? { aspectSpecs } : {}),
+          };
+      svg = visual.generateSynastryWheelSvg(chart, chartB, {
+        ...wheelOptions,
+        layout: { maxPointDisplacementDegrees: wheelOptions.layout?.maxPointDisplacementDegrees },
+        aspects,
+        labels: { a: labels.a, b: labels.b },
+      });
+      inputEcho = { chartA: formatSingleChartInputEcho(input), chartB: formatSingleChartInputEcho(chartBInput) };
+      serializedOptions = { ...serializeAstroWheelOptions(wheelOptions), layout: "synastry", planetStyle: "glyph" };
+    } else {
+      svg = visual.generateAstroWheelSvg(filteredChart, wheelOptions);
+      inputEcho = formatSingleChartInputEcho(input);
+      serializedOptions = { ...serializeAstroWheelOptions(wheelOptions), layout: "natal" };
+    }
     executionContext.throwIfInterrupted();
     const bytes = Buffer.byteLength(svg, "utf8");
 

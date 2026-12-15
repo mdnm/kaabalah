@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Changed look.** The astrology wheel draws each planet as a column (glyph, degree, element-coloured sign, minutes) with true-position ticks on the zodiac's inner edge and the aspect circle; `layout.planetStyle: "glyph"` keeps the glyph-only style. Ticks hang from the zodiac band's outer edge, the angle degrees sit just outside the band, house cusps stop at the band, and aspect lines show tightness by width and dash (hard aspects red, soft blue). Wheels draw one lunar node and one Lilith, the mean ones (`points.nodeAndLilith`).
+- Wheel themes: colours are written as attributes and as classes driven by CSS variables, so a `dark` class or `theme: "auto"` switches a wheel in the browser while PNG converters still draw it. Palettes take `base`, `zodiacBand: "neutral"` (plain band, element-coloured glyphs) and `dark` overrides. Planets carry `data-point`, `data-chart` and a readable title; aspect lines carry nature, tightness, orb and a title.
+- `generateSynastryWheelSvg(chartA, chartB)`: chart A's ring inside chart B's, each with its own cusps, axes and colour, and only the aspects between the two charts (majors with each chart's ascendant and MC by default, from `computeSynastryAspects`).
+- `astrology:wheel` takes `--theme`, `--zodiac-band`, `--planet-style`, `--node-lilith`, and a second chart (`--b-date`, `--b-time`, `--b-lat`, `--b-lon`, `--b-timezone`, or `chartB` in `--input-json`) for a synastry wheel.
+- `withChartAngles` (a chart's planets plus ascendant and MC) is exported from `kaabalah/astrology`; `astrology/aspects` no longer loads the ephemeris runtime, so `kaabalah/visual` uses it directly.
+
 ## 8.13.1 - 2026-12-13
 
 - Ships the Swiss Ephemeris files again (`ephe/seas_18.se1`, `semo_18.se1`, `sepl_18.se1`). The 8.13.0 tarball left them out, so every astrology call failed at initialisation with `WASM_INIT_ERROR`. Publishing now stops when the tarball would lack the ephemeris or the wasm runtime (`scripts/check-pack-contents.mjs`, run by `prepublishOnly`).

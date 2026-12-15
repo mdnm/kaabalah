@@ -1159,6 +1159,16 @@ kaabalah astrology:wheel 1990-01-15 14:30 --lat=40.7128 --lon=-74.006 --json --c
 kaabalah astrology:wheel 1990-01-15 14:30 --lat=40.7128 --lon=-74.006 --background=transparent --output=chart.svg --json
 ```
 
+Style flags: `--theme=light|dark|auto`, `--zodiac-band=filled|neutral`, `--planet-style=column|glyph` and `--node-lilith=mean|true|both`.
+
+Give a second chart with `--b-date`, `--b-time`, `--b-lat`, `--b-lon` and `--b-timezone` (or `chartB` in `--input-json`) to draw a synastry wheel, with the positional chart as chart A. `--a-label` and `--b-label` name the charts; `--aspect-types` and `--max-orb` choose the aspects between them.
+
+```bash
+kaabalah astrology:wheel 1990-01-15 14:30 --lat=40.7128 --lon=-74.006 \
+  --b-date=1992-06-03 --b-time=08:15 --b-lat=51.5074 --b-lon=-0.1278 \
+  --zodiac-band=neutral --output=synastry.svg --json
+```
+
 Pass advanced static SVG options through `--input-json` as `wheelOptions`:
 
 ```bash
