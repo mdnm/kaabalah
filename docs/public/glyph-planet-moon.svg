@@ -1,5 +1,5 @@
 <svg data-astro-glyph="moon" data-astro-glyph-category="planet" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
 <g transform="translate(24 24) scale(24)" color="#1f2933" fill="none" stroke="#1f2933" stroke-width="0.14" stroke-linecap="round" stroke-linejoin="round">
-<g transform="scale(0.01)" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M-16,-38 C6,-34 24,-17 24,0 C24,17 6,34 -16,38 C-4,27 2,14 2,0 C2,-14 -4,-27 -16,-38 Z" fill="#fff"/></g>
+<g transform="scale(0.01)" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M-20,-42 C10,-38 27,-18 27,0 C27,18 10,38 -20,42 C-4,28 2,14 2,0 C2,-14 -4,-28 -20,-42 Z" fill="#fff"/></g>
 </g>
 </svg>

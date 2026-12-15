@@ -348,6 +348,8 @@ The options are the natal wheel's plus `labels` (`natal`, `transit`) and `layout
 
 The visual module ships vector glyph definitions for zodiac signs, planets, aspects, and chart angles. The wheel renderer uses these same exported definitions, so downstream apps can render matching standalone icons or compose transit/synastry overlays without copying SVG files from the docs site.
 
+Every planet, sign and aspect glyph is a stroked SVG path drawn in one weight, with round caps and joins, sized to fill the same box; closed shapes are filled with the background colour (`--astro-glyph-fill`, white by default) so lines behind them do not show through. Colour comes from `currentColor`. The angle and retrograde marks (AC, MC, DC, IC, Vx, Rx) are text.
+
 ### `getAstroGlyph(key)` / `listAstroGlyphs(category?)`
 
 Looks up reusable glyph definitions by canonical key or alias. Examples: `"sun"`, `"wheel-of-fortune"`, `"quincunx"`, `"asc"`.
@@ -388,7 +390,7 @@ function generateGlyphSvg(primitives: readonly AstroGlyphPrimitive[], options?: 
 interface GlyphSvgOptions {
   size?: number;                       // default: 48
   color?: string;                      // stroke color, default: "#111827"
-  strokeWidth?: number;                // default: 0.14
+  strokeWidth?: number;                // default: 0.14; for your own primitives (built-in glyphs carry their own weight)
   fill?: "none" | string;             // default: "none"
   background?: string | "transparent"; // default: "transparent"
 }

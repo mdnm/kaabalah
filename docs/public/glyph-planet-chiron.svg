@@ -1,5 +1,5 @@
 <svg data-astro-glyph="chiron" data-astro-glyph-category="planet" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
 <g transform="translate(24 24) scale(24)" color="#1f2933" fill="none" stroke="#1f2933" stroke-width="0.14" stroke-linecap="round" stroke-linejoin="round">
-<g transform="scale(0.01)" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="28" r="19" fill="#fff"/><path d="M0,9 L0,-48 M0,-22 L28,-48 M0,-22 L28,4" fill="none"/></g>
+<g transform="scale(0.01)" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="28" r="15" fill="#fff"/><path d="M-6,13 L-6,-45 M-6,-18 L22,-45 M-6,-18 L22,6"/></g>
 </g>
 </svg>

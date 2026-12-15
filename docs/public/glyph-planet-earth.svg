@@ -1,5 +1,5 @@
 <svg data-astro-glyph="earth" data-astro-glyph-category="planet" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
 <g transform="translate(24 24) scale(24)" color="#1f2933" fill="none" stroke="#1f2933" stroke-width="0.14" stroke-linecap="round" stroke-linejoin="round">
-<g transform="scale(0.01)" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="34" fill="#fff"/><path d="M-34,0 L34,0 M0,-34 L0,34" fill="none"/></g>
+<g transform="scale(0.01)" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="37" fill="#fff"/><path d="M-37,0 L37,0 M0,-37 L0,37"/></g>
 </g>
 </svg>

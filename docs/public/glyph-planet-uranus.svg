@@ -1,5 +1,5 @@
 <svg data-astro-glyph="uranus" data-astro-glyph-category="planet" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
 <g transform="translate(24 24) scale(24)" color="#1f2933" fill="none" stroke="#1f2933" stroke-width="0.14" stroke-linecap="round" stroke-linejoin="round">
-<g transform="scale(0.01)" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M0,-42 L0,22 M-30,-25 L30,-25 M-40,-42 L-40,8 M40,-42 L40,8 M-40,-10 L-26,-10 M26,-10 L40,-10" fill="none"/><circle cx="0" cy="37" r="12" fill="#fff"/></g>
+<g transform="scale(0.01)" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M-30,-42 L-30,6 M30,-42 L30,6 M-30,-18 L30,-18 M0,-42 L0,22"/><circle cx="0" cy="33" r="11" fill="#fff"/></g>
 </g>
 </svg>
