@@ -15,6 +15,7 @@ import {
   type LajjitadiMode,
   type LajjitadiWeights,
   type LajjitadiRules,
+  type LajjitadiEnemyWaterSign,
   type LajjitadiResult,
   type OtherAvasthas,
   type ShayanadiState,
@@ -32,6 +33,10 @@ export interface AvasthaOptions extends ShadBalaOptions {
   weights?: LajjitadiWeights;
   /** Weighted Lajjitaadi rule set: "masters" (default) or "heart". */
   lajjitadiRules?: LajjitadiRules;
+  /** Weighted Lajjitaadi: what an enemy's water sign gives, "kshudhita" (default) or "trishita". */
+  enemyWaterSign?: LajjitadiEnemyWaterSign;
+  /** Weighted Lajjitaadi: count two rasis of one lord as joined. Default false. */
+  sameLord?: boolean;
   /** Relationships for the Lajjitaadi set. Default "natural". */
   relationships?: RelationshipMode;
   /** Default "sputa" (weighted) or "sign" (bphs). */
@@ -103,6 +108,8 @@ export function getAvasthas(options: AvasthaOptions): AvasthaChart {
     mode: options.mode ?? "weighted",
     weights: options.weights,
     rules: options.lajjitadiRules,
+    enemyWaterSign: options.enemyWaterSign,
+    sameLord: options.sameLord,
     relationships: options.relationships,
     aspects: options.aspects,
     specialAspects: options.specialAspects,

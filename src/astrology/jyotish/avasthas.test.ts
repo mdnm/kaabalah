@@ -43,8 +43,10 @@ describe("Lajjitaadi, weighted rules, one planet seen from all routes", () => {
     expect(moon.shadBalaDelta).toBe(-400);
     const venusAspect = mercury.avasthas.find((a) => a.avastha === "mudita")!.contributions.find((c) => c.source === "aspect")!;
     expect(venusAspect).toMatchObject({ aspect: 10, shadBalaDelta: (400 * 10) / 60 });
-    // The Moon's aspect counts once in the net though it makes Kshudhita and Kshobhita; the Sun's gain and loss cancel.
-    expect(mercury.net!.value).toBeCloseTo(400 + 400 + 400 + (400 * 10) / 60 - 400 - 400, 9);
+    // Each planet counts once per side: Venus gives one measure (its sign, 400, not sign + aspect); the Moon's
+    // aspect takes once though it makes Kshudhita and Kshobhita; the Sun's gain and loss cancel.
+    // (Before the once-per-planet rule Venus gave 400 + 66.7 and the net was 466.7.)
+    expect(mercury.net!.value).toBeCloseTo(400 + 400 + 400 - 400 - 400, 9);
   });
 
   it("drops the sign-based Kshudhita when the compound relationship turns the sign lord neutral", () => {
@@ -190,14 +192,16 @@ describe("Lajjitaadi, weighted rules", () => {
     expect(mercury.shadBala).toBeUndefined();
     const mudita = mercury.avasthas.find((a) => a.avastha === "mudita")!;
     expect(mudita.contributions.map((c) => c.weight)).toEqual([60, 60, 10]);
-    expect(mudita.weight).toBe(130);
+    // Venus delights by sign (60) and aspect (10) but gives one measure: 60 + 60 (Sun), not 130.
+    expect(mudita.weight).toBe(120);
     expect(mudita.contributions.every((c) => c.shadBalaDelta === undefined)).toBe(true);
     // Losses: the Moon's aspect (60, once though Kshudhita and Kshobhita) and the Sun's conjunction (60); the first of equals is the worst.
+    // Gains: Venus 60 (once), the Sun 60; was 130 with Venus at 70 before the once-per-planet rule.
     expect(mercury.balance).toEqual({
-      favourable: 130,
+      favourable: 120,
       unfavourable: 120,
-      net: 10,
-      best: { planet: "venus", value: 70 },
+      net: 0,
+      best: { planet: "venus", value: 60 },
       worst: { planet: "moon", value: 60 },
       bestOutweighsWorst: true,
     });
@@ -207,12 +211,42 @@ describe("Lajjitaadi, weighted rules", () => {
     expect(() => getLajjitadiAvasthas(input, { mode: "weighted", weights: "bad" as never })).toThrow(/weights/);
   });
 
-  it("counts different rasis with the same lord as joining", () => {
+  it("joins planets in the same rasi only, unless sameLord counts different rasis of one lord", () => {
     // Saturn in Capricorn, Mercury in Aquarius: Saturn's two signs. Mercury regards Saturn as neutral, Saturn joining starves.
-    const p = weighted(chart({ mercury: 310, saturn: 280, venus: 200, sun: 100 })).planets.mercury;
-    expect(sources(p, "kshudhita")).toContain("saturn:same-lord");
-    const bphs = getLajjitadiAvasthas(chart({ mercury: 310, saturn: 280, venus: 200, sun: 100 })).planets.mercury;
-    expect(sources(bphs, "kshudhita")).not.toContain("saturn:same-lord");
+    const input = chart({ mercury: 310, saturn: 280, venus: 200, sun: 100 });
+    const plain = getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB });
+    expect(plain.sameLord).toBe(false);
+    expect(sources(plain.planets.mercury, "kshudhita")).not.toContain("saturn:same-lord");
+    const sameLord = getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB, sameLord: true });
+    expect(sameLord.sameLord).toBe(true);
+    expect(sources(sameLord.planets.mercury, "kshudhita")).toContain("saturn:same-lord");
+    // Independent of the rule set.
+    const heart = getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB, rules: "heart", sameLord: true });
+    expect(sources(heart.planets.mercury, "kshudhita")).toContain("saturn:same-lord");
+    const bphs = getLajjitadiAvasthas(input, { sameLord: true });
+    expect(bphs.sameLord).toBeUndefined();
+    expect(sources(bphs.planets.mercury, "kshudhita")).not.toContain("saturn:same-lord");
+    expect(() => getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB, sameLord: "yes" as never })).toThrow(/sameLord/);
+  });
+
+  it("gives no delight or starvation across two signs of one lord by default", () => {
+    // Libra rising; the Sun and an exalted Venus in Pisces; a waning Moon in Libra; Mars early in Aries with
+    // Jupiter and Rahu; Mercury alone in Aquarius; Saturn in Scorpio, Mars's other sign.
+    const input = chart({ sun: 345, moon: 200, mars: 2, mercury: 320, jupiter: 15, venus: 350, saturn: 225, rahu: 20, ketu: 200 }, 195);
+    const virupa = (sameLord?: boolean) => getLajjitadiAvasthas(input, { mode: "weighted", weights: "virupa", sameLord }).planets;
+    const from = (p: PlanetLajjitadi, by: Graha) =>
+      p.avasthas.flatMap((a) => a.contributions.filter((c) => c.planet === by).map((c) => `${a.avastha}:${c.source}`));
+    const plain = virupa();
+    expect(from(plain.mars, "saturn").filter((x) => !x.endsWith(":aspect"))).toEqual([]);
+    expect(from(plain.jupiter, "saturn").filter((x) => !x.endsWith(":aspect"))).toEqual([]);
+    expect(from(plain.saturn, "jupiter").filter((x) => !x.endsWith(":aspect"))).toEqual([]);
+    expect(plain.saturn.balance!.best?.planet).not.toBe("jupiter");
+    expect(plain.mars.balance!.worst?.planet).not.toBe("saturn");
+    // With sameLord the pairs across Aries and Scorpio count as joined.
+    const old = virupa(true);
+    expect(from(old.mars, "saturn")).toContain("kshudhita:same-lord");
+    expect(from(old.jupiter, "saturn")).toContain("kshudhita:same-lord");
+    expect(from(old.saturn, "jupiter")).toContain("mudita:same-lord");
   });
 
   it("weighs Garvita, grades each loss and nets each loss once", () => {
@@ -230,16 +264,66 @@ describe("Lajjitaadi, weighted rules", () => {
   });
 
   it("counts a Sun that is an enemy once in the net, though it makes Kshudhita and Kshobhita", () => {
-    // Saturn (enemy Sun) joined by the Sun in Pisces; Saturn's sign lord Jupiter is neutral.
-    const p = weighted(chart({ saturn: 340, sun: 345, mercury: 320, rahu: 100, ketu: 280 })).planets.saturn;
-    expect(sources(p, "kshudhita")).toContain("sun:conjunction");
-    expect(sources(p, "kshobhita")).toContain("sun:conjunction");
-    const gains = p.avasthas.filter((a) => a.avastha === "mudita").reduce((a, e) => a + e.shadBalaDelta!, 0);
-    const losses = new Map<string, number>();
-    for (const e of p.avasthas.filter((a) => a.avastha === "kshudhita" || a.avastha === "kshobhita" || a.avastha === "lajjita")) {
-      for (const c of e.contributions) losses.set(`${c.planet}:${c.source}`, Math.min(losses.get(`${c.planet}:${c.source}`) ?? 0, c.shadBalaDelta ?? 0));
-    }
-    expect(p.net!.value).toBeCloseTo(400 + gains + [...losses.values()].reduce((a, b) => a + b, 0), 9);
+    // Saturn (enemy Sun) joined by the Sun in Pisces; Saturn's sign lord Jupiter is neutral. Mars in
+    // Sagittarius (Jupiter's other sign) joins Saturn by the same lord and aspects it (square, 60).
+    const input = chart({ saturn: 340, sun: 345, mercury: 320, rahu: 100, ketu: 280 });
+    const p = getLajjitadiAvasthas(input, { mode: "weighted", shadBala: FLAT_SB, sameLord: true }).planets.saturn;
+    expect(sources(p, "kshudhita")).toEqual(["sun:conjunction", "mars:same-lord"]);
+    expect(sources(p, "kshobhita")).toEqual(["sun:conjunction", "moon:aspect", "mars:aspect"]);
+    expect(sources(p, "trishita")).toContain("mars:aspect");
+    // 400 + Venus's aspect (100) - the Sun 400 - Mars 400 (same-lord and aspect, once) - the Moon's aspect (66.7).
+    // Before the once-per-planet rule Mars's same-lord and aspect counted apart: -766.7.
+    expect(p.net!.value).toBeCloseTo(400 + 100 - 400 - 400 - (400 * 10) / 60, 9);
+    expect(p.balance!.worst).toEqual({ planet: "sun", value: 400 });
+    // Without sameLord Mars only aspects (thirst and agitation), and the net is the same.
+    const plain = weighted(input).planets.saturn;
+    expect(sources(plain, "kshudhita")).toEqual(["sun:conjunction"]);
+    expect(plain.net!.value).toBeCloseTo(p.net!.value, 9);
+  });
+
+  it("counts each causing planet once per side, at its largest influence", () => {
+    const virupa = (input: AvasthaChartInput, rules: "masters" | "heart" = "masters") =>
+      getLajjitadiAvasthas(input, { mode: "weighted", weights: "virupa", rules });
+    // Jupiter in Aries joined by Mars (a friend): Mars's sign and conjunction give one measure of delight (no other friend aspects it).
+    const jupiter = virupa(chart({ jupiter: 10, mars: 2, sun: 350, moon: 355, mercury: 105, venus: 160, saturn: 300, rahu: 250, ketu: 70 })).planets.jupiter;
+    expect(sources(jupiter, "mudita")).toEqual(expect.arrayContaining(["mars:sign", "mars:conjunction"]));
+    expect(jupiter.avasthas.find((a) => a.avastha === "mudita")!.weight).toBe(60);
+    expect(jupiter.balance!.best).toEqual({ planet: "mars", value: 60 });
+    // Saturn in Scorpio (Mars's water sign) with Mars opposite: the sign (starvation) and the aspect (thirst and agitation) take one measure.
+    const saturn = virupa(chart({ saturn: 220, mars: 40, sun: 100, moon: 130, mercury: 105, venus: 160, jupiter: 300, rahu: 250, ketu: 70 })).planets.saturn;
+    const marsLosses = saturn.avasthas.flatMap((a) => a.contributions.filter((c) => c.planet === "mars").map((c) => `${a.avastha}:${c.source}:${c.weight}`));
+    expect(marsLosses).toEqual(["kshudhita:sign:-60", "trishita:aspect:-60", "kshobhita:aspect:-60"]);
+    const trishita = saturn.avasthas.find((a) => a.avastha === "trishita")!;
+    const others = trishita.contributions.filter((c) => c.planet !== "mars").reduce((a, c) => a + c.weight!, 0);
+    expect(trishita.weight).toBeCloseTo(others - 60, 9);
+    expect(saturn.balance!.worst).toEqual({ planet: "mars", value: 60 });
+    // The two sides stay apart: the Sun joining Mercury (a friend) delights and agitates, 60 each.
+    const mercury = virupa(chart({ mercury: 5, sun: 10, saturn: 300, moon: 350, mars: 250, jupiter: 160, venus: 340, rahu: 100, ketu: 280 })).planets.mercury;
+    expect(mercury.balance).toMatchObject({ favourable: 60, unfavourable: 60, net: 0 });
+    // The heart rules keep the older sums.
+    const heart = virupa(chart({ jupiter: 10, mars: 2, sun: 350, moon: 355, mercury: 105, venus: 160, saturn: 300, rahu: 250, ketu: 70 }), "heart").planets.jupiter;
+    expect(heart.avasthas.find((a) => a.avastha === "mudita")!.weight).toBe(120);
+    expect(heart.balance!.best).toEqual({ planet: "mars", value: 120 });
+  });
+
+  it("reproduces the worked totals of a Drishti-Yuti table (virupa weights)", () => {
+    // Synthetic chart with the configuration of a worked table: Cancer rising; the Sun, Mercury, Venus and
+    // Saturn joined in Scorpio, the 5th; Mars in Libra (no aspect on Scorpio); Jupiter in late Gemini; the Moon
+    // in Capricorn. Placed so that the Moon aspects Venus 10, Saturn 9.5 and the Sun 1.2, Jupiter the Sun 11.4.
+    const input = chart({ sun: 228.6, mercury: 215, venus: 211, saturn: 212, mars: 200, jupiter: 84.3, moon: 291, rahu: 160, ketu: 340 }, 100);
+    const r = getLajjitadiAvasthas(input, { mode: "weighted", weights: "virupa" });
+    // Sun: Mars's sign +60, Jupiter +11.4, the Moon +1.2; Venus -60; Saturn -60 once (starves and shames).
+    expect(sources(r.planets.sun, "kshudhita")).toEqual(["venus:conjunction", "saturn:conjunction"]);
+    expect(sources(r.planets.sun, "lajjita")).toEqual(["saturn:conjunction", "sun:fifth-house"]);
+    expect(r.planets.sun.balance!.net).toBeCloseTo(-47.4, 9);
+    // Venus: the Sun -60 once (starves, shames, agitates), Saturn -60 once (starves, shames), the Moon -10, Mercury +60.
+    expect(r.planets.venus.balance!.net).toBeCloseTo(-70, 9);
+    expect(r.planets.venus.balance!.worst).toEqual({ planet: "sun", value: 60 });
+    // Saturn: the Sun -60 once, Mars's sign -60, the Moon -9.5, Mercury and Venus +60 each.
+    expect(r.planets.saturn.balance!.net).toBeCloseTo(-9.5, 9);
+    // Mercury: the Sun shames, agitates and delights (60 on each side); Venus delights; Saturn starves and shames.
+    expect(sources(r.planets.mercury, "mudita")).toEqual(["sun:conjunction", "venus:conjunction"]);
+    expect(r.planets.mercury.balance).toMatchObject({ favourable: 120, unfavourable: 128 });
   });
 
   it("computes the thirst of a water-sign planet from enemy and benefic aspects", () => {
@@ -374,14 +458,32 @@ describe("other avastha sets", () => {
     expect(getDeeptadiAvastha("mars", north).nipeedita).toBe(false);
   });
 
-  it("weighted Lajjitaadi: in a water sign the enemy's sign gives Trishita, not Kshudhita, and still counts in the net", () => {
+  it("weighted Lajjitaadi: in a water sign the enemy's sign starves and only an enemy's aspect thirsts; enemyWaterSign 'trishita' keeps the older reading", () => {
     // Mercury in Cancer (the Moon's sign; the Moon is its enemy), no enemy joining it.
     const input = chart({ mercury: 100, sun: 10, moon: 200, mars: 20, jupiter: 330, venus: 40, saturn: 250, rahu: 60, ketu: 240 });
-    const weighted = (i: AvasthaChartInput) => getLajjitadiAvasthas(i, { mode: "weighted", shadBala: FLAT_SB });
-    const mercury = weighted(input).planets.mercury;
-    expect(sources(mercury, "kshudhita")).not.toContain("moon:sign");
-    expect(sources(mercury, "trishita")).toContain("moon:sign");
+    const weighted = (i: AvasthaChartInput, options: Parameters<typeof getLajjitadiAvasthas>[1] = {}) =>
+      getLajjitadiAvasthas(i, { mode: "weighted", shadBala: FLAT_SB, ...options });
+    const result = weighted(input);
+    expect(result.enemyWaterSign).toBe("kshudhita");
+    const mercury = result.planets.mercury;
+    expect(sources(mercury, "kshudhita")).toContain("moon:sign");
+    expect(sources(mercury, "trishita")).not.toContain("moon:sign");
     expect(mercury.balance!.unfavourable).toBeGreaterThanOrEqual(400);
+    // The heart rules read it the same way.
+    expect(sources(weighted(input, { rules: "heart" }).planets.mercury, "kshudhita")).toContain("moon:sign");
+    // An enemy's aspect on a water sign is Trishita, not Kshudhita: Mercury in Cancer opposed by the Moon in Capricorn.
+    const aspected = weighted(chart({ ...input.longitudes, moon: 280 })).planets.mercury;
+    expect(sources(aspected, "trishita")).toContain("moon:aspect");
+    expect(sources(aspected, "kshudhita")).toEqual(["moon:sign"]);
+    const thirst = aspected.avasthas.find((a) => a.avastha === "trishita")!;
+    expect(thirst.thirst).toBeCloseTo(400 + thirst.contributions.reduce((a, c) => a + c.shadBalaDelta!, 0), 9);
+    // The older reading: the enemy's water sign gives Trishita instead, and still counts in the net.
+    const older = weighted(input, { enemyWaterSign: "trishita" });
+    expect(older.enemyWaterSign).toBe("trishita");
+    expect(sources(older.planets.mercury, "kshudhita")).not.toContain("moon:sign");
+    expect(sources(older.planets.mercury, "trishita")).toContain("moon:sign");
+    expect(older.planets.mercury.balance!.unfavourable).toBeGreaterThanOrEqual(400);
+    expect(() => weighted(input, { enemyWaterSign: "thirst" as never })).toThrow(/enemyWaterSign/);
     // The presence-only BPHS rules keep the verse: an enemy's sign is Kshudhita.
     const bphs = getLajjitadiAvasthas(input, { mode: "bphs" }).planets.mercury;
     expect(sources(bphs, "kshudhita")).toContain("moon:sign");

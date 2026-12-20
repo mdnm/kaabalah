@@ -214,6 +214,20 @@ export function getDegreeDignity(planet: Graha, longitude: number): SignDignity 
   return null;
 }
 
+/** The nine-step dignity: exalted, mulatrikona, own, great friend, friend, neutral, enemy, great enemy, debilitated. */
+export type Dignity = SignDignity | CompoundRelationship;
+
+/**
+ * Nine-step dignity of a planet at a longitude: `getDegreeDignity` first, otherwise the compound
+ * relationship of the planet toward its sign lord, read from the planet's own row. `signIndices`
+ * holds the rasi (D1) signs for the temporary part.
+ */
+export function getDignity(planet: Graha, longitude: number, signIndices: Readonly<Partial<Record<Graha, number>>>): Dignity {
+  const special = getDegreeDignity(planet, longitude);
+  if (special) return special;
+  return getCompoundRelationship(planet, SIGN_LORDS[signOf(longitude)], signIndices);
+}
+
 // ---------------------------------------------------------------------------
 // Natural benefics and malefics
 // ---------------------------------------------------------------------------

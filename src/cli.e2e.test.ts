@@ -173,6 +173,7 @@ describe("CLI contract", () => {
       "astrology:jyotish",
       "astrology:condition",
       "astrology:rulers",
+      "astrology:jaimini",
       "astrology:varga",
       "astrology:yogakarakas",
       "astrology:shadbala",
@@ -188,6 +189,7 @@ describe("CLI contract", () => {
       "astrology:dasha-lords",
       "astrology:dasha-texts",
       "astrology:nodes",
+      "astrology:planet-summary",
       "astrology:mudda",
       "astrology:varshaphala",
       "astrology:rectify-sahams",
@@ -2751,6 +2753,22 @@ describe("chart facts commands", () => {
     expect(bare.rahu.lord.lajjitadi).toBeNull();
     expect(bare.input.varga).toBe(9);
     cliError(["astrology:nodes", ...BR, "--varga=5"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:planet-summary gives one summary per body", () => {
+    const out = cli(["astrology:planet-summary", ...BR, "--fields=lagna,planets,sharedNakshatraLords,input"]);
+    expect(out.planets.map((p: { body: string }) => p.body)).toEqual(["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu", "ketu"]);
+    const moon = out.planets.find((p: { body: string }) => p.body === "moon");
+    expect(["new", "first_quarter", "full", "last_quarter"]).toContain(moon.moonPhase.quarter);
+    for (const p of out.planets) {
+      expect(["smooth", "effort", "challenging"]).toContain(p.houseGroup);
+      expect(p.nakshatra).toBeDefined();
+    }
+    expect(out.input).toMatchObject({ signFrame: "tropical", nakshatraFrame: "dhruva", cusps: "campanus", untimed: false });
+    const untimed = cli(["astrology:planet-summary", ...BR, "--untimed", "--fields=lagna,planets"]);
+    expect(untimed.lagna).toBeNull();
+    expect(untimed.planets.map((p: { body: string }) => p.body)).not.toContain("moon");
+    cliError(["astrology:planet-summary", ...BR, "--cusps=x"], "INVALID_ARGUMENT");
   });
 
   it("astrology:jyotish --depth stores lower levels and --as-of reaches the prana", () => {

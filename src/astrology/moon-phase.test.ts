@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeMoonPhase } from "./moon-phase";
+import { computeMoonPhase, getMoonQuarter } from "./moon-phase";
 
 describe("computeMoonPhase", () => {
   it("elongation is Moon - Sun mod 360", () => {
@@ -24,6 +24,19 @@ describe("computeMoonPhase", () => {
     expect(at(337.4999)).toBe("waning_crescent");
     expect(at(337.5)).toBe("new");
     expect(at(359.9)).toBe("new");
+  });
+  it("quarters start at each principal phase and last 90 degrees", () => {
+    const at = (e: number) => computeMoonPhase(0, e).quarter;
+    expect(at(0)).toBe("new");
+    expect(at(89.999)).toBe("new");
+    expect(at(90)).toBe("first_quarter");
+    expect(at(179.999)).toBe("first_quarter");
+    expect(at(180)).toBe("full");
+    expect(at(270)).toBe("last_quarter");
+    expect(at(359.9)).toBe("last_quarter");
+    expect(computeMoonPhase(350, 20).quarterIndex).toBe(0);
+    expect(getMoonQuarter(-10)).toEqual({ quarter: "last_quarter", quarterIndex: 3 });
+    expect(getMoonQuarter(450)).toEqual({ quarter: "first_quarter", quarterIndex: 1 });
   });
   it("waxing for elongation in [0,180), waning in [180,360)", () => {
     expect(computeMoonPhase(0, 0).waxing).toBe(true);

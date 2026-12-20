@@ -47,6 +47,8 @@ export * from "./dasha-antar-ranking";
 export * from "./dasha-lord-chart";
 export * from "./node-readout";
 export * from "./node-readout-chart";
+export * from "./planet-summary";
+export * from "./planet-summary-chart";
 export * from "./prime-vertical";
 export * from "./brightness";
 export {
@@ -56,12 +58,24 @@ export {
   type VargaDivision, type VargaHousePlacement, type VargaOptions, type VargaPlacement,
 } from "./vargas";
 export * from "./jaimini";
+export * from "./jaimini-counting";
+export * from "./jaimini-shares";
+export * from "./jaimini-yogas";
+export * from "./jaimini-strength";
+export * from "./jaimini-dasha";
+export * from "./time-lagnas";
+export * from "./time-lagnas-chart";
+export * from "./yogada";
+export * from "./jaimini-chart";
 export * from "./panchanga";
 export * from "./hora";
 export * from "./nadika";
 export * from "./tithyamsa";
 export * from "./current-timing";
 export * from "./relationships";
+export * from "./padas";
+export * from "./padas-varga";
+export * from "./argala";
 export * from "./drishti";
 export * from "./shadbala";
 export * from "./avasthas";
@@ -153,6 +167,10 @@ export const JYOTISH_METHODS = Object.freeze({
     houses: "Whole-sign houses counted from the varga lagna when a lagna is supplied.",
   },
   jaimini: {
+    counting: "Odd signs forward and even signs backward for relative signs in the combined chart. Padas, numbered bhavas and ordinary years count forward. Only Ketu reverses argala.",
+    upapada: "Project the actual tenth cusp by default. The MC and lagna-relative bases are separate options.",
+    timeLagnas: "Yamakoti disc centre with refraction. Specify the Sun at birth or sunrise. Yogada uses D1, D9 and D3.",
+    signPeriods: "Caranavamsa (primary) starts at the navamsa lagna or its mirror and always runs forward, with its sub-periods by the same rule. The lagna-started Chara of the older reading follows the lagna's parity, and its sub-period order is inferred. Drig starts at Mars's sign, whose modality (dual signs by parity) sets one direction for every peak and listing; the other peak models are options. Each runs one round of twelve signs unless a span is asked for. These are calculation conventions without predictive validation.",
     karakamsha: "Navamsa sign of the Atmakaraka (rank 1 of the supplied chara karakas); Svamsa is the same sign.",
     rasiDrishti:
       "Movable aspect fixed signs except the adjacent (next) one; fixed aspect movable except the adjacent (previous) one; dual aspect the other three duals.",

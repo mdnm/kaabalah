@@ -10,3 +10,4 @@ export * from './descriptions';
 export * from './sphere-profiles';
 export * from './tree-sections';
 export * from './path-profiles';
+export * from './body-correspondences';

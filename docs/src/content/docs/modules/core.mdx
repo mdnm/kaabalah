@@ -92,8 +92,9 @@ Parts extend the base system with additional nodes and correspondences.
 | `"tarot"`          | 78-card tarot deck (major, minor, court) with meanings |
 | `"colors"`         | 12 spectral colors with hex codes            |
 | `"music"`          | 12 musical notes with frequencies            |
+| `"body"`           | Limbs of the Kalapurusha, dhatus, doshas, tastes and grains (symbolic, not medical) |
 
-When multiple parts are loaded, bridges automatically link compatible parts (e.g. colors + music, colors + westernAstrology).
+When multiple parts are loaded, bridges automatically link compatible parts (e.g. colors + music, colors + westernAstrology, body + westernAstrology).
 
 ## Canonical tree: `getCanonicalTree`
 
@@ -454,6 +455,16 @@ parseId(id(KaabalahTypes.SPHERE, 'Tiphareth'));
 | `MiscTypes.MUSICAL_NOTE`| `"musicalNote"`   |
 | `MiscTypes.UNCATEGORIZED` | `"uncategorized"` |
 
+### `BodyTypes`
+
+| Enum value | String value |
+|---|---|
+| `BodyTypes.BODY_PART` | `"bodyPart"` |
+| `BodyTypes.DHATU` | `"dhatu"` |
+| `BodyTypes.DOSHA` | `"dosha"` |
+| `BodyTypes.TASTE` | `"taste"` |
+| `BodyTypes.GRAIN` | `"grain"` |
+
 ## Constants
 
 All constants are exported from `kaabalah/core`.
@@ -556,6 +567,37 @@ COLORS_DATA.RED  // { colorDescription: "Red", colorNames: ["Red"], colorHexCode
 MUSICAL_NOTES.DO  // "DO"
 MUSICAL_NOTES_DATA.DO  // { note: "C", noteDescription: "C (Do)", frequencies: [...] }
 ```
+
+### Body correspondences
+
+The `body` part holds the classical tables that tie the grahas and signs to the body, the humours, the tastes, the grains and the elements. They are traditional associations for study and reading, not medical information: they diagnose nothing and give no advice on health or food.
+
+| Table | From | Source |
+|---|---|---|
+| Dhatu (tissue) | the seven grahas | BPHS 3.31 |
+| Dosha (humour) | the seven grahas, Rahu and Ketu | BPHS 3.23-30 |
+| Taste | the seven grahas | BPHS 3.34 |
+| Grain | the seven grahas, Rahu and Ketu | Phaladeepika 2.28 |
+| Tattva (element) | the seven grahas | BPHS 3.20 (Mars to Saturn), Phaladeepika 2.27 (all seven) |
+| Limb of the Kalapurusha | the twelve signs | BPHS 4.4-4.5 |
+| Dosha | the twelve signs | BPHS 4.5 |
+
+With `westernAstrology` also loaded, the `kaabalah-body-westernAstrology` bridge links each planet and sign to its nodes. A graha's tattva is not a new node: the edge goes to the tree's own element node (`westernElement:Fire`, `Water`, `Earth`, `Air`, and `Ether` for Jupiter's akasha). Every edge has `metadata.kind` (`body:dhatu`, `body:dosha`, `body:taste`, `body:grain`, `body:tattva`, `body:bodyPart`) and `metadata.attributes.reference`. The part links no sphere or path. Rahu and Ketu are not planet nodes of the tree, so the lookups return their rows but the graph does not.
+
+```typescript
+import { getCanonicalTree, getPlanetBodyCorrespondences, getSignBodyCorrespondences, id, BodyTypes, WesternAstrologyTypes } from 'kaabalah/core';
+
+const tree = getCanonicalTree({ system: 'kaabalah', parts: ['westernAstrology', 'body'] });
+tree.getCorrespondences(id(WesternAstrologyTypes.PLANET, 'Saturn'), { type: BodyTypes.GRAIN }); // grain:sesame
+
+tree.getCorrespondences(id(WesternAstrologyTypes.PLANET, 'Jupiter'), { type: WesternAstrologyTypes.WESTERN_ELEMENT }); // westernElement:Ether
+
+getPlanetBodyCorrespondences('Mercury', 'pt-BR')?.doshas.map((d) => d.label); // labels in Portuguese
+getPlanetBodyCorrespondences('Moon')?.tattvas[0].id; // "westernElement:Water"
+getSignBodyCorrespondences('Capricorn')?.bodyParts[0].key; // "knees"
+```
+
+Names or tree ids are accepted, case-insensitive. `listBodyCorrespondenceNodes(type)`, `getBodyNodeData`, `bodyNodeId` and `listBodyCorrespondenceRows` read the tables directly; `BODY_CORRESPONDENCES_METHOD` states the sources. Where texts differ, the data follows the verse cited and `BODY_CORRESPONDENCES_METHOD.notes` names the other reading: the order of the sign doshas (BPHS 4.5 makes the earth signs vata, while Gemini's description in 4.9 calls it windy), the limbs from Sagittarius on, and majja read as marrow. The notes also say where each tattva comes from (BPHS 3.20 names none for the Sun and Moon, so their reference is Phaladeepika 2.27) and that ether keeps its own `Ether` node, never folded into the other four.
 
 ## Usage examples
 

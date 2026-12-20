@@ -1023,6 +1023,8 @@ So Fortune + Spirit = 2 x ASC (mod 360) in either sect. `chart.lots.method` reco
 
 `chart.moonPhase` (pure helper `computeMoonPhase(sunLongitude, moonLongitude)`) reports the Moon-Sun elongation in `[0, 360)`, an 8-phase name (`new`, `waxing_crescent`, `first_quarter`, `waxing_gibbous`, `full`, `waning_gibbous`, `last_quarter`, `waning_crescent`) with 45-degree sectors centred on the principal phases (boundaries at 22.5, 67.5, ... degrees; lower bound inclusive), `waxing`, and `illuminatedFraction`.
 
+`quarter` gives the four quarters of the lunation as calendars count them: each starts at its principal phase and lasts 90 degrees of elongation (`new` from 0, `first_quarter` from 90, `full` from 180, `last_quarter` from 270), with `quarterIndex` 0..3. `getMoonQuarter(elongation)` gives the same from an elongation alone. `new` and `first_quarter` are the waxing half, the Moon that jyotish counts as gentle (`isNaturalBenefic`); `full` and `last_quarter` the waning, cruel half.
+
 The illumination is **approximate**: `(1 - cos(elongation)) / 2` from the ecliptic longitude difference, ignoring the Moon's latitude and the Sun/Moon distance ratio. The label is carried in `illumination.method` (`"approximate"`); this build never reports an `"exact"` value.
 
 ---

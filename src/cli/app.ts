@@ -1,3 +1,4 @@
+import { cmdAstrologyJaimini } from "./commands/astrology-jaimini";
 import { cmdAstrologyAvasthas, cmdAstrologyCompatibility, cmdAstrologyDrishti, cmdAstrologyShadBala, cmdAstrologyTara } from "./commands/astrology-strength";
 import { cmdAstrologyAshtakavarga, cmdAstrologyGochara } from "./commands/astrology-gochara";
 import { cmdAstrologyAdityas, cmdAstrologyAdityasCompatibility, cmdAstrologyLunarNewYear } from "./commands/astrology-adityas";
@@ -6,6 +7,7 @@ import { cmdAstrologyDashas } from "./commands/astrology-dashas";
 import { cmdAstrologyDashaLords } from "./commands/astrology-dasha-lords";
 import { cmdAstrologyDashaTexts } from "./commands/astrology-dasha-texts";
 import { cmdAstrologyNodes } from "./commands/astrology-nodes";
+import { cmdAstrologyPlanetSummary } from "./commands/astrology-planet-summary";
 import { cmdAstrologyVarshaphala } from "./commands/astrology-varshaphala";
 import { cmdAstrologyRectifySahams } from "./commands/astrology-rectify-sahams";
 import { cmdAstrologyMuhurtaChecks } from "./commands/astrology-muhurta-checks";
@@ -411,6 +413,9 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
       case "astrology:rulers":
         cmdAstrologyRulers(flags, inputPayload);
         return;
+      case "astrology:jaimini":
+        await cmdAstrologyJaimini(args.slice(1), flags, inputPayload, execution);
+        return;
       case "astrology:varga":
         await cmdAstrologyVarga(args.slice(1), flags, inputPayload, execution);
         return;
@@ -455,6 +460,9 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
         return;
       case "astrology:nodes":
         await cmdAstrologyNodes(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:planet-summary":
+        await cmdAstrologyPlanetSummary(args.slice(1), flags, inputPayload, execution);
         return;
       case "astrology:mudda":
         await cmdAstrologyMudda(args.slice(1), flags, inputPayload, execution);

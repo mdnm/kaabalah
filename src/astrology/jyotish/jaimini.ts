@@ -3,6 +3,7 @@
  * Pure arithmetic on signs and longitudes; the caller picks the frame.
  */
 
+import { getJaiminiDirection, type JaiminiCounting } from "./jaimini-counting";
 import type { KarakaBody, KarakaResult } from "./karakas";
 import { TROPICAL_SIGNS, type SignName } from "./nakshatra";
 import { getVarga, type VargaPlacement } from "./vargas";
@@ -54,18 +55,20 @@ export function getKarakamsha(karakas: KarakaResult, longitudes: Partial<Record<
 export const getSvamsa = getKarakamsha;
 
 /**
- * House of each body counted forward by whole signs from the Karakamsha sign, using D9
+ * House of each body counted by whole signs (forward by default) from the Karakamsha sign, using D9
  * placements. `karakamsha` is a sign index, a sign name or a {@link Karakamsha}.
  */
 export function housesFromKarakamsha(
   karakamsha: SignInput | { signIndex: number },
-  longitudes: Partial<Record<string, number>>
+  longitudes: Partial<Record<string, number>>,
+  counting: JaiminiCounting = "forward"
 ): Record<string, number> {
   const from = toSignIndex(karakamsha);
+  const direction = getJaiminiDirection(from, counting);
   const out: Record<string, number> = {};
   for (const [body, lon] of Object.entries(longitudes)) {
     if (lon === undefined) continue;
-    out[body] = mod12(getVarga(lon, 9).signIndex - from) + 1;
+    out[body] = mod12(direction * (getVarga(lon, 9).signIndex - from)) + 1;
   }
   return out;
 }

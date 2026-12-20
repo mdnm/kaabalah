@@ -8,6 +8,7 @@ import {
   TarotArkAnnuData,
   WorldData
 } from "./constants";
+import type { BodyNodeData } from "./body-correspondences";
 
 export enum KaabalahTypes {
   SPHERE = "sphere",
@@ -45,6 +46,15 @@ export enum NumerologyTypes {
   NUMBER = "number",
 }
 
+/** Body correspondences of the grahas and signs (part `body`); symbolic, not medical. */
+export enum BodyTypes {
+  BODY_PART = "bodyPart",
+  DHATU = "dhatu",
+  DOSHA = "dosha",
+  TASTE = "taste",
+  GRAIN = "grain",
+}
+
 export enum MiscTypes {
   COLOR = "color",
   MUSICAL_NOTE = "musicalNote",
@@ -56,6 +66,7 @@ export type NodeType =
   | (typeof LetterTypes)[keyof typeof LetterTypes]
   | (typeof NumerologyTypes)[keyof typeof NumerologyTypes]
   | (typeof MiscTypes)[keyof typeof MiscTypes]
+  | (typeof BodyTypes)[keyof typeof BodyTypes]
   | (typeof TarotTypes)[keyof typeof TarotTypes]
   | (typeof TantraTypes)[keyof typeof TantraTypes]
   | (typeof WesternAstrologyTypes)[keyof typeof WesternAstrologyTypes];
@@ -87,6 +98,11 @@ interface DataMap {
   color: ColorData;
   musicalNote: MusicalNoteData;
   tarotArkAnnu: TarotArkAnnuData;
+  bodyPart: BodyNodeData;
+  dhatu: BodyNodeData;
+  dosha: BodyNodeData;
+  taste: BodyNodeData;
+  grain: BodyNodeData;
 }
 
 export type NodeData<T extends NodeType> = T extends keyof DataMap

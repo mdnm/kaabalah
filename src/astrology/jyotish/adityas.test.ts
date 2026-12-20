@@ -27,6 +27,8 @@ import {
   getAdityaRasiStructure,
   getAdityaReading,
   getLagnaAditya,
+  getStrongestAditya,
+  STRONGEST_ADITYA_METHOD,
   groupByAditya,
   type AdityaBody,
 } from "./adityas";
@@ -546,6 +548,59 @@ describe("lagna judges, planet groups and elements", () => {
   });
 });
 
+describe("strongest Aditya", () => {
+  /** Circle-frame longitudes (already shifted): every body parked, then moved where a test needs it. */
+  const circle = (overrides: Partial<Record<AdityaBody, number>>) => ({
+    frame: "aditya" as const,
+    atmakaraka: "sun" as const,
+    longitudes: { lagna: at(ARI), sun: at(GEM, 10), mercury: at(GEM, 20), moon: at(CAN), mars: at(ARI, 10), jupiter: at(LIB, 5), saturn: at(LIB, 22), venus: at(PIS), rahu: at(LIB, 25), ketu: at(ARI, 25), ...overrides },
+  });
+
+  it("counts only the seven grahas: a node does not break a tie in the count, dignity does", () => {
+    // Gemini: the Sun and Mercury. Libra: Jupiter, Saturn (exalted) and Rahu.
+    const s = getStrongestAditya(circle({}));
+    expect(s.strongest.map((e) => e.rasi.signIndex)).toEqual([LIB]);
+    expect(s.strongest[0]).toMatchObject({ number: LIB + 1, grahas: ["jupiter", "saturn"], count: 2 });
+    expect(s.decidedBy).toBe("dignity");
+    expect(s.steps.map((x) => x.tier)).toEqual(["karaka-presence", "karaka-count", "dignity"]);
+    expect(s.tieSteps).toBeUndefined();
+    // Only occupied Adityas are ranked, and each once.
+    const ranked = s.ranking.flat().map((e) => e.rasi.signIndex);
+    expect(new Set(ranked).size).toBe(ranked.length);
+    expect(ranked.sort((a, b) => a - b)).toEqual([ARI, GEM, CAN, LIB, PIS]);
+  });
+
+  it("puts the most grahas first and flags the Sun, Moon, Atmakaraka and lagna lord without weighing them", () => {
+    // Venus joins Jupiter and Saturn in Libra; Taurus rises, so Venus is the lagna lord; the Atmakaraka is Rahu.
+    const s = getStrongestAditya({ ...circle({ venus: at(LIB, 12), lagna: at(TAU) }), atmakaraka: "rahu" });
+    expect(s.decidedBy).toBe("karaka-count");
+    expect(s.strongest).toHaveLength(1);
+    expect(s.strongest[0]).toMatchObject({ count: 3, holdsSun: false, holdsMoon: false, holdsAtmakaraka: true, holdsLagnaLord: true });
+    const gemini = s.ranking.flat().find((e) => e.rasi.signIndex === GEM)!;
+    expect(gemini).toMatchObject({ count: 2, holdsSun: true, holdsAtmakaraka: false, holdsLagnaLord: false });
+    // A single graha with the Sun does not outrank a larger group.
+    expect(s.ranking[1].map((e) => e.rasi.signIndex)).toEqual([GEM]);
+  });
+
+  it("returns every tied Aditya when every tier ties", () => {
+    // Gemini: the Sun and Mercury (own); Sagittarius: Jupiter (own) and Saturn; lords in their own signs.
+    const s = getStrongestAditya(circle({ sun: at(GEM, 3.7), mercury: at(GEM, 17.2), jupiter: at(SAG, 23.2), saturn: at(SAG, 11.3), moon: at(LIB, 1.2), mars: at(CAP, 10), venus: at(CAN, 18.8), rahu: at(LIB, 8.1), ketu: at(ARI, 8.1), lagna: at(ARI, 5.8) }));
+    expect(s.strongest.map((e) => e.rasi.signIndex)).toEqual([GEM, SAG]);
+    expect(s.tieSteps!.every((x) => x.result === "equal")).toBe(true);
+    expect(s.tieSteps![s.tieSteps!.length - 1].tier).toBe("lord-count");
+    expect(s.decidedBy).not.toBeNull();
+  });
+
+  it("names the Aditya of the rasi read in the frame", () => {
+    const longitudes = circle({}).longitudes;
+    const tropical = getStrongestAditya({ frame: "tropical", atmakaraka: "sun", longitudes });
+    // The same rasi (Libra) holds Vishnu's number in the circle frame and the tropical Aditya of Libra otherwise.
+    expect(tropical.strongest[0].number).toBe(getAdityaForSign(LIB).number);
+    expect(getStrongestAditya(circle({})).strongest[0].number).toBe(ADITYA_TABLE[LIB].number);
+    expect(STRONGEST_ADITYA_METHOD.count).toMatch(/Rahu, Ketu/);
+  });
+});
+
 describe("the circle frame in a chart", () => {
   beforeAll(async () => {
     await getSwissEph({ ephePath: EPHE_PATH, wasmPath: WASM_PATH });
@@ -584,6 +639,14 @@ describe("the circle frame in a chart", () => {
     const weighted = getAdityaLajjitadi(circle);
     expect(weighted.fallback).toBeUndefined();
     expect(weighted.lajjitadi.mode).toBe("weighted");
+    // Two rasis of one lord are never joined here; the water-sign option passes through.
+    expect(weighted.lajjitadi.sameLord).toBe(false);
+    expect(weighted.lajjitadi.enemyWaterSign).toBe("kshudhita");
+    expect(getAdityaLajjitadi(circle, "masters", { enemyWaterSign: "trishita" }).lajjitadi.enemyWaterSign).toBe("trishita");
+    expect(getAdityaReading(circle, { enemyWaterSign: "trishita" }).enemyWaterSign).toBe("trishita");
+    // The chart carries its strongest Aditya.
+    expect(circle.strongest).toEqual(getStrongestAditya(circle));
+    expect(circle.strongest.strongest.every((e) => e.count === circle.strongest.strongest[0].count)).toBe(true);
     const r = getAdityaReading(circle);
     expect(r.frame).toBe("aditya");
     expect(r.notes).toEqual([]);

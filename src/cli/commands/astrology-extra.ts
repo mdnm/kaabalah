@@ -466,7 +466,7 @@ export function cmdAstrologyRulers(flags: Flags, payload: InputPayload): void {
 
 const VARGA_BODIES = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "rahu", "ketu", "lagna"] as const;
 
-function parseDivisions(raw: string | undefined, flags: Flags): number[] {
+export function parseDivisions(raw: string | undefined, flags: Flags): (typeof VARGA_DIVISIONS)[number][] {
   if (raw === undefined) return [9];
   if (raw === "all") return [...VARGA_DIVISIONS];
   const divisions = raw.split(",").map((item) => item.trim());
@@ -475,10 +475,11 @@ function parseDivisions(raw: string | undefined, flags: Flags): number[] {
       exitWithError("INVALID_ARGUMENT", cliText("Unknown value \"{0}\" for --{1}. Valid: {2}.", [raw, "division", `${VARGA_DIVISIONS.join(", ")}, all`]), flags);
     }
   }
-  return [...new Set(divisions.map(Number))];
+  return [...new Set(divisions.map(item => Number(item) as (typeof VARGA_DIVISIONS)[number]))];
 }
 
 export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
+  const counting = enumValue(stringOption(flags, payload, "counting", "counting"), ["forward", "odd-even"] as const, "counting", flags) ?? "forward";
   const includeDeities = booleanOption(flags, payload, "deities", "deities");
   const divisions = parseDivisions(stringOption(flags, payload, "division", "division") ?? (typeof payloadValue(payload, "division") === "number" ? String(payloadValue(payload, "division")) : undefined), flags);
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
@@ -524,7 +525,7 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
     if (divisions.includes(9) && chart.karakas) {
       // The Atmakaraka is ranked on the same frame as the vargas.
       const found = astro.getKarakamsha(astro.getKarakasInFrame(chart, frame, chart.karakas.scheme), longitudes);
-      karakamsha = { ...found, houses: astro.housesFromKarakamsha(found, longitudes) };
+      karakamsha = { ...found, counting, houses: astro.housesFromKarakamsha(found, longitudes, counting) };
     }
     if (isJsonMode(flags)) {
       outputJson(

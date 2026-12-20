@@ -7,13 +7,14 @@
 import directions from "./aditya-directions.json";
 import profiles from "./aditya-profiles.json";
 import { getAvasthas } from "./avastha-chart";
-import { getLajjitadiAvasthas, type LajjitadiAvastha, type LajjitadiContribution, type LajjitadiResult, type LajjitadiRules, type PlanetLajjitadi } from "./avasthas";
+import { getLajjitadiAvasthas, type LajjitadiAvastha, type LajjitadiContribution, type LajjitadiEnemyWaterSign, type LajjitadiResult, type LajjitadiRules, type PlanetLajjitadi } from "./avasthas";
 import type { EphemerisUsage, JyotishEphemeris, NodeConvention } from "./bodies";
 import { normalizeDegrees } from "./frames";
 import { getFrameLongitudes, getJyotishChart, getKarakasInFrame, type VargaFrame } from "./index";
 import type { KarakaBody, KarakaScheme } from "./karakas";
 import { TROPICAL_SIGNS, type SignName } from "./nakshatra";
 import { EXALTATION, GRAHAS, MULATRIKONA, SIGN_LORDS, type Graha } from "./relationships";
+import { compareFirstStrength, rankSignsByFirstStrength, type FirstStrengthStep, type FirstStrengthTier } from "./jaimini-strength";
 
 /**
  * Zodiac the longitudes are read in. "aditya" is the circle frame: the tropical longitude plus 30
@@ -347,6 +348,8 @@ export interface AdityaChart {
   /** Atmakaraka ranked on the chosen frame's degrees. */
   atmakaraka: KarakaBody;
   karakaScheme: KarakaScheme;
+  /** The Adityas ranked by the seven grahas they hold (see STRONGEST_ADITYA_METHOD): a focus, not a verdict. */
+  strongest: StrongestAditya;
   method: typeof ADITYA_METHOD;
   ephemerisUsage: EphemerisUsage;
 }
@@ -411,11 +414,101 @@ export function getAdityaChart(input: AdityaCircleInput): AdityaChart {
     summary,
     atmakaraka,
     karakaScheme,
+    strongest: getStrongestAditya({ frame, longitudes, atmakaraka }),
     method: ADITYA_METHOD,
     ephemerisUsage: chart.ephemerisUsage,
   };
   BIRTH_MOMENTS.set(result, { ...input, frame, node });
   return result;
+}
+
+// ---------------------------------------------------------------------------
+// The strongest Aditya: a count, not a verdict
+// ---------------------------------------------------------------------------
+
+export const STRONGEST_ADITYA_METHOD = Object.freeze({
+  count:
+    "The strongest Aditya is the one whose rasi holds the most of the seven grahas (Sun to Saturn), on the D1 in the chart's frame (the circle frame by default). Rahu, Ketu, the outer planets and the lagna never count; only occupied Adityas are ranked.",
+  ties:
+    "Ties go through Jaimini's First Source of Strength (Upadesa Sutras 2.3.6-11) on the same longitudes, with its default options: the count, then the dignity of the grahas (read on the frame's rasis), then modality, the lord's sign and the count to the lord. The count and dignity tiers are the ones stated for this ranking; the tiers after dignity follow the First Source text. When every tier ties, every tied Aditya is returned.",
+  focus:
+    "It marks where the chart's energy is focused, not whether that focus works: that comes from the avasthas of its planets (the planet and portion verdicts), and the strongest Aditya can hold the worst planets. The Sun, the Moon, the Atmakaraka and the lagna lord in it are flags, never weights; no 'best' Aditya is computed.",
+});
+
+export interface StrongestAdityaEntry {
+  number: number;
+  aditya: AdityaName;
+  rishi: AdityaName;
+  /** The rasi read for the Aditya in the frame. */
+  rasi: { signIndex: number; sign: SignName };
+  /** The seven grahas in it, in GRAHAS order. */
+  grahas: Graha[];
+  count: number;
+  holdsSun: boolean;
+  holdsMoon: boolean;
+  holdsAtmakaraka: boolean;
+  holdsLagnaLord: boolean;
+}
+
+export interface StrongestAditya {
+  frame: AdityaFrame;
+  /** Occupied Adityas from strongest to weakest; Adityas in one group tie on every tier. */
+  ranking: StrongestAdityaEntry[][];
+  /** The first group: one Aditya, or every Aditya tied on every tier. */
+  strongest: StrongestAdityaEntry[];
+  /** The tier that put the strongest group above the next one; null when no other Aditya is occupied. */
+  decidedBy: FirstStrengthTier | null;
+  /** The First Source steps of that comparison (strongest against the runner-up), the deciding one last. */
+  steps: FirstStrengthStep[];
+  /** When the strongest group holds several Adityas: the steps of the first two, all equal. */
+  tieSteps?: FirstStrengthStep[];
+  method: typeof STRONGEST_ADITYA_METHOD;
+}
+
+/**
+ * The Adityas ranked by how many of the seven grahas they hold, ties settled by the First Source of
+ * Strength, with flags for the Sun, Moon, Atmakaraka and lagna lord. A focus, not a verdict.
+ */
+export function getStrongestAditya(chart: Pick<AdityaChart, "frame" | "longitudes" | "atmakaraka">): StrongestAditya {
+  const frame = chart.frame;
+  assertFrame(frame);
+  const lon = chart.longitudes;
+  const nine = Object.fromEntries([...GRAHAS, "rahu", "ketu"].map((b) => [b, lon[b as AdityaBody]])) as Record<Graha | "rahu" | "ketu", number>;
+  const rasiOfLon = (l: number) => signAndDegree(l).signIndex;
+  const lagnaLord = SIGN_LORDS[rasiOfLon(lon.lagna)];
+  const occupied = [...new Set(GRAHAS.map((g) => rasiOfLon(lon[g])))];
+  const entry = (rasi: number): StrongestAdityaEntry => {
+    const row = frame === "aditya" ? ADITYA_TABLE[rasi] : getAdityaForSign(rasi);
+    const grahas = GRAHAS.filter((g) => rasiOfLon(lon[g]) === rasi);
+    const ak = chart.atmakaraka as AdityaBody;
+    return {
+      number: row.number,
+      aditya: row.aditya,
+      rishi: row.rishi,
+      rasi: { signIndex: rasi, sign: TROPICAL_SIGNS[rasi] },
+      grahas,
+      count: grahas.length,
+      holdsSun: grahas.includes("sun"),
+      holdsMoon: grahas.includes("moon"),
+      holdsAtmakaraka: lon[ak] !== undefined && rasiOfLon(lon[ak]) === rasi,
+      holdsLagnaLord: grahas.includes(lagnaLord),
+    };
+  };
+  const groups = rankSignsByFirstStrength(nine, occupied).groups;
+  const ranking = groups.map((g) => g.map(entry));
+  const top = groups[0];
+  const next = groups[1];
+  const decision = next ? compareFirstStrength(top[0], next[0], nine) : null;
+  const tie = top.length > 1 ? compareFirstStrength(top[0], top[1], nine) : null;
+  return {
+    frame,
+    ranking,
+    strongest: ranking[0],
+    decidedBy: decision?.decidedBy ?? null,
+    steps: decision?.steps ?? [],
+    ...(tie ? { tieSteps: tie.steps } : {}),
+    method: STRONGEST_ADITYA_METHOD,
+  };
 }
 
 /** The birth moment behind each chart from getAdityaChart, so the weighted Lajjitaadi can be computed on demand. */
@@ -430,9 +523,14 @@ export interface AdityaWeightedLajjitadi {
 /**
  * The weighted Lajjitaadi (Shad Bala weights, natural relationships, the rasi) for a chart built by
  * getAdityaChart in the circle (default), tropical or lahiri frame. Otherwise the BPHS result, with the reason in
- * `fallback`: Shad Bala has no Dhruva frame, and a hand-built chart has no birth moment.
+ * `fallback`: Shad Bala has no Dhruva frame, and a hand-built chart has no birth moment. Two rasis of one lord
+ * never count as joined here (`sameLord` false).
  */
-export function getAdityaLajjitadi(chart: AdityaLajjitadiChart, rules?: LajjitadiRules): AdityaWeightedLajjitadi {
+export function getAdityaLajjitadi(
+  chart: AdityaLajjitadiChart,
+  rules?: LajjitadiRules,
+  options: { enemyWaterSign?: LajjitadiEnemyWaterSign } = {}
+): AdityaWeightedLajjitadi {
   const birth = BIRTH_MOMENTS.get(chart);
   if (!birth) return { lajjitadi: getBphsLajjitadi(chart.longitudes), fallback: "No birth moment (the chart was not built by getAdityaChart), so no Shad Bala: BPHS Lajjitaadi." };
   if (birth.frame === "dhruva") return { lajjitadi: getBphsLajjitadi(chart.longitudes), fallback: "Shad Bala has no Dhruva frame: BPHS Lajjitaadi." };
@@ -446,6 +544,8 @@ export function getAdityaLajjitadi(chart: AdityaLajjitadiChart, rules?: Lajjitad
     strictEphemeris: birth.strictEphemeris,
     mode: "weighted",
     lajjitadiRules: rules,
+    enemyWaterSign: options.enemyWaterSign,
+    sameLord: false,
   });
   if (birth.frame !== "aditya") return { lajjitadi: avasthas.lajjitadi };
   // Circle frame: the Shad Bala is that of the real sky; the signs, lords, relationships and aspects are those of the shifted rasis.
@@ -455,7 +555,7 @@ export function getAdityaLajjitadi(chart: AdityaLajjitadiChart, rules?: Lajjitad
     longitudes: Object.fromEntries(Object.entries(avasthas.chart.longitudes).map(([k, v]) => [k, toAdityaFrame(v)])) as typeof avasthas.chart.longitudes,
     ascendant: toAdityaFrame(avasthas.chart.ascendant),
   };
-  return { lajjitadi: getLajjitadiAvasthas(shifted, { mode: "weighted", rules, shadBala: totals }) };
+  return { lajjitadi: getLajjitadiAvasthas(shifted, { mode: "weighted", rules, enemyWaterSign: options.enemyWaterSign, sameLord: false, shadBala: totals }) };
 }
 
 export interface LagnaAditya {
@@ -602,6 +702,8 @@ export interface AdityaReadingOptions {
   lajjitadi?: LajjitadiResult;
   /** Weighted Lajjitaadi rule set when the result is computed here. Default "masters". */
   lajjitadiRules?: LajjitadiRules;
+  /** What an enemy's water sign gives when the result is computed here. Default "kshudhita". */
+  enemyWaterSign?: LajjitadiEnemyWaterSign;
   /** "weighted" (default): Shad Bala-weighted Lajjitaadi; "bphs": presence only. Ignored when `lajjitadi` is supplied. */
   conditionMode?: "weighted" | "bphs";
   /** Add the empty Adityas after the occupied ones, in circle order. Default false. */
@@ -620,7 +722,7 @@ export interface AdityaPlanetCondition {
 
 export const ADITYA_READING_METHOD = Object.freeze({
   order:
-    "The lagna's Aditya first; then the Aditya of the Atmakaraka, of the Sun and of the Moon (each once); then the other occupied Adityas in circle order; the empty ones only with includeEmpty. No single Aditya is crowned.",
+    "The lagna's Aditya first; then the Aditya of the Atmakaraka, of the Sun and of the Moon (each once); then the other occupied Adityas in circle order; the empty ones only with includeEmpty. The order is not a ranking of strength: the strongest Aditya, a count of grahas, is AdityaChart.strongest (STRONGEST_ADITYA_METHOD).",
   roles:
     "Each entry's `roles` say why it comes where it does: lagna, lagnaLord, atmakaraka, sun, moon; and rahu (the Aditya where the person struggles and has to learn, its difficulty set by the sign lord and the planets with Rahu) or ketu (the Aditya of the person's sense of security). The nodes' roles do not change the order.",
   conditions:
@@ -635,7 +737,7 @@ export function getAdityaReading(chart: AdityaChart, options: AdityaReadingOptio
   const lajjitadi = ((): LajjitadiResult => {
     if (options.lajjitadi) return options.lajjitadi;
     if (options.conditionMode === "bphs") return getBphsLajjitadi(chart.longitudes);
-    const computed = getAdityaLajjitadi(chart, options.lajjitadiRules);
+    const computed = getAdityaLajjitadi(chart, options.lajjitadiRules, { enemyWaterSign: options.enemyWaterSign });
     if (computed.fallback) notes.push(computed.fallback);
     return computed.lajjitadi;
   })();
@@ -702,6 +804,7 @@ export function getAdityaReading(chart: AdityaChart, options: AdityaReadingOptio
     lagnaAditya,
     conditionMode: lajjitadi.mode,
     ...(lajjitadi.rules ? { lajjitadiRules: lajjitadi.rules } : {}),
+    ...(lajjitadi.enemyWaterSign ? { enemyWaterSign: lajjitadi.enemyWaterSign } : {}),
     method: ADITYA_READING_METHOD,
     notes,
     entries,
@@ -814,7 +917,7 @@ export const ADITYA_FORCES_METHOD = Object.freeze({
     "Each portion's lord rules houses counted from the rasi that holds the portion, the Aditya's own rasi (the Sun and the Moon one, the other planets two), and the portion lights the native's houses of those numbers for whoever stands in it; for the lagna's own portions this is the same as counting from the lagna. `houses` gathers, house by house, every planet and node lighting it with that body's verdict (the lagna, not a producer, is left out). `getAdityaHouseIndex` lists every portion of the circle by the house it lights.",
   condition: "Whether a force is lived well or badly follows the avasthas of the planet that carries it; with a Lajjitaadi result each planet carries its states (and balance) for reading.",
   verdict:
-    "With a weighted Lajjitaadi result a planet works when its balance net is above zero and it is not Lajjita: shame decides against it even when the arithmetic is positive. Rahu and Ketu have no Lajjitaadi and take the verdict of the lord of the rasi they are in (`via`). A portion's `net`, `favourable` and `unfavourable` sum its planets' balances (its nodes' sign lords when it holds only nodes), and it `works` when the net is above zero and none of those planets is Lajjita; a net of zero or less does not work, and a near-even balance is a weak verdict, so read `favourable` against `unfavourable`. Without a weighted result the verdict is null. The verdict is per portion, not per Aditya: no Aditya is crowned.",
+    "With a weighted Lajjitaadi result a planet works when its balance net is above zero and it is not Lajjita: shame decides against it even when the arithmetic is positive. Rahu and Ketu have no Lajjitaadi and take the verdict of the lord of the rasi they are in (`via`). A portion's `net`, `favourable` and `unfavourable` sum its planets' balances (its nodes' sign lords when it holds only nodes), and it `works` when the net is above zero and none of those planets is Lajjita; a net of zero or less does not work, and a near-even balance is a weak verdict, so read `favourable` against `unfavourable`. Without a weighted result the verdict is null. The verdict is per portion, not per Aditya; the strongest Aditya (AdityaChart.strongest) is a count, not a verdict.",
   focus: "Two or more bodies in one portion make its being a focus of the life, judged as a whole (`focus`).",
   lords:
     "Each portion carries its lord's own verdict (`lord`) and each body the verdict of the lord of its rasi (`signLord`). A Garvita planet whose rasi lord fails is flagged `dignityHeldBack`: the dignity struggles to deliver.",

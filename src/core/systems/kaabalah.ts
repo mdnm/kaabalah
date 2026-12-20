@@ -25,7 +25,13 @@ import {
 } from "../constants";
 import { TreeOfLife } from "../tree-of-life";
 import {
+  BODY_CORRESPONDENCES,
+  listBodyCorrespondenceRows,
+  type BodyNodeType,
+} from "../body-correspondences";
+import {
   BaseNode,
+  BodyTypes,
   id,
   KaabalahTypes,
   LetterTypes,
@@ -1116,6 +1122,60 @@ export const unloadMusicalNotes: Unloader = (tree: TreeOfLife) => {
   for (let i = 0; i < notes.length; i++) {
     tree.removeNode(notes[i]);
   }
+};
+
+/**
+ * Loads the body tables: Kalapurusha limbs, dhatus, doshas, tastes and grains, as nodes.
+ * They are symbolic correspondences, not medical information. The planet and sign edges come
+ * from the `kaabalah-body-westernAstrology` bridge; no sphere or path is linked.
+ */
+export const loadBody: Loader = (tree: TreeOfLife) => {
+  for (const type of Object.values(BodyTypes) as BodyNodeType[]) {
+    for (const [key, data] of Object.entries(BODY_CORRESPONDENCES.nodes[type])) {
+      tree.upsertNode(new BaseNode({ id: key, type, data, name: data.name.en }));
+    }
+  }
+
+  return tree;
+};
+
+export const unloadBody: Unloader = (tree: TreeOfLife) => {
+  for (const type of Object.values(BodyTypes) as BodyNodeType[]) {
+    for (const key of Object.keys(BODY_CORRESPONDENCES.nodes[type])) {
+      tree.removeNode(id(type, key));
+    }
+  }
+};
+
+const linkBodyAndWesternAstrology = (tree: TreeOfLife) => {
+  if (
+    !tree.loadedParts.includes("body") ||
+    !tree.loadedParts.includes("westernAstrology")
+  ) {
+    throw new Error("Both parts must be loaded for a bridge to happen");
+  }
+
+  for (const row of listBodyCorrespondenceRows()) {
+    const from =
+      row.from.kind === "planet"
+        ? id(WesternAstrologyTypes.PLANET, row.from.name)
+        : id(WesternAstrologyTypes.WESTERN_ZODIAC_SIGN, row.from.name);
+
+    // Rahu and Ketu are not planet nodes of the tree: their rows stay in the tables only.
+    if (!tree.getNode(from)) {
+      continue;
+    }
+
+    tree.link(from, row.target, {
+      metadata: {
+        kind: `body:${row.relation}`,
+        tags: ["body"],
+        attributes: { relation: row.relation, reference: row.reference },
+      },
+    });
+  }
+
+  return tree;
 };
 
 const linkColorsAndSounds = (tree: TreeOfLife) => {
@@ -2553,6 +2613,7 @@ export const LOADERS = {
   music: loadMusicalNotes,
   westernAstrology: loadWesternAstrology,
   tarot: loadTarot,
+  body: loadBody,
 } satisfies Record<string, Loader>;
 
 export const UNLOADERS = {
@@ -2561,6 +2622,7 @@ export const UNLOADERS = {
   music: unloadMusicalNotes,
   westernAstrology: unloadWesternAstrology,
   tarot: unloadTarot,
+  body: unloadBody,
 } satisfies Record<keyof typeof LOADERS, Unloader>;
 
 export const BRIDGES: Bridge[] = [
@@ -2583,5 +2645,10 @@ export const BRIDGES: Bridge[] = [
     id: "kaabalah-tarot-westernAstrology",
     needs: ["tarot", "westernAstrology"],
     run: (t) => linkTarotAndWesternAstrology(t),
+  },
+  {
+    id: "kaabalah-body-westernAstrology",
+    needs: ["body", "westernAstrology"],
+    run: (t) => linkBodyAndWesternAstrology(t),
   },
 ];

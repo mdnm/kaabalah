@@ -43,8 +43,8 @@ describe("getHousePlacement", () => {
     expect(getHousePlacement(1)).toEqual({ house: 1, qualities: ["angle", "trine"], fortunate: true });
     expect(getHousePlacement(10).fortunate).toBe(true);
     expect(getHousePlacement(8).qualities).toEqual(["dusthana"]);
-    expect(getHousePlacement(11).qualities).toEqual(["secondary-dusthana"]);
-    expect(getHousePlacement(2)).toEqual({ house: 2, qualities: ["second"], fortunate: false });
+    expect(getHousePlacement(11).qualities).toEqual(["effort"]);
+    expect(getHousePlacement(2)).toEqual({ house: 2, qualities: ["effort"], fortunate: false });
   });
 });
 

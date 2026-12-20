@@ -143,6 +143,8 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
   const mode = enumValue(stringOption(flags, payload, "mode", "mode"), LAJJITADI_MODES, "mode", flags) ?? "weighted";
   const weights = enumValue(stringOption(flags, payload, "weights", "weights"), LAJJITADI_WEIGHTS, "weights", flags) ?? "shad-bala";
   const lajjitadiRules = enumValue(stringOption(flags, payload, "lajjitadi-rules", "lajjitadiRules"), ["masters", "heart"] as const, "lajjitadi-rules", flags) ?? "masters";
+  const enemyWaterSign = enumValue(stringOption(flags, payload, "enemy-water-sign", "enemyWaterSign"), ["kshudhita", "trishita"] as const, "enemy-water-sign", flags) ?? "kshudhita";
+  const sameLord = booleanOption(flags, payload, "same-lord", "sameLord") === true;
   const friendships = enumValue(stringOption(flags, payload, "friendships", "friendships"), FRIENDSHIP_NAMES, "friendships", flags);
   const aspects = enumValue(stringOption(flags, payload, "aspects", "aspects"), ASPECT_MODELS, "aspects", flags);
   const special = readSpecialAspects(flags, payload);
@@ -187,6 +189,8 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
       mode,
       weights,
       lajjitadiRules,
+      enemyWaterSign,
+      sameLord,
       relationships: friendships,
       aspects,
       specialAspects: special === "none" ? false : special,
@@ -218,7 +222,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
           relationships: result.relationships,
           ephemerisUsage: result.ephemerisUsage,
           input: {
-            natal: natalEcho(natal), birthUtc: date.toISOString(), frame, mode, weights: mode === "weighted" ? weights : null, lajjitadiRules: mode === "weighted" ? lajjitadiRules : null, friendships: friendships ?? null, aspects: result.lajjitadi.aspects, varaBasis, d2, mercury, varga,
+            natal: natalEcho(natal), birthUtc: date.toISOString(), frame, mode, weights: mode === "weighted" ? weights : null, lajjitadiRules: mode === "weighted" ? lajjitadiRules : null, enemyWaterSign: mode === "weighted" ? enemyWaterSign : null, sameLord: mode === "weighted" ? sameLord : null, friendships: friendships ?? null, aspects: result.lajjitadi.aspects, varaBasis, d2, mercury, varga,
           },
         },
         flags

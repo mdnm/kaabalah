@@ -17,7 +17,7 @@ import { getSputaDrishti, hasGrahaDrishti } from "./drishti";
 import type { NashtaFact, PlanetaryWar, PrimeVerticalConditions } from "./prime-vertical";
 import { getBaladiAvastha, BALADI_RESULTS, type BaladiState, type JagradadiState } from "./avasthas";
 import { evaluateNeechaBhanga } from "./neecha-bhanga";
-import { GRAHAS, SIGN_LORDS, getCompoundRelationship, getDegreeDignity, getNaturalRelationship, isNaturalBenefic, type Graha } from "./relationships";
+import { GRAHAS, SIGN_LORDS, getCompoundRelationship, getDegreeDignity, getDignity, getNaturalRelationship, isNaturalBenefic, type Graha } from "./relationships";
 
 export type ReadoutBody = Graha | "rahu" | "ketu";
 export const READOUT_BODIES: readonly ReadoutBody[] = Object.freeze([...GRAHAS, "rahu", "ketu"]);
@@ -59,7 +59,8 @@ export const CHARA_KARAKA_BHAVAS: Readonly<Record<CharaKarakaRole, number>> = Ob
 
 export type InfluenceKind = "manifesting" | "separating" | "growth" | "inner-growth" | "stress";
 
-export type HouseQuality = "angle" | "trine" | "dusthana" | "secondary-dusthana" | "second";
+/** Angles and trines are smooth; `effort` (2, 3, 11) is extra work, neither hard nor smooth; `dusthana` (6, 8, 12) is challenging. */
+export type HouseQuality = "angle" | "trine" | "effort" | "dusthana";
 
 /** Share of a planet's benefit by dignity (the Vimshopaka grades: 20, 18, 15, 10, 7, 5 and 0 of 20). */
 export const DIGNITY_SHARE: Readonly<Record<ReadoutDignity, number>> = Object.freeze({
@@ -81,7 +82,7 @@ export const DASHA_LORD_METHOD = Object.freeze({
   aspects:
     "Concrete matters (the agenda, a rasi joined or aspected) use rasi drishti: movable signs aspect the fixed signs except the next one, fixed signs the movable signs except the previous one, dual signs the other dual signs; joined means the same sign. `aspects: \"graha\"` uses whole-sign graha drishti instead (Rahu and Ketu then cast none). Influence on a bhava cusp is the exact graha drishti (sputa drishti, 0 to 60 virupas) from the rasi longitudes onto the cusp degree, carried into every varga.",
   houses:
-    "Angles (1, 4, 7, 10) and trines (1, 5, 9) are fortunate. The 6th, 8th and 12th are dusthanas; the 3rd and 11th are secondary dusthanas (the 8th from the 8th and the 12th from the 12th); the 2nd is the mildest cruel house. The 10th lets a bhava lord deliver its bhava by itself.",
+    "Three groups of houses. Angles (1, 4, 7, 10) and trines (1, 5, 9) are smooth: a planet there meets the least resistance doing its work (`fortunate`). The 2nd, 3rd and 11th are houses of effort: not difficult, but not smooth either (the 3rd and 11th are the 8th from the 8th and the 12th from the 12th). The 6th, 8th and 12th are dusthanas, the challenging houses. The 10th lets a bhava lord deliver its bhava by itself.",
   welfare:
     "A rasi fares well when its lord joins or aspects it (as much as the lord's dignity allows; a debilitated lord is a low point), and when Subha planets join or aspect it: Mercury and Jupiter in full, the waxing Moon and Venus a quarter, each scaled by its dignity (exalted, mulatrikona or own 1, great friend 0.9, friend 0.75, neutral 0.5, enemy 0.35, great enemy 0.25, debilitated 0 and a low point). A bhava cusp is read the same way with the exact aspect in virupas (benefit = virupas / 60 x weight x share). The Sun, Saturn, Rahu and the 12th lord from the rasi joining or aspecting it are reported as separating. The lord being Yuva or Kumara, Jagrat, or in the 10th also keeps its rasis.",
   lost:
@@ -355,8 +356,7 @@ export function getHousePlacement(house: number): HousePlacement {
   if ([1, 4, 7, 10].includes(house)) qualities.push("angle");
   if ([1, 5, 9].includes(house)) qualities.push("trine");
   if ([6, 8, 12].includes(house)) qualities.push("dusthana");
-  if ([3, 11].includes(house)) qualities.push("secondary-dusthana");
-  if (house === 2) qualities.push("second");
+  if ([2, 3, 11].includes(house)) qualities.push("effort");
   return { house, qualities, fortunate: qualities.includes("angle") || qualities.includes("trine") };
 }
 
@@ -390,12 +390,9 @@ function relationTo(body: ReadoutBody, from: number, to: number, mode: "rasi" | 
 }
 
 function dignityOf(planet: Graha, facts: DashaLordFacts): ReadoutDignity {
-  const s = facts.signs[planet];
-  const special = getDegreeDignity(planet, s * 30 + facts.degrees[planet]);
-  if (special) return special;
+  // The compound relationship toward the sign lord takes its temporary part from the rasi.
   const temporal = facts.rasiSigns ?? (Object.fromEntries(GRAHAS.map((g) => [g, facts.signs[g]])) as Record<Graha, number>);
-  // The compound relationship of the planet toward the sign lord: natural toward that lord, temporary from the rasi.
-  return getCompoundRelationship(planet, SIGN_LORDS[s], temporal);
+  return getDignity(planet, facts.signs[planet] * 30 + facts.degrees[planet], temporal);
 }
 
 /** Whole-sign houses from `ref` ruled by `planet`. */

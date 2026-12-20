@@ -1,0 +1,84 @@
+{
+  "nodes": {
+    "bodyPart": {
+      "head": { "sanskrit": "shirsha", "name": { "en": "Head", "pt": "Cabeça" } },
+      "face": { "sanskrit": "anana", "name": { "en": "Face", "pt": "Rosto" } },
+      "arms": { "sanskrit": "bahu", "name": { "en": "Arms", "pt": "Braços" } },
+      "heart": { "sanskrit": "hrit", "name": { "en": "Heart", "pt": "Coração" } },
+      "belly": { "sanskrit": "kroda", "name": { "en": "Belly", "pt": "Ventre" } },
+      "hips": { "sanskrit": "kati", "name": { "en": "Hips and waist", "pt": "Quadris e cintura" } },
+      "lower-abdomen": { "sanskrit": "vasti", "name": { "en": "Lower abdomen, below the navel", "pt": "Baixo-ventre, abaixo do umbigo" } },
+      "genitals": { "sanskrit": "guhya", "name": { "en": "Genitals", "pt": "Órgãos genitais" } },
+      "thighs": { "sanskrit": "uru", "name": { "en": "Thighs", "pt": "Coxas" } },
+      "knees": { "sanskrit": "janu", "name": { "en": "Knees", "pt": "Joelhos" } },
+      "shanks": { "sanskrit": "jangha", "name": { "en": "Shanks (lower legs)", "pt": "Canelas (pernas abaixo dos joelhos)" } },
+      "feet": { "sanskrit": "charana", "name": { "en": "Feet", "pt": "Pés" } }
+    },
+    "dhatu": {
+      "bone": { "sanskrit": "asthi", "name": { "en": "Bone", "pt": "Ossos" } },
+      "blood": { "sanskrit": "rakta", "name": { "en": "Blood", "pt": "Sangue" } },
+      "marrow": { "sanskrit": "majja", "name": { "en": "Marrow", "pt": "Medula" } },
+      "skin": { "sanskrit": "tvak", "name": { "en": "Skin", "pt": "Pele" } },
+      "fat": { "sanskrit": "vasa", "name": { "en": "Fat", "pt": "Gordura" } },
+      "semen": { "sanskrit": "virya", "name": { "en": "Semen (vital fluid)", "pt": "Sêmen (fluido vital)" } },
+      "sinew": { "sanskrit": "snayu", "name": { "en": "Sinews", "pt": "Tendões" } }
+    },
+    "dosha": {
+      "vata": { "sanskrit": "vata", "name": { "en": "Vata (wind)", "pt": "Vata (vento)" } },
+      "pitta": { "sanskrit": "pitta", "name": { "en": "Pitta (bile)", "pt": "Pitta (bile)" } },
+      "kapha": { "sanskrit": "kapha", "name": { "en": "Kapha (phlegm)", "pt": "Kapha (fleuma)" } }
+    },
+    "taste": {
+      "pungent": { "sanskrit": "katu", "name": { "en": "Pungent", "pt": "Picante" } },
+      "saline": { "sanskrit": "kshara", "name": { "en": "Saline", "pt": "Salgado" } },
+      "bitter": { "sanskrit": "tikta", "name": { "en": "Bitter", "pt": "Amargo" } },
+      "mixed": { "sanskrit": "mishra", "name": { "en": "Mixed", "pt": "Misto" } },
+      "sweet": { "sanskrit": "madhura", "name": { "en": "Sweet", "pt": "Doce" } },
+      "sour": { "sanskrit": "amla", "name": { "en": "Sour", "pt": "Azedo" } },
+      "astringent": { "sanskrit": "kashaya", "name": { "en": "Astringent", "pt": "Adstringente" } }
+    },
+    "grain": {
+      "wheat": { "sanskrit": "godhuma", "name": { "en": "Wheat", "pt": "Trigo" } },
+      "rice": { "sanskrit": "tandula", "name": { "en": "Rice", "pt": "Arroz" } },
+      "sesame": { "sanskrit": "tila", "name": { "en": "Sesame", "pt": "Gergelim" } },
+      "chickpea": { "sanskrit": "chanaka", "name": { "en": "Chickpea", "pt": "Grão-de-bico" } },
+      "horse-gram": { "sanskrit": "kulattha", "name": { "en": "Horse gram", "pt": "Feijão-cavalo (kulthi)" } },
+      "pigeon-pea": { "sanskrit": "adhaki", "name": { "en": "Pigeon pea", "pt": "Feijão-guandu" } },
+      "mung-bean": { "sanskrit": "mudga", "name": { "en": "Mung bean (green gram)", "pt": "Feijão-mungo" } },
+      "hyacinth-bean": { "sanskrit": "nishpava", "name": { "en": "Hyacinth bean (lablab)", "pt": "Feijão-lablabe" } },
+      "black-gram": { "sanskrit": "masha", "name": { "en": "Black gram (urad)", "pt": "Feijão-urad" } }
+    }
+  },
+  "tattvas": {
+    "Fire": { "sanskrit": "agni", "name": { "en": "Fire", "pt": "Fogo" } },
+    "Water": { "sanskrit": "jala", "name": { "en": "Water", "pt": "Água" } },
+    "Earth": { "sanskrit": "bhumi", "name": { "en": "Earth", "pt": "Terra" } },
+    "Ether": { "sanskrit": "akasha", "name": { "en": "Ether (akasha)", "pt": "Éter (akasha)" } },
+    "Air": { "sanskrit": "vayu", "name": { "en": "Air", "pt": "Ar" } }
+  },
+  "planets": {
+    "Sun": { "dhatu": ["bone"], "dosha": ["pitta"], "taste": ["pungent"], "grain": ["wheat"], "tattva": ["Fire"] },
+    "Moon": { "dhatu": ["blood"], "dosha": ["vata", "kapha"], "taste": ["saline"], "grain": ["rice"], "tattva": ["Water"] },
+    "Mars": { "dhatu": ["marrow"], "dosha": ["pitta"], "taste": ["bitter"], "grain": ["pigeon-pea"], "tattva": ["Fire"] },
+    "Mercury": { "dhatu": ["skin"], "dosha": ["vata", "pitta", "kapha"], "taste": ["mixed"], "grain": ["mung-bean"], "tattva": ["Earth"] },
+    "Jupiter": { "dhatu": ["fat"], "dosha": ["kapha"], "taste": ["sweet"], "grain": ["chickpea"], "tattva": ["Ether"] },
+    "Venus": { "dhatu": ["semen"], "dosha": ["kapha", "vata"], "taste": ["sour"], "grain": ["hyacinth-bean"], "tattva": ["Water"] },
+    "Saturn": { "dhatu": ["sinew"], "dosha": ["vata"], "taste": ["astringent"], "grain": ["sesame"], "tattva": ["Air"] },
+    "Rahu": { "dosha": ["vata"], "grain": ["black-gram"] },
+    "Ketu": { "dosha": ["vata"], "grain": ["horse-gram"] }
+  },
+  "signs": {
+    "Aries": { "bodyPart": ["head"], "dosha": ["pitta"] },
+    "Taurus": { "bodyPart": ["face"], "dosha": ["vata"] },
+    "Gemini": { "bodyPart": ["arms"], "dosha": ["vata", "pitta", "kapha"] },
+    "Cancer": { "bodyPart": ["heart"], "dosha": ["kapha"] },
+    "Leo": { "bodyPart": ["belly"], "dosha": ["pitta"] },
+    "Virgo": { "bodyPart": ["hips"], "dosha": ["vata"] },
+    "Libra": { "bodyPart": ["lower-abdomen"], "dosha": ["vata", "pitta", "kapha"] },
+    "Scorpio": { "bodyPart": ["genitals"], "dosha": ["kapha"] },
+    "Sagittarius": { "bodyPart": ["thighs"], "dosha": ["pitta"] },
+    "Capricorn": { "bodyPart": ["knees"], "dosha": ["vata"] },
+    "Aquarius": { "bodyPart": ["shanks"], "dosha": ["vata", "pitta", "kapha"] },
+    "Pisces": { "bodyPart": ["feet"], "dosha": ["kapha"] }
+  }
+}

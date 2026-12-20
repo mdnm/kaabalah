@@ -55,11 +55,19 @@ export type LajjitadiMode = "bphs" | "weighted";
 export type LajjitadiWeights = "shad-bala" | "virupa";
 /**
  * Weighted-mode rule set. "masters" (default): the Sun joining a friend gives Mudita and Kshobhita,
- * one malefic enemy aspect gives Kshobhita. "heart": the Sun joining gives only Kshobhita, and aspect
- * Kshobhita needs the aspects of all three cruel planets (Sun, Mars, Saturn) and of an enemy.
+ * one malefic enemy aspect gives Kshobhita, and each causing planet counts once per side at its largest
+ * influence. "heart": the Sun joining gives only Kshobhita, aspect Kshobhita needs the aspects of all
+ * three cruel planets (Sun, Mars, Saturn) and of an enemy, and the totals keep the older sums.
  */
 export type LajjitadiRules = "masters" | "heart";
 export const LAJJITADI_RULES: readonly LajjitadiRules[] = Object.freeze(["masters", "heart"]);
+/**
+ * Weighted mode: what a water sign of an enemy gives. "kshudhita" (default, both rule sets): the enemy's
+ * sign starves as anywhere else, and only an enemy's aspect turns into thirst. "trishita" (the older
+ * reading): the enemy's water sign gives Trishita, not Kshudhita.
+ */
+export type LajjitadiEnemyWaterSign = "kshudhita" | "trishita";
+export const LAJJITADI_ENEMY_WATER_SIGNS: readonly LajjitadiEnemyWaterSign[] = Object.freeze(["kshudhita", "trishita"]);
 export type LajjitadiAvastha = "lajjita" | "garvita" | "kshudhita" | "trishita" | "mudita" | "kshobhita" | "svastha";
 export type LajjitadiSource =
   | "sign"
@@ -78,8 +86,15 @@ export interface LajjitadiOptions {
   mode?: LajjitadiMode;
   /** Weighted mode: "shad-bala" (default) or "virupa" (no Shad Bala needed). Ignored in bphs mode. */
   weights?: LajjitadiWeights;
-  /** Weighted mode: Kshobhita and Sun-conjunction Mudita rules. Default "masters". Ignored in bphs mode. */
+  /** Weighted mode: Kshobhita, Sun-conjunction Mudita and once-per-planet totals. Default "masters". Ignored in bphs mode. */
   rules?: LajjitadiRules;
+  /** Weighted mode: what an enemy's water sign gives, "kshudhita" (default) or "trishita". Ignored in bphs mode. */
+  enemyWaterSign?: LajjitadiEnemyWaterSign;
+  /**
+   * Weighted mode: two planets in different rasis with the same lord count as joined (Kshudhita,
+   * Mudita, Kshobhita; source "same-lord"). Default false: joining is the same rasi only. Ignored in bphs mode.
+   */
+  sameLord?: boolean;
   /** Relationship table. Default "natural" (the Lajjitaadi read natural relationships). */
   relationships?: RelationshipMode;
   /** Aspect model. Default "sputa" in weighted mode, "sign" in bphs mode. */
@@ -124,9 +139,12 @@ export interface LajjitadiContribution {
 export interface LajjitadiEntry {
   avastha: LajjitadiAvastha;
   contributions: LajjitadiContribution[];
-  /** Shad Bala weights: sum of the contributions' deltas (Trishita: the thirst figure minus the base). */
+  /**
+   * Shad Bala weights: the contributions' deltas added up, each causing planet once at its largest
+   * (masters rules) or every contribution (heart rules). Trishita: the thirst figure minus the base.
+   */
   shadBalaDelta?: number;
-  /** Virupa weights: sum of the contributions' weights. */
+  /** Virupa weights: the contributions' weights added up as for `shadBalaDelta`. */
   weight?: number;
   /** Shad Bala weights, Trishita only: Shad Bala (with Garvita) minus enemy aspects plus non-enemy benefic aspects. */
   thirst?: number;
@@ -141,7 +159,9 @@ export interface LajjitadiInfluence {
 
 /**
  * Weighted mode: the favourable side (Garvita, Mudita) against the unfavourable one (Lajjita,
- * Kshudhita, Kshobhita, Trishita, each distinct loss once), summed per causing planet.
+ * Kshudhita, Kshobhita, Trishita), per causing planet. Masters rules: each planet gives at most its
+ * largest gain and takes at most its largest loss. Heart rules: gains add up and each loss (planet and
+ * source) counts once.
  */
 export interface LajjitadiBalance {
   favourable: number;
@@ -162,8 +182,10 @@ export interface PlanetLajjitadi {
   shadBala?: number;
   required?: number;
   /**
-   * Shad Bala weights: Shad Bala + Garvita + Mudita - each distinct loss once (a planet's conjunction
-   * or aspect counts once even when it makes both Kshudhita and Kshobhita or Lajjita, including losses attributed to Trishita).
+   * Shad Bala weights: Shad Bala + Garvita + Mudita - the losses, Trishita's included. Masters rules: each
+   * causing planet gives once and takes once, at its largest influence (sign, conjunction or aspect), whatever
+   * states it makes. Heart rules: each loss (planet and source) counts once, so a conjunction that makes both
+   * Kshudhita and Kshobhita counts once, but a sign and an aspect of the same planet count twice.
    */
   net?: { value: number; severity: AvasthaSeverity };
   /** Weighted mode (either weights). */
@@ -176,6 +198,10 @@ export interface LajjitadiResult {
   weights?: LajjitadiWeights;
   /** Weighted mode only. */
   rules?: LajjitadiRules;
+  /** Weighted mode only. */
+  enemyWaterSign?: LajjitadiEnemyWaterSign;
+  /** Weighted mode only. */
+  sameLord?: boolean;
   relationships: RelationshipMode;
   aspects: "sign" | "sputa";
   /** The divisional chart the signs, conjunctions and aspects were read in (1 = rasi). */
@@ -202,19 +228,24 @@ export const LAJJITADI_METHOD = Object.freeze({
   weighted: {
     lajjita: "Joined with the Sun, Saturn or Mars, and either in the 5th rasi from the lagna or joined with Rahu or Ketu. Loses the shaming planet's weight.",
     garvita: "Exaltation sign or mulatrikona; Mercury only in Virgo 0-20 (exaltation and mulatrikona), its last 10 degrees being own sign. With Shad Bala weights it withstands losses up to its own Shad Bala, so it gains its own Shad Bala; with virupa weights it counts 60.",
-    kshudhita: "Enemy's sign (loses the sign lord's weight), enemy or Saturn joining (the joining planet's), enemy aspect of any strength (the aspecting planet's weight x aspect / 60). In a water sign only the joining makes Kshudhita: the enemy's sign and the enemy's aspect make Trishita instead. The Sun in an enemy's sign is starved too and it counts, but the contribution is marked `sacrificial`: the Sun creates the signs, so this starvation is the person putting something bigger than themselves first, not a pathology; starved by joining or aspect, or shamed, it is.",
-    trishita: "Water sign and either an enemy's sign (the sign lord's weight) or an enemy's aspect. Thirst = Shad Bala (with Garvita) - the enemy sign lord and enemy aspects + aspects of benefics that are not enemies, each as Shad Bala x aspect / 60 (virupa weights: the same sum without the Shad Bala base).",
+    kshudhita: "Enemy's sign (loses the sign lord's weight), enemy or Saturn joining (the joining planet's), enemy aspect of any strength (the aspecting planet's weight x aspect / 60). In a water sign an enemy's aspect makes Trishita instead; the enemy's sign and the joining still make Kshudhita (see enemyWaterSign). The Sun in an enemy's sign is starved too and it counts, but the contribution is marked `sacrificial`: the Sun creates the signs, so this starvation is the person putting something bigger than themselves first, not a pathology; starved by joining or aspect, or shamed, it is.",
+    trishita: "Water sign and an enemy's aspect (with enemyWaterSign 'trishita', also an enemy's water sign, at the sign lord's weight). Thirst = Shad Bala (with Garvita) - the enemy aspects (and with 'trishita' the enemy sign lord) + aspects of benefics that are not enemies, each as Shad Bala x aspect / 60, each planet once (see oncePerPlanet) (virupa weights: the same sum without the Shad Bala base).",
     mudita: "Friend's sign, friend joining, friend aspect, or Jupiter joining; gains as for Kshudhita. Saturn joining never gives Mudita; the Sun joining a planet that regards it as a friend gives Mudita and Kshobhita together.",
     kshobhita: "Joined by the Sun (loses the Sun's weight), or aspected by a malefic that is also an enemy (that planet's weight x aspect / 60). Malefics here: the Sun, Mars, Saturn and the waning Moon.",
     rules:
-      "Option rules (default 'masters', the rules above). 'heart' keeps the older reading of two rules: the Sun joining a planet gives only Kshobhita (no Mudita, even to a friend of the Sun), and aspect Kshobhita needs the aspects of all three cruel planets (the Sun, Mars and Saturn) and at least one enemy aspect, so the Sun is never Kshobhita by aspect; each of those aspects then counts its weight. Every other rule is the same.",
-    sameLord: "Two planets in different rasis with the same lord count as joined (Kshudhita, Mudita, Kshobhita), with the same weight; source 'same-lord'.",
+      "Option rules (default 'masters', the rules above). 'heart' keeps the older reading of two rules: the Sun joining a planet gives only Kshobhita (no Mudita, even to a friend of the Sun), and aspect Kshobhita needs the aspects of all three cruel planets (the Sun, Mars and Saturn) and at least one enemy aspect, so the Sun is never Kshobhita by aspect; each of those aspects then counts its weight. 'heart' also keeps the older totals (see oncePerPlanet). Every other rule is the same.",
+    enemyWaterSign:
+      "Option enemyWaterSign (default 'kshudhita', under both rule sets): a planet in a water sign of an enemy is Kshudhita by that sign, as in any other sign, and only an enemy's aspect turns into thirst (Trishita) there. 'trishita' is the earlier reading: the enemy's water sign gives Trishita instead of Kshudhita and its lord counts in the thirst.",
+    sameLord:
+      "Option sameLord (default false): two planets in different rasis with the same lord count as joined for Kshudhita, Mudita and Kshobhita, with the same weight (source 'same-lord'), never for Lajjita. It is an earlier reading of these avasthas, independent of the rule set; the default joins planets only in the same rasi.",
     severity: "Shad Bala weights, per planet causing a loss: below the required minimum is 'below-required' (significant disappointment), zero or less is 'devastating'.",
     benefics: "Jupiter, Venus, the waxing Moon, and Mercury unless it shares a sign with the Sun, Mars, Saturn, Rahu or Ketu.",
     weights:
       "'shad-bala' (default): a sign counts the sign lord's Shad Bala, a conjunction the joining planet's, an aspect that Shad Bala x aspect / 60. 'virupa': a sign or conjunction counts 60 and an aspect its virupas, with no Shad Bala.",
     balance:
-      "Favourable (Garvita, Mudita) and unfavourable (Lajjita, Kshudhita, Kshobhita, each distinct loss once) totals, summed per causing planet; the planet that gives most can overcome the one that takes most when it gives at least as much.",
+      "Favourable (Garvita, Mudita) and unfavourable (Lajjita, Kshudhita, Trishita, Kshobhita) totals per causing planet; the planet that gives most can overcome the one that takes most when it gives at least as much.",
+    oncePerPlanet:
+      "Masters rules: each causing planet counts once on each side, at its largest single influence. A planet that delights by its sign and by joining or aspect gives one measure, not two; a planet that starves by its sign and thirsts or agitates by its aspect, or that shames, starves and agitates by joining, takes one measure. The two sides stay apart: the Sun joining a friend gives its Mudita and takes its Kshobhita. Every contribution is still listed; the rule applies to each state's total, the thirst, the balance and the Shad Bala net. Heart rules keep the older sums: gains add up, and a loss counts once per planet and source.",
   },
 });
 
@@ -223,6 +254,8 @@ interface Ctx {
   mode: LajjitadiMode;
   weights: LajjitadiWeights;
   rules: LajjitadiRules;
+  enemyWaterSign: LajjitadiEnemyWaterSign;
+  sameLord: boolean;
   relationships: RelationshipMode;
   aspects: "sign" | "sputa";
   specialAspects: boolean | SpecialAspectModel;
@@ -283,9 +316,9 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   const push = (avastha: LajjitadiAvastha, contributions: LajjitadiContribution[]) => {
     if (contributions.length) entries.push({ avastha, contributions });
   };
-  /** Joined, or (weighted rules) in a different rasi of the same lord. */
+  /** Joined, or (weighted rules with the sameLord option) in a different rasi of the same lord. */
   const joinSource = (q: Graha): "conjunction" | "same-lord" | null =>
-    joined(ctx, p, q) ? "conjunction" : weighted && sameLord(ctx, p, q) ? "same-lord" : null;
+    joined(ctx, p, q) ? "conjunction" : weighted && ctx.sameLord && sameLord(ctx, p, q) ? "same-lord" : null;
 
   // Lajjita
   const lajjita: LajjitadiContribution[] = [];
@@ -329,12 +362,12 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
   // Kshudhita
   const kshudhita: LajjitadiContribution[] = [];
   const lord = SIGN_LORDS[sign];
-  // Weighted rules: in a water sign the enemy's sign and an enemy's aspect make thirst (Trishita), not hunger;
-  // only an enemy joining there is Kshudhita.
+  // Weighted rules: in a water sign an enemy's aspect makes thirst (Trishita), not hunger. The enemy's
+  // sign starves there as anywhere else, unless enemyWaterSign "trishita" turns it into thirst too.
   const watery = weighted && WATER_SIGNS.includes(sign);
   const thirst: LajjitadiContribution[] = [];
   if (lord !== p && relationOf(ctx, p, lord) === "enemy") {
-    (watery ? thirst : kshudhita).push({
+    (watery && ctx.enemyWaterSign === "trishita" ? thirst : kshudhita).push({
       planet: lord,
       source: "sign",
       relationship: relationLabel(ctx, p, lord),
@@ -441,6 +474,11 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
     return result;
   }
 
+  // Masters rules: a causing planet counts once on each side, at its largest single influence.
+  const once = ctx.rules === "masters";
+  const entryTotal = (contributions: readonly LajjitadiContribution[], w: (c: LajjitadiContribution) => number | undefined) =>
+    once ? oncePerPlanet(contributions, w) : contributions.reduce((a, c) => a + (w(c) ?? 0), 0);
+
   if (virupa) {
     for (const entry of entries) {
       for (const c of entry.contributions) {
@@ -448,36 +486,38 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
         c.weight = c.shadBalaDelta;
         delete c.shadBalaDelta;
       }
-      if (entry.avastha !== "svastha") entry.weight = entry.contributions.reduce((a, c) => a + (c.weight ?? 0), 0);
+      if (entry.avastha !== "svastha") entry.weight = entryTotal(entry.contributions, (c) => c.weight);
     }
-    return { ...result, balance: balanceOf(entries, (c) => c.weight) };
+    return { ...result, balance: balanceOf(entries, (c) => c.weight, once) };
   }
 
   const required = SHAD_BALA_REQUIRED[p];
   const base = sbOf(p) + garvitaGain;
   const grade = (value: number): AvasthaSeverity => (value <= 0 ? "devastating" : value < required ? "below-required" : "none");
+  // Each distinct loss once: by causing planet (masters), or by planet and source (heart).
+  const lossKey = (c: LajjitadiContribution) => (once ? c.planet : `${c.planet}:${c.source}`);
   const losses = new Map<string, number>();
   for (const entry of entries) {
     if (entry.avastha === "svastha") continue;
     if (entry.avastha === "trishita") {
-      const thirst = base + entry.contributions.reduce((a, c) => a + (c.shadBalaDelta ?? 0), 0);
+      const thirst = base + entryTotal(entry.contributions, (c) => c.shadBalaDelta);
       entry.thirst = thirst;
       entry.shadBalaDelta = thirst - base;
       entry.severity = grade(thirst);
       // Its losses count once with the others (a water sign's enemy sign and enemy aspects live only here).
       for (const c of entry.contributions) {
         if (c.shadBalaDelta === undefined || c.shadBalaDelta >= 0) continue;
-        const key = `${c.planet}:${c.source}`;
+        const key = lossKey(c);
         losses.set(key, Math.min(losses.get(key) ?? 0, c.shadBalaDelta));
       }
       continue;
     }
-    entry.shadBalaDelta = entry.contributions.reduce((a, c) => a + (c.shadBalaDelta ?? 0), 0);
+    entry.shadBalaDelta = entryTotal(entry.contributions, (c) => c.shadBalaDelta);
     if (entry.avastha === "garvita" || entry.avastha === "mudita") continue;
     for (const c of entry.contributions) {
       if (c.shadBalaDelta === undefined) continue;
       c.severity = grade(base + c.shadBalaDelta);
-      const key = `${c.planet}:${c.source}`;
+      const key = lossKey(c);
       losses.set(key, Math.min(losses.get(key) ?? 0, c.shadBalaDelta));
     }
     const worst = entry.contributions.reduce<AvasthaSeverity>(
@@ -493,15 +533,42 @@ function evaluatePlanet(ctx: Ctx, p: Graha, shadBala?: Readonly<Record<Graha, nu
     shadBala: sbOf(p),
     required,
     net: { value, severity: grade(value) },
-    balance: balanceOf(entries, (c) => c.shadBalaDelta),
+    balance: balanceOf(entries, (c) => c.shadBalaDelta, once),
   };
+}
+
+/**
+ * Sum of contributions where each causing planet counts once on each side: its largest gain plus its
+ * largest loss (a planet that delights by sign and by conjunction gives one measure, not two).
+ */
+function oncePerPlanet(contributions: readonly LajjitadiContribution[], weightOf: (c: LajjitadiContribution) => number | undefined): number {
+  const gain = new Map<LajjitadiContribution["planet"], number>();
+  const loss = new Map<LajjitadiContribution["planet"], number>();
+  for (const c of contributions) {
+    const w = weightOf(c);
+    if (w === undefined || w === 0) continue;
+    if (w > 0) gain.set(c.planet, Math.max(gain.get(c.planet) ?? 0, w));
+    else loss.set(c.planet, Math.min(loss.get(c.planet) ?? 0, w));
+  }
+  let total = 0;
+  for (const v of gain.values()) total += v;
+  for (const v of loss.values()) total += v;
+  return total;
 }
 
 const FAVOURABLE_AVASTHAS: readonly LajjitadiAvastha[] = ["garvita", "mudita"];
 const UNFAVOURABLE_AVASTHAS: readonly LajjitadiAvastha[] = ["lajjita", "kshudhita", "kshobhita", "trishita"];
 
-/** Favourable and unfavourable totals per causing planet; each loss (planet and source) counts once. */
-function balanceOf(entries: readonly LajjitadiEntry[], weightOf: (c: LajjitadiContribution) => number | undefined): LajjitadiBalance {
+/**
+ * Favourable and unfavourable totals per causing planet. With `once` (masters rules) each planet
+ * gives at most its largest gain and takes at most its largest loss; otherwise gains add up and each
+ * loss (planet and source) counts once.
+ */
+function balanceOf(
+  entries: readonly LajjitadiEntry[],
+  weightOf: (c: LajjitadiContribution) => number | undefined,
+  once: boolean
+): LajjitadiBalance {
   const gains = new Map<LajjitadiInfluence["planet"], number>();
   const losses = new Map<string, { planet: LajjitadiInfluence["planet"]; value: number }>();
   for (const entry of entries) {
@@ -511,9 +578,9 @@ function balanceOf(entries: readonly LajjitadiEntry[], weightOf: (c: LajjitadiCo
       const w = weightOf(c);
       if (w === undefined || (!favourable && w >= 0)) continue;
       if (favourable) {
-        gains.set(c.planet, (gains.get(c.planet) ?? 0) + w);
+        gains.set(c.planet, once ? Math.max(gains.get(c.planet) ?? 0, w) : (gains.get(c.planet) ?? 0) + w);
       } else {
-        const key = `${c.planet}:${c.source}`;
+        const key = once ? c.planet : `${c.planet}:${c.source}`;
         losses.set(key, { planet: c.planet, value: Math.max(losses.get(key)?.value ?? 0, -w) });
       }
     }
@@ -560,6 +627,10 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
   if (options.mercury !== undefined && !MERCURY_RULES.includes(options.mercury)) throw new Error('mercury must be "majority" or "bphs"');
   const rules = options.rules ?? "masters";
   if (!LAJJITADI_RULES.includes(rules)) throw new Error('rules must be "masters" or "heart"');
+  const enemyWaterSign = options.enemyWaterSign ?? "kshudhita";
+  if (!LAJJITADI_ENEMY_WATER_SIGNS.includes(enemyWaterSign)) throw new Error('enemyWaterSign must be "kshudhita" or "trishita"');
+  const sameLordOption = options.sameLord ?? false;
+  if (typeof sameLordOption !== "boolean") throw new Error("sameLord must be a boolean");
   if (mode === "weighted" && weights === "shad-bala" && !options.shadBala) {
     throw new Error('weighted mode needs the planets\' Shad Bala (or weights: "virupa")');
   }
@@ -573,6 +644,8 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
     mode,
     weights,
     rules,
+    enemyWaterSign,
+    sameLord: sameLordOption,
     relationships,
     aspects,
     specialAspects: options.specialAspects ?? true,
@@ -584,7 +657,7 @@ export function getLajjitadiAvasthas(input: AvasthaChartInput, options: Lajjitad
     d1: Object.fromEntries(GRAHAS.map((g) => [g, signOf(input.longitudes[g])])) as Record<Graha, number>,
   };
   const planets = Object.fromEntries(GRAHAS.map((g) => [g, evaluatePlanet(ctx, g, options.shadBala)])) as Record<Graha, PlanetLajjitadi>;
-  return { mode, ...(mode === "weighted" ? { weights, rules } : {}), relationships, aspects, varga, planets, method: LAJJITADI_METHOD };
+  return { mode, ...(mode === "weighted" ? { weights, rules, enemyWaterSign, sameLord: sameLordOption } : {}), relationships, aspects, varga, planets, method: LAJJITADI_METHOD };
 }
 
 // ---------------------------------------------------------------------------

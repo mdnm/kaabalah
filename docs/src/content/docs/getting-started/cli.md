@@ -54,6 +54,7 @@ npx kaabalah help
 | `astrology:jyotish <date> [time]` | Dhruva and Lahiri nakshatras, karakas, Vimshottari and Yogini dashas |
 | `astrology:condition <date> [time]` | Planetary condition per body: dispositor chain, dignities, sect, joy, station, receptions; final dispositors and loops |
 | `astrology:rulers` | Sign to ruler table, traditional or modern (no birth data) |
+| `astrology:jaimini <date> <time>` | Padas, strength, argala, time lagnas, Yogada and sign periods. Requires `--sun-origin` |
 | `astrology:varga <date> [time]` | Divisional charts (D1 to D60) with the lagna, tropical by default (`--frame` lahiri or dhruva); Karakamsha for D9 |
 | `astrology:yogakarakas [date] [time]` | Yogakaraka planets for an ascendant sign (`--ascendant`) or a birth chart |
 | `astrology:shadbala <date> [time]` | Shad Bala of the seven planets in virupas and rupas, each component and the required minimum |
@@ -64,6 +65,7 @@ npx kaabalah help
 | `astrology:dasha-lords <date> [time]` | Each dasha lord's agenda, house quality, rasi welfare and keep-or-lose conditions, and chains of lords read from the lord above (`--lords`, `--on`, `--texts`) |
 | `astrology:dasha-texts` | Maha, maha/antar, pratyantar, sookshma, prana, bhava-lord and yogini texts with their conditions and remedies, without a chart (`--maha`, `--antar`, `--level`, `--upper`, `--lower`, `--bhava`, `--yogini`) |
 | `astrology:nodes <date> [time]` | Rahu and Ketu through their lords: lord from the lagna and from the node, joined grahas, important sub-periods, vargas to examine, completion or development |
+| `astrology:planet-summary <date> [time]` | One summary per graha and node: sign, whole-sign house and its group, gentle or cruel with the Moon's quarter, dignity, joined and aspecting bodies with friends and enemies, cusps in its sign, nakshatra and lord |
 | `astrology:mudda <date> [time]` | Mudda dasa of a solar-return year (`--year`), each lord read in the annual D1, D60, D45 and D40 |
 | `astrology:rectify-sahams <date> [time]` | Birth-time rectification: scores minute offsets by the Mudda periods at known events against the Sahams' activators |
 | `astrology:varshaphala <date> [time]` | Tajika annual chart (`--year`): Muntha, office-bearers and year lord, Panchavargiya and Harsha Bala, the Sahams with their Mudda activators |
@@ -646,6 +648,25 @@ kaabalah astrology:rulers --json --compact
 kaabalah astrology:rulers --rulers=modern --json --compact --fields=table
 ```
 
+### astrology:jaimini
+
+Supply the birth time and choose `--sun-origin=sunrise` or `--sun-origin=birth`. Both measure elapsed minutes from Yamakoti sunrise. Use `--sunrise=center-refracted` (default), `hindu` or `apparent` to compare sunrise conventions. Select tropical or Lahiri signs with `--frame` and mean or true nodes with `--node`.
+
+The default `--time-basis=clock` counts fixed 24-minute ghatis. Choose `--time-basis=sunrise-day` to divide the measured sunrise interval into 60 equal ghatis. Compare `timeLagnas.elapsedMinutes`, `rateMinutes` and `elapsedGhatis` before comparing Yogada rows.
+
+```bash
+kaabalah astrology:jaimini 2000-01-01 12:00 --lat=40 --lon=10 --timezone=UTC --house-system=porphyrius --sun-origin=sunrise --division=all --compare=aries,libra --fields=vargas,firstStrength --json --compact
+kaabalah astrology:jaimini 2000-01-01 12:00 --lat=40 --lon=10 --timezone=UTC --house-system=porphyrius --sun-origin=birth --time-basis=sunrise-day --depth=2 --fields=timeLagnas,yogada,caranavamsa,chara,drig --json --compact
+```
+
+The division list applies to padas, shares and focal bhavas. Upapada uses the selected tenth cusp. `--tenth-source=mc` selects the midheaven. `--upapada-base` accepts `tenth`, `twelfth`, `second` and `odd-second-even-twelfth`. Use `--trine=bphs` to reverse only the ninth/fifth argala pair. `--counting=forward` changes the relative sign counts for Karakamsha and Kemadruma. `astrology:varga` keeps forward counting unless given `--counting=odd-even`.
+
+Three sign periods are returned. `caranavamsa` is the primary one: it starts at the navamsa lagna, or at its mirror when that sign is even, and always runs forward; the text output prints it as "Caranavamsa from <sign> (navamsa lagna <sign>)" with each sign's years. `chara` is the lagna-started Chara of the older reading. Each schedule covers one round of twelve signs.
+
+Drig follows the first-peak rule by default: it starts at Mars's sign, the first peak's nature sets one direction for the whole sequence, and each antar restarts the sequence from its parent sign. `--drig-peaks` is optional: `direction`, `quarter` and `consecutive` select earlier reconstructions (`consecutive` can repeat or omit signs), and `--drig-listing=own-peak|bphs` the earlier aspect orders. `--depth=2` and `--depth=3` opt into equal twelfths with `--antar-order=same-rule` or `bphs`.
+
+First Strength (`firstStrength`, argala and the `bphs` antar order) compares the signs the lords occupy and ends with the count to the lord. `--lord-reading=lord` compares the lords themselves and `--lord-degrees=on` adds the lords' degrees before the count (both off by default: `--lord-reading=sign`, `--lord-degrees=off`). For the complete list run `kaabalah help astrology:jaimini --json`.
+
 ### astrology:varga
 
 Jyotish divisional charts (`getVargaChart`) on tropical longitudes by default, with the lagna and the whole-sign house of each point counted from the varga lagna. `--division` takes any supported division (1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60), a comma-separated list (`60,45,40`) or `all`. Each placement's `degree` is its position inside the varga sign, scaled to 0-30 (what the dead-degree and Baladi rules read in a varga). `--frame=lahiri` uses Lahiri sidereal longitudes and `--frame=dhruva` the position on the Dhruva nakshatra circle (`getFrameLongitudes`). When D9 is included the output also carries `karakamsha` (`getKarakamsha`, with the Atmakaraka ranked on the same frame; `astrology:jyotish` reports it for every frame in `atmakarakaByFrame`) and `karakamsha.houses`, the house of each point counted from the Karakamsha.
@@ -702,7 +723,7 @@ kaabalah astrology:drishti 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --json
 
 The planetary avasthas (`getAvasthas`), each set reported on its own:
 
-- `lajjitadi`: Lajjita, Garvita, Kshudhita, Trishita, Mudita, Kshobhita and Svastha (own sign, no weight). `--mode=weighted` (default) weights each contribution by Shad Bala: every contribution names the planet, its source (`sign`, `conjunction`, `same-lord`, `aspect`, `fifth-house`, `node-conjunction`, `exaltation`, `mulatrikona`, `own-sign`), the aspect in virupas, the Shad Bala gained or lost and, for losses, the severity (`below-required` or `devastating`). Each planet also gets a `net` figure and a `balance` (favourable and unfavourable totals, the planet that gives most and the one that takes most). `--weights=virupa` weighs without Shad Bala: 60 for a sign or conjunction, the aspect's virupas (`weight` instead of `shadBalaDelta`, no `net`). `--mode=bphs` reports the classic rules as present or absent.
+- `lajjitadi`: Lajjita, Garvita, Kshudhita, Trishita, Mudita, Kshobhita and Svastha (own sign, no weight). `--mode=weighted` (default) weights each contribution by Shad Bala: every contribution names the planet, its source (`sign`, `conjunction`, `same-lord` (only with `--same-lord`), `aspect`, `fifth-house`, `node-conjunction`, `exaltation`, `mulatrikona`, `own-sign`), the aspect in virupas, the Shad Bala gained or lost and, for losses, the severity (`below-required` or `devastating`). Each planet also gets a `net` figure and a `balance` (favourable and unfavourable totals, the planet that gives most and the one that takes most). `--weights=virupa` weighs without Shad Bala: 60 for a sign or conjunction, the aspect's virupas (`weight` instead of `shadBalaDelta`, no `net`). `--mode=bphs` reports the classic rules as present or absent.
 - `other`: Baladi (age), Jagradadi (alertness) and Deeptadi (dignity, with the `vikala`, `nipeedita`, `shakta` and `kopa` flags).
 - `shayanadi`: the Shayanadi state of the nine bodies (BPHS 45.30-37).
 
@@ -718,7 +739,9 @@ kaabalah astrology:avasthas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --fri
 | `--frame` | string | tropical | Frame for signs and houses: `tropical` or `lahiri` |
 | `--mode` | string | weighted | `weighted` (by Shad Bala) or `bphs` |
 | `--weights` | string | shad-bala | Weighted mode: `shad-bala` or `virupa` (60 per sign or conjunction, the aspect's virupas) |
-| `--lajjitadi-rules` | string | masters | Weighted mode: `masters` or `heart` (the Sun joining gives only Kshobhita; aspect Kshobhita needs all three cruel planets and an enemy) |
+| `--lajjitadi-rules` | string | masters | Weighted mode: `masters` or `heart` (the Sun joining gives only Kshobhita; aspect Kshobhita needs all three cruel planets and an enemy; gains add up) |
+| `--enemy-water-sign` | string | kshudhita | Weighted mode, a planet in an enemy's water sign: `kshudhita` (the sign starves; only an enemy's aspect gives Trishita) or `trishita` (the earlier reading: the sign gives Trishita) |
+| `--same-lord` | boolean | false | Weighted mode: two planets in different signs of the same lord count as joined (Kshudhita, Mudita, Kshobhita; source `same-lord`), the earlier reading |
 | `--friendships` | string | | `natural` or `compound` for every set |
 | `--aspects` | string | sputa (weighted), sign (bphs) | Aspect model for Lajjitaadi |
 | `--special-aspects` | string | curve | `curve`, `additive` or `none` |
@@ -738,16 +761,16 @@ kaabalah astrology:tara 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --target-
 
 `astrology:ashtakavarga` prints the natal Ashtakavarga (`--variant`, `--rasi-frame`, `--sodhana`); `astrology:gochara` the transits from the natal Moon for `--target-date`/`--target-time` with Vedha, bindus and the lineups (`--min-planets`).
 
-`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), in the circle frame by default (`--frame=aditya|tropical|lahiri|dhruva`, `--node=mean|true`), and `lagnaAditya`: the lagna's Aditya and Rishi, the bodies in that sign and the lagna lord's Aditya. `--karaka-scheme=7|8` picks the Atmakaraka scheme. `--lajjitadi-rules=masters|heart` picks the weighted Lajjitaadi rule set of the forces (also on `astrology:avasthas`); `--structure` adds the rasi structure of each occupied Aditya; `--forces` adds the beings each body carries in the hora and the trimsamsa, the planets and nodes per being and, in the circle, tropical or Lahiri frame, each planet's Lajjitaadi states. With `--forces` the JSON also has the verdict of every body and portion (nodes through the lord of their rasi, Lajjita deciding against), `forces.houses` (each house with the bodies whose portions light it, counted from each portion's own rasi), `lagnaAditya.judges` (the lagna lord, hora lord and trimsamsa lord with their verdicts), `groups` (relationship camps, adult mind, the Moon's effects) and `elements`.
+`astrology:adityas <YYYY-MM-DD> [HH:MM] --lat --lon` prints the Aditya and Rishi of the lagna, the planets, Rahu and Ketu (the full retinue is in the JSON), in the circle frame by default (`--frame=aditya|tropical|lahiri|dhruva`, `--node=mean|true`), and `lagnaAditya`: the lagna's Aditya and Rishi, the bodies in that sign and the lagna lord's Aditya. `--karaka-scheme=7|8` picks the Atmakaraka scheme. `strongest` (printed as "Strongest Aditya: <names> (grahas); decided by <tier>") ranks the occupied Adityas by how many of the seven grahas they hold, ties by the First Source of Strength, with flags for the Sun, Moon, Atmakaraka and lagna lord; it marks the focus, not whether it works. `--lajjitadi-rules=masters|heart` picks the weighted Lajjitaadi rule set of the forces and `--enemy-water-sign=kshudhita|trishita` its reading of an enemy's water sign (both also on `astrology:avasthas`); `--structure` adds the rasi structure of each occupied Aditya; `--forces` adds the beings each body carries in the hora and the trimsamsa, the planets and nodes per being and, in the circle, tropical or Lahiri frame, each planet's Lajjitaadi states. With `--forces` the JSON also has the verdict of every body and portion (nodes through the lord of their rasi, Lajjita deciding against), `forces.houses` (each house with the bodies whose portions light it, counted from each portion's own rasi), `lagnaAditya.judges` (the lagna lord, hora lord and trimsamsa lord with their verdicts), `groups` (relationship camps, adult mind, the Moon's effects) and `elements`.
 
 In JSON, `month.name` is the solar month and `month.lunarApprox` is the approximate lunar label. Each placement gives its direction and nearest cardinal turning point where applicable. The direction summary counts the seven classical planets.
 
 ```bash
-kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --forces --json --compact --fields=lagnaAditya,forces.strongest
+kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --forces --json --compact --fields=lagnaAditya,strongest,forces.strongest
 kaabalah astrology:adityas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --forces --json --compact --fields=lagnaAditya.judges,forces.houses
 ```
 
-`astrology:adityas-compatibility` takes two charts (`--a-date`, `--a-time`, `--a-lat`, `--a-lon`, `--a-timezone` and the same with `--b-`, or `chartA`/`chartB` in `--input-json`) and gives the element compatibility of their Aditya charts: `compatibility.relations` (paired, same or contrary elements, with the working planets on each side), `supplies` and `unreliableSupply` (elements one chart lacks working planets in and the other holds with working, or only failing, planets) and `jupiter`, plus each chart's `elements` and `groups`. `--frame=aditya|tropical|lahiri`, `--node` and `--lajjitadi-rules` as above.
+`astrology:adityas-compatibility` takes two charts (`--a-date`, `--a-time`, `--a-lat`, `--a-lon`, `--a-timezone` and the same with `--b-`, or `chartA`/`chartB` in `--input-json`) and gives the element compatibility of their Aditya charts: `compatibility.relations` (paired, same or contrary elements, with the working planets on each side), `supplies` and `unreliableSupply` (elements one chart lacks working planets in and the other holds with working, or only failing, planets) and `jupiter`, plus each chart's `elements` and `groups`. `--frame=aditya|tropical|lahiri`, `--node`, `--lajjitadi-rules` and `--enemy-water-sign` as above.
 
 ```bash
 kaabalah astrology:adityas-compatibility --a-date=1990-05-17 --a-time=14:30 --a-lat=-23.55 --a-lon=-46.63 --b-date=1992-11-03 --b-time=06:15 --b-lat=-23.55 --b-lon=-46.63 --json --compact --fields=compatibility
@@ -1543,6 +1566,13 @@ kaabalah astrology:dasha-texts --bhava=10 --json --compact --fields=bhavaLord
 ```bash
 kaabalah astrology:nodes 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=emphasis,rahu.lordFromNode,ketu.lordFromNode
 kaabalah astrology:nodes 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=rahu.importantSubPeriods,rahu.vargas
+```
+
+`astrology:planet-summary <YYYY-MM-DD> [HH:MM] --lat --lon` gives one summary per graha and node (`planets`): `sign` and `degree`, `house` (whole sign) with `houseGroup` (`smooth`, `effort` or `challenging`) and the houses it `rules`, `nature` (`gentle` or `cruel`; the Moon with `moonPhase.quarter`, Mercury with the company that decides it), nine-step `dignity` (the nodes take their sign lord's, `dignityVia`), the bodies `joined` with it and `aspectedBy` it with how it regards each (`relation`), its `friends` and `enemies` among them, the bhava `cusps` in its sign and its `nakshatra` with pada and lord. `sharedNakshatraLords` lists the bodies whose nakshatras share a lord. `--sign-frame`, `--nakshatra-frame`, `--cusps`, `--mercury`, `--untimed` and `--node` set the conventions.
+
+```bash
+kaabalah astrology:planet-summary 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=planets
+kaabalah astrology:planet-summary 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=sharedNakshatraLords
 ```
 
 ```bash
