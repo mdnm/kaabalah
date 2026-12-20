@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 8.15.0 - 2026-12-20
 
 - Planet summary (`getPlanetSummaryChart`, pure `readPlanetSummaries`, `astrology:planet-summary`): for each graha and node its sign, whole-sign house and house group, the houses it rules, gentle or cruel (the Moon with its quarter, Mercury with the company that decides it), nine-step dignity (the nodes through their sign lord), the bodies joined with it and aspecting it with how it regards each, its friends and enemies among them, the bhava cusps in its sign and its nakshatra, pada and lord; plus the bodies sharing a nakshatra lord. `getDignity` gives the nine-step dignity on its own.
 - **Changed results.** House qualities (`getHousePlacement`, the dasha-lord readout) come in three groups: the 2nd, 3rd and 11th are now one quality, `effort`, replacing `secondary-dusthana` (3rd and 11th) and `second` (2nd). Angles and trines stay the smooth houses and the 6th, 8th and 12th the `dusthana`s.
