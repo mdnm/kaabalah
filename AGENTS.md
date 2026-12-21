@@ -56,6 +56,15 @@ Both folders are committed: they are the runtime the package ships, and a clean 
 
 Part `body` (`src/core/body-correspondences.json`, `BodyTypes`) adds limbs, dhatus, doshas, tastes and grains; the `kaabalah-body-westernAstrology` bridge links planets and signs to them, every edge citing its verse (BPHS 3-4, Phaladeepika 2.28). It also links each of the seven grahas to the existing `westernElement` node of its tattva (BPHS 3.20; Phaladeepika 2.27 for the Sun and Moon), Jupiter's ether to `westernElement:Ether`; it adds no element nodes. It links no sphere or path. Each cell follows the verse cited, and other readings go in `BODY_CORRESPONDENCES_METHOD.notes`; the sign doshas stay BPHS 4.5. Rahu and Ketu are in the lookups (`getPlanetBodyCorrespondences`) but not in the graph. The texts say symbolic, not medical; keep it so.
 
+### Gematria: name reading
+
+`src/gematria/index.ts` only re-exports; the calculation is in `calculate.ts`, so `src/gematria/name/` can use it without an import cycle. There, each reading is its own function over `parseName` (text or parsed name), and `getNameReading` only gathers them with the gematria: add a new reading the same way. `kaabalah/numerology` imports gematria, so gematria never imports numerology (master numbers come from `EXTENDED_MASTER_NUMBERS`).
+
+- The name functions take their letters from `calculateGematria` and its Ark Annu numbers from the graph; never add a letter table. A digraph is one letter in counts and shares, but two written letters for `missingLetters`.
+- Absent numbers compare the letters' own values with 1 to 9: M (40) does not fill 4, it only shows in `reducedFrom`. Dual-letter neighbours never cross a word.
+- `getNameSoulLevel` reads all it is given; `getNameReading` passes the first name only (`firstName` for compound names), always 1 to 9, with the master number kept beside it.
+- `NAME_THEMES` ties each theme to one Ark Annu (3, then 5 to 22 in order); its share of the letters is the measure, so don't add bands. An opposition is the farthest letter (1 and 22, up to 11 and 12). Ark Annus 1, 2 and 4 have no theme settled yet. Don't invent texts for a dual letter's neighbours. Comparing two spellings of a name is out of scope by decision.
+
 ### Civil Dates (new numerology API)
 
 `src/civil-date.ts` holds the timezone-free `CivilDate` helpers (`parseCivilDate`, `civilDayOrdinal`, `completedYears`, `anniversaryInYear`, ...). The numerology schedule facade (`src/numerology/schedule.ts`, `partial-date.ts`, `life-stages.ts`) takes `"YYYY-MM-DD"`/`CivilDate` only, with half-open intervals. Use these instead of `new Date(...)` arithmetic. They are exported from the package root, not from a module sub-path. `src/numerology/core.ts` holds the primitives shared with `index.ts` (keeps the facade free of import cycles).

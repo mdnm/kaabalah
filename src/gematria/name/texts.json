@@ -1,0 +1,284 @@
+{
+  "themes": {
+    "adaptive-capacity": {
+      "name": {"en": "Adaptive capacity", "pt": "Capacidade adaptativa"},
+      "description": {"en": "How far the name adapts.", "pt": "O quanto o nome se adapta."}
+    },
+    "magnetism": {
+      "name": {"en": "Level of magnetism", "pt": "Nível de magnetismo"},
+      "description": {"en": "The magnetism of the name.", "pt": "O magnetismo do nome."}
+    },
+    "dual-matters": {
+      "name": {"en": "Dual matters", "pt": "Assuntos duais"},
+      "description": {"en": "The duality of the person, seen in the letters O, U, V, W and S and in the Ark Annus before and after them.", "pt": "A dualidade da pessoa, vista nas letras O, U, V, W e S e nos Ark Annus que vêm antes e depois delas."}
+    },
+    "auric-energy": {
+      "name": {"en": "Level of auric energy", "pt": "Nível de energia áurica"},
+      "description": {"en": "The level of auric energy: minimal, balanced or exaggerated.", "pt": "O nível de energia áurica: mínimo, equilibrado ou exagerado."}
+    },
+    "justice": {
+      "name": {"en": "Capacity for justice", "pt": "Capacidade de justiça"},
+      "description": {"en": "The name's capacity for justice: how near it is to Justice or how far from it.", "pt": "A capacidade de justiça do nome: o quanto está perto da Justiça ou longe dela."}
+    },
+    "self-relation": {
+      "name": {"en": "You with yourself", "pt": "Você com você mesmo"},
+      "description": {"en": "How the name relates to itself inwardly: the individuality, read in the vowels.", "pt": "Como o nome se relaciona internamente: a individualidade, lida nas vogais."}
+    },
+    "repetition-wheel": {
+      "name": {"en": "Wheel of repetitions", "pt": "Roda de repetições"},
+      "description": {"en": "What the name repeats: the personality, read in the consonants.", "pt": "O que o nome repete: a personalidade, lida nas consoantes."}
+    },
+    "strength": {
+      "name": {"en": "Strength", "pt": "Força"},
+      "description": {"en": "How the name opens portals in itself, where individuality and personality express the same number.", "pt": "A forma como o nome abre portais em si mesmo, onde a individualidade e a personalidade se expressam com o mesmo número."}
+    },
+    "sacredness": {
+      "name": {"en": "Sacredness", "pt": "Sacralidade"},
+      "description": {"en": "Whether the name uses the three lower chakras more, balances in the middle or uses the three upper ones more.", "pt": "Se o nome utiliza mais os três chakras de baixo, se equilibra no meio ou usa mais os três de cima."}
+    },
+    "what-to-cut": {
+      "name": {"en": "What must be cut", "pt": "Coisas que devem ser cortadas"},
+      "description": {"en": "The knots of attachment shown by the letters of the name.", "pt": "Os nós de apego apresentados pelas letras do nome."}
+    },
+    "balance": {
+      "name": {"en": "Balance", "pt": "Equilíbrio"},
+      "description": {"en": "The best zone for balance between the larger lower chakras and the larger upper ones: on earth as in heaven.", "pt": "A zona mais favorável para o equilíbrio entre os maiores chakras de baixo e os maiores de cima: assim na terra como nos céus."}
+    },
+    "oppositions": {
+      "name": {"en": "Oppositions", "pt": "Oposições"},
+      "description": {"en": "The letters farthest from those of the name, in opposition to it.", "pt": "As letras mais distantes das do nome, em oposição a ele."}
+    },
+    "comfort-area": {
+      "name": {"en": "Comfort area", "pt": "Área de conforto"},
+      "description": {"en": "The comfort zone of the name, seen in its letters and Ark Annus.", "pt": "A zona de conforto do nome, vista em suas letras e Ark Annus."}
+    },
+    "fertile-area": {
+      "name": {"en": "Fertile area", "pt": "Área fértil"},
+      "description": {"en": "Where the star of the person's higher self is most likely to happen, through the words hidden in permutations of the letters.", "pt": "Onde está mais favorável para a estrela do eu superior da pessoa acontecer, pelas palavras ocultas nas permutações das letras."}
+    },
+    "illusions": {
+      "name": {"en": "Illusions", "pt": "Ilusões"},
+      "description": {"en": "The illusions hidden in the name.", "pt": "As ilusões escondidas no nome."}
+    },
+    "alchemical-band": {
+      "name": {"en": "Predominant alchemical band", "pt": "Faixa alquímica predominante"},
+      "description": {"en": "The aura and radiation of the name.", "pt": "A aura e a irradiação do nome."}
+    },
+    "judgements": {
+      "name": {"en": "Judgements", "pt": "Julgamentos"},
+      "description": {"en": "The Ark Annus the name uses to judge itself and to judge others.", "pt": "Os Ark Annus que o nome usa para se julgar e julgar os outros."}
+    },
+    "unfinished-paths": {
+      "name": {"en": "Unfinished paths", "pt": "Caminhos inacabados"},
+      "description": {"en": "The bridges the person wants to cross, where the path is blocked or has no bridge yet.", "pt": "As pontes por onde se deseja passar, onde o caminho está obstruído ou ainda sem pontes."}
+    },
+    "capacity-to-win": {
+      "name": {"en": "Capacity to win", "pt": "Capacidade de vencer"},
+      "description": {"en": "How the name wins on the path it wants and arrives where it would like to be.", "pt": "As formas de o nome vencer no caminho que deseja, chegando aonde gostaria de estar."}
+    }
+  },
+  "missingNumbers": {
+    "1": {
+      "weakPoint": {
+        "en": "Great difficulty in taking the initiative and making decisions. In the past, the value of independence was not learned; there was fear of being a leader and of leading people, matters or subjects.",
+        "pt": "Grande dificuldade em tomar iniciativas e decisões. No passado, não aprendeu o valor da independência; teve medo de ser líder e de liderar pessoas, assuntos ou temas."
+      },
+      "situations": {
+        "en": "You now feel a great need to trust your own judgement and abilities more. Problems come up that force you to improvise solutions. You are constantly asked to help others and to be more open to guiding and looking after the people around you.",
+        "pt": "Agora sente grande necessidade de confiar mais em seu próprio julgamento e em suas habilidades. Surgem problemas que obrigam a improvisar soluções. É constante a solicitação de que ajude o próximo e esteja mais aberto a orientar e tutelar as pessoas à sua volta."
+      },
+      "advice": {
+        "en": "Encourage your own boldness, make spontaneous decisions and affirm your individuality. Have faith in your own opinions and voice them: let people know your ideas.",
+        "pt": "Incentive a sua própria ousadia, tome decisões espontâneas e afirme a sua individualidade. Tenha fé e confiança em suas próprias opiniões e verbalize-as: deixe que as pessoas conheçam suas ideias."
+      }
+    },
+    "2": {
+      "weakPoint": {
+        "en": "Difficulty with tolerance and diplomacy; or too much patience, which became submission to the decisions of others. Details were overlooked or not valued, and the feelings of people close by were ignored.",
+        "pt": "Dificuldade com tolerância e diplomacia; ou paciência demais, que acabou em submissão às decisões de outros. Não prestou atenção em detalhes ou não deu valor a eles, e ignorou os sentimentos de pessoas próximas."
+      },
+      "situations": {
+        "en": "Life constantly demands patience and makes you pay attention to the feelings of those around you. Practise this day by day.",
+        "pt": "Ser paciente é uma cobrança constante, que também obriga a colocar atenção nos sentimentos de quem está à sua volta. Exercite essa necessidade no dia a dia."
+      },
+      "advice": {
+        "en": "Learn to forgive and to work together, in a team and with the community. Learn to take second place, always considering the importance of the other. Deal better with details and be a peacemaker.",
+        "pt": "Aprenda a perdoar e a trabalhar em conjunto, em equipe e com a coletividade. Aprenda a manter-se em segunda prioridade, sempre considerando a importância do outro. Lide melhor com os detalhes e seja um pacificador."
+      }
+    },
+    "3": {
+      "weakPoint": {
+        "en": "Out of shyness and introspection, talents were not shown, through inhibition, fear of criticism or lack of recognition. Others were allowed to oppress or stifle your creativity and your way of understanding the world. You hid from your own wisdom.",
+        "pt": "Por timidez e introspecção, não demonstrou seus talentos, por inibição, receio de críticas ou falta de reconhecimento alheio. Permitiu que outras pessoas oprimissem ou sufocassem a sua criatividade e a sua forma de entender o mundo. Ocultou-se perante a sua própria sabedoria."
+      },
+      "situations": {
+        "en": "You are constantly asked to show your optimism, your sociability and your ability to express ideas. You need to say what you think, deal with the public and leave your private space: look around, meet people, show your opinion and explain how you think.",
+        "pt": "É constantemente solicitado a mostrar seu otimismo, sua sociabilidade e a capacidade de exprimir suas ideias. Precisa falar o que pensa, lidar com o público e sair de seu espaço particular: olhar em volta, conhecer pessoas, mostrar sua opinião e esclarecer como pensa."
+      },
+      "advice": {
+        "en": "Learn to express your feelings, be generous with your enthusiasm and use your talents and gifts. Learn to ignore the fear you have of other people and of yourself.",
+        "pt": "Aprenda a expressar seus sentimentos, a esbanjar entusiasmo e a usar seus talentos e dons. Aprenda a ignorar o medo que tem de outras pessoas e de você próprio."
+      }
+    },
+    "4": {
+      "weakPoint": {
+        "en": "There was no organization and no method. Shortcuts were taken and everything was done too fast, as if to be rid of it quickly, with haste in matters that needed more dedication.",
+        "pt": "Não teve organização e não soube ser metódico. Usou de atalhos e buscou fazer tudo muito rapidamente, como para se desfazer logo de tudo, apressado em assuntos que necessitavam de mais dedicação."
+      },
+      "situations": {
+        "en": "Routine work makes constant demands. You need to follow every situation closely, and your achievements require great effort.",
+        "pt": "Há cobranças constantes em relação aos trabalhos de rotina. Precisa acompanhar de perto todas as situações, e suas conquistas exigem extremo esforço."
+      },
+      "advice": {
+        "en": "Be careful with the ego and with self-centred attitudes. Study the questions of your life with your soul and do not make hasty decisions.",
+        "pt": "Tenha cuidado com o ego e com atitudes egocêntricas. Estude as questões de sua vida com alma e não tome decisões precipitadas."
+      }
+    },
+    "5": {
+      "weakPoint": {
+        "en": "Lack of freedom, or freedom that was not used well, out of fear of sudden changes, of unknown things and of strange or different situations. You stayed excessively discreet to avoid change.",
+        "pt": "Falta de liberdade, ou não soube fazer bom uso da liberdade que teve, por medo de mudanças repentinas, de coisas desconhecidas e de situações estranhas ou diferentes. Manteve-se discreto em excesso para evitar mudanças."
+      },
+      "situations": {
+        "en": "It is common to be in constant change, meeting new people, reaching new ideas and finding it hard to hold yourself back. Domestic and family problems are constant.",
+        "pt": "É comum estar em processo de mudança constante, conhecendo novas pessoas, com acesso a novas ideias e com dificuldade em se reprimir. São constantes os problemas domésticos e familiares."
+      },
+      "advice": {
+        "en": "Adjust to changes and learn to relate to the many kinds of people and situations.",
+        "pt": "Ajuste-se às mudanças e aprenda a se relacionar com os diversos tipos de pessoas e situações."
+      }
+    },
+    "6": {
+      "weakPoint": {
+        "en": "There was no harmony between your existence and the environment you belonged to. Always concerned with yourself, you ran from responsibilities. You may have been a difficult relative, causing unwanted situations and disturbing the family's peace.",
+        "pt": "Não houve harmonização de sua existência com o ambiente ao qual pertencia. Sempre preocupado consigo mesmo, fugiu de responsabilidades. Pode ter sido um parente inconveniente, causando situações indesejadas e tumultuando a tranquilidade da família."
+      },
+      "situations": {
+        "en": "Frustrations create problems, and there is a strong chance of troubled passions with a large age difference.",
+        "pt": "Frustrações geram problemas, e há grande possibilidade de viver paixões problemáticas com grande diferença de idade."
+      },
+      "advice": {
+        "en": "Learn to notice the needs of others, strengthen family, social and community ties, and take on domestic and social commitments and responsibilities.",
+        "pt": "Aprenda a perceber as necessidades do próximo, reforce os laços familiares, sociais e comunitários, e assuma compromissos e responsabilidades domésticas e sociais."
+      }
+    },
+    "7": {
+      "weakPoint": {
+        "en": "There was immense learning in previous lives, but it was not shared. You belonged to spiritual or scientific groups and misused the knowledge obtained, keeping to yourself information that could have been passed on to the benefit of both sides.",
+        "pt": "Houve um aprendizado imenso em vidas anteriores, mas este não foi compartilhado. Pertenceu a grupos de espiritualidade ou científicos e fez mau uso dos conhecimentos obtidos, concentrando em si informações que poderiam ser repassadas ao outro com benefícios para ambos."
+      },
+      "situations": {
+        "en": "A feeling of not being loved, fear of punishment and a solitary search for spiritual peace.",
+        "pt": "Sentimento de não ser amado, receio de punições e busca por paz espiritual solitária."
+      },
+      "advice": {
+        "en": "Learn to develop your mind and your intuitive side. Meditate, be open to learning from others and also teach. Always look closely at the subjects you are involved in, and seek the truth.",
+        "pt": "Aprenda a desenvolver sua mente e seu lado intuitivo. Medite, esteja aberto a aprender com o próximo e também ensine. Olhe sempre bem de perto os temas em que está envolvido e busque a verdade."
+      }
+    },
+    "8": {
+      "weakPoint": {
+        "en": "Power was misused, above all in financial matters, through carelessness or selfishness. In situations where power or money was the main theme, you did not know how to conduct them and let power control you instead of the opposite.",
+        "pt": "Fez mau uso do poder, sobretudo em assuntos financeiros, por descaso ou egoísmo. Em situações onde o poder ou o dinheiro eram os principais temas, não soube como conduzi-las e deixou que o poder o controlasse, em vez do contrário."
+      },
+      "situations": {
+        "en": "Your emotional side is constantly tested. It is hard to delegate power and to set certain financial controls, even minimal ones. You check everything you are responsible for with your own eyes, afraid of being cheated.",
+        "pt": "Tem o lado emocional constantemente testado e passa por dificuldades em delegar poder e em estabelecer certos controles financeiros, mesmo os mínimos. Fiscaliza com seus próprios olhos tudo o que é de sua responsabilidade, com medo de ser passado para trás."
+      },
+      "advice": {
+        "en": "Learn to run your affairs and be at the front of them, keep emotional control and develop leadership skills. See how power can be channelled for good and show it, including in situations that deal directly with money and finances.",
+        "pt": "Aprenda a dirigir seus negócios e esteja à frente deles, mantenha o controle emocional e desenvolva habilidades de liderança. Veja como o poder pode ser canalizado para o bem e demonstre isso, inclusive em situações que mexem diretamente com dinheiro e finanças."
+      }
+    },
+    "9": {
+      "weakPoint": {
+        "en": "You moved away from emotions and preferred isolation or introspection to the community. You could not show love in society, nor let other people love you.",
+        "pt": "Afastou-se de emoções e preferiu o isolamento ou a introspecção à coletividade. Não conseguiu demonstrar amor em sociedade nem deixou que outras pessoas o amassem."
+      },
+      "situations": {
+        "en": "Your feelings are constantly hurt, to the point of giving up personal projects. You sadden your heart with your own thoughts even when the people around you encourage you otherwise.",
+        "pt": "Tem os sentimentos feridos constantemente e chega a desistir de projetos pessoais. Entristece o coração com seus próprios pensamentos, mesmo que as pessoas à sua volta o encorajem do contrário."
+      },
+      "advice": {
+        "en": "Learn to be charitable, care about others and share your thoughts and spiritual knowledge with the people around you. Speak about feelings and communicate well with the people you love.",
+        "pt": "Aprenda a ser caridoso, preocupe-se com o próximo e partilhe seus pensamentos e conhecimentos espirituais com as pessoas que estão à sua volta. Fale sobre sentimentos e comunique-se bem com as pessoas que ama."
+      }
+    }
+  },
+  "soulBodies": {
+    "khat": {
+      "name": "Khat",
+      "description": {
+        "en": "The physical form: the body that can disintegrate after death, the outer part of mortals that only mummification can preserve.",
+        "pt": "A forma física: o corpo que pode se desintegrar após a morte, a parte externa dos mortais que só a mumificação pode preservar."
+      }
+    },
+    "ka": {
+      "name": "Ka",
+      "description": {
+        "en": "The double, created together with the person on the creator's potter's wheel. It follows the person like a shadow through life, and at death returns to its heavenly dwelling.",
+        "pt": "O duplo, criado junto com a pessoa na roda de oleiro do deus criador. Segue a pessoa como uma sombra durante toda a vida e, na morte, retorna para sua morada celeste."
+      }
+    },
+    "ba": {
+      "name": "Ba",
+      "description": {
+        "en": "It can take any form it wishes, usually a bird with a human head. It lets the dead leave the tomb and rejoin the Ka, to live forever and become an Akh.",
+        "pt": "Pode assumir a forma que desejar, em geral a de um pássaro com cabeça humana. Torna possível que o morto abandone a tumba para se reunir ao seu Ka, viver para sempre e se tornar um Akh."
+      }
+    },
+    "akh": {
+      "name": "Akh",
+      "description": {
+        "en": "The result of the union of the Ba and the Ka: the immortal part, the radiant being that lives within the Sahu. It stands for the intellect, the desires and the intentions, and rises to live among the stars.",
+        "pt": "O resultado da união do Ba e do Ka: a parte imortal, o ser radiante que vive dentro do Sahu. Significa o intelecto, os desejos e as intenções, e sobe aos céus para viver entre as estrelas."
+      }
+    },
+    "sahu": {
+      "name": "Sahu",
+      "description": {
+        "en": "The spiritual body. If the dead fare well in the judgement of Osiris, it leaves the physical body and rises to the heavens with all the mental abilities of a living human being.",
+        "pt": "O corpo espiritual. Caso o morto se saia bem no julgamento de Osíris, sai do corpo físico e sobe aos céus com todas as habilidades mentais de um ser humano vivo."
+      }
+    },
+    "sekhem": {
+      "name": "Sekhem",
+      "description": {
+        "en": "The incorporeal personification of the life force, which goes on to live among the stars with the Akh after physical death.",
+        "pt": "A personificação incorpórea da força vital, que passa a viver entre as estrelas junto com o Akh após a morte física."
+      }
+    },
+    "ab": {
+      "name": "Ab",
+      "description": {
+        "en": "The heart: the source of good and evil within a person, the character and the centre of thoughts. It is weighed on the scales of Maat.",
+        "pt": "O coração: a fonte do bem e do mal dentro de uma pessoa, o caráter e o centro dos pensamentos. É pesado na balança de Maat."
+      }
+    },
+    "ren": {
+      "name": "Ren",
+      "description": {
+        "en": "The true name: a vital part of the person on the journey through life and the afterlife. Ptah created the world by speaking the name of all things.",
+        "pt": "O nome verdadeiro: parte vital da pessoa em sua jornada através da vida e do pós-vida. Ptah criou o mundo dizendo o nome de todas as coisas."
+      }
+    },
+    "shwt": {
+      "name": "Shwt",
+      "description": {
+        "en": "The shadow, seen as protection and blessing under a scorching sun: an entity that can separate from the body, share in the funeral offerings and travel at great speed.",
+        "pt": "A sombra, vista como proteção e bênção sob um sol escaldante: uma entidade que pode se separar do corpo, participar das oferendas funerárias e viajar com grande velocidade."
+      }
+    }
+  },
+  "brainStates": {
+    "reptilian-reptilian": { "en": "Reptilian + reptilian", "pt": "Reptiliano + reptiliano" },
+    "reptilian-stable": { "en": "Reptilian, stabilized", "pt": "Reptiliano estabilizado" },
+    "reptilian-limbic": { "en": "Oscillating between reptilian and limbic", "pt": "Oscilando entre reptiliano e límbico" },
+    "limbic-limbic": { "en": "Limbic + limbic", "pt": "Límbico + límbico" },
+    "limbic-stable": { "en": "Limbic, stabilized", "pt": "Límbico estabilizado" },
+    "limbic-neocortex": { "en": "Oscillating between limbic and neocortex", "pt": "Oscilando entre límbico e neocórtex" },
+    "neocortex-neocortex": { "en": "Neocortex + neocortex", "pt": "Neocórtex + neocórtex" },
+    "neocortex-stable": { "en": "Neocortex, stabilized", "pt": "Neocórtex estabilizado" },
+    "neocortex-metacortex": { "en": "Oscillating between neocortex and metacortex", "pt": "Oscilando entre neocórtex e metacórtex" }
+  }
+}

@@ -223,6 +223,19 @@ export const COMMANDS: CommandSchema[] = [
     ],
   },
   {
+    name: "gematria:name",
+    description: "Read a name in full: gematria, Ark Annu shares, regents and themes, oppositions, dual letters, absent numbers and letters, soul level, strength and next master number",
+    args: [{ name: "text", type: "string", required: true, description: "Full name to read" }],
+    flags: [
+      { name: "first-name", type: "string", description: "First name for the soul level, such as a compound one (default: the first word)" },
+      { name: "texts", type: "boolean", default: false, description: "Include the texts of the themes, absent numbers and soul level" },
+    ],
+    examples: [
+      'kaabalah gematria:name "Maria" --no-json',
+      'kaabalah gematria:name "Ana Maria Costa" --first-name="Ana Maria" --texts --json --compact',
+    ],
+  },
+  {
     name: "gematria:reverse",
     description: "Find letter combos matching a gematria value",
     args: [{ name: "target", type: "number", required: true, description: "Target synthesis number" }],

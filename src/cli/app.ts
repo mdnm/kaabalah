@@ -44,7 +44,7 @@ import { MAX_MANIFEST_BYTES } from "./runtime/stdin";
 import { cmdAstrologyAstrocartography, cmdAstrologyAstrocartographyQuery, cmdAstrologyComposite, cmdAstrologyDecans, cmdAstrologyDodecatemoria, cmdAstrologyFirdaria, cmdAstrologyProfections, cmdAstrologyProfectionsMonthly, cmdAstrologySolarReturn, cmdAstrologySynastry, cmdAstrologyTransits, cmdAstrologyWheel } from "./commands/astrology";
 import { cmdAstrologyDescribe } from "./commands/astrology-describe";
 import { cmdAstrologyHora, cmdAstrologyNadika, cmdAstrologyTithyamsa } from "./commands/astrology-hora";
-import { cmdGematria, cmdReverseGematria } from "./commands/gematria";
+import { cmdGematria, cmdNameReading, cmdReverseGematria } from "./commands/gematria";
 import { cmdHelp } from "./commands/help";
 import { cmdIChing } from "./commands/iching";
 import { cmdMaya } from "./commands/maya";
@@ -86,7 +86,8 @@ function outputVersion(flags: ReturnType<typeof parseArgs>["flags"]): void {
 async function resolveGematriaText(
   args: string[],
   flags: Flags,
-  inputPayload: InputPayload
+  inputPayload: InputPayload,
+  usage: string
 ): Promise<string | null> {
   if (typeof inputPayload?.text === "string" && inputPayload.text.length > 0) {
     return inputPayload.text;
@@ -108,7 +109,7 @@ async function resolveGematriaText(
   const stdinText = trimTrailingLineBreaks(
     await readStdin(flags, {
       emptyCode: "MISSING_ARGUMENT",
-      emptyMessage: cliText("Usage: kaabalah gematria <text>"),
+      emptyMessage: usage,
     })
   );
 
@@ -183,11 +184,21 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
         cmdHelp(args.slice(1), flags);
         return;
       case "gematria": {
-        const text = await resolveGematriaText(args.slice(1), flags, inputPayload);
+        const usage = cliText("Usage: kaabalah gematria <text>");
+        const text = await resolveGematriaText(args.slice(1), flags, inputPayload, usage);
         if (!text) {
-          exitWithError("MISSING_ARGUMENT", cliText("Usage: kaabalah gematria <text>"), flags);
+          exitWithError("MISSING_ARGUMENT", usage, flags);
         }
         await cmdGematria(text, flags);
+        return;
+      }
+      case "gematria:name": {
+        const usage = cliText("Usage: kaabalah gematria:name <text>");
+        const text = await resolveGematriaText(args.slice(1), flags, inputPayload, usage);
+        if (!text) {
+          exitWithError("MISSING_ARGUMENT", usage, flags);
+        }
+        cmdNameReading(text, flags, inputPayload);
         return;
       }
       case "gematria:reverse":

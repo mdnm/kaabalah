@@ -66,6 +66,7 @@ Hebrew numerology for Latin text.
 - Final-form (sofit) value support for word-ending letters
 - Digraph handling (`Sh`, `Ph`, `Th`, etc.)
 - Missing gematria values detection
+- Name reading (`getNameReading`, or one function per reading): Ark Annu shares, regents and themes, oppositions, dual letters, absent numbers and letters, soul level, strength and next master number
 - Reverse gematria: find letter combinations matching a target value (backtracking, anagram, and subsequence modes)
 - English and Portuguese meaning tables: `getGematriaData`
 

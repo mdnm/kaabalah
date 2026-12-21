@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Name reading: `getNameReading` (`gematria:name`) returns the gematria of a name and every reading of it, each also a function of its own: the share of the 22 Ark Annus (`getNamePaths`) and the regents that tie (`getNameRegents`), 19 themes measured by how much of their Ark Annu the name carries, such as adaptive capacity (3) and magnetism (5) (`getNameThemes`, `getNameTheme`), the opposite of each Ark Annu (`getNameOppositions`, `getOppositeArkAnnu`), the neighbours of the letters O, U, V, W and S (`getNameDualMatters`), the absent numbers 1 to 9 and letters (`getNameMissingNumbers`, `getNameMissingLetters`), the soul level of the first name (`getNameSoulLevel`), the number shared by vowels and consonants (`getNameStrength`) and the next master number (`getNameNearestMasterNumber`). `parseName` reads the letters once for several calls. The results are numbers and ids; `getNameReadingTexts(language?)` (`--texts`) has the English and Portuguese texts.
+- Fixed: `calculateGematria` read an "Ã" typed as A plus a separate tilde as a plain A. It now gives the same result for both spellings.
+
 ## 8.15.0 - 2026-12-20
 
 - Planet summary (`getPlanetSummaryChart`, pure `readPlanetSummaries`, `astrology:planet-summary`): for each graha and node its sign, whole-sign house and house group, the houses it rules, gentle or cruel (the Moon with its quarter, Mercury with the company that decides it), nine-step dignity (the nodes through their sign lord), the bodies joined with it and aspecting it with how it regards each, its friends and enemies among them, the bhava cusps in its sign and its nakshatra, pada and lord; plus the bodies sharing a nakshatra lord. `getDignity` gives the nine-step dignity on its own.

@@ -23,6 +23,7 @@ npx kaabalah help
 | Command | Description |
 |---------|-------------|
 | `gematria <text>` | Calculate gematria for a word or phrase |
+| `gematria:name <text>` | Read a name in full: gematria, Ark Annu shares and themes, oppositions, absent numbers and letters, soul level |
 | `gematria:reverse <number>` | Find letter combinations matching a gematria value |
 | `numerology <date>` | Full numerological profile for a birth date |
 | `numerology:lifepath <date>` | Life path number (kaabalistic method) |
@@ -229,6 +230,22 @@ kaabalah gematria --input-json='{"text":"Hello World"}' --json --compact
 | `--resolve-paths` | boolean | false | Include Tree of Life sphere/path correspondences for each Hebrew letter |
 
 With `--resolve-paths`, each entry in `includedLetters` gains a `treeTargets` array of `{ targetId, targetType, targetName, mapping, distance }` objects — saving one `tree:node` round-trip per letter. Output grows several-fold; leave it off for compact pipelines.
+
+### gematria:name
+
+Read a name in full: its gematria, the share of each Ark Annu, the regents and the themes, oppositions, dual letters, absent numbers and letters, the soul level of the first name, strength and the next master number. See [Name reading](/modules/gematria/#name-reading) for each field.
+
+```bash
+kaabalah gematria:name "Maria" --no-json
+kaabalah gematria:name "Ana Maria Costa" --first-name="Ana Maria" --texts --json --compact
+# Input-json alternative:
+kaabalah gematria:name --input-json='{"text":"Ana Maria Costa","firstName":"Ana Maria"}' --json --compact
+```
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--first-name` | string | first word | First name for the soul level, such as a compound one |
+| `--texts` | boolean | false | Include the texts of the themes, absent numbers and soul level, in the `--language` chosen |
 
 ### gematria:reverse
 

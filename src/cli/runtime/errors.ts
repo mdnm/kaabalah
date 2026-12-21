@@ -66,6 +66,7 @@ export function classifyLibraryError(err: unknown): { code: ErrorCode; message: 
     case "MayaCalculationError":
       return { code: libraryCode === "INVALID_DATE" ? "INVALID_DATE" : "INVALID_ARGUMENT", message };
     case "AspectConfigError":
+    case "NameReadingError":
       return { code: "INVALID_ARGUMENT", message };
     case "InputQualityError":
       if (libraryCode === "INVALID_DATE" || libraryCode === "INCOMPLETE_DATE") return { code: "INVALID_DATE", message };

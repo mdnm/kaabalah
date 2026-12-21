@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import packageJson from "../package.json";
 import { MAX_STDIN_BYTES } from "./cli/runtime/stdin";
+import { NAME_READING_TEXT_DATA } from "./gematria";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CLI_PATH = resolve(ROOT, "dist/cli.js");
@@ -120,6 +121,7 @@ describe("CLI contract", () => {
       "tattwa:schedule",
       "tattwa:svg",
       "gematria",
+      "gematria:name",
       "gematria:reverse",
       "numerology",
       "numerology:lifepath",
@@ -630,6 +632,33 @@ describe("CLI contract", () => {
       includedLetters: expect.any(Array),
     });
     expect(payload.includedLetters.some((letter) => "treeTargets" in letter)).toBe(false);
+  });
+
+  it("reads a name, with texts on request and typed errors", () => {
+    const plain = runCli(["gematria:name", "ANA MARIA COSTA", "--first-name=ANA MARIA", "--json", "--compact"]);
+    assertSuccess(plain, "gematria:name");
+    const reading = JSON.parse(plain.stdout);
+    expect(reading.letterCount).toBe(13);
+    expect(reading.soulLevel.name).toBe("ANA MARIA");
+    expect(reading.soulLevel).not.toHaveProperty("text");
+
+    const withTexts = runCli(["gematria:name", "--input-json", JSON.stringify({ text: "ANA MARIA COSTA", firstName: "ANA" }), "--texts", "--language=pt-BR", "--json", "--compact"]);
+    assertSuccess(withTexts, "gematria:name --texts");
+    const detailed = JSON.parse(withTexts.stdout);
+    expect(detailed.soulLevel.name).toBe("ANA");
+    expect(detailed.soulLevel.text.description).toBe(
+      NAME_READING_TEXT_DATA.soulBodies[detailed.soulLevel.bodyId as keyof typeof NAME_READING_TEXT_DATA.soulBodies].description.pt
+    );
+
+    const codeOf = (args: string[]) => {
+      const result = runCli(["gematria:name", ...args, "--json", "--compact"]);
+      expect(result.status).toBe(1);
+      return JSON.parse(result.stdout).code;
+    };
+    expect(codeOf([])).toBe("MISSING_ARGUMENT");
+    expect(codeOf(["123"])).toBe("INVALID_ARGUMENT");
+    expect(codeOf(["MARIA", "--first-name=123"])).toBe("INVALID_ARGUMENT");
+    expect(codeOf(["A".repeat(1001)])).toBe("INVALID_ARGUMENT");
   });
 
   it("resolves gematria letters to Tree of Life targets when requested", () => {
@@ -1504,6 +1533,7 @@ describe("CLI contract", () => {
     const cases: Array<{ label: string; args: string[]; input?: string; expectStderr?: boolean }> = [
       { label: "help", args: ["help", "--json", "--compact"] },
       { label: "gematria", args: ["gematria", "DAVID", "--json", "--compact"] },
+      { label: "gematria:name", args: ["gematria:name", "MARIA", "--texts", "--json", "--compact"] },
       { label: "gematria:reverse", args: ["gematria:reverse", "22", "--max-results=1", "--json", "--compact"] },
       { label: "numerology", args: ["numerology", "1990-01-15", "--json", "--compact"] },
       { label: "numerology:lifepath", args: ["numerology:lifepath", "1990-01-15", "--json", "--compact"] },
@@ -1709,6 +1739,8 @@ describe("CLI contract", () => {
     const cases: Array<{ label: string; args: string[] }> = [
       { label: "unknown command", args: ["not-a-command", "--json", "--compact"] },
       { label: "gematria missing stdin", args: ["gematria", "--json", "--compact"] },
+      { label: "gematria:name missing name", args: ["gematria:name", "--json", "--compact"] },
+      { label: "gematria:name without letters", args: ["gematria:name", "123", "--json", "--compact"] },
       { label: "numerology invalid date", args: ["numerology", "bogus", "--json", "--compact"] },
       { label: "tarot missing card", args: ["tarot:card", "--json", "--compact"] },
       { label: "ifa invalid date", args: ["ifa", "bogus", "--json", "--compact"] },

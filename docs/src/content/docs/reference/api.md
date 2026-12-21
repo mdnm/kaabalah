@@ -110,7 +110,7 @@ See [Astrology](/modules/astrology/) and [Jyotish](/modules/jyotish/).
 
 ### Gematria
 
-`calculateGematria`, `reverseGematria`, `getGematriaData`, `GEMATRIA_TEXT_DATA`, `GematriaData`. See [Gematria](/modules/gematria/).
+`calculateGematria`, `reverseGematria`, `getNameReading`, `getNameReadingTexts`, `parseName`, `getNamePaths`, `getNameRegents`, `getNameThemes`, `getNameTheme`, `getNameOppositions`, `getOppositeArkAnnu`, `getNameDualMatters`, `getNameMissingNumbers`, `getNameMissingLetters`, `getNameSoulLevel`, `getNameStrength`, `getNameNearestMasterNumber`, `NAME_READING_TEXT_DATA`, `NAME_THEMES`, `DUAL_LETTERS`, `SOUL_BODIES`, `BRAIN_STATES`, `NameReadingError`, `getGematriaData`, `GEMATRIA_TEXT_DATA`, `GematriaData`. See [Gematria](/modules/gematria/).
 
 ### Tarot
 
