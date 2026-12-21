@@ -1,5 +1,6 @@
 import { cliValue } from "../runtime/content";
-import { cliText } from "../runtime/language";
+import { cliText, currentCliLanguage } from "../runtime/language";
+import { getChakraProfile } from "../../core";
 import {
   calculateChallenges,
   calculateCycles,
@@ -9,6 +10,7 @@ import {
   calculatePersonalYear,
   calculateStraightAcrossReductionLifePath,
   getDateEnergies,
+  getStrongestChakra,
 } from "../../numerology";
 import { isJsonMode } from "../runtime/args";
 import { outputJson } from "../runtime/output";
@@ -39,9 +41,10 @@ export function cmdNumerology(dateStr: string, flags: Flags, payload: InputPaylo
   const energies = getDateEnergies(date);
   const personalYear = calculatePersonalYear(date);
   const fibonacci = calculateFibonacciCycle(date, evaluation.today);
+  const strongestChakra = getStrongestChakra(civilDateFromLocalDate(date));
 
   if (isJsonMode(flags)) {
-    outputJson({ kaabalistic, straight, challenges, energies, personalYear, fibonacci, asOf: evaluation.asOf }, flags);
+    outputJson({ kaabalistic, straight, challenges, energies, personalYear, fibonacci, strongestChakra, asOf: evaluation.asOf }, flags);
     return;
   }
 
@@ -62,6 +65,7 @@ export function cmdNumerology(dateStr: string, flags: Flags, payload: InputPaylo
   console.log(cliText("    Month: {0}", [energies.monthEnergy.reducedValue]));
   console.log(cliText("    Year:  {0}", [energies.yearEnergy.reducedValue]));
   console.log(cliText("\n  Personal Year: {0}", [personalYear.reducedValue]));
+  console.log(cliText("\n  Strongest chakra: {0} ({1})", [strongestChakra.chakra, getChakraProfile(strongestChakra.chakra, currentCliLanguage())!.name]));
   console.log(cliText("\n  Fibonacci Cycle (age {0}, as of {1}):", [fibonacci.currentAge, evaluation.asOf]));
   for (let i = 1; i <= 7; i++) {
     const cycle = fibonacci[`cycle${i}` as keyof typeof fibonacci] as { reducedValue: number };
@@ -177,6 +181,31 @@ export function cmdChallenges(dateStr: string, flags: Flags): void {
   console.log(cliText("  Main:   {0}", [result.mainChallenge]));
   console.log(cliText("  Sub 1:  {0}", [result.subChallenge1]));
   console.log(cliText("  Sub 2:  {0}", [result.subChallenge2]));
+  console.log();
+}
+
+export function cmdChakra(dateStr: string, flags: Flags): void {
+  const result = getStrongestChakra(civilDateFromLocalDate(parseDate(dateStr, flags)));
+  const profile = getChakraProfile(result.chakra, currentCliLanguage())!;
+
+  if (isJsonMode(flags)) {
+    outputJson({ ...result, profile }, flags);
+    return;
+  }
+
+  const via = result.viaSphere ? cliText(" ({0}, through {1})", [result.reducedValue, result.viaSphere]) : "";
+  console.log(cliText("\nStrongest chakra: {0}\n", [dateStr]));
+  console.log(cliText("  {0} = {1}  [{2}]", [result.blocks.join(" + "), result.reductionSteps[0], result.reductionSteps.join(", ")]));
+  console.log(cliText("  Chakra {0}: {1}, {2}{3}", [result.chakra, profile.name, profile.sanskritName, via]));
+  if (result.halvedChakra) {
+    console.log(cliText("  Other reading (half of 8): {0}", [getChakraProfile(result.halvedChakra, currentCliLanguage())!.name]));
+  }
+  console.log(cliText("  Best worked body: {0}", [profile.subtleBody.name]));
+  console.log(`  ${profile.essence}`);
+  console.log(cliText("  Strong: {0}", [profile.strong.join(", ")]));
+  console.log(cliText("  Weak: {0}", [profile.weak.join(", ")]));
+  console.log(cliText("  Personal note: {0}, mantra {1}", [result.personalNote, profile.mantra]));
+  console.log(cliText("  Frequencies: {0} Hz ({1})", [profile.frequencies.join(", "), profile.frequencyNote]));
   console.log();
 }
 

@@ -8,9 +8,12 @@ export interface NamePathShare extends NameArkAnnu {
   percentage: number;
 }
 
-/** The theme each Ark Annu measures in a name. Ark Annus 1, 2 and 4 have none. */
+/** The theme each Ark Annu measures in a name. */
 export const NAME_THEMES = {
+  "creative-voice": 1,
+  "rewriting-the-story": 2,
   "adaptive-capacity": 3,
+  authority: 4,
   magnetism: 5,
   "dual-matters": 6,
   "auric-energy": 7,

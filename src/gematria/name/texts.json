@@ -1,8 +1,20 @@
 {
   "themes": {
+    "creative-voice": {
+      "name": {"en": "Creative voice", "pt": "Voz criadora"},
+      "description": {"en": "How much power the person has to create things through the voice, co-creating with the waves of energy.", "pt": "Quanto poder a pessoa tem de criar coisas através da voz, em cocriação com as ondas energéticas."}
+    },
+    "rewriting-the-story": {
+      "name": {"en": "Intuition and rewriting the story", "pt": "Intuição e reescrita da história"},
+      "description": {"en": "How much intuition the person has, and how much power to rewrite their own story, re-creating it to improve life at every instant.", "pt": "Quanta intuição a pessoa tem e quanto poder de reescrever a própria história, recriando-a para melhorar a vida a cada instante."}
+    },
     "adaptive-capacity": {
       "name": {"en": "Adaptive capacity", "pt": "Capacidade adaptativa"},
       "description": {"en": "How far the name adapts.", "pt": "O quanto o nome se adapta."}
+    },
+    "authority": {
+      "name": {"en": "Authority", "pt": "Autoridade"},
+      "description": {"en": "How much authority the person can hold: a firm will, mastery of oneself and one's own territory marked.", "pt": "Quanta autoridade a pessoa consegue sustentar: vontade firme, domínio de si e o próprio território marcado."}
     },
     "magnetism": {
       "name": {"en": "Level of magnetism", "pt": "Nível de magnetismo"},

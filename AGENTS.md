@@ -63,7 +63,16 @@ Part `body` (`src/core/body-correspondences.json`, `BodyTypes`) adds limbs, dhat
 - The name functions take their letters from `calculateGematria` and its Ark Annu numbers from the graph; never add a letter table. A digraph is one letter in counts and shares, but two written letters for `missingLetters`.
 - Absent numbers compare the letters' own values with 1 to 9: M (40) does not fill 4, it only shows in `reducedFrom`. Dual-letter neighbours never cross a word.
 - `getNameSoulLevel` reads all it is given; `getNameReading` passes the first name only (`firstName` for compound names), always 1 to 9, with the master number kept beside it.
-- `NAME_THEMES` ties each theme to one Ark Annu (3, then 5 to 22 in order); its share of the letters is the measure, so don't add bands. An opposition is the farthest letter (1 and 22, up to 11 and 12). Ark Annus 1, 2 and 4 have no theme settled yet. Don't invent texts for a dual letter's neighbours. Comparing two spellings of a name is out of scope by decision.
+- `NAME_THEMES` ties one theme to each of the 22 Ark Annus; its share of the letters is the measure, so don't add bands. An opposition is the farthest letter (1 and 22, up to 11 and 12). Don't invent texts for a dual letter's neighbours. Comparing two spellings of a name is out of scope by decision.
+
+### Chakras
+
+`src/core/chakras.json` (`getChakraProfile`) holds the seven chakras; `getStrongestChakra` (`src/numerology/chakra.ts`) finds the one of a birth date.
+
+- The four blocks (day, month, two halves of the year) are each summed once and not reduced again: 19 stays 10.
+- 8 and 9 are read on the Tree by colour (Hod is the sacral, Yesod the third eye); `halvedChakra` keeps the other reading of 8 (half, the heart). 9 has no whole half.
+- `sphere` matches the chakra by colour, not by its height on the Tree (the crown is Binah). Its planet comes from the graph, so don't store one.
+- `mantraNote` (LAM on Do, rising to AUM on Si) and `frequencyNote` (the note of the hertz) are two different scales; keep both. The personal note is `mantraNote`. The texts are symbolic, not medical.
 
 ### Civil Dates (new numerology API)
 

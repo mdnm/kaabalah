@@ -18,6 +18,7 @@ English is the default. An optional `language` argument that begins with `pt`, i
 | Gematria | `getGematriaData(language?)` | Individuality, personality and synthesis meanings |
 | Gematria | `getNameReadingTexts(language?)` | Name reading: themes, absent numbers, bodies of the soul and brain states |
 | Core | `getTreeDescription(text, language?)`, `getTreeNodeDescriptions(node, language?)` | Sphere, world, letter, color and music descriptions |
+| Core | `getChakraProfile(chakra, language?)`, `listChakraProfiles(language?)` | Chakra profiles |
 | Core | `getSphereProfile(sphere, language?)`, `listSphereProfiles(language?)`, `getPathProfile(path, language?)`, `listPathProfiles(language?)`, `getSpherePathProfiles(sphere, language?)`, `getTreeSection(id, language?)`, `listTreeSections({ kind, language })`, `getSphereSections(sphere, language?)` | Sphere and path profiles (meaning, balance, excess and lack, misuse, mantras, correspondences) and the worlds, pillars and triads |
 | Semantic | symbol metadata getters, `getKaabalisticCorrespondenceTargets`, `get*TreeMarkers`, `buildKaabalisticMapData`, `getKaabalisticLabel`, `getReadingReference` | Display labels and the reading reference, including the eleven-step descent |
 | Astrology | `getAstrologyLabel(label, language?)` | Signs, planets, nodes, sect, dignities, aspects, decan tarot names |

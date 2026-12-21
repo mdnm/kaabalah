@@ -29,6 +29,7 @@ npx kaabalah help
 | `numerology:lifepath <date>` | Life path number (kaabalistic method) |
 | `numerology:cycles <date> [firstName]` | Legacy personal cycles (output family depends on `firstName`); `--as-of` supported |
 | `numerology:challenges <date>` | Challenges from birth date |
+| `numerology:chakra <date>` | Strongest chakra of a birth date, with its subtle body |
 | `numerology:fibonacci <date>` | Fibonacci cycle for the age at `--as-of` (default today) |
 | `numerology:snapshot [birth] [firstName]` | Dated snapshot: personal year/month/period, heptad, age cycle, Fibonacci, calendar frame, life stages, method metadata |
 | `numerology:timeline [birth] [firstName]` | Bounded intervals between `--from` and `--to` for chosen `--layers` |
@@ -299,6 +300,15 @@ Calculate challenges from a birth date.
 
 ```bash
 kaabalah numerology:challenges 1990-01-15 --json --compact
+```
+
+### numerology:chakra
+
+The strongest chakra of a birth date, with the subtle body and the personal note connected to it, and the profile of the chakra in the `--language` chosen.
+
+```bash
+kaabalah numerology:chakra 1990-01-15 --no-json
+kaabalah numerology:chakra 1990-01-15 --json --compact
 ```
 
 ### numerology:fibonacci

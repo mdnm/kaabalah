@@ -284,6 +284,13 @@ export const COMMANDS: CommandSchema[] = [
     examples: ["kaabalah numerology:challenges 1990-01-15"],
   },
   {
+    name: "numerology:chakra",
+    description: "Strongest chakra of a birth date, with its subtle body and profile",
+    args: [{ name: "date", type: "date", required: true, description: "Birth date in YYYY-MM-DD format" }],
+    flags: [],
+    examples: ["kaabalah numerology:chakra 1990-01-15 --no-json", "kaabalah numerology:chakra 1990-01-15 --json --compact"],
+  },
+  {
     name: "numerology:fibonacci",
     description: "Fibonacci cycle for current age",
     args: [{ name: "date", type: "date", required: true, description: "Birth date in YYYY-MM-DD format" }],

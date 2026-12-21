@@ -266,6 +266,21 @@ getTreeNodeDescriptions(node, 'pt-BR');
 
 `getTreeNodeDescriptions` returns the available `meaning`, `colorDescription`, `noteDescription`, `nameMeaning` (the translated meaning of a sphere or world name), `letterMeaning`, `symbol` and `hieroglyph` fields. Custom text without a catalog entry is returned unchanged. `pt` and `pt-BR` select Portuguese; any other language, or none, selects English. In the CLI, `kaabalah tree:node path:1 --language pt-BR` returns the Portuguese descriptions.
 
+## Chakra profiles: `getChakraProfile`
+
+`getChakraProfile(chakra, language?)` takes an id (`'root'`, `'sacral'`, `'solar-plexus'`, `'heart'`, `'throat'`, `'third-eye'`, `'crown'`) or a number from 1 (root) to 7 (crown). `listChakraProfiles(language?)` returns all seven.
+
+```typescript
+import { getChakraProfile } from 'kaabalah/core';
+
+const heart = getChakraProfile('heart'); // or 4
+heart?.subtleBody.id;                    // 'lower-mental'
+heart?.sphere;                           // 'Netzach'
+heart?.frequencies;                      // [128, 256, 512]
+```
+
+Each profile has `name`, `sanskritName`, `nameMeaning`, `essence`, `element`, `colors`, `location`, `functions`, `strong`, `weak`, `subtleBody`, `sphere`, `mantra`, `mantraNote`, `frequencies` and `frequencyNote`. The sphere is the one with the colour of the chakra. `mantraNote` is the note of the chakra, from `DO` at the root to `SI` at the crown; `frequencyNote` is the note of its hertz, from another scale. The texts are symbolic, not medical. To find the strongest chakra of a birth date, see [Numerology](/modules/numerology/#strongest-chakra).
+
 ## Sphere profiles: `getSphereProfile`
 
 A sphere node carries only its Hebrew spelling and the meaning of its name. `getSphereProfile` returns what the sphere means, for display beside a chart or a reading. Use it to explain a sphere to someone who does not practice: for example, the spheres that weigh most in a `buildKaabalisticMapData` result.

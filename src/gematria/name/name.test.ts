@@ -46,7 +46,7 @@ describe("getNameReading", () => {
     expect(() => getNameTheme("GEGA", "unknown" as never)).toThrow(RangeError);
 
     const themes = getNameThemes("GEGA"), paths = getNamePaths("GEGA");
-    expect(themes.map(theme => theme.arkAnnu)).toEqual([3, ...Array.from({ length: 18 }, (_, index) => index + 5)]);
+    expect(themes.map(theme => theme.arkAnnu)).toEqual(Array.from({ length: 22 }, (_, index) => index + 1));
     for (const { arkAnnu, percentage } of themes) expect(percentage).toBe(paths[arkAnnu - 1].percentage);
   });
 
@@ -164,7 +164,7 @@ describe("getNameReadingTexts", () => {
       expect(Object.keys(texts.brainStates)).toEqual([...BRAIN_STATES]);
       const strings: string[] = [];
       JSON.stringify(texts, (_key, value) => (typeof value === "string" ? strings.push(value) : value));
-      expect(strings).toHaveLength(19 * 2 + 9 * 3 + 9 * 2 + 9);
+      expect(strings).toHaveLength(22 * 2 + 9 * 3 + 9 * 2 + 9);
       for (const text of strings) expect(text.trim()).toBeTruthy();
     }
     expect(pt).not.toEqual(en);

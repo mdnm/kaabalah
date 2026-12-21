@@ -16,7 +16,7 @@ A typed graph structure that maps correspondences across esoteric systems: Kabba
 - Branded `NodeId<T>` types for type-safe graph traversal
 - Factory pattern: `createTree({ system, parts })`
 - Portuguese descriptions: `getTreeDescription`, `getTreeNodeDescriptions`
-- Sphere profiles, path profiles and Tree sections in plain words: `getSphereProfile`, `getPathProfile`, `getTreeSection`
+- Sphere profiles, path profiles and Tree sections in plain words: `getChakraProfile`, `getSphereProfile`, `getPathProfile`, `getTreeSection`
 
 ### Numerology
 
@@ -30,6 +30,7 @@ Full numerological profile from a birth date.
 - Heptad age cycles and monthly cycles
 - Soul number (from name vowels via gematria)
 - Master number preservation (`11`, `22`, `33`, `44`)
+- Strongest chakra of a birth date: `getStrongestChakra`
 - English and Portuguese meaning tables: `getNumerologyData`
 - **Dated schedules** from civil dates (`"YYYY-MM-DD"`, no timezone handling): `getNumerologySnapshot` (as-of) and `generateNumerologyTimeline` (bounded ranges) over personal years, months and periods, 52-day heptads, seven-year cycles, Fibonacci cycles, calendar-frame year/month/day, pinnacles, challenges and life periods, with method identities, short-month policies and clipped versus nominal intervals
 - **Partial birth dates** (month/day, year/month, year, unknown) with structured unavailability and candidate summaries that never select a date

@@ -50,7 +50,7 @@ import { cmdIChing } from "./commands/iching";
 import { cmdMaya } from "./commands/maya";
 import { cmdTattwa } from "./commands/tattwa";
 import { cmdIfa } from "./commands/ifa";
-import { cmdChallenges, cmdCycles, cmdFibonacci, cmdLifePath, cmdNumerology } from "./commands/numerology";
+import { cmdChakra, cmdChallenges, cmdCycles, cmdFibonacci, cmdLifePath, cmdNumerology } from "./commands/numerology";
 import { cmdTarot, cmdTarotCard, cmdTarotSpread } from "./commands/tarot";
 import {
   cmdTree,
@@ -230,6 +230,12 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
           exitWithError("MISSING_ARGUMENT", cliText("Usage: kaabalah numerology:challenges <YYYY-MM-DD>"), flags);
         }
         cmdChallenges((inputPayload?.date as string) ?? args[1], flags);
+        return;
+      case "numerology:chakra":
+        if (!args[1] && !inputPayload?.date) {
+          exitWithError("MISSING_ARGUMENT", cliText("Usage: kaabalah numerology:chakra <YYYY-MM-DD>"), flags);
+        }
+        cmdChakra((inputPayload?.date as string) ?? args[1], flags);
         return;
       case "numerology:fibonacci":
         if (!args[1] && !inputPayload?.date) {

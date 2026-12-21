@@ -4848,5 +4848,18 @@
   "  Absent numbers: {0}": {"en": "  Absent numbers: {0}", "pt": "  Números ausentes: {0}"},
   "\n  Soul level of \"{0}\": [{1}] = {2}, {3} ({4})": {"en": "\n  Soul level of \"{0}\": [{1}] = {2}, {3} ({4})", "pt": "\n  Nível de alma de \"{0}\": [{1}] = {2}, {3} ({4})"},
   "  Strength (vowels and consonants share a number): {0}": {"en": "  Strength (vowels and consonants share a number): {0}", "pt": "  Força (vogais e consoantes com o mesmo número): {0}"},
-  "  Next master number: {0} (from {1})\n": {"en": "  Next master number: {0} (from {1})\n", "pt": "  Próximo número mestre: {0} (a partir de {1})\n"}
+  "  Next master number: {0} (from {1})\n": {"en": "  Next master number: {0} (from {1})\n", "pt": "  Próximo número mestre: {0} (a partir de {1})\n"},
+  "Usage: kaabalah numerology:chakra <YYYY-MM-DD>": {"en": "Usage: kaabalah numerology:chakra <YYYY-MM-DD>", "pt": "Uso: kaabalah numerology:chakra <YYYY-MM-DD>"},
+  "Strongest chakra of a birth date, with its subtle body and profile": {"en": "Strongest chakra of a birth date, with its subtle body and profile", "pt": "Chakra mais forte de uma data de nascimento, com seu corpo sutil e perfil"},
+  "\n  Strongest chakra: {0} ({1})": {"en": "\n  Strongest chakra: {0} ({1})", "pt": "\n  Chakra mais forte: {0} ({1})"},
+  " ({0}, through {1})": {"en": " ({0}, through {1})", "pt": " ({0}, por {1})"},
+  "\nStrongest chakra: {0}\n": {"en": "\nStrongest chakra: {0}\n", "pt": "\nChakra mais forte: {0}\n"},
+  "  {0} = {1}  [{2}]": {"en": "  {0} = {1}  [{2}]", "pt": "  {0} = {1}  [{2}]"},
+  "  Chakra {0}: {1}, {2}{3}": {"en": "  Chakra {0}: {1}, {2}{3}", "pt": "  Chakra {0}: {1}, {2}{3}"},
+  "  Other reading (half of 8): {0}": {"en": "  Other reading (half of 8): {0}", "pt": "  Outra leitura (metade de 8): {0}"},
+  "  Best worked body: {0}": {"en": "  Best worked body: {0}", "pt": "  Corpo melhor trabalhado: {0}"},
+  "  Strong: {0}": {"en": "  Strong: {0}", "pt": "  Forte: {0}"},
+  "  Weak: {0}": {"en": "  Weak: {0}", "pt": "  Fraco: {0}"},
+  "  Personal note: {0}, mantra {1}": {"en": "  Personal note: {0}, mantra {1}", "pt": "  Nota pessoal: {0}, mantra {1}"},
+  "  Frequencies: {0} Hz ({1})": {"en": "  Frequencies: {0} Hz ({1})", "pt": "  Frequências: {0} Hz ({1})"}
 }

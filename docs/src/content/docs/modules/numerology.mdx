@@ -20,6 +20,7 @@ import { calculateKaabalisticLifePath, calculateStraightAcrossReductionLifePath,
 - `calculateCycles`
 - `calculateChallenges`
 - `calculateFibonacciCycle`
+- `getStrongestChakra`
 - `calculatePersonalCycles`
 - `getDateEnergies`
 - `isMasterNumber`
@@ -331,6 +332,28 @@ The `Date`-based functions keep their signatures and now use civil-day arithmeti
 - An invalid `Date` throws `Date must be a valid Date object` in `calculateCycles` and `calculatePersonalCycles` as well.
 
 See the [migration guide](/guides/migration-6-17/) for before/after details.
+
+## Strongest chakra
+
+`getStrongestChakra(birth)` takes a civil date (`"YYYY-MM-DD"` or `CivilDate`) and returns the chakra a person is born with as the strongest, with the subtle body and the personal note connected to it.
+
+```typescript
+import { getStrongestChakra } from 'kaabalah/numerology';
+import { getChakraProfile } from 'kaabalah/core';
+
+const result = getStrongestChakra('1919-09-23');
+result.blocks;         // [5, 9, 10, 10]
+result.reductionSteps; // [34, 7]
+result.chakraId;       // 'crown'
+result.subtleBodyId;   // 'atmic'
+result.personalNote;   // 'SI'
+
+getChakraProfile(result.chakraId, 'pt-BR')?.essence;
+```
+
+- The day, the month and the two halves of the year are each summed once. The total is reduced to one digit, and master numbers are not kept.
+- 1 to 7 is the chakra, from the root up. 8 and 9 are read on the Tree: `viaSphere` is Hod or Yesod, and the chakra is the one of the same colour (sacral or third eye). For 8, `halvedChakra` gives the other reading, its half (4, the heart).
+- `personalNote` is the note of the chakra, in the scale from `DO` at the root to `SI` at the crown.
 
 ## Meaning tables
 
