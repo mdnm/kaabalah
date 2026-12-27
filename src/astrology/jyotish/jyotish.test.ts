@@ -404,10 +404,10 @@ describe("ephemeris-backed Jyotish", () => {
     expect(Math.abs(signedAngleBetween(d.dhruva.points.moon!.nakPos, lahiriMoon.longitude))).toBeGreaterThan(0.01);
   });
 
-  it("Dhruva nodes: latitude-0 points, Ketu antipodes, mean primary with a true-node variant", () => {
+  it("Dhruva nodes: latitude-0 points, Ketu antipodes, true by default with a mean-node variant", () => {
     const c = calculateDhruvaChart({ date, latitude: lat, longitude: lon });
-    expect(c.nodeConvention).toBe("mean");
-    expect(c.points.rahu).toEqual(c.nodeVariants.mean.rahu);
+    expect(c.nodeConvention).toBe("true");
+    expect(c.points.rahu).toEqual(c.nodeVariants.true.rahu);
     expect(c.nodeVariants.mean.rahu.latitude).toBeCloseTo(0, 9);
     for (const v of ["mean", "true"] as const) {
       const { rahu, ketu } = c.nodeVariants[v];
@@ -416,7 +416,7 @@ describe("ephemeris-backed Jyotish", () => {
       expect(ketu.declination).toBeCloseTo(-rahu.declination, 9);
     }
     expect(c.nodeVariants.true.rahu.rightAscension).not.toBe(c.nodeVariants.mean.rahu.rightAscension);
-    expect(calculateDhruvaChart({ date, latitude: lat, longitude: lon, node: "true" }).points.rahu).toEqual(c.nodeVariants.true.rahu);
+    expect(calculateDhruvaChart({ date, latitude: lat, longitude: lon, node: "mean" }).points.rahu).toEqual(c.nodeVariants.mean.rahu);
   });
 
   it("Dhruva lagna is consistent: converting (RA, Dec) back to the ecliptic gives the tropical ASC at beta 0", async () => {

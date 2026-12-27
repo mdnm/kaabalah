@@ -5,6 +5,7 @@
  * Requires Swiss Ephemeris.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import { HouseSystem, calculateHousesAtJulianDay } from "../swisseph";
 import { dateToJulianDay, julianDayToDate } from "./dasha";
 import { calculateDhruvaChart } from "./dhruva";
@@ -69,7 +70,7 @@ export interface VarshaphalaInput {
   returnLongitude?: number;
   /** Frame of the signs. Default "tropical". */
   signFrame?: "tropical" | "lahiri";
-  /** Rahu/Ketu convention (for the Muntha-Rahu reading). Default "mean". */
+  /** Rahu/Ketu convention (for the Muntha-Rahu reading). Default "true". */
   node?: NodeConvention;
   /**
    * Cusps for the cusp Sahams (2nd, 6th, 8th, 9th, 11th): `campanus` (default), `sripati` (the bhava
@@ -329,7 +330,7 @@ function tajikaDasas(chart: VarshaphalaChart, returnJd: number, nextReturnJd: nu
 /** The Varshaphala (Tajika annual chart) of one solar-return year. */
 export function getVarshaphala(input: VarshaphalaInput): Varshaphala {
   const signFrame = input.signFrame ?? "tropical";
-  const node = input.node ?? "mean";
+  const node = input.node ?? DEFAULT_NODE_CONVENTION;
   if (!Number.isInteger(input.completedYears) || input.completedYears < 0) throw new Error("completedYears must be a non-negative integer");
   const sensitivity = input.sensitivityMinutes ?? 0;
   if (!Number.isInteger(sensitivity) || sensitivity < 0 || sensitivity > 30) throw new Error("sensitivityMinutes must be an integer 0..30");

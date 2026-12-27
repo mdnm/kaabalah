@@ -8,6 +8,7 @@
  * initialised Swiss Ephemeris.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import { TimelineError } from "../firdaria";
 import { mergeEphemerisUsage, type EphemerisCheckOptions, type EphemerisUsage, type JyotishEphemeris, type NodeConvention } from "./bodies";
 import { calculateDhruvaChart } from "./dhruva";
@@ -439,7 +440,7 @@ export interface MuhurtaChecksOptions extends EphemerisCheckOptions {
   longitude: number;
   /** Sign frame for every check. Default "tropical" (the library's rasis); "lahiri" for sidereal signs. */
   frame?: MuhurtaChecksFrame;
-  /** Default "mean". */
+  /** Default "true". */
   node?: NodeConvention;
   ephemeris?: JyotishEphemeris;
   /** Weekday reading for the panchanga (see `PanchangaOptions.timeZoneSettings`). */
@@ -471,7 +472,7 @@ export interface MuhurtaChecks {
 /** All the muhurta checks for a moment and place. Requires Swiss Ephemeris. */
 export function getMuhurtaChecks(options: MuhurtaChecksOptions): MuhurtaChecks {
   const frame = options.frame ?? "tropical";
-  const node = options.node ?? "mean";
+  const node = options.node ?? DEFAULT_NODE_CONVENTION;
   const varaBasis = options.varaBasis ?? "local";
   if (frame !== "tropical" && frame !== "lahiri") throw new TimelineError("INVALID_INPUT", 'frame must be "tropical" or "lahiri".');
   if (varaBasis !== "local" && varaBasis !== "yamakoti") throw new TimelineError("INVALID_INPUT", 'varaBasis must be "local" or "yamakoti".');

@@ -13,11 +13,11 @@ describe("Yamakoti time lagnas", () => {
 
   it("requires an origin even with a known sunrise convention", () => {
     expect(() => getTimeLagnas({ date, sunrise: "hindu" } as never)).toThrow(/sunOrigin/);
-    expect(getTimeLagnas({ date, sunOrigin: "birth" }).sunriseMethod.sunrise).toBe("center-refracted");
+    expect(getTimeLagnas({ date, sunOrigin: "birth" }).sunriseMethod).toMatchObject({ sunrise: "hindu", timeBasis: "sunrise-day" });
   });
 
   it("uses the preceding Yamakoti sunrise and retains fractional clock minutes", () => {
-    const chart = getTimeLagnas({ date, sunrise: "hindu", sunOrigin: "sunrise", strictEphemeris: true });
+    const chart = getTimeLagnas({ date, sunrise: "hindu", timeBasis: "clock", sunOrigin: "sunrise", strictEphemeris: true });
     expect(chart.sunrise.toISOString()).toBe("2024-03-19T19:04:27.092Z");
     expect(chart.nextSunrise.toISOString()).toBe("2024-03-20T19:04:09.281Z");
     expect(chart.originSunLongitude).toBeCloseTo(359.667455, 5);
@@ -89,7 +89,7 @@ describe("Yamakoti time lagnas", () => {
     expect(chart.natal.frame).toBe("lahiri");
     expect(chart.natal.node).toBe("true");
     expect(Math.abs(chart.natal.longitudes.rahu - chart.natal.longitudes.ketu)).toBeCloseTo(180, 10);
-    const mean = getYogadaChart({ sunOrigin: "sunrise", date, latitude: 0, longitude: 0, frame: "lahiri" });
+    const mean = getYogadaChart({ sunOrigin: "sunrise", date, latitude: 0, longitude: 0, frame: "lahiri", node: "mean" });
     expect(mean.natal.node).toBe("mean");
     expect(mean.natal.longitudes.rahu).not.toBeCloseTo(chart.natal.longitudes.rahu, 3);
   });

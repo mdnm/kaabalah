@@ -14,7 +14,7 @@
 import { DEFAULT_ASPECT_SPECS } from "./aspects";
 import { COLLECTION_HARD_LIMITS, COLLECTION_METHOD_VERSION } from "./collection";
 import { CACHE_KEY_VERSION, PACKAGE_VERSION } from "./cache-key";
-import { DHRUVA_CONSTANTS, JYOTISH_METHODS } from "./jyotish";
+import { DEFAULT_NODE_CONVENTION, DHRUVA_CONSTANTS, JYOTISH_METHODS } from "./jyotish";
 import {
   DEFAULT_HOUSE_SYSTEM,
   HouseSystem,
@@ -102,7 +102,10 @@ export interface Capabilities {
       houseSystem: string;
       /** Name of the default house system (PORPHYRIUS since 8.4.0; the CLI's --house-system=porphyrius). */
       houseSystemName: string;
+      /** Western charts, points and aspects. */
       nodeConvention: "mean" | "true";
+      /** Rahu and Ketu in the jyotish functions. */
+      jyotishNodeConvention: "mean" | "true";
       nakshatraFrame: "dhruva" | "lahiri";
       yearLengthDays: { dhruva: number; lahiri: number };
     };
@@ -210,6 +213,7 @@ export function getCapabilities(): Capabilities {
         houseSystem: DEFAULT_HOUSE_SYSTEM,
         houseSystemName: (Object.entries(HouseSystem) as [string, string][]).find(([, id]) => id === DEFAULT_HOUSE_SYSTEM)![0],
         nodeConvention: "mean",
+        jyotishNodeConvention: DEFAULT_NODE_CONVENTION,
         nakshatraFrame: "dhruva",
         yearLengthDays: {
           dhruva: DHRUVA_CONSTANTS.yearLengthDays,

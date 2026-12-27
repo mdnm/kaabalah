@@ -12,6 +12,8 @@ import { getSputaDrishti, hasGrahaDrishti, type DrishtiBody } from "./drishti";
 import { getNaturalRelationship, isDebilitationSign, isExaltationSign, isNaturalBenefic, isOwnSign, SIGN_LORDS, type Graha } from "./relationships";
 import { getVarga } from "./vargas";
 import { COMBUSTION_ORBS } from "./avasthas";
+import { julianDayOf } from "./bodies";
+import { getPrimeVerticalFacts } from "./prime-vertical";
 import { getJyotishChart, type JyotishChart } from "./index";
 import { dayPartOfPlanet, getPanchanga } from "./panchanga";
 import { computeSect } from "../sect";
@@ -291,7 +293,9 @@ export function evaluateRelationshipCapacity(
   /** Born by day (Sun above the horizon). Omitted: the Sun 180 degrees or more ahead of the lagna, an ecliptic approximation. */
   dayBirth?: boolean,
   /** Sidereal longitude of Gulika (see `getGulikaLongitude`). Omitted: the Gulika rules are skipped. */
-  gulika?: number
+  gulika?: number,
+  /** Combust planets, judged from the place of birth (`getPrimeVerticalFacts`). Omitted: the orbs on the ecliptic. */
+  combustion?: Combustion
 ): RelationshipCapacity {
   const s = Object.fromEntries([...BODIES, "lagna"].map((b) => [b, sign(lons[b as CapacityBody])])) as Record<CapacityBody | "lagna", number>;
   const d9 = Object.fromEntries([...BODIES, "lagna"].map((b) => [b, getVarga(lons[b as CapacityBody], 9).signIndex])) as Record<CapacityBody | "lagna", number>;
@@ -401,7 +405,7 @@ export function evaluateRelationshipCapacity(
     passion: { D1: p1, D9: p9, level },
     yogas,
     sexualNature: { oral, oralNullified, urge, duringPregnancy, moderators: { tempers, excites } },
-    ...evaluateJatakaTattva(lons, role),
+    ...evaluateJatakaTattva(lons, role, combustion),
   };
 }
 
@@ -433,9 +437,12 @@ const angularDistance = (a: number, b: number) => {
   return d > 180 ? 360 - d : d;
 };
 
+type Combustion = Readonly<Partial<Record<Graha, boolean>>>;
+
 function evaluateJatakaTattva(
   lons: CapacityLongitudes,
-  role: RelationshipRole | null
+  role: RelationshipRole | null,
+  combustion?: Combustion
 ): Pick<RelationshipCapacity, "fidelity" | "partner" | "marriages" | "striJataka"> {
   const all = [...BODIES, "lagna"] as const;
   const s = Object.fromEntries(all.map((b) => [b, sign(lons[b])])) as Record<CapacityBody | "lagna", number>;
@@ -456,7 +463,7 @@ function evaluateJatakaTattva(
   const maleficsIn = (h: number) => inHouse(h).filter(malefic).length;
   const signAfflicted = (sg: number) => BODIES.some((b) => malefic(b) && (s[b] === sg || aspects(b, sg)));
 
-  const combust = (p: Graha) => p !== "sun" && angularDistance(lons[p], lons.sun) <= COMBUSTION_ORBS[p].direct;
+  const combust = (p: Graha) => p !== "sun" && (combustion?.[p] ?? angularDistance(lons[p], lons.sun) <= COMBUSTION_ORBS[p].direct);
   const dignified = (p: Graha, sg: number) => isExaltationSign(p, sg) || isOwnSign(p, sg);
   const enemyLord = (p: Graha, sg: number) => getNaturalRelationship(p, SIGN_LORDS[sg]) === "enemy";
   const debilitated = (p: Graha) => isDebilitationSign(p, s[p]);
@@ -640,7 +647,7 @@ function evaluateJatakaTattva(
     const strength = { lagna: signStrength(s.lagna), moon: signStrength(s.moon, "moon") };
     const stronger = strength.moon > strength.lagna ? "moon" : "lagna";
     const signLord = SIGN_LORDS[s[stronger]];
-    const lord = SIGN_LORDS[getVarga(lons[stronger], 30).signIndex] as TrimsamsaLord;
+    const lord = SIGN_LORDS[getVarga(lons[stronger], 30, { d30: "parasari" }).signIndex] as TrimsamsaLord;
     const husbandMap = new Map<HusbandIndicator, string[]>();
     const hu = (cond: boolean, id: HusbandIndicator, verse: string) => {
       if (cond) husbandMap.set(id, [...(husbandMap.get(id) ?? []), verse]);
@@ -711,7 +718,7 @@ export function getCapacityLongitudes(chart: JyotishChart): CapacityLongitudes |
 export function getRelationshipCapacity(
   chart: JyotishChart,
   role: RelationshipRole | null = null,
-  /** The birth moment: day or night is then read from the Sun's geometric altitude (`computeSect`), as for sect. Requires Swiss Ephemeris. */
+  /** The birth moment: day or night is then read from the Sun's geometric altitude (`computeSect`), as for sect, and combustion by setting (`COMBUSTION_METHOD`). Requires Swiss Ephemeris. */
   moment?: { date: Date; latitude: number; longitude: number }
 ): RelationshipCapacity | null {
   const lons = getCapacityLongitudes(chart);
@@ -721,7 +728,10 @@ export function getRelationshipCapacity(
     ? computeSect(moment.date, moment.latitude, moment.longitude, { longitude: sun.tropicalLongitude, latitude: sun.latitude }).sect === "diurnal"
     : undefined;
   const gulika = moment ? getGulikaLongitude(moment) : undefined;
-  return evaluateRelationshipCapacity(lons, role, day, gulika ?? undefined);
+  const combustion = moment
+    ? Object.fromEntries(Object.entries(getPrimeVerticalFacts(julianDayOf(moment.date), moment.latitude, moment.longitude).conditions.nashta).map(([g, fact]) => [g, fact.nashta]))
+    : undefined;
+  return evaluateRelationshipCapacity(lons, role, day, gulika ?? undefined, combustion);
 }
 
 /**
@@ -760,7 +770,7 @@ export const RELATIONSHIP_CAPACITY_METHOD = Object.freeze({
   jatakaTattva:
     "Fidelity, partner, marriages and striJataka follow Jataka Tattva (tr. Sastri), section III Prakirna K 12-128 and section IV Stri Jataka S 6-46; verse numbers are the numerals printed before each verse in the scan. The text is written for male charts; S 1 applies the male rules to women, so fidelity, partner and marriages are read for whoever the chart is, and the partner is the other person.",
   jatakaTattvaTerms:
-    "Houses are whole signs from the lagna; aspects are whole-sign graha drishti (nodes cast none); joined means the same sign. Benefic and malefic follow the influence rule above (waning Moon and afflicted Mercury malefic, nodes malefic). Strong: not combust, not debilitated in the rasi, and exalted or in own sign in the rasi or navamsa. Weak: not strong and debilitated in rasi or navamsa, combust, or in a natural enemy's sign. An 'eclipsed' planet is combust (direct orbs of COMBUSTION_ORBS); an inimical navamsa is owned by a natural enemy. Vaiseshikamsa counts own or exaltation signs among the Dasavarga (D1, D2, D3, D7, D9, D10, D12, D16, D30, D60): Gopura 4, Paravata 6. A benefic sign or navamsa is owned by Jupiter, Venus, Mercury or the Moon (K 101: the Moon only while waxing). Karaka of the 7th: Venus.",
+    "Houses are whole signs from the lagna; aspects are whole-sign graha drishti (nodes cast none); joined means the same sign. Benefic and malefic follow the influence rule above (waning Moon and afflicted Mercury malefic, nodes malefic). Strong: not combust, not debilitated in the rasi, and exalted or in own sign in the rasi or navamsa. Weak: not strong and debilitated in rasi or navamsa, combust, or in a natural enemy's sign. An 'eclipsed' planet is combust: with the birth moment by setting (COMBUSTION_METHOD, retrograde Mercury and Venus exempt), without it by the direct orbs of COMBUSTION_ORBS in longitude; an inimical navamsa is owned by a natural enemy. Vaiseshikamsa counts own or exaltation signs among the Dasavarga (D1, D2, D3, D7, D9, D10, D12, D16, D30, D60): Gopura 4, Paravata 6. A benefic sign or navamsa is owned by Jupiter, Venus, Mercury or the Moon (K 101: the Moon only while waxing). Karaka of the 7th: Venus.",
   karakamsha:
     "Atmakaraka: the highest degree in its sign among the seven planets (no Rahu). Karakamsha: its navamsa sign; houses from it are counted with navamsa placements (as housesFromKarakamsha). K 88 needs Jupiter and the Moon both in its 7th.",
   fidelity:

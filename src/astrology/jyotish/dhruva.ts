@@ -22,6 +22,7 @@
  * Tropical rasis and tropical houses are reported separately and unchanged.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import {
   EphemerisTracker,
   type EphemerisCheckOptions,
@@ -209,7 +210,7 @@ export function calculateDhruvaChart(input: DhruvaChartInput): DhruvaChart {
   assertFiniteGeo(jd, input.latitude, input.longitude);
   const timed = input.timed !== false;
   const ephemeris = input.ephemeris ?? "swiss";
-  const node = input.node ?? "mean";
+  const node = input.node ?? DEFAULT_NODE_CONVENTION;
   const origin = getDhruvaOrigin(jd, input.constants ?? DHRUVA_CONSTANTS);
   const tracker = new EphemerisTracker(ephemeris, input.strictEphemeris);
   const bodies = calculateGeocentricBodies(jd, ephemeris, tracker);

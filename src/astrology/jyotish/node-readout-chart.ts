@@ -45,6 +45,7 @@ export function getNodeReadout(input: NodeReadoutChartInput): NodeReadoutChart {
         ephemeris: input.ephemeris,
         strictEphemeris: input.strictEphemeris,
         yuddhaBrightness: input.warBrightness,
+        combustion: input.combustion,
         varga: input.varga,
       });
       lajjitadi = avasthas.lajjitadi.planets;

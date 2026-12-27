@@ -49,7 +49,7 @@ export function parseDashaClockOptions(flags: Flags, payload: InputPayload) {
 
 export async function cmdAstrologyDashas(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), ["dhruva", "lahiri"] as const, "frame", flags) ?? "dhruva";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "true";
   const { yearLengthDays, dashaYear, dashaFrom } = parseDashaClockOptions(flags, payload);
   const depthRaw = numberOption(flags, payload, "depth", "depth");
   const depth = Number(enumValue(depthRaw === undefined ? undefined : String(depthRaw), DEPTHS, "depth", flags) ?? "3") as 1 | 2 | 3 | 4 | 5;

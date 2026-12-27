@@ -1,6 +1,6 @@
 import { getArudhaPadas, getRasiPadas, getUpapada, PADAS_METHOD, type UpapadaBase } from "./padas";
 import { GRAHAS, type Graha } from "./relationships";
-import { getVarga, type VargaDivision, type VargaOptions } from "./vargas";
+import { DEFAULT_VARGA_VARIANTS, getVarga, type VargaDivision, type VargaOptions } from "./vargas";
 
 type PadaBody = Graha | "rahu" | "ketu";
 const PADA_BODIES = [...GRAHAS, "rahu", "ketu"] as const;
@@ -56,10 +56,10 @@ export function getVargaPadas(
     midheavenSignIndex: mc,
     division,
     vargaOptions: {
-      d2: variants.d2 ?? "opposite",
-      d10: variants.d10 ?? "standard",
-      d24: variants.d24 ?? "standard",
-      d30: variants.d30 ?? "parasari",
+      d2: variants.d2 ?? DEFAULT_VARGA_VARIANTS.d2,
+      d10: variants.d10 ?? DEFAULT_VARGA_VARIANTS.d10,
+      d24: variants.d24 ?? DEFAULT_VARGA_VARIANTS.d24,
+      d30: variants.d30 ?? DEFAULT_VARGA_VARIANTS.d30,
     },
     lagnaSource: lagnaLongitude === undefined ? "first-cusp" as const : "ascendant-longitude" as const,
     lagnaSignIndex,

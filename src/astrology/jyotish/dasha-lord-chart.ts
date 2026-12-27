@@ -5,6 +5,7 @@
  * Requires Swiss Ephemeris.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import { HouseSystem, calculateHousesAtJulianDay } from "../swisseph";
 import {
   EphemerisTracker,
@@ -41,7 +42,7 @@ import type { DashaCastPoint, DashaDepth, DashaYearKind } from "./dasha";
 import { normalizeDegrees } from "./frames";
 import type { NakshatraFrame } from "./index";
 import { calculateLahiriAyanamsa } from "./lahiri";
-import { getPrimeVerticalFacts, type PrimeVerticalFacts } from "./prime-vertical";
+import { getPrimeVerticalFacts, type CombustionMethod, type PrimeVerticalFacts } from "./prime-vertical";
 import { GRAHAS, type Graha } from "./relationships";
 import { getShadBala } from "./shadbala";
 import { getVarga, isSupportedVarga, type VargaDivision } from "./vargas";
@@ -64,6 +65,8 @@ export interface DashaLordChartInput {
   aspects?: "rasi" | "graha";
   /** Decide planetary wars by brightness first (see `getPrimeVerticalConditions`). Default false. */
   warBrightness?: boolean;
+  /** Combustion by the setting of the planet and the Sun ("setting", default) or on the prime vertical. */
+  combustion?: CombustionMethod;
   /** Chara karakas: 7 grahas (default) or 8 factors with the lagna as the eighth. */
   karakaScheme?: 7 | 8;
   ephemeris?: JyotishEphemeris;
@@ -93,7 +96,7 @@ interface Positions {
 
 function positionsAt(jd: number, ephemeris: JyotishEphemeris, tracker: EphemerisTracker, frame: "tropical" | "lahiri", node?: NodeConvention): Positions {
   const bodies = calculateGeocentricBodies(jd, ephemeris, tracker);
-  const nodeLon = (node === "true" ? bodies.trueNode : bodies.meanNode).longitude;
+  const nodeLon = ((node ?? DEFAULT_NODE_CONVENTION) === "true" ? bodies.trueNode : bodies.meanNode).longitude;
   return {
     tropical: {
       ...(Object.fromEntries(GRAHAS.map((g) => [g, bodies.planets[g].longitude])) as Record<Graha, number>),
@@ -158,7 +161,7 @@ export function getDashaLordFacts(input: DashaLordChartInput): DashaLordChartFac
     charaKarakas[order[i]] = e.body;
   });
 
-  const pv = getPrimeVerticalFacts(jd, input.latitude, input.longitude, ephemeris, tracker, { brightness: input.warBrightness });
+  const pv = getPrimeVerticalFacts(jd, input.latitude, input.longitude, ephemeris, tracker, { brightness: input.warBrightness, combustion: input.combustion });
   // War severity: Shad Bala with the prime-vertical wars.
   let warSeverityNotice: string | undefined;
   let wars = pv.conditions.wars;

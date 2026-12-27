@@ -1,7 +1,7 @@
 import { calculateHousesAtJulianDay, HouseSystem } from "../swisseph";
 import { normalizeDegrees } from "./frames";
 import { getYogadaChart, type YogadaChartOptions } from "./time-lagnas-chart";
-import { getVarga, type VargaDivision, type VargaOptions } from "./vargas";
+import { DEFAULT_VARGA_VARIANTS, getVarga, type VargaDivision, type VargaOptions } from "./vargas";
 import { GRAHAS, isGraha, type Graha, type MercuryRule } from "./relationships";
 import { calculateCharaKarakas } from "./karakas";
 import { getKarakamsha, housesFromKarakamsha } from "./jaimini";
@@ -38,8 +38,8 @@ export interface JaiminiChartInput extends YogadaChartOptions, VargaOptions {
 
 /** Timed chart. Use the same zodiac for bodies, cusps and sunrise positions. */
 export function getJaiminiChart(input: JaiminiChartInput) {
-  const { houseSystem = HouseSystem.PORPHYRIUS, divisions = [1], counting = "odd-even",
-    upapadaBase = "tenth", tenthSource = "cusp", trine = "ninth", d2 = "opposite", d10 = "standard", d24 = "standard", d30 = "parasari" } = input;
+  const { houseSystem = HouseSystem.CAMPANUS, divisions = [1], counting = "odd-even",
+    upapadaBase = "tenth", tenthSource = "cusp", trine = "ninth", d2 = DEFAULT_VARGA_VARIANTS.d2, d10 = DEFAULT_VARGA_VARIANTS.d10, d24 = DEFAULT_VARGA_VARIANTS.d24, d30 = DEFAULT_VARGA_VARIANTS.d30 } = input;
   if (!Object.values(HouseSystem).includes(houseSystem)) throw new RangeError("Invalid house system");
   if (tenthSource !== "cusp" && tenthSource !== "mc") throw new RangeError("Invalid tenth source");
   if (!divisions.length) throw new RangeError("At least one division is required");

@@ -31,7 +31,7 @@ function parseLords(raw: unknown, flags: Flags): (typeof LORDS)[number][] | unde
 export async function cmdAstrologyDashaLords(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const signFrame = enumValue(stringOption(flags, payload, "sign-frame", "signFrame"), ["tropical", "lahiri"] as const, "sign-frame", flags) ?? "tropical";
   const nakshatraFrame = enumValue(stringOption(flags, payload, "frame", "frame"), ["dhruva", "lahiri"] as const, "frame", flags) ?? "dhruva";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "true";
   const cusps = enumValue(stringOption(flags, payload, "cusps", "cusps"), ["campanus", "sripati", "none"] as const, "cusps", flags) ?? "campanus";
   const aspects = enumValue(stringOption(flags, payload, "aspects", "aspects"), ["rasi", "graha"] as const, "aspects", flags) ?? "rasi";
   const vargaRaw = numberOption(flags, payload, "varga", "varga");

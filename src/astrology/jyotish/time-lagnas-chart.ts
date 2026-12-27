@@ -1,3 +1,4 @@
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import { TimelineError } from "../firdaria";
 import { getJulianDayExact, Planet } from "../swisseph";
 import {
@@ -20,8 +21,9 @@ import { calculateYogada } from "./yogada";
 
 export const YAMAKOTI_TIME_LAGNA_METHOD = Object.freeze({
   ...YAMAKOTI,
-  sunrise: "center-refracted",
-  sunriseDefinition: "disc-centre-with-standard-refraction",
+  sunrise: "hindu",
+  sunriseDefinition: YAMAKOTI.sunriseDefinition,
+  timeBasis: "sunrise-day",
   interval: "From the preceding or coincident Yamakoti sunrise up to the next sunrise",
   sunPosition: "Apparent geocentric ecliptic longitude in the selected zodiac",
 } as const);
@@ -36,7 +38,9 @@ export interface TimeLagnaChartOptions extends EphemerisCheckOptions {
   date: Date;
   frame?: "tropical" | "lahiri";
   ephemeris?: JyotishEphemeris;
+  /** Default "hindu": the disc centre on the horizon, without refraction. */
   sunrise?: YamakotiSunrise;
+  /** Default "sunrise-day": 60 equal ghatis from one sunrise to the next. */
   timeBasis?: TimeLagnaBasis;
   sunOrigin: TimeLagnaSunOrigin;
 }
@@ -66,7 +70,7 @@ function readTimeLagnas(options: TimeLagnaChartOptions, tracker: EphemerisTracke
     : tracker.calc(originJulianDayUt, Planet.SUN, ephemerisFlags(ephemeris)).longitude;
   const elapsedMinutes = (date.getTime() - sunrise.getTime()) / 60_000;
   const sunriseDayMinutes = (nextSunrise.getTime() - sunrise.getTime()) / 60_000;
-  const timeBasis = options.timeBasis ?? "clock";
+  const timeBasis = options.timeBasis ?? YAMAKOTI_TIME_LAGNA_METHOD.timeBasis;
   const lagnas = calculateTimeLagnas({
     elapsedMinutes,
     ...(timeBasis === "sunrise-day" ? { timeBasis, sunriseDayMinutes } : { timeBasis }),
@@ -79,6 +83,7 @@ function readTimeLagnas(options: TimeLagnaChartOptions, tracker: EphemerisTracke
       ...YAMAKOTI_TIME_LAGNA_METHOD,
       sunrise: sunriseConvention,
       sunriseDefinition: SUNRISE_DEFINITIONS[sunriseConvention],
+      timeBasis,
       sunOrigin,
     },
   };
@@ -92,7 +97,7 @@ export function getTimeLagnas(options: TimeLagnaChartOptions) {
 
 /** Yogada worksheet with the natal Ascendant and grahas calculated in the same zodiac as the time lagnas. */
 export function getYogadaChart(options: YogadaChartOptions) {
-  const node = options.node ?? "mean";
+  const node = options.node ?? DEFAULT_NODE_CONVENTION;
   if (node !== "mean" && node !== "true") {
     throw new TimelineError("INVALID_INPUT", 'node must be "mean" or "true".');
   }

@@ -908,6 +908,10 @@
     "en": "Calculate synastry (cross-chart aspects) between two birth charts",
     "pt": "Calcule a sinastria, os aspectos entre dois mapas natais"
   },
+  "House system for the cusps": {
+    "en": "House system for the cusps",
+    "pt": "Sistema de casas das cúspides"
+  },
   "House system for both charts": {
     "en": "House system for both charts",
     "pt": "Sistema de casas para os dois mapas"

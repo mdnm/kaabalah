@@ -23,7 +23,9 @@ interface DeityTable {
 }
 
 export function getVargaDeity(longitude: number, division: number, options: VargaDeityOptions = {}) {
-  const { rule, ...variants } = options;
+  const { rule, ...given } = options;
+  // The trimsamsa deities belong to the five unequal portions, so those are read unless d30 is given.
+  const variants = { ...given, d30: given.d30 ?? "parasari" } as const;
   if (rule !== undefined && !VARGA_DEITY_RULES.includes(rule)) throw new Error("Unsupported varga deity rule");
   const placement = getVargaPortion(longitude, division, variants);
   const natalSign = getVarga(longitude, 1).signIndex;

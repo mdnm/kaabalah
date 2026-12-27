@@ -90,7 +90,7 @@ export const DASHA_LORD_METHOD = Object.freeze({
   dignity:
     "Exaltation, mulatrikona, own sign and debilitation by the planet's sign and degree; the Moon is exalted only in 0-3 Taurus and debilitated only in 0-3 Scorpio, Mercury exalted only in 0-15 Virgo and debilitated only in 0-15 Pisces (their mulatrikona shares the exaltation sign; `PARTIAL_EXALTATION`). Otherwise the compound relationship to the sign lord, whose temporary part always comes from the rasi chart. Jagradadi reads the same dignity (natural relationships for the rest).",
   nashta:
-    "Combustion is measured along the prime vertical (the Campanus house position), not along the ecliptic, within the classical orbs: Moon 12, Mars 17, Mercury 14, Jupiter 11, Venus 10, Saturn 15. Retrograde Mercury and Venus, between the Sun and the Earth, are not Nashta.",
+    "Combustion (asta, setting) is measured by the difference between the setting of the planet and of the Sun, in degrees of oblique descension at the place of birth, not along the ecliptic (`COMBUSTION_METHOD`; `combustion: \"prime-vertical\"` measures it there instead), within the classical orbs: Moon 12, Mars 17, Mercury 14, Jupiter 11, Venus 10, Saturn 15. Retrograde Mercury and Venus, between the Sun and the Earth, are not Nashta.",
   piidita:
     "Planetary war: two of Mars, Mercury, Jupiter, Venus and Saturn within 1 degree on the prime vertical. Venus always wins; otherwise the planet with the more northern declination wins (BPHS). The exception for a usually dimmer planet that is in fact the brighter is an option (`warBrightness`): plain magnitudes call it far more often than the rare case the sources describe. The loser is Piidita in every varga; the Shad Bala it loses (the difference of the two totals) and its strength left over the required show how badly.",
   jagradadi: "Jagrat in own sign or exaltation, Svapna in a natural friend's or neutral's sign, Sushupti in a natural enemy's sign or debilitation.",
@@ -126,7 +126,7 @@ export interface DashaLordFacts {
   charaKarakas?: Readonly<Partial<Record<CharaKarakaRole, Graha | "lagna">>>;
   moonWaxing: boolean;
   retrograde: Readonly<Record<Graha, boolean>>;
-  /** Prime-vertical combustion and war. Omit when not computed: Nashta and Piidita are then null. */
+  /** Combustion and prime-vertical war. Omit when not computed: Nashta and Piidita are then null. */
   primeVertical?: PrimeVerticalConditions;
 }
 

@@ -2479,7 +2479,7 @@ describe("jyotish", () => {
   it("computes both frames, selected-frame dashas, karakas and the active dasha at --as-of", () => {
     const chart = cli(["astrology:jyotish", ...NATAL, "--as-of=2026-03-01"]);
     expect(chart.nakshatraFrame).toBe("dhruva");
-    expect(chart.node).toBe("mean");
+    expect(chart.node).toBe("true");
     expect(chart.dhruva.points.moon).toBeDefined();
     expect(chart.lahiri.points.moon).toBeDefined();
     expect(chart.yearLengthDays).toBe(365.2422);

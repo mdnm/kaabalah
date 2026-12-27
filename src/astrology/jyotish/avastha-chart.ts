@@ -22,6 +22,7 @@ import {
 } from "./avasthas";
 import { getSputaDrishtiMatrix, type SpecialAspectModel, type SputaDrishtiMatrixEntry } from "./drishti";
 import { getJyotishChart } from "./index";
+import { getPrimeVerticalFacts, type CombustionMethod } from "./prime-vertical";
 import { getVarga, type VargaDivision } from "./vargas";
 import { GRAHAS, getRelationshipTable, type Graha, type MercuryRule, type RelationshipEntry, type RelationshipMode } from "./relationships";
 import { calculateShadBala, getShadBalaFacts, shadBalaCalculationOptions, type ShadBalaOptions, type ShadBalaResult } from "./shadbala";
@@ -52,6 +53,8 @@ export interface AvasthaOptions extends ShadBalaOptions {
   /** Relationships for Jagradadi (default natural) and Deeptadi (default compound). */
   jagradadiRelationships?: RelationshipMode;
   deeptadiRelationships?: RelationshipMode;
+  /** Combustion for Kopa: by setting (default) or on the prime vertical. */
+  combustion?: CombustionMethod;
   /** Divisional chart for the Lajjitaadi signs, conjunctions and aspects. Default 1 (the rasi). */
   varga?: VargaDivision;
 }
@@ -97,10 +100,12 @@ export function getAvasthas(options: AvasthaOptions): AvasthaChart {
     GRAHAS.map((g) => [g, tracker.calc(jd, planetIdFor(g), ephemerisFlags(ephemeris)).longitudeSpeed ?? 0])
   ) as Record<Graha, number>;
 
+  const { nashta } = getPrimeVerticalFacts(jd, options.latitude, options.longitude, ephemeris, tracker, { combustion: options.combustion }).conditions;
   const chart: AvasthaChartInput = {
     longitudes: { ...facts.longitudes, rahu: facts.nodes!.rahu, ketu: facts.nodes!.ketu },
     ascendant: facts.ascendant,
     speeds,
+    combust: Object.fromEntries(Object.entries(nashta).map(([g, fact]) => [g, fact.nashta])),
     declinations: facts.declinations,
   };
   const totals = Object.fromEntries(GRAHAS.map((g) => [g, shadBala.planets[g].total])) as Record<Graha, number>;

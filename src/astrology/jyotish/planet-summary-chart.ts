@@ -3,6 +3,7 @@
  * cusps of a birth moment, then reads every graha and node. Requires Swiss Ephemeris.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import { HouseSystem, calculateHousesAtJulianDay } from "../swisseph";
 import { julianDayOf, mergeEphemerisUsage, type EphemerisUsage, type JyotishEphemeris, type NodeConvention } from "./bodies";
 import type { DashaLordCusps } from "./dasha-lord-chart";
@@ -52,7 +53,7 @@ export function getPlanetSummaryChart(input: PlanetSummaryChartInput): PlanetSum
     date: input.date,
     latitude: input.latitude,
     longitude: input.longitude,
-    node: input.node ?? "mean",
+    node: input.node ?? DEFAULT_NODE_CONVENTION,
     timed,
     ephemeris: input.ephemeris ?? "swiss",
     strictEphemeris: input.strictEphemeris,

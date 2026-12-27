@@ -42,6 +42,8 @@ export interface AvasthaChartInput {
   ascendant: number;
   /** Daily motion in degrees per day, for combustion (Kopa). Optional; missing means direct. */
   speeds?: Readonly<Partial<Record<Graha, number>>>;
+  /** Combust or not, when judged from the place of birth (`getPrimeVerticalFacts`). Missing: Kopa uses the orbs on the ecliptic. */
+  combust?: Readonly<Partial<Record<Graha, boolean>>>;
   /** Declinations, degrees north positive, for planetary war (Nipeedita). Optional; only Venus can win without declinations. */
   declinations?: Readonly<Partial<Record<Graha, number>>>;
 }
@@ -702,7 +704,7 @@ export function getJagradadiAvastha(
 
 export type DeeptadiState = "deepta" | "svastha" | "mudita" | "shanta" | "dina" | "dukhita" | "khala" | "bhita";
 
-/** Combustion orbs (degrees) for Kopa; Mercury and Venus have smaller orbs when retrograde. */
+/** Ecliptic combustion orbs (degrees), for Kopa without a place of birth; Mercury and Venus have smaller orbs when retrograde. */
 export const COMBUSTION_ORBS: Readonly<Record<Exclude<Graha, "sun">, { direct: number; retrograde: number }>> = Object.freeze({
   moon: { direct: 12, retrograde: 12 },
   mars: { direct: 17, retrograde: 17 },
@@ -720,7 +722,7 @@ export const DEEPTADI_METHOD = Object.freeze({
   vikala: "Flag: joined (same rasi) with a malefic (Sun, Mars, Saturn, Rahu, Ketu).",
   nipeedita: "Flag: overcome in planetary war: Mars to Saturn within 1 degree of longitude. Venus always wins; otherwise the more southern declination loses (decidePlanetaryWar). Judged when Venus is in the war or declinations are given.",
   shakta: "Flag: retrograde (Mars to Saturn).",
-  kopa: "Flag: combust, within the orb of the Sun (Moon 12, Mars 17, Mercury 14 or 12 retrograde, Jupiter 11, Venus 10 or 8 retrograde, Saturn 15).",
+  kopa: "Flag: combust. `getAvasthas` judges it by the setting of the planet and the Sun at the place of birth (`COMBUSTION_METHOD`; retrograde Mercury and Venus are exempt). Without `combust` in the input, within the orb of the Sun in longitude (Moon 12, Mars 17, Mercury 14 or 12 retrograde, Jupiter 11, Venus 10 or 8 retrograde, Saturn 15).",
 });
 
 export interface DeeptadiResult {
@@ -761,7 +763,8 @@ export function getDeeptadiAvastha(
     (m) => m !== planet && signOf(input.longitudes[m]) === s
   );
   let kopa = false;
-  if (planet !== "sun") {
+  if (planet !== "sun" && input.combust?.[planet] !== undefined) kopa = input.combust[planet]!;
+  else if (planet !== "sun") {
     const orb = COMBUSTION_ORBS[planet];
     const retro = (input.speeds?.[planet] ?? 1) < 0;
     const distance = Math.abs(((input.longitudes[planet] - input.longitudes.sun + 540) % 360) - 180);

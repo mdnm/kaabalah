@@ -3,6 +3,7 @@
  * the solar-return year holding each date (maha, antar, pratyantar). Requires Swiss Ephemeris.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import {
   activeDashaChain,
   dateToJulianDay,
@@ -161,7 +162,7 @@ export function getDashasOnDates(input: DashaLookupInput): DashaLookup {
     let found = eclipseCache.get(key);
     if (!found) {
       found = findEclipses({ start: p.start, end: p.end }).eclipses.map((e) => {
-        const rahu = calculateBodyAtJulianDay(e.jd, input.node === "true" ? Planet.TRUE_NODE : Planet.MEAN_NODE, CalcFlag.SWISS_EPH).longitude;
+        const rahu = calculateBodyAtJulianDay(e.jd, (input.node ?? DEFAULT_NODE_CONVENTION) === "true" ? Planet.TRUE_NODE : Planet.MEAN_NODE, CalcFlag.SWISS_EPH).longitude;
         const d = Math.abs(normalizeDegrees(e.longitude - rahu + 180) - 180);
         const nearNode = d <= 90 ? "rahu" : "ketu";
         return { kind: e.kind, type: e.type, instant: e.instant, longitude: e.longitude, nearNode, sameNode: false, beforeDate: false } as NodePeriodEclipse;

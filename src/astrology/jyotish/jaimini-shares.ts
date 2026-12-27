@@ -1,5 +1,5 @@
 import { GRAHAS, SIGN_LORDS, getCompoundRelationship, getDegreeDignity, type Graha, type CompoundRelationship, type SignDignity } from "./relationships";
-import { getVarga, isSupportedVarga, type VargaDivision, type VargaOptions } from "./vargas";
+import { DEFAULT_VARGA_VARIANTS, getVarga, isSupportedVarga, type VargaDivision, type VargaOptions } from "./vargas";
 
 export type JaiminiDignity = SignDignity | CompoundRelationship;
 export const JAIMINI_GOOD_POINTS: Readonly<Record<JaiminiDignity, number>> = Object.freeze({
@@ -35,6 +35,6 @@ export function getJaiminiShares(
   });
   return { division, rows, method: {
     relationship: "compound-d1", dignity: "degree", nodes: "division-sign-lord",
-    d2: options.d2 ?? "opposite", d10: options.d10 ?? "standard", d24: options.d24 ?? "standard", d30: options.d30 ?? "parasari",
+    d2: options.d2 ?? DEFAULT_VARGA_VARIANTS.d2, d10: options.d10 ?? DEFAULT_VARGA_VARIANTS.d10, d24: options.d24 ?? DEFAULT_VARGA_VARIANTS.d24, d30: options.d30 ?? DEFAULT_VARGA_VARIANTS.d30,
   } as const };
 }

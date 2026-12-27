@@ -25,7 +25,7 @@ function elementLine(elements: ElementsResult, mark: (works: boolean | null) => 
 /** Element compatibility of two Aditya charts (circle frame by default), with each chart's elements and planet groups. */
 export async function cmdAstrologyAdityasCompatibility(flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), ["aditya", "tropical", "lahiri"] as const, "frame", flags) ?? "aditya";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "true";
   const lajjitadiRules = enumValue(stringOption(flags, payload, "lajjitadi-rules", "lajjitadiRules"), LAJJITADI_RULE_NAMES, "lajjitadi-rules", flags) ?? "masters";
   const enemyWaterSign = enumValue(stringOption(flags, payload, "enemy-water-sign", "enemyWaterSign"), ENEMY_WATER_SIGN_NAMES, "enemy-water-sign", flags) ?? "kshudhita";
   const { chartAInput, chartBInput, astroModule, releaseSwissEphCleanup } = await parseTwoChartCommand(flags, chartPairPayload(flags, payload), "astrology:adityas-compatibility", ctx);
@@ -84,7 +84,7 @@ export async function cmdAstrologyAdityasCompatibility(flags: Flags, payload: In
 
 export async function cmdAstrologyAdityas(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), [...PANCHANGA_FRAME_NAMES, "aditya"] as const, "frame", flags) ?? "aditya";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "true";
   const schemeRaw = stringOption(flags, payload, "karaka-scheme", "karakaScheme");
   const karakaScheme = Number(enumValue(schemeRaw, ["7", "8"] as const, "karaka-scheme", flags) ?? "7") as 7 | 8;
   const withStructure = booleanOption(flags, payload, "structure", "structure") === true;

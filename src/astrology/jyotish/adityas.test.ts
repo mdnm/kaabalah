@@ -291,7 +291,7 @@ describe("forces of the beings in the hora and trimsamsa", () => {
 
   it("agrees with the Parasari trimsamsa: the portion's deity is the lord of the D30 sign", () => {
     for (let lon = 0.25; lon < 360; lon += 0.5) {
-      expect(getTrimsamsaDeity(lon).deity).toBe(SIGN_LORDS[getVarga(lon, 30).signIndex]);
+      expect(getTrimsamsaDeity(lon).deity).toBe(SIGN_LORDS[getVarga(lon, 30, { d30: "parasari" }).signIndex]);
     }
     expect(getTrimsamsaDeity(at(0, 10))).toEqual({ deity: "jupiter", from: 10, to: 18 });
     expect(getTrimsamsaDeity(at(1, 4.9))).toEqual({ deity: "venus", from: 0, to: 5 });

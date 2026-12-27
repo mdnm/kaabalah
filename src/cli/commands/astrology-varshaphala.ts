@@ -17,7 +17,7 @@ const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "
 export async function cmdAstrologyVarshaphala(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const signFrame = enumValue(stringOption(flags, payload, "sign-frame", "signFrame"), SIGN_FRAMES, "sign-frame", flags) ?? "tropical";
   const returnTarget = enumValue(stringOption(flags, payload, "return-target", "returnTarget"), ["exact", "arcsecond"] as const, "return-target", flags) ?? "exact";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "true";
   const sahamCusps = enumValue(stringOption(flags, payload, "saham-cusps", "sahamCusps"), CUSP_SYSTEMS, "saham-cusps", flags) ?? "campanus";
   const munthaFallback = enumValue(stringOption(flags, payload, "muntha-fallback", "munthaFallback"), FALLBACKS, "muntha-fallback", flags) ?? "winner";
   const TIMINGS = ["days", "sun"] as const;

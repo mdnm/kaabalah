@@ -12,7 +12,7 @@ const VARGAS = ["1", "2", "3", "4", "7", "9", "10", "12", "16", "20", "24", "27"
 
 export async function cmdAstrologyNodes(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const signFrame = enumValue(stringOption(flags, payload, "sign-frame", "signFrame"), ["tropical", "lahiri"] as const, "sign-frame", flags) ?? "tropical";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "true";
   const cusps = enumValue(stringOption(flags, payload, "cusps", "cusps"), ["campanus", "sripati", "none"] as const, "cusps", flags) ?? "campanus";
   const aspects = enumValue(stringOption(flags, payload, "aspects", "aspects"), ["rasi", "graha"] as const, "aspects", flags) ?? "rasi";
   const vargaRaw = numberOption(flags, payload, "varga", "varga");

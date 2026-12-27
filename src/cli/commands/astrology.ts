@@ -629,7 +629,8 @@ export async function parseSingleChartRequest(
   args: string[],
   flags: Flags,
   inputPayload: InputPayload,
-  executionContext: ExecutionContext
+  executionContext: ExecutionContext,
+  defaultHouseSystem: string = DEFAULT_HOUSE_SYSTEM_NAME
 ): Promise<ParsedChartInput & { resolvedLocation?: string; timeNotice: LocalTimeDescription }> {
   const dateStr = (inputPayload?.date as string) ?? args[0];
   if (!dateStr) {
@@ -644,7 +645,7 @@ export async function parseSingleChartRequest(
   const { latitude, longitude, resolvedLocation } = await resolveChartLocation(flags, inputPayload, executionContext);
 
   const { houseSystem, houseSystemCode } = parseHouseSystem(
-    (inputPayload?.houseSystem as string) ?? getFlagString(flags, "house-system") ?? DEFAULT_HOUSE_SYSTEM_NAME,
+    (inputPayload?.houseSystem as string) ?? getFlagString(flags, "house-system") ?? defaultHouseSystem,
     flags,
     (value, valid) => cliText("Unknown house system: \"{0}\". Valid: {1}", [value, valid.join(", ")])
   );

@@ -116,7 +116,7 @@ export const equalThirtyFoldSign = (longitude: number) => Math.floor((((longitud
 function vargaSigns(chart: JyotishChart, frame: CompatibilityFrame, tables: CompatibilityTables) {
   const lons = getFrameLongitudes(chart, COMPATIBILITY_FRAME_METHOD[frame].signs);
   const sign = (lon: number, division: 1 | 9 | 30) =>
-    division === 30 && tables === "modern" ? equalThirtyFoldSign(lon) : getVarga(lon, division).signIndex;
+    division === 30 && tables === "modern" ? equalThirtyFoldSign(lon) : getVarga(lon, division, { d30: "parasari" }).signIndex;
   const at = (division: 1 | 9 | 30) => ({
     lagna: sign(lons.lagna, division),
     moon: sign(lons.moon, division),

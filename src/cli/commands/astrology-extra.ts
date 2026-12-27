@@ -535,7 +535,7 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
           karakaScheme: chart.karakas?.scheme,
           vargas,
           ...(karakamsha ? { karakamsha } : {}),
-          input: { natal: natalEcho(natal), birthUtc: date.toISOString(), divisions, d2: variants.d2, d10: variants.d10 ?? "standard", d24: variants.d24 ?? "standard", d30: variants.d30 ?? "parasari" },
+          input: { natal: natalEcho(natal), birthUtc: date.toISOString(), divisions, d2: variants.d2, d10: variants.d10 ?? astro.DEFAULT_VARGA_VARIANTS.d10, d24: variants.d24 ?? astro.DEFAULT_VARGA_VARIANTS.d24, d30: variants.d30 ?? astro.DEFAULT_VARGA_VARIANTS.d30 },
         },
         flags
       );

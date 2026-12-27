@@ -5,6 +5,7 @@
  * `getMuddaBoundaries` is pure; `getMuddaYears` and `matchMuddaEvents` need Swiss Ephemeris.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import { dateToJulianDay, julianDayToDate, type DashaLevel } from "./dasha";
 import {
   DASHA_TIMING_METHOD,
@@ -111,7 +112,7 @@ export function getMuddaYears(input: MuddaYearsInput): { years: MuddaYear[]; eph
   const toJd = typeof input.to === "number" ? input.to : dateToJulianDay(input.to);
   if (!(toJd > fromJd)) throw new Error("The range must end after it starts");
   if (fromJd < birthJd - 1) throw new Error("The Mudda range must start at birth or later");
-  const node = input.node ?? "mean";
+  const node = input.node ?? DEFAULT_NODE_CONVENTION;
   const base = { date: input.birth, latitude: input.latitude, longitude: input.longitude, node, strictEphemeris: input.strictEphemeris };
   const natal = (input.nakshatraFrame ?? "dhruva") === "dhruva" ? calculateDhruvaChart(base) : calculateLahiriChart(base);
   const moon = natal.points.moon;

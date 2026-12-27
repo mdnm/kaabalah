@@ -4,6 +4,7 @@
  * metadata only; no interpretation text.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import {
   DHRUVA_CONSTANTS,
   DhruvaChart,
@@ -52,7 +53,7 @@ export * from "./planet-summary-chart";
 export * from "./prime-vertical";
 export * from "./brightness";
 export {
-  D2_VARIANTS, D10_VARIANTS, D24_VARIANTS, D30_VARIANTS, SUPPORTED_VARGAS, VARGA_NAMES, VARGA_VARIANT_METHOD,
+  DEFAULT_VARGA_VARIANTS, D2_VARIANTS, D10_VARIANTS, D24_VARIANTS, D30_VARIANTS, SUPPORTED_VARGAS, VARGA_NAMES, VARGA_VARIANT_METHOD,
   getVarga, getVargaChart, isSupportedVarga, isVargottama,
   type D2Variant, type D10Variant, type D24Variant, type D30Variant, type VargaChart, type VargaChartOptions,
   type VargaDivision, type VargaHousePlacement, type VargaOptions, type VargaPlacement,
@@ -139,7 +140,7 @@ export const JYOTISH_METHODS = Object.freeze({
     bodyFrame:
       "Swiss geocentric apparent equatorial RA (SEFLG_EQUATORIAL: true equator/equinox of date, nutation, aberration, light-time) with actual ecliptic latitude retained.",
     lagna: "RA of the tropical ASC at ecliptic latitude 0 using true obliquity.",
-    nodes: "Latitude-0 node point; mean node primary, true node variant; Ketu = antipode of the corresponding Rahu.",
+    nodes: "Latitude-0 node point; true node by default, mean node variant; Ketu = antipode of the corresponding Rahu.",
     sectors: "27 equal sectors of 40/3 degrees; pada = floor(4 * elapsedFraction) + 1.",
     notEquivalentTo: ["ecliptic longitude minus Lahiri ayanamsa", "Swiss sidereal mode 36"],
     defaultYearLengthDays: DHRUVA_CONSTANTS.yearLengthDays,
@@ -207,7 +208,7 @@ export interface JyotishChartInput {
   longitude: number;
   /** Frame for nakshatras/dashas. Default "dhruva". */
   nakshatraFrame?: NakshatraFrame;
-  /** Node convention for Rahu/Ketu and the 8-karaka scheme. Default "mean". */
+  /** Node convention for Rahu/Ketu and the 8-karaka scheme. Default "true". */
   node?: NodeConvention;
   /** Dasha year length in days; overrides `dashaYear`. Default 365.2422 (dhruva) or 365.25 (lahiri reference). */
   yearLengthDays?: number;
@@ -301,7 +302,7 @@ export function getKarakasInFrame(
 /** Top-level convenience: both frames are computed, dashas/karakas follow the selected one. */
 export function getJyotishChart(input: JyotishChartInput): JyotishChart {
   const nakshatraFrame = input.nakshatraFrame ?? "dhruva";
-  const node = input.node ?? "mean";
+  const node = input.node ?? DEFAULT_NODE_CONVENTION;
   const timed = input.timed !== false;
   const ephemeris = input.ephemeris ?? "swiss";
   const dashaFrom = input.dashaFrom ?? "moon";

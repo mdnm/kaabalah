@@ -79,25 +79,30 @@ const TRIMSAMSA_EVEN: ReadonlyArray<readonly [number, number]> = [[5, 1], [12, 5
 /** D2 variants. `opposite` (the sign itself, then its 7th) is the default; `parasari` is the Sun's and Moon's hora signs. */
 export const D2_VARIANTS = ["opposite", "parasari"] as const;
 export type D2Variant = (typeof D2_VARIANTS)[number];
-/** D10 variants. `standard` is the BPHS count and the default. */
+/** D10 variants. `reverse-even` is the default; `standard` counts forward in every sign. */
 export const D10_VARIANTS = ["standard", "reverse-even", "parivritti"] as const;
 export type D10Variant = (typeof D10_VARIANTS)[number];
-/** D24 variants. `standard` is the BPHS count and the default. */
+/** D24 variants. `reverse-even` is the default; `standard` counts forward in every sign. */
 export const D24_VARIANTS = ["standard", "reverse-even"] as const;
 export type D24Variant = (typeof D24_VARIANTS)[number];
-/** D30 variants. `parasari` (the unequal trimsamsa) is the default. */
+/** D30 variants. `equal` (30 equal parts) is the default; `parasari` is the unequal trimsamsa of the five planets. */
 export const D30_VARIANTS = ["parasari", "equal"] as const;
 export type D30Variant = (typeof D30_VARIANTS)[number];
 
-/** Variant rules for the divisions where texts or traditions differ. Every field defaults to the BPHS rule. */
+/** The variant used for each division when none is given. */
+export const DEFAULT_VARGA_VARIANTS = Object.freeze({
+  d2: "opposite", d10: "reverse-even", d24: "reverse-even", d30: "equal",
+} as const);
+
+/** Variant rules for the divisions where texts or traditions differ. The defaults are `DEFAULT_VARGA_VARIANTS`. */
 export interface VargaOptions {
   /** Default "opposite" (1st half the sign itself, 2nd half its 7th). "parasari" gives Leo and Cancer. */
   d2?: D2Variant;
-  /** Default "standard". */
+  /** Default "reverse-even". */
   d10?: D10Variant;
-  /** Default "standard". */
+  /** Default "reverse-even". */
   d24?: D24Variant;
-  /** Default "parasari". */
+  /** Default "equal". */
   d30?: D30Variant;
 }
 
@@ -111,23 +116,23 @@ export const VARGA_VARIANT_METHOD = Object.freeze({
   }),
   d10: Object.freeze({
     standard:
-      "BPHS 6.13-14 (Santhanam): odd signs count ten signs forward from the sign itself, even signs ten signs forward from its 9th. The verse reverses only the order of the presiding deities in even signs.",
+      "Option: BPHS 6.13-14 (Santhanam): odd signs count ten signs forward from the sign itself, even signs ten signs forward from its 9th. The verse reverses only the order of the presiding deities in even signs.",
     "reverse-even":
-      "Odd signs as in the standard rule; even signs start from the 9th sign and count backwards (Capricorn: Virgo, Leo, Cancer, Gemini ...). This reads the closing reversal of BPHS 6.13-14 as applying to the signs as well as to the deities.",
+      "Default: odd signs as in the standard rule; even signs start from the 9th sign and count backwards (Capricorn: Virgo, Leo, Cancer, Gemini ...). This reads the closing reversal of BPHS 6.13-14 as applying to the signs as well as to the deities.",
     parivritti:
       "Tajika parivritti (cyclic) division: the 120 dasamsas of the zodiac run continuously through the signs from Aries, so part k of sign s falls in sign (10s + k) mod 12 (Aries from Aries, Taurus from Aquarius). No Tajika text was on disk to check it against.",
   }),
   d24: Object.freeze({
     standard:
-      "BPHS 6.22-23 (Santhanam): odd signs count forward from Leo, even signs forward from Cancer; only the deities are reversed in even signs. Saravali 3 (Santhanam's notes) counts the same way.",
+      "Option: BPHS 6.22-23 (Santhanam): odd signs count forward from Leo, even signs forward from Cancer; only the deities are reversed in even signs. Saravali 3 (Santhanam's notes) counts the same way.",
     "reverse-even":
-      "Odd signs as in the standard rule; even signs start from Cancer and count backwards (Cancer, Gemini, Taurus ...), reading the reversal of the deities as applying to the signs.",
+      "Default: odd signs as in the standard rule; even signs start from Cancer and count backwards (Cancer, Gemini, Taurus ...), reading the reversal of the deities as applying to the signs.",
   }),
   d30: Object.freeze({
     parasari:
-      "BPHS 6.27-28 and Saravali 3.15: unequal portions; odd signs Mars 5, Saturn 5, Jupiter 8, Mercury 7, Venus 5 degrees (signs Aries, Aquarius, Sagittarius, Gemini, Libra), even signs reversed (Taurus, Virgo, Pisces, Capricorn, Scorpio).",
+      "Option, and the rule wherever the five planetary trimsamsas are meant (their deities, the trimsamsa lord of a woman's chart, the classical Kuja count): BPHS 6.27-28 and Saravali 3.15: unequal portions; odd signs Mars 5, Saturn 5, Jupiter 8, Mercury 7, Venus 5 degrees (signs Aries, Aquarius, Sagittarius, Gemini, Libra), even signs reversed (Taurus, Virgo, Pisces, Capricorn, Scorpio).",
     equal:
-      "Equal 30-fold division counted continuously from Aries, one sign per degree: sign = floor(longitude) mod 12, so any sign can occur. Saravali 3.15 (Santhanam) gives only the unequal Parasari table, so no classical verse on disk supports this variant; it is offered as an option and is the same rule as the modern Kuja D30 in the compatibility module.",
+      "Default: equal 30-fold division counted continuously from Aries, one sign per degree: sign = floor(longitude) mod 12, so any sign can occur. Saravali 3.15 (Santhanam) gives only the unequal Parasari table, so no classical verse on disk supports this variant; it is the same rule as the modern Kuja D30 in the compatibility module.",
   }),
 });
 
@@ -146,6 +151,8 @@ function assertVargaOptions(options: VargaOptions): void {
 
 /** Resulting sign index for equal-division varga `n` at part `k` (0-based) of sign `s`. */
 function equalVargaSign(division: VargaDivision, s: number, k: number, options: VargaOptions = {}): number {
+  const d10 = options.d10 ?? DEFAULT_VARGA_VARIANTS.d10;
+  const d24 = options.d24 ?? DEFAULT_VARGA_VARIANTS.d24;
   switch (division) {
     case 1:
       return s; // D1: the sign itself.
@@ -162,8 +169,8 @@ function equalVargaSign(division: VargaDivision, s: number, k: number, options: 
     case 9:
       return NAVAMSA_START_BY_ELEMENT[element(s)] + k; // D9: see NAVAMSA_START_BY_ELEMENT.
     case 10:
-      if (options.d10 === "parivritti") return 10 * s + k; // continuous from Aries
-      if (options.d10 === "reverse-even" && !isOddSign(s)) return s + 8 - k; // even: from its 9th, backwards
+      if (d10 === "parivritti") return 10 * s + k; // continuous from Aries
+      if (d10 === "reverse-even" && !isOddSign(s)) return s + 8 - k; // even: from its 9th, backwards
       return (isOddSign(s) ? s : s + 8) + k; // D10: odd signs from the sign itself, even from its 9th.
     case 12:
       return s + k; // D12: from the sign itself.
@@ -172,7 +179,7 @@ function equalVargaSign(division: VargaDivision, s: number, k: number, options: 
     case 20:
       return VIMSAMSA_START_BY_MODALITY[modality(s)] + k;
     case 24:
-      if (options.d24 === "reverse-even" && !isOddSign(s)) return 3 - k; // even: from Cancer, backwards
+      if (d24 === "reverse-even" && !isOddSign(s)) return 3 - k; // even: from Cancer, backwards
       return (isOddSign(s) ? 4 : 3) + k; // D24: odd signs from Leo, even from Cancer.
     case 30:
       return 6 * s + k; // equal D30 only: 30 parts per sign continue from Aries, so floor(longitude) mod 12.
@@ -195,8 +202,8 @@ export function isSupportedVarga(division: number): division is VargaDivision {
 
 /**
  * Varga placement of an ecliptic longitude (degrees, any frame, any real number). `options`
- * selects the D2, D10, D24 and D30 variants (see `VARGA_VARIANT_METHOD`); without it every division
- * follows BPHS.
+ * selects the D2, D10, D24 and D30 variants (see `VARGA_VARIANT_METHOD`); without it
+ * `DEFAULT_VARGA_VARIANTS` apply.
  */
 export function getVarga(longitude: number, division: number, options: VargaOptions = {}): VargaPlacement {
   const { part: _part, ...placement } = getVargaPortion(longitude, division, options);
@@ -215,7 +222,7 @@ export function getVargaPortion(longitude: number, division: number, options: Va
   let part: number;
   let signIndex: number;
   let degree: number;
-  if (division === 30 && options.d30 !== "equal") {
+  if (division === 30 && (options.d30 ?? DEFAULT_VARGA_VARIANTS.d30) !== "equal") {
     const table = isOddSign(s) ? TRIMSAMSA_ODD : TRIMSAMSA_EVEN;
     let lower = 0;
     let row = table[table.length - 1];

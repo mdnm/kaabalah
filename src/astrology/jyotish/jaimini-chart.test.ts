@@ -20,12 +20,12 @@ describe("getJaiminiChart", () => {
   it("uses the actual tenth cusp for Upapada and preserves repeated cusp signs", () => {
     const chart = getJaiminiChart(instant);
     const { natal, vargas } = chart;
-    const swiss = calculateHousesAtJulianDay(2460390, instant.latitude, instant.longitude, HouseSystem.PORPHYRIUS);
-    expect(natal).toMatchObject({ julianDayUt: 2460390, houseSystem: HouseSystem.PORPHYRIUS, lagnaSignIndex: 3 });
+    const swiss = calculateHousesAtJulianDay(2460390, instant.latitude, instant.longitude, HouseSystem.CAMPANUS);
+    expect(natal).toMatchObject({ julianDayUt: 2460390, houseSystem: HouseSystem.CAMPANUS, lagnaSignIndex: 3 });
     expect(natal.cusps).toEqual(swiss.houses.slice(1, 13));
     expect(natal.cusps[9]).toBeCloseTo(358.376573, 5);
     expect(vargas.map(({ division }) => division)).toEqual([1]);
-    expect(vargas[0]!.padas.cuspSignIndices).toEqual([3, 4, 5, 5, 7, 8, 9, 10, 11, 11, 1, 2]);
+    expect(vargas[0]!.padas.cuspSignIndices).toEqual([3, 4, 5, 5, 6, 8, 9, 10, 11, 11, 0, 2]);
     // Pisces to Jupiter in Taurus is third. The third from Taurus is Cancer.
     const { upapada, cuspPadas, rasiPadas } = vargas[0]!.padas;
     expect(upapada).toMatchObject({
@@ -127,9 +127,9 @@ describe("getJaiminiChart", () => {
 
   it("uses the D10, D24, and D30 variants for both cusp projection and body placements", () => {
     const divisions = [10, 24, 30] as const;
-    const standard = getJaiminiChart({ ...instant, divisions });
+    const standard = getJaiminiChart({ ...instant, divisions, d10: "standard", d24: "standard", d30: "parasari" });
     const variants = { d10: "reverse-even", d24: "reverse-even", d30: "equal" } as const;
-    const alternate = getJaiminiChart({ ...instant, divisions, ...variants });
+    const alternate = getJaiminiChart({ ...instant, divisions });
     expect(alternate.method).toMatchObject(variants);
     expect(standard.vargas.map(({ padas }) => padas.tenthCuspSignIndex)).toEqual([4, 1, 7]);
     expect(alternate.vargas.map(({ padas }) => padas.tenthCuspSignIndex)).toEqual([10, 5, 10]);

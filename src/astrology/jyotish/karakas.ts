@@ -15,6 +15,7 @@
  * `tied: true`, with each group listed in `tieGroups`, so callers can apply their
  * own tradition (e.g. compare minutes/seconds, then nakshatra).
  */
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 
 export type KarakaBody = "sun" | "moon" | "mars" | "mercury" | "jupiter" | "venus" | "saturn" | "rahu";
 export type KarakaScheme = 7 | 8;
@@ -105,7 +106,7 @@ export function calculateCharaKarakas(inputs: readonly KarakaInput[], options: K
     scheme,
     degreeFrame: options.degreeFrame,
     ...(scheme === 8
-      ? { rahuConvention: { node: options.node ?? "mean", rankingValue: "30 - degreeInSign" as const } }
+      ? { rahuConvention: { node: options.node ?? DEFAULT_NODE_CONVENTION, rankingValue: "30 - degreeInSign" as const } }
       : {}),
     tieToleranceDegrees: tol,
     entries: rows.map((r, i) => ({

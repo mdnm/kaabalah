@@ -677,9 +677,9 @@ kaabalah astrology:rulers --rulers=modern --json --compact --fields=table
 
 ### astrology:jaimini
 
-Supply the birth time and choose `--sun-origin=sunrise` or `--sun-origin=birth`. Both measure elapsed minutes from Yamakoti sunrise. Use `--sunrise=center-refracted` (default), `hindu` or `apparent` to compare sunrise conventions. Select tropical or Lahiri signs with `--frame` and mean or true nodes with `--node`.
+Supply the birth time and choose `--sun-origin=sunrise` or `--sun-origin=birth`. Both measure elapsed minutes from Yamakoti sunrise. Use `--sunrise=hindu` (default), `center-refracted` or `apparent` to compare sunrise conventions. Select tropical or Lahiri signs with `--frame` and mean or true nodes with `--node`.
 
-The default `--time-basis=clock` counts fixed 24-minute ghatis. Choose `--time-basis=sunrise-day` to divide the measured sunrise interval into 60 equal ghatis. Compare `timeLagnas.elapsedMinutes`, `rateMinutes` and `elapsedGhatis` before comparing Yogada rows.
+The default `--time-basis=sunrise-day` divides the measured sunrise interval into 60 equal ghatis. Choose `--time-basis=clock` for fixed 24-minute ghatis. Compare `timeLagnas.elapsedMinutes`, `rateMinutes` and `elapsedGhatis` before comparing Yogada rows.
 
 ```bash
 kaabalah astrology:jaimini 2000-01-01 12:00 --lat=40 --lon=10 --timezone=UTC --house-system=porphyrius --sun-origin=sunrise --division=all --compare=aries,libra --fields=vargas,firstStrength --json --compact
@@ -698,7 +698,7 @@ First Strength (`firstStrength`, argala and the `bphs` antar order) compares the
 
 Jyotish divisional charts (`getVargaChart`) on tropical longitudes by default, with the lagna and the whole-sign house of each point counted from the varga lagna. `--division` takes any supported division (1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60), a comma-separated list (`60,45,40`) or `all`. Each placement's `degree` is its position inside the varga sign, scaled to 0-30 (what the dead-degree and Baladi rules read in a varga). `--frame=lahiri` uses Lahiri sidereal longitudes and `--frame=dhruva` the position on the Dhruva nakshatra circle (`getFrameLongitudes`). When D9 is included the output also carries `karakamsha` (`getKarakamsha`, with the Atmakaraka ranked on the same frame; `astrology:jyotish` reports it for every frame in `atmakarakaByFrame`) and `karakamsha.houses`, the house of each point counted from the Karakamsha.
 
-Add `--deities` to return each placement's `deity`, `deityLord`, `deitySource`, and `deityConfidence`. `--deity-rule=santhanam` selects the alternate D9 sequence. `--deity-rule=bphs` also selects the BPHS D30 deity names. The equal D30 variant has no verified deity mapping.
+Add `--deities` to return each placement's `deity`, `deityLord`, `deitySource`, and `deityConfidence`. `--deity-rule=santhanam` selects the alternate D9 sequence. `--deity-rule=bphs` also selects the BPHS D30 deity names. The D30 deities belong to the five unequal portions, so `deity` and `deityLord` follow those while the placement follows `--d30` (equal by default); an explicit `--d30=equal` gives no deity.
 
 ```bash
 kaabalah astrology:varga 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --division=9 --json --compact --fields=vargas,karakamsha
@@ -709,7 +709,7 @@ kaabalah astrology:varga 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --divisi
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
 | `--division` | string | 9 | A supported division, or `all` |
-| `--node` | string | mean | Rahu/Ketu node convention: `mean` or `true` |
+| `--node` | string | true | Rahu/Ketu node convention: `mean` or `true` |
 | `--karaka-scheme` | string | 7 | Chara karaka scheme for the Karakamsha: `7` or `8` |
 | `--frame` | string | tropical | Longitude frame for the vargas and the Atmakaraka: `tropical`, `lahiri` or `dhruva` |
 
@@ -735,7 +735,7 @@ kaabalah astrology:shadbala 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --jso
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
 | `--frame` | string | tropical | Frame for signs, vargas and houses: `tropical` or `lahiri` |
-| `--node` | string | mean | Rahu/Ketu node convention (used to classify Mercury as benefic or malefic) |
+| `--node` | string | true | Rahu/Ketu node convention (used to classify Mercury as benefic or malefic) |
 | `--yuddha` | string | prime-vertical | Planetary war: `prime-vertical` (within 1 degree of apparent longitude from the place) or `ecliptic` (within 1 degree of longitude); Venus always wins, otherwise the northern declination |
 
 ### astrology:drishti
@@ -784,7 +784,7 @@ Tara, Chandra Ashtama and Chandra Avastha (`getPersonalMoonCondition`, *Classica
 kaabalah astrology:tara 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --target-date=2026-12-06 --target-time=12:00 --json --compact --fields=tara,chandraAshtama,chandraAvastha
 ```
 
-`astrology:muhurta-checks <YYYY-MM-DD> [HH:MM] --lat --lon` lists fatal degrees, Bandhana yoga, blemish removers and the panchanga lords' dignity for a moment (`--frame`, `--orb`, `--moon-table`, `--bandhana-bodies`, `--vara-basis`). `astrology:varga` takes `--d10`, `--d24` and `--d30` for the variant divisions.
+`astrology:muhurta-checks <YYYY-MM-DD> [HH:MM] --lat --lon` lists fatal degrees, Bandhana yoga, blemish removers and the panchanga lords' dignity for a moment (`--frame`, `--orb`, `--moon-table`, `--bandhana-bodies`, `--vara-basis`). `astrology:varga` takes `--d10` and `--d24` (`reverse-even` by default) and `--d30` (`equal` by default) for the variant divisions.
 
 `astrology:ashtakavarga` prints the natal Ashtakavarga (`--variant`, `--rasi-frame`, `--sodhana`); `astrology:gochara` the transits from the natal Moon for `--target-date`/`--target-time` with Vedha, bindus and the lineups (`--min-planets`).
 

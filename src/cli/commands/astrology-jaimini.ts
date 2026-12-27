@@ -27,7 +27,7 @@ export async function cmdAstrologyJaimini(args: string[], flags: Flags, payload:
   if (depth !== 1 && depth !== 2 && depth !== 3) exitWithError("INVALID_ARGUMENT", cliText("Unknown value \"{0}\" for --{1}. Valid: {2}.", [depth, "depth", "1, 2, 3"]), flags);
   const yearDays = numberOption(flags, payload, "year-length-days", "yearLengthDays");
   if (yearDays !== undefined && yearDays <= 0) exitWithError("INVALID_ARGUMENT", cliText("--year-length-days must be a positive number, got \"{0}\".", [yearDays]), flags);
-  const natal = await parseSingleChartRequest(args, flags, payload, ctx);
+  const natal = await parseSingleChartRequest(args, flags, payload, ctx, "campanus");
   await withSwissEph(flags, ctx, async (astro) => {
     const { toUtcDate } = await import("../../astrology/swisseph");
     const date = await toUtcDate(natal.birthDate, natal.latitude, natal.longitude, natal.timeZoneSettings as never);

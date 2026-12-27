@@ -21,6 +21,7 @@
  *    affected.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import {
   CalcFlag,
   SWISS_SIDM_LAHIRI,
@@ -157,7 +158,7 @@ export function calculateLahiriChart(input: LahiriChartInput): LahiriChart {
   assertFiniteGeo(jd, input.latitude, input.longitude);
   const timed = input.timed !== false;
   const ephemeris = input.ephemeris ?? "swiss";
-  const node = input.node ?? "mean";
+  const node = input.node ?? DEFAULT_NODE_CONVENTION;
 
   const ids = [...JYOTISH_BODY_IDS];
   const swissIds = [...ids.map(planetIdFor), Planet.MEAN_NODE, Planet.TRUE_NODE];

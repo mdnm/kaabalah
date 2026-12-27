@@ -4,6 +4,7 @@
  * Requires Swiss Ephemeris.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import { Planet } from "../swisseph";
 import { findSolarReturns } from "../returns";
 import { dateToJulianDay, julianDayToDate } from "./dasha";
@@ -129,7 +130,7 @@ function annotate(period: MuddaPeriod, lords: Record<MuddaLord, MuddaLordReading
 export function getMuddaDasha(input: MuddaDashaInput): MuddaDasha {
   const nakshatraFrame = input.nakshatraFrame ?? "dhruva";
   const signFrame = input.signFrame ?? "tropical";
-  const node = input.node ?? "mean";
+  const node = input.node ?? DEFAULT_NODE_CONVENTION;
   if (!Number.isInteger(input.completedYears) || input.completedYears < 0) throw new Error("completedYears must be a non-negative integer");
   const birthJd = dateToJulianDay(input.birth);
   const natalBase = { date: input.birth, latitude: input.latitude, longitude: input.longitude, node, strictEphemeris: input.strictEphemeris };

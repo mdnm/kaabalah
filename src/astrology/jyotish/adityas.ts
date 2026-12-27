@@ -4,6 +4,7 @@
  * longitude, an ephemeris wrapper for a birth moment, and the lagna Aditya and a reading of the occupied Adityas.
  */
 
+import { DEFAULT_NODE_CONVENTION } from "./frames";
 import directions from "./aditya-directions.json";
 import profiles from "./aditya-profiles.json";
 import { getAvasthas } from "./avastha-chart";
@@ -323,7 +324,7 @@ export interface AdityaChartInput {
   longitude: number;
   /** Zodiac of the longitudes. Default "tropical" here; getAdityaChart takes AdityaCircleInput, whose default is the circle frame. */
   frame?: VargaFrame;
-  /** Rahu/Ketu convention. Default "mean". */
+  /** Rahu/Ketu convention. Default "true". */
   node?: NodeConvention;
   /** Chara karaka scheme for the Atmakaraka (used to order the reading). Default 7. */
   karakaScheme?: KarakaScheme;
@@ -381,7 +382,7 @@ export function groupByAditya<B extends string>(placements: Readonly<Partial<Rec
 export function getAdityaChart(input: AdityaCircleInput): AdityaChart {
   const frame = input.frame ?? "aditya";
   assertFrame(frame);
-  const node = input.node ?? "mean";
+  const node = input.node ?? DEFAULT_NODE_CONVENTION;
   const karakaScheme = input.karakaScheme ?? 7;
   const chart = getJyotishChart({
     date: input.date,

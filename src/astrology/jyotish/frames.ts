@@ -26,6 +26,9 @@ const DEG = Math.PI / 180;
 const ARCSEC = DEG / 3600;
 const MAS = ARCSEC / 1000;
 
+/** Rahu and Ketu in every jyotish calculation unless `node` is given. The western charts keep their own default. */
+export const DEFAULT_NODE_CONVENTION: "mean" | "true" = "true";
+
 export const JD_J2000 = 2451545.0;
 export const JULIAN_CENTURY_DAYS = 36525;
 export const TT_MINUS_TAI_SECONDS = 32.184;

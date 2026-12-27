@@ -11,7 +11,7 @@ import { parseSingleChartRequest, withSwissEph } from "./astrology";
 export async function cmdAstrologyPlanetSummary(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const signFrame = enumValue(stringOption(flags, payload, "sign-frame", "signFrame"), ["tropical", "lahiri"] as const, "sign-frame", flags) ?? "tropical";
   const nakshatraFrame = enumValue(stringOption(flags, payload, "nakshatra-frame", "nakshatraFrame"), ["dhruva", "lahiri"] as const, "nakshatra-frame", flags) ?? "dhruva";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "true";
   const cusps = enumValue(stringOption(flags, payload, "cusps", "cusps"), ["campanus", "sripati", "none"] as const, "cusps", flags) ?? "campanus";
   const mercury = enumValue(stringOption(flags, payload, "mercury", "mercury"), ["majority", "bphs"] as const, "mercury", flags) ?? "majority";
   const untimed = booleanOption(flags, payload, "untimed", "untimed");

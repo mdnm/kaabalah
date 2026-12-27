@@ -39,7 +39,7 @@ export function assertMuhurtaOptions({ vara = "both", nakshatraFrame = "dhruva" 
 type RuleBody = "sun" | "moon" | "mars" | "mercury" | "jupiter" | "venus" | "saturn" | "rahu";
 const RULE_BODIES: Record<RuleBody, Planet> = {
   sun: Planet.SUN, moon: Planet.MOON, mars: Planet.MARS, mercury: Planet.MERCURY,
-  jupiter: Planet.JUPITER, venus: Planet.VENUS, saturn: Planet.SATURN, rahu: Planet.MEAN_NODE,
+  jupiter: Planet.JUPITER, venus: Planet.VENUS, saturn: Planet.SATURN, rahu: Planet.TRUE_NODE,
 };
 
 function nakshatrasAt(jd: number, nakshatraFrame: NakshatraFrame, ephemeris: JyotishEphemeris, tracker: EphemerisTracker, bodies: readonly RuleBody[]) {
@@ -51,7 +51,7 @@ function nakshatrasAt(jd: number, nakshatraFrame: NakshatraFrame, ephemeris: Jyo
   }
   const flags = ephemerisFlags(ephemeris) | CalcFlag.EQUATORIAL;
   const origin = getDhruvaOrigin(jd);
-  // The mean node has ecliptic latitude 0, as in the Dhruva chart.
+  // The node has ecliptic latitude 0, as in the Dhruva chart.
   for (const b of bodies) out[b] = dhruvaPlacementFromRightAscension(tracker.calc(jd, RULE_BODIES[b], flags).longitude, origin);
   return out;
 }
@@ -97,7 +97,7 @@ const MULA = NAKSHATRA_IDS.indexOf("Mula");
 
 export const PLANET_NAKSHATRA_RULES_METHOD = Object.freeze({
   source: "Classical Muhurta (2003), pp. 63-65.",
-  counting: "The Moon's nakshatra counted from the planet's (that nakshatra = 1), all in the chosen nakshatra frame; Rahu is the mean node.",
+  counting: "The Moon's nakshatra counted from the planet's (that nakshatra = 1), all in the chosen nakshatra frame; Rahu is the true node.",
   sthula: "Count from the Sun to Mula, then the same count from Mula; Kantaka the same from Mars; Kantaka Sthula counts the sum of both from Mula.",
   asiivisha: "Counted from the Moon's nakshatra at the last new Moon (Sun-Moon conjunction); exempt when the Moon is in Rohini, Mrigashira, Pushya, Uttara Phalguni, Hasta, Anuradha, Uttara Ashadha, Shravana or Uttara Bhadrapada.",
   notEvaluated:

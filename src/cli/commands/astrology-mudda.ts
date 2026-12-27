@@ -19,7 +19,7 @@ export async function cmdAstrologyMudda(args: string[], flags: Flags, payload: I
   const nakshatraFrame = enumValue(stringOption(flags, payload, "frame", "frame"), NAKSHATRA_FRAMES, "frame", flags) ?? "dhruva";
   const signFrame = enumValue(stringOption(flags, payload, "sign-frame", "signFrame"), SIGN_FRAMES, "sign-frame", flags) ?? "tropical";
   const returnTarget = enumValue(stringOption(flags, payload, "return-target", "returnTarget"), ["exact", "arcsecond"] as const, "return-target", flags) ?? "exact";
-  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "mean";
+  const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags) ?? "true";
   const depthRaw = numberOption(flags, payload, "depth", "depth");
   const depth = Number(enumValue(depthRaw === undefined ? undefined : String(depthRaw), DEPTHS, "depth", flags) ?? "2") as 1 | 2 | 3;
   const srLat = numberOption(flags, payload, "sr-lat", "srLat");

@@ -436,6 +436,9 @@ describe("other avastha sets", () => {
     const combust = chart({ venus: 105 });
     expect(getDeeptadiAvastha("venus", combust).kopa).toBe(true);
     expect(getDeeptadiAvastha("venus", { ...combust, speeds: { venus: -0.5 } }).kopa).toBe(true);
+    // Combustion judged from the place of birth replaces the longitude orbs.
+    expect(getDeeptadiAvastha("venus", { ...combust, combust: { venus: false } }).kopa).toBe(false);
+    expect(getDeeptadiAvastha("venus", { ...chart({ venus: 160 }), combust: { venus: true } }).kopa).toBe(true);
     expect(getDeeptadiAvastha("venus", { ...chart({ venus: 109 }), speeds: { venus: -0.5 } }).kopa).toBe(false);
     // Shakta: retrograde. Nipeedita: within a degree of another star planet that is further north.
     const war = { ...chart({ mars: 200, saturn: 200.6 }), speeds: { mars: -0.1 }, declinations: { mars: -9, saturn: -8 } };
