@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 8.16.0 - 2026-12-27
 
 - Name reading: `getNameReading` (`gematria:name`) returns the gematria of a name and every reading of it, each also a function of its own: the share of the 22 Ark Annus (`getNamePaths`) and the regents that tie (`getNameRegents`), one theme for each Ark Annu, measured by how much of it the name carries, such as creative voice (1), adaptive capacity (3), authority (4) and magnetism (5) (`getNameThemes`, `getNameTheme`), the opposite of each Ark Annu (`getNameOppositions`, `getOppositeArkAnnu`), the neighbours of the letters O, U, V, W and S (`getNameDualMatters`), the absent numbers 1 to 9 and letters (`getNameMissingNumbers`, `getNameMissingLetters`), the soul level of the first name (`getNameSoulLevel`), the number shared by vowels and consonants (`getNameStrength`) and the next master number (`getNameNearestMasterNumber`). `parseName` reads the letters once for several calls. The results are numbers and ids; `getNameReadingTexts(language?)` (`--texts`) has the English and Portuguese texts.
 - Strongest chakra: `getStrongestChakra(birth)` (`kaabalah/numerology`, `numerology:chakra`) reduces a birth date to one of the seven chakras with the subtle body and the personal note connected to it, and 8 and 9 read through Hod and Yesod. The `numerology` command includes it as `strongestChakra`.
