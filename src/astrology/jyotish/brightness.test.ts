@@ -24,12 +24,20 @@ describe("apparentMagnitude", () => {
 });
 
 describe("decidePlanetaryWar", () => {
-  it("lets Venus win, then the brighter of a usually dimmer planet, then the northern declination", () => {
+  it("lets Venus win, then reads the usually dimmer planet by the rule, then the northern declination", () => {
     expect(decidePlanetaryWar("mars", "venus", { mars: 20, venus: -20 })).toEqual({ winner: "venus", loser: "mars", rule: "venus" });
-    // Mars (usually dimmer than Mercury) is brighter here: it wins although southern.
-    expect(decidePlanetaryWar("mars", "mercury", { mars: -10, mercury: 10 }, { mars: -2.5, mercury: 0.5 })).toEqual({ winner: "mars", loser: "mercury", rule: "brightness" });
-    // Normal brightness order: the northern planet wins.
-    expect(decidePlanetaryWar("mars", "mercury", { mars: -10, mercury: 10 }, { mars: 1.5, mercury: -0.5 })).toEqual({ winner: "mercury", loser: "mars", rule: "north" });
+    const south = { mars: -10, mercury: 10 };
+    const usual = { mars: 1.5, mercury: -0.5 };
+    const reversed = { mars: -2.5, mercury: 0.5 };
+    // Default: Mars (usually dimmer than Mercury) wins from the south while it is the fainter one.
+    expect(decidePlanetaryWar("mars", "mercury", south, usual)).toEqual({ winner: "mars", loser: "mercury", rule: "dimmer" });
+    expect(decidePlanetaryWar("mars", "mercury", south, reversed)).toEqual({ winner: "mercury", loser: "mars", rule: "north" });
+    // "brighter": it wins when it is the brighter one.
+    expect(decidePlanetaryWar("mars", "mercury", south, reversed, "brighter")).toEqual({ winner: "mars", loser: "mercury", rule: "brightness" });
+    expect(decidePlanetaryWar("mars", "mercury", south, usual, "brighter")).toEqual({ winner: "mercury", loser: "mars", rule: "north" });
+    // "north", or no magnitudes: the declination alone.
+    expect(decidePlanetaryWar("mars", "mercury", south, usual, "north").winner).toBe("mercury");
+    expect(() => decidePlanetaryWar("mars", "mercury", south, usual, "bad" as never)).toThrow(/winner rule/);
     expect(decidePlanetaryWar("jupiter", "saturn", { jupiter: -9, saturn: -10 }).winner).toBe("jupiter");
     expect(() => decidePlanetaryWar("jupiter", "saturn", {})).toThrow(/declinations/);
   });

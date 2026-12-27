@@ -30,6 +30,20 @@ function readYuddha(flags: Flags, payload: InputPayload): "ecliptic" | "prime-ve
   return enumValue(stringOption(flags, payload, "yuddha", "yuddha"), ["ecliptic", "prime-vertical"] as const, "yuddha", flags) ?? "prime-vertical";
 }
 
+/** `--yuddha-winner=dimmer|brighter|north`: who wins a planetary war without Venus. */
+function readYuddhaWinner(flags: Flags, payload: InputPayload): "dimmer" | "brighter" | "north" {
+  return enumValue(stringOption(flags, payload, "yuddha-winner", "yuddhaWinner"), ["dimmer", "brighter", "north"] as const, "yuddha-winner", flags) ?? "dimmer";
+}
+
+/** `--houses`, `--drekkana` and `--exceptions` of the Shad Bala. */
+function readShadBalaRules(flags: Flags, payload: InputPayload) {
+  return {
+    houses: enumValue(stringOption(flags, payload, "houses", "houses"), ["prime-vertical", "ecliptic"] as const, "houses", flags) ?? "prime-vertical",
+    drekkana: enumValue(stringOption(flags, payload, "drekkana", "drekkana"), ["male-neuter-female", "male-female-neuter"] as const, "drekkana", flags) ?? "male-neuter-female",
+    exceptions: (enumValue(stringOption(flags, payload, "exceptions", "exceptions"), ["on", "off"] as const, "exceptions", flags) ?? "on") === "on",
+  };
+}
+
 function readVaraBasis(flags: Flags, payload: InputPayload): "local" | "yamakoti" {
   return enumValue(stringOption(flags, payload, "vara-basis", "varaBasis"), VARA_BASES, "vara-basis", flags) ?? "yamakoti";
 }
@@ -70,7 +84,9 @@ const round = (value: number) => Math.round(value * 10) / 10;
 export async function cmdAstrologyShadBala(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), STRENGTH_FRAMES, "frame", flags) ?? "tropical";
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
-  const mercury = enumValue(stringOption(flags, payload, "mercury", "mercury"), ["majority", "bphs"] as const, "mercury", flags) ?? "majority";
+  const mercury = enumValue(stringOption(flags, payload, "mercury", "mercury"), ["benefic", "majority", "bphs"] as const, "mercury", flags) ?? "benefic";
+  const rules = readShadBalaRules(flags, payload);
+  const yuddhaWinner = readYuddhaWinner(flags, payload);
   const varaBasis = readVaraBasis(flags, payload);
   const d2 = enumValue(stringOption(flags, payload, "d2", "d2"), ["opposite", "parasari"] as const, "d2", flags) ?? "opposite";
   const yuddha = readYuddha(flags, payload);
@@ -79,12 +95,12 @@ export async function cmdAstrologyShadBala(args: string[], flags: Flags, payload
   await withSwissEph(flags, ctx, async (astro) => {
     const date = await birthUtc(natal);
     const result = astro.getShadBala({
-      date, latitude: natal.latitude, longitude: natal.longitude, frame, node, varaBasis, d2, mercury, ishtaKashta, yuddha, strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
+      date, latitude: natal.latitude, longitude: natal.longitude, frame, node, varaBasis, d2, mercury, ...rules, ishtaKashta, yuddha, yuddhaWinner, strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
     });
     ctx.throwIfInterrupted();
     if (isJsonMode(flags)) {
       const { facts: _facts, ...rest } = result;
-      outputJson({ ...rest, input: { natal: natalEcho(natal), birthUtc: date.toISOString(), frame, varaBasis, d2, mercury, ishtaKashta, yuddha } }, flags);
+      outputJson({ ...rest, input: { natal: natalEcho(natal), birthUtc: date.toISOString(), frame, varaBasis, d2, mercury, ...rules, ishtaKashta, yuddha, yuddhaWinner } }, flags);
       return;
     }
     console.log(cliText("\nShad Bala ({0} frame), virupas\n", [frame]));
@@ -154,7 +170,9 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
   const varaBasis = readVaraBasis(flags, payload);
   const d2 = enumValue(stringOption(flags, payload, "d2", "d2"), ["opposite", "parasari"] as const, "d2", flags) ?? "opposite";
   const yuddha = readYuddha(flags, payload);
-  const mercury = enumValue(stringOption(flags, payload, "mercury", "mercury"), ["majority", "bphs"] as const, "mercury", flags) ?? "majority";
+  const yuddhaWinner = readYuddhaWinner(flags, payload);
+  // Left out, the Lajjitaadi read Mercury by the majority of its company and its paksha bala as a benefic's.
+  const mercury = enumValue(stringOption(flags, payload, "mercury", "mercury"), ["majority", "bphs"] as const, "mercury", flags);
   const varga = readLajjitadiVarga(flags, payload);
   if (varga !== 1 && aspects === "sputa") {
     exitWithError("INVALID_ARGUMENT", cliText("--aspects=sputa needs the rasi; aspects in a varga are by sign (drop --aspects or use --varga=1)."), flags);
@@ -203,6 +221,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
       d2,
       mercury,
       yuddha,
+      yuddhaWinner,
       varga,
       strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
     });
@@ -222,7 +241,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
           relationships: result.relationships,
           ephemerisUsage: result.ephemerisUsage,
           input: {
-            natal: natalEcho(natal), birthUtc: date.toISOString(), frame, mode, weights: mode === "weighted" ? weights : null, lajjitadiRules: mode === "weighted" ? lajjitadiRules : null, enemyWaterSign: mode === "weighted" ? enemyWaterSign : null, sameLord: mode === "weighted" ? sameLord : null, friendships: friendships ?? null, aspects: result.lajjitadi.aspects, varaBasis, d2, mercury, varga,
+            natal: natalEcho(natal), birthUtc: date.toISOString(), frame, mode, weights: mode === "weighted" ? weights : null, lajjitadiRules: mode === "weighted" ? lajjitadiRules : null, enemyWaterSign: mode === "weighted" ? enemyWaterSign : null, sameLord: mode === "weighted" ? sameLord : null, friendships: friendships ?? null, aspects: result.lajjitadi.aspects, varaBasis, d2, mercury: mercury ?? "majority", varga,
           },
         },
         flags

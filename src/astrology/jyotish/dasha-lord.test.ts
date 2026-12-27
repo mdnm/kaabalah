@@ -70,7 +70,7 @@ describe("getPrimeVerticalConditions", () => {
     expect(r.nashta.venus).toMatchObject({ withinOrb: true, exempt: false, nashta: true });
   });
 
-  it("finds wars within a degree: Venus always wins, otherwise the northern declination", () => {
+  it("finds wars within a degree: Venus always wins, otherwise the northern declination without magnitudes", () => {
     const decl = { ...zero, mars: 10, saturn: 12, venus: -20, jupiter: 5 };
     const r = getPrimeVerticalConditions({ primeVertical: pv({ mars: 200, saturn: 200.6, venus: 20.5 }), declinations: decl, retrograde: noRetro });
     expect(r.wars).toHaveLength(2);

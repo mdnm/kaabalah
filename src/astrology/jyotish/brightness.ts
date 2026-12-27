@@ -19,7 +19,7 @@ export const BRIGHTNESS_METHOD = Object.freeze({
     "Apparent visual magnitude from the heliocentric and geocentric distances and the phase angle, with the phase curves of Mallama and Hilton (2018); Saturn adds its ring tilt seen from the Earth (Meeus ch. 45 for the ring plane). Outside a curve's fitted phase range the nearest fitted curve is used.",
   order: "Natural order, least to most bright: Saturn, Mars, Mercury, Jupiter, Venus.",
   war:
-    "Planetary war is decided by Venus, then the northern declination, unless the brightness option is on. The natural order is a traditional rank, not a magnitude rank (averaged over a synodic period Saturn outshines Mars), so a plain magnitude comparison calls the exception far more often than the rare case the sources describe, and it overturned the one worked example available (Mars over Saturn by declination while Saturn was the brighter by about a magnitude).",
+    "Venus always wins. Between two others the usually dimmer planet, by the natural order, wins while it is in fact the fainter one; when it is the brighter one, the more northern declination wins. Option 'north': the northern declination in every war without Venus. Option 'brighter' is the exception as the sources state it: the usually dimmer planet wins when it is in fact the brighter one, otherwise the northern declination. The natural order is a traditional rank, not a magnitude rank (averaged over a synodic period Saturn outshines Mars), so with 'brighter' a plain magnitude comparison calls the exception far more often than the rare case the sources describe, and it overturned the one worked example available (Mars over Saturn by declination while Saturn was the brighter by about a magnitude).",
 });
 
 const R = Math.PI / 180;
@@ -79,27 +79,42 @@ export function apparentMagnitude(planet: StarPlanet, input: MagnitudeInput): nu
   }
 }
 
+/**
+ * How a war without Venus is decided, by the natural order of brightness and the magnitudes.
+ * "dimmer" (default): the usually dimmer planet wins while it is in fact the fainter one.
+ * "brighter": the usually dimmer planet wins when it is in fact the brighter one.
+ * In both, and always with "north", the more northern declination wins otherwise.
+ */
+export const WAR_WINNER_RULES = ["dimmer", "brighter", "north"] as const;
+export type WarWinnerRule = (typeof WAR_WINNER_RULES)[number];
+
 export interface WarDecision {
   winner: Graha;
   loser: Graha;
-  rule: "venus" | "brightness" | "north";
+  rule: "venus" | "dimmer" | "brightness" | "north";
 }
 
 /**
- * The winner of a planetary war: Venus always; else the planet usually dimmer wins when it is the
- * brighter (by magnitude, when magnitudes are given); else the more northern declination.
+ * The winner of a planetary war: Venus always; else by `winnerRule` (see `WAR_WINNER_RULES`). Without
+ * magnitudes the more northern declination decides.
  */
 export function decidePlanetaryWar(
   a: StarPlanet,
   b: StarPlanet,
   declinations: Readonly<Partial<Record<Graha, number>>>,
-  magnitudes?: Readonly<Partial<Record<Graha, number>>>
+  magnitudes?: Readonly<Partial<Record<Graha, number>>>,
+  winnerRule: WarWinnerRule = "dimmer"
 ): WarDecision {
+  if (!WAR_WINNER_RULES.includes(winnerRule)) throw new Error('The war winner rule must be "dimmer", "brighter" or "north"');
   if (a === "venus" || b === "venus") return { winner: "venus", loser: a === "venus" ? b : a, rule: "venus" };
   const [dim, bright] = NATURAL_BRIGHTNESS_ORDER.indexOf(a) < NATURAL_BRIGHTNESS_ORDER.indexOf(b) ? [a, b] : [b, a];
   const md = magnitudes?.[dim];
   const mb = magnitudes?.[bright];
-  if (md !== undefined && mb !== undefined && md < mb) return { winner: dim, loser: bright, rule: "brightness" };
+  if (md !== undefined && mb !== undefined) {
+    // A larger magnitude is fainter.
+    if (winnerRule === "dimmer" && md > mb) return { winner: dim, loser: bright, rule: "dimmer" };
+    if (winnerRule === "brighter" && md < mb) return { winner: dim, loser: bright, rule: "brightness" };
+  }
   const da = declinations[a];
   const db = declinations[b];
   if (da === undefined || db === undefined) throw new Error(`Planetary war between ${a} and ${b} needs the planets' declinations`);

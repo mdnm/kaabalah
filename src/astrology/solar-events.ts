@@ -10,8 +10,13 @@ export const HINDU_RISING_FLAGS = RiseTransitFlag.DISC_CENTER | RiseTransitFlag.
 
 /** Next local solar station. Swiss Ephemeris reports no rise or set for circumpolar dates. */
 export function nextSunEvent(from: Date, latitude: number, longitude: number, event: RiseTransitFlag, extraFlags = 0): Date | null {
+  const search = (start: Date) => jdToDate(calculateRiseTransit(start, Planet.SUN, latitude, longitude, (event | extraFlags) as RiseTransitFlag));
   try {
-    return jdToDate(calculateRiseTransit(from, Planet.SUN, latitude, longitude, (event | extraFlags) as RiseTransitFlag));
+    const found = search(from);
+    // With Hindu rising, a search that starts just after an event returns the next one inexactly (seconds
+    // at 55 degrees near a solstice, minutes at 64); searching again from close to it gives the exact time.
+    const isHindu = (extraFlags & HINDU_RISING_FLAGS) === HINDU_RISING_FLAGS;
+    return isHindu && found.getTime() - from.getTime() > 12 * HOUR_MS ? search(new Date(found.getTime() - 2 * HOUR_MS)) : found;
   } catch (error) {
     if (error instanceof Error && error.name === "Error" && /rise or set not found/i.test(error.message)) return null;
     throw error;

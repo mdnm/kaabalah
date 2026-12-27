@@ -724,7 +724,7 @@ kaabalah astrology:yogakarakas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --
 
 ### astrology:shadbala
 
-Shad Bala and avasthas default to `--vara-basis=yamakoti --d2=opposite --mercury=majority`. Alternatives are `--vara-basis=local`, `--d2=parasari` and `--mercury=bphs`. The D2 flag also applies to `astrology:varga`.
+Shad Bala and avasthas default to `--vara-basis=yamakoti --d2=opposite`. Alternatives are `--vara-basis=local` and `--d2=parasari`. `--mercury` says how Mercury is judged: `astrology:shadbala` counts it as a benefic in the paksha bala (`benefic`, default) or by its company (`majority`, `bphs`); `astrology:avasthas` takes `majority` (default) or `bphs`, and a value given there also reaches the paksha bala. The D2 flag also applies to `astrology:varga`.
 
 Shad Bala (`getShadBala`), the six-fold strength of BPHS ch. 27, for the seven planets: sthana (uchcha, saptavargaja, ojayugma, kendradi, drekkana), dig, kala (nathonnatha, paksha, tribhaga, abda, masa, vara, hora, ayana, yuddha), cheshta, naisargika and drik bala, in virupas, with the total in rupas and the required minimum. `method` lists the convention chosen wherever texts and software differ.
 
@@ -735,8 +735,13 @@ kaabalah astrology:shadbala 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --jso
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
 | `--frame` | string | tropical | Frame for signs, vargas and houses: `tropical` or `lahiri` |
-| `--node` | string | true | Rahu/Ketu node convention (used to classify Mercury as benefic or malefic) |
-| `--yuddha` | string | prime-vertical | Planetary war: `prime-vertical` (within 1 degree of apparent longitude from the place) or `ecliptic` (within 1 degree of longitude); Venus always wins, otherwise the northern declination |
+| `--node` | string | true | Rahu/Ketu node convention (used only with `--mercury=bphs`) |
+| `--mercury` | string | benefic | Mercury in the paksha bala: `benefic`, or by its company, `majority` or `bphs` |
+| `--houses` | string | prime-vertical | Dig and kendradi bala: `prime-vertical` (Campanus, the cusp in the middle of the bhava) or `ecliptic` (arc of longitude, whole-sign houses) |
+| `--drekkana` | string | male-neuter-female | Decanates of the drekkana bala: `male-neuter-female` or `male-female-neuter` (BPHS 27.6) |
+| `--exceptions` | string | on | The exceptions of the default tables (`method.exceptions`): `on`, or `off` to read every planet by the same rule |
+| `--yuddha` | string | prime-vertical | Planetary war: `prime-vertical` (within 1 degree of apparent longitude from the place) or `ecliptic` (within 1 degree of longitude); Venus always wins |
+| `--yuddha-winner` | string | dimmer | Winner of a war without Venus: `dimmer` (the usually dimmer planet while it is the fainter one, else the more northern), `brighter` (the usually dimmer planet when it is the brighter one, else the more northern) or `north` |
 
 ### astrology:drishti
 
@@ -775,6 +780,7 @@ kaabalah astrology:avasthas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --fri
 | `--base-only` | boolean | false | Same as `--special-aspects=none` |
 | `--shayanadi-amsa` | string | pada | Amsa in the Shayanadi formula: `pada` or `navamsa` |
 | `--node-aspects` | boolean | false | Let Rahu and Ketu cast aspects (base curve only) |
+| `--yuddha-winner` | string | dimmer | Winner of a planetary war without Venus, as in `astrology:shadbala` |
 
 ### astrology:tara
 

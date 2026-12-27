@@ -206,6 +206,16 @@ describe('getPlanetaryHours', () => {
     }
   });
 
+  it("gives one time for a sunrise, as today's or as the day before's next one", () => {
+    // Near a solstice at high latitude, where a Hindu rising searched from the previous one came out inexact.
+    for (const [latitude, day] of [[55, '1975-12-20'], [64, '1975-12-20'], [-52, '1975-06-20']] as const) {
+      const at = { latitude, longitude: 75, sunriseDefinition: 'disc-centre-without-refraction' as const };
+      const today = available({ date: new Date(`${day}T07:00:00Z`), ...at });
+      const tomorrow = available({ date: new Date(today.nextSunrise.getTime() + 60 * MINUTE), ...at });
+      expect(Math.abs(tomorrow.sunrise.getTime() - today.nextSunrise.getTime())).toBeLessThan(500);
+    }
+  });
+
   it('rejects invalid input with a typed error', () => {
     const bad: PlanetaryHoursOptions[] = [
       { date: new Date(NaN), ...GREENWICH },

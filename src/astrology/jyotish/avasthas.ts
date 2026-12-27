@@ -46,6 +46,8 @@ export interface AvasthaChartInput {
   combust?: Readonly<Partial<Record<Graha, boolean>>>;
   /** Declinations, degrees north positive, for planetary war (Nipeedita). Optional; only Venus can win without declinations. */
   declinations?: Readonly<Partial<Record<Graha, number>>>;
+  /** Apparent magnitudes of Mars to Saturn, for planetary war (Nipeedita). Without them the declination alone decides. */
+  magnitudes?: Readonly<Partial<Record<Graha, number>>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -720,7 +722,7 @@ export const DEEPTADI_METHOD = Object.freeze({
   dignity:
     "Exaltation sign Deepta, own sign Svastha, great friend's sign Mudita, friend's Shanta, neutral's Dina, enemy's Dukhita, great enemy's Khala, debilitation Bhita. Compound relationships by default. The Moon is exalted only in 0-3 Taurus (its mulatrikona in the rest of Taurus also counts as Deepta) and debilitated only in 0-3 Scorpio; Mercury exalted only in 0-15 Virgo (the rest of Virgo is own sign) and debilitated only in 0-15 Pisces.",
   vikala: "Flag: joined (same rasi) with a malefic (Sun, Mars, Saturn, Rahu, Ketu).",
-  nipeedita: "Flag: overcome in planetary war: Mars to Saturn within 1 degree of longitude. Venus always wins; otherwise the more southern declination loses (decidePlanetaryWar). Judged when Venus is in the war or declinations are given.",
+  nipeedita: "Flag: overcome in planetary war: Mars to Saturn within 1 degree of longitude, the loser by decidePlanetaryWar (Venus always wins; otherwise the usually dimmer planet while it is the fainter one, else the more northern declination; without magnitudes the declination alone). Judged when Venus is in the war or declinations are given.",
   shakta: "Flag: retrograde (Mars to Saturn).",
   kopa: "Flag: combust. `getAvasthas` judges it by the setting of the planet and the Sun at the place of birth (`COMBUSTION_METHOD`; retrograde Mercury and Venus are exempt). Without `combust` in the input, within the orb of the Sun in longitude (Moon 12, Mars 17, Mercury 14 or 12 retrograde, Jupiter 11, Venus 10 or 8 retrograde, Saturn 15).",
 });
@@ -788,7 +790,7 @@ export function getDeeptadiAvastha(
         undecided = true;
         continue;
       }
-      if (decidePlanetaryWar(planet as StarPlanet, o as StarPlanet, dec).loser === planet) lost = true;
+      if (decidePlanetaryWar(planet as StarPlanet, o as StarPlanet, dec, input.magnitudes).loser === planet) lost = true;
     }
     // Without the planet's declination and without a Venus war nothing is judged (null).
     nipeedita = lost ? true : undecided ? null : dec[planet] !== undefined || venusWar ? false : null;

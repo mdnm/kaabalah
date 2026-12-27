@@ -43,6 +43,7 @@ import { normalizeDegrees } from "./frames";
 import type { NakshatraFrame } from "./index";
 import { calculateLahiriAyanamsa } from "./lahiri";
 import { getPrimeVerticalFacts, type CombustionMethod, type PrimeVerticalFacts } from "./prime-vertical";
+import type { WarWinnerRule } from "./brightness";
 import { GRAHAS, type Graha } from "./relationships";
 import { getShadBala } from "./shadbala";
 import { getVarga, isSupportedVarga, type VargaDivision } from "./vargas";
@@ -65,6 +66,8 @@ export interface DashaLordChartInput {
   aspects?: "rasi" | "graha";
   /** Decide planetary wars by brightness first (see `getPrimeVerticalConditions`). Default false. */
   warBrightness?: boolean;
+  /** Winner of a war without Venus: "dimmer" (default), "brighter" or "north" (see `WAR_WINNER_RULES`). */
+  warWinner?: WarWinnerRule;
   /** Combustion by the setting of the planet and the Sun ("setting", default) or on the prime vertical. */
   combustion?: CombustionMethod;
   /** Chara karakas: 7 grahas (default) or 8 factors with the lagna as the eighth. */
@@ -161,13 +164,13 @@ export function getDashaLordFacts(input: DashaLordChartInput): DashaLordChartFac
     charaKarakas[order[i]] = e.body;
   });
 
-  const pv = getPrimeVerticalFacts(jd, input.latitude, input.longitude, ephemeris, tracker, { brightness: input.warBrightness, combustion: input.combustion });
+  const pv = getPrimeVerticalFacts(jd, input.latitude, input.longitude, ephemeris, tracker, { brightness: input.warBrightness, warWinner: input.warWinner, combustion: input.combustion });
   // War severity: Shad Bala with the prime-vertical wars.
   let warSeverityNotice: string | undefined;
   let wars = pv.conditions.wars;
   if (wars.length > 0) {
     try {
-      const sb = getShadBala({ date: input.date, latitude: input.latitude, longitude: input.longitude, frame, node: input.node, ephemeris, yuddha: "prime-vertical", yuddhaBrightness: input.warBrightness });
+      const sb = getShadBala({ date: input.date, latitude: input.latitude, longitude: input.longitude, frame, node: input.node, ephemeris, yuddha: "prime-vertical", yuddhaBrightness: input.warBrightness, yuddhaWinner: input.warWinner });
       wars = wars.map((w) => {
         const fought = sb.wars.find((x) => x.winner === w.winner && x.loser === w.loser);
         return { ...w, ...(fought ? { amount: fought.amount, loserRatio: sb.planets[w.loser].ratio } : {}) };
@@ -325,7 +328,7 @@ export function getDashaLordReadouts(input: DashaLordReadoutsInput): DashaLordRe
   let textsNotice: string | undefined;
   if (input.texts && input.strength === "shadbala") {
     try {
-      const sb = getShadBala({ date: input.date, latitude: input.latitude, longitude: input.longitude, frame: input.frame ?? "tropical", node: input.node, ephemeris: input.ephemeris, yuddha: "prime-vertical", yuddhaBrightness: input.warBrightness });
+      const sb = getShadBala({ date: input.date, latitude: input.latitude, longitude: input.longitude, frame: input.frame ?? "tropical", node: input.node, ephemeris: input.ephemeris, yuddha: "prime-vertical", yuddhaBrightness: input.warBrightness, yuddhaWinner: input.warWinner });
       shadBalaRatio = Object.fromEntries(GRAHAS.map((g) => [g, sb.planets[g].ratio])) as Record<Graha, number>;
     } catch (error) {
       textsNotice = error instanceof Error ? error.message : String(error);
