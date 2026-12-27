@@ -10,7 +10,7 @@
 import { HouseSystem, calculateHousePosition, calculateHousesAtJulianDay } from "../swisseph";
 import { CalcFlag } from "../../../wasm/src/swisseph";
 import { EphemerisTracker, calculateGeocentricBodies, ephemerisFlags, planetIdFor, trueObliquity, type JyotishEphemeris } from "./bodies";
-import { apparentMagnitude, decidePlanetaryWar, saturnRingTilt, type StarPlanet, type WarDecision, type WarWinnerRule } from "./brightness";
+import { apparentMagnitude, decidePlanetaryWar, saturnRingTilt, type StarPlanet } from "./brightness";
 import { GRAHAS, type Graha } from "./relationships";
 
 /** How the distance from the Sun is measured for combustion. */
@@ -51,7 +51,7 @@ export interface PlanetaryWar {
   separation: number;
   winner: Graha;
   loser: Graha;
-  rule: WarDecision["rule"];
+  rule: "venus" | "brightness" | "north";
   /** Magnitudes of the two planets, when given (smaller is brighter). */
   magnitudes?: Partial<Record<Graha, number>>;
   /** Shad Bala moved from the loser to the winner (the difference of their other balas), when computed. */
@@ -106,16 +106,14 @@ export function getPrimeVerticalConditions(input: {
   retrograde: Readonly<Record<Graha, boolean>>;
   /** Distance of each planet from the Sun by setting (`getSettingSeparation`). */
   settingSeparations?: Readonly<Record<Exclude<Graha, "sun">, number>>;
-  /** Apparent magnitudes of the star planets: recorded on each war and used to decide it (without them the northern declination does). */
+  /** Apparent magnitudes of the star planets: recorded on each war, and used to decide it with `brightness`. */
   magnitudes?: Readonly<Partial<Record<Graha, number>>>;
   /**
-   * Same as `warWinner: "brighter"`: a planet usually dimmer than its opponent wins when its magnitude is
-   * the brighter, otherwise the northern declination. Default false: plain magnitudes call that exception
-   * far more often than the "very rare" case the sources describe.
+   * Let a planet usually dimmer than its opponent win when its magnitude is the brighter. Default false:
+   * Venus, then the northern declination (BPHS). Comparing plain magnitudes calls the exception far more
+   * often than the "very rare" case the sources describe, so it is offered as an option only.
    */
   brightness?: boolean;
-  /** Winner of a war without Venus: "dimmer" (default), "brighter" or "north" (see `WAR_WINNER_RULES`). */
-  warWinner?: WarWinnerRule;
 }): PrimeVerticalConditions {
   const nashta = {} as Record<Exclude<Graha, "sun">, NashtaFact>;
   for (const g of GRAHAS) {
@@ -133,7 +131,7 @@ export function getPrimeVerticalConditions(input: {
       const b = STAR_PLANETS[j];
       const separation = pvDistance(input.primeVertical[a], input.primeVertical[b]);
       if (separation > WAR_SEPARATION) continue;
-      const decision = decidePlanetaryWar(a, b, input.declinations, input.magnitudes, input.brightness ? "brighter" : input.warWinner);
+      const decision = decidePlanetaryWar(a, b, input.declinations, input.brightness ? input.magnitudes : undefined);
       const magnitudes = input.magnitudes && input.magnitudes[a] !== undefined && input.magnitudes[b] !== undefined
         ? { [a]: input.magnitudes[a], [b]: input.magnitudes[b] }
         : undefined;
@@ -161,7 +159,7 @@ export function getPrimeVerticalFacts(
   longitude: number,
   ephemeris: JyotishEphemeris = "swiss",
   tracker: EphemerisTracker = new EphemerisTracker(ephemeris),
-  options: { brightness?: boolean; warWinner?: WarWinnerRule; combustion?: CombustionMethod } = {}
+  options: { brightness?: boolean; combustion?: CombustionMethod } = {}
 ): PrimeVerticalFacts {
   const combustion = options.combustion ?? "setting";
   if (!COMBUSTION_METHODS.includes(combustion)) throw new Error('combustion must be "setting" or "prime-vertical"');
@@ -194,6 +192,6 @@ export function getPrimeVerticalFacts(
     declinations,
     retrograde,
     magnitudes,
-    conditions: getPrimeVerticalConditions({ primeVertical, declinations, retrograde, magnitudes, settingSeparations, brightness: options.brightness, warWinner: options.warWinner }),
+    conditions: getPrimeVerticalConditions({ primeVertical, declinations, retrograde, magnitudes, settingSeparations, brightness: options.brightness }),
   };
 }

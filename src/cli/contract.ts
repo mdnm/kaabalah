@@ -1220,12 +1220,10 @@ export const COMMANDS: CommandSchema[] = [
       { name: "mercury", type: "string", default: "benefic", description: "Mercury in the paksha bala: benefic (always), or by its company, majority or bphs" },
       { name: "houses", type: "string", default: "prime-vertical", description: "Dig and kendradi bala: prime-vertical (Campanus, cusp in the middle) or ecliptic (longitude from the angles, whole-sign houses)" },
       { name: "drekkana", type: "string", default: "male-neuter-female", description: "Decanates of the drekkana bala: male-neuter-female or male-female-neuter (BPHS 27.6)" },
-      { name: "exceptions", type: "string", default: "on", description: "Exceptions of the default tables (see method.exceptions): on, or off to read every planet by the same rule" },
       { name: "d2", type: "string", default: "opposite", description: "D2 method: opposite (same sign then seventh) or parasari (Leo and Cancer)" },
       { name: "vara-basis", type: "string", default: "yamakoti", description: "Day for vara and hora bala: local (local sunrise) or yamakoti (one sunrise for the whole Earth)" },
       { name: "ishta-kashta", type: "string", default: "average", description: "Ishta/Kashta formula: average (BPHS 28.6) or geometric (square roots)" },
       { name: "yuddha", type: "string", default: "prime-vertical", description: "Planetary war in Shad Bala: prime-vertical (within 1 degree of apparent longitude from the place) or ecliptic (within 1 degree of longitude)" },
-      { name: "yuddha-winner", type: "string", default: "dimmer", description: "Winner of a planetary war without Venus: dimmer (the usually dimmer planet while it is the fainter one, else the more northern), brighter (the usually dimmer planet when it is the brighter one, else the more northern) or north (always the more northern declination)" },
       ...RUNTIME_FLAGS,
     ],
     examples: [
@@ -1277,7 +1275,6 @@ export const COMMANDS: CommandSchema[] = [
       { name: "vara-basis", type: "string", default: "yamakoti", description: "Day for vara and hora bala: local (local sunrise) or yamakoti (one sunrise for the whole Earth)" },
       { name: "yuddha", type: "string", default: "prime-vertical", description: "Planetary war in the Shad Bala that weights the Lajjitaadi: prime-vertical (apparent longitude from the place) or ecliptic" },
       { name: "varga", type: "number", default: 1, description: "Divisional chart for the Lajjitaadi signs, conjunctions and aspects (1 = rasi; sign aspects in any other varga)" },
-      { name: "yuddha-winner", type: "string", default: "dimmer", description: "Winner of a planetary war without Venus: dimmer (the usually dimmer planet while it is the fainter one, else the more northern), brighter (the usually dimmer planet when it is the brighter one, else the more northern) or north (always the more northern declination)" },
       ...RUNTIME_FLAGS,
     ],
     examples: [

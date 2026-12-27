@@ -45,7 +45,6 @@ export function getNodeReadout(input: NodeReadoutChartInput): NodeReadoutChart {
         ephemeris: input.ephemeris,
         strictEphemeris: input.strictEphemeris,
         yuddhaBrightness: input.warBrightness,
-        yuddhaWinner: input.warWinner,
         combustion: input.combustion,
         varga: input.varga,
       });

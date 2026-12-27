@@ -21,7 +21,7 @@ import {
   type NodeConvention,
 } from "./bodies";
 import { getSputaDrishti } from "./drishti";
-import { decidePlanetaryWar, type StarPlanet, type WarWinnerRule } from "./brightness";
+import { decidePlanetaryWar, type StarPlanet } from "./brightness";
 import { getPrimeVerticalFacts } from "./prime-vertical";
 import { DEFAULT_NODE_CONVENTION, JD_J2000, JULIAN_CENTURY_DAYS, normalizeDegrees, signedAngleBetween } from "./frames";
 import { calculateLahiriAyanamsa } from "./lahiri";
@@ -52,9 +52,9 @@ export const SHAD_BALA_REQUIRED: Readonly<Record<Graha, number>> = Object.freeze
   sun: 390, moon: 360, mars: 300, mercury: 420, jupiter: 390, venus: 330, saturn: 300,
 });
 
-/** Naisargika (natural) strength: 60 x k / 7, Saturn 1 ... Sun 7, to two decimals. */
+/** Naisargika (natural) strength: 60 x k / 7, Saturn 1 ... Sun 7. */
 export const NAISARGIKA_BALA: Readonly<Record<Graha, number>> = Object.freeze({
-  sun: 60, moon: 51.43, venus: 42.86, jupiter: 34.29, mercury: 25.71, mars: 17.14, saturn: 8.57,
+  sun: 60, moon: (60 * 6) / 7, venus: (60 * 5) / 7, jupiter: (60 * 4) / 7, mercury: (60 * 3) / 7, mars: (60 * 2) / 7, saturn: 60 / 7,
 });
 
 /** Deepest debilitation point, tropical-style longitude in the chosen frame. */
@@ -90,19 +90,6 @@ const PLANET_GENDER: Readonly<Record<Graha, "male" | "neuter" | "female">> = {
 /** Ayana khandas (BPHS 27.15): the gain of the first, second and third 30 degrees of bhuja. */
 const AYANA_KHANDAS = [45, 33, 12] as const;
 
-/**
- * Table for the sighrocca of Mercury and Venus: position at midnight in Ujjain opening 1 January 1900,
- * mean daily motion, and a correction with its yearly change. `SIGHROCCA_ZODIAC_OFFSET` carries the
- * table's zodiac to the tropical one; it is one constant for both planets and for every date.
- */
-const SIGHROCCA_TABLE = {
-  mercury: { start: 164, daily: 4.0923, correction: 6.67, yearly: -0.00133 },
-  venus: { start: 328.51, daily: 1.60215, correction: -5, yearly: -0.0001 },
-} as const;
-/** Ujjain as the table rounds it. */
-const UJJAIN_LONGITUDE = 76;
-const SIGHROCCA_EPOCH_JD = 2415020.5 - UJJAIN_LONGITUDE / 360;
-const SIGHROCCA_ZODIAC_OFFSET = 21 + 17 / 60;
 
 const CHALDEAN: readonly Graha[] = ["saturn", "jupiter", "mars", "sun", "venus", "mercury", "moon"];
 const WEEKDAY_LORDS: readonly Graha[] = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"];
@@ -117,7 +104,7 @@ export const SHAD_BALA_METHOD = Object.freeze({
   sthana: {
     uchcha: "Arc from the deepest debilitation point / 3 (60 at exaltation).",
     saptavargaja:
-      "D1, D2, D3, D7, D9, D12, D30 (D2: the sign and its 7th by default, option d2 'parasari' for Leo and Cancer): mulatrikona 45 (in every varga, by the degree inside the varga sign), own sign 30, otherwise the compound relationship with the varga sign lord (great friend 20, friend 15, neutral 10, enemy 4, great enemy 2); temporal relationships from D1 signs. Exaltation has no separate value. Four cells differ, see exceptions.",
+      "D1, D2, D3, D7, D9, D12, D30 (D2: the sign and its 7th by default, option d2 'parasari' for Leo and Cancer): mulatrikona 45 (in every varga, by the degree inside the varga sign), own sign 30, otherwise the compound relationship with the varga sign lord (great friend 20, friend 15, neutral 10, enemy 4, great enemy 2); temporal relationships from D1 signs. Exaltation has no separate value, but in the two signs that hold both it counts as mulatrikona: the Moon in all of Taurus, Mercury in 0-20 Virgo.",
     ojayugma: "15 for an odd rasi and 15 for an odd navamsa (Moon and Venus: even).",
     kendradi: "Bhavas of 30 degrees on the prime vertical (Campanus) with the cusp in the middle: kendra 60, panaphara 30, apoklima 15. Option houses 'ecliptic': whole-sign houses from the lagna.",
     drekkana: "15 for male planets (Sun, Mars, Jupiter) in the first decanate, neuter (Mercury, Saturn) in the second, female (Moon, Venus) in the third. Option drekkana 'male-female-neuter': the order of BPHS 27.6, female in the second and neuter in the third.",
@@ -126,7 +113,7 @@ export const SHAD_BALA_METHOD = Object.freeze({
   kala: {
     nathonnatha:
       "Mercury 60 always. Sun, Jupiter, Venus: 0 at true midnight and 60 at true noon, in proportion to the time between the two; Moon, Mars, Saturn: 60 minus that. Noon is the midpoint of sunrise and sunset, midnight the midpoint of sunset and the next sunrise.",
-    paksha: "Arc between Moon and Sun / 3 for benefics, 60 minus it for malefics; the Moon, waxing or waning, takes the benefic value and it is not doubled. Benefics: Jupiter, Venus and Mercury. Option mercury reads Mercury by its company: 'majority', the greater side in its sign, the waning Moon counting as cruel and the nodes not; 'bphs' makes it cruel with any of the Sun, Mars, Saturn, the waning Moon, Rahu or Ketu). Mercury moves only the paksha bala of Mercury itself and the drik bala is unaffected (its aspect is always added).",
+    paksha: "Arc between Moon and Sun / 3 for benefics, 60 minus it for malefics; the Moon, waxing or waning, takes the benefic value and it is not doubled. Benefics: Jupiter, Venus and Mercury. Option mercury reads Mercury by its company: 'majority', the greater side in its sign, the waning Moon counting as cruel and the nodes not; 'bphs' makes it cruel with any of the Sun, Mars, Saturn, the waning Moon, Rahu or Ketu. Mercury moves only the paksha bala of Mercury itself and the drik bala is unaffected (its aspect is always added).",
     tribhaga: "Jupiter 60 always; day thirds Mercury, Sun, Saturn; night thirds Moon, Venus, Mars (60 to the lord of the third).",
     abda: "15 to the year lord: with A the days past from Creation (714,404,108,573 on 1 January 1860, Surya Siddhanta count) to the civil day of the vara's sunrise (local mean time of the place, or of Yamakoti with varaBasis 'yamakoti'), (floor(A / 360) x 3 + 1) mod 7, 1 = Sunday (BPHS 27.13, the translator's note and worked example).",
     masa: "30 to the month lord: (floor(A / 30) x 2 + 1) mod 7, 1 = Sunday.",
@@ -136,13 +123,11 @@ export const SHAD_BALA_METHOD = Object.freeze({
       "Option varaBasis: 'yamakoti' (default) or 'local'. It moves vara and hora bala, and the abda and masa lords only when the Yamakoti civil day of the sunrise differs from the local one and that day crosses a 30- or 360-day boundary of the Creation count.",
     ayana: "Khandas 45, 33 and 12 (BPHS 27.15-17): the bhuja (arc of the tropical longitude from the nearest equinox) gains 45, 33 and 12 over its first, second and third 30 degrees, in proportion inside each; the sum is added to or taken from 90 and divided by 3. It is added in the northern half for Sun, Mars, Jupiter and Venus, in the southern half for Moon and Saturn, always for Mercury. The Sun's is not doubled.",
     yuddha:
-      "Two of Mars to Saturn within 1 degree of apparent longitude, measured on the prime vertical from the place (the Campanus house position; `getShadBala` default `yuddha: 'prime-vertical'`), or of ecliptic longitude with `yuddha: 'ecliptic'` (the only choice for `calculateShadBala` without `wars`, which has no place). Venus always wins, otherwise the usually dimmer planet (in the order Saturn, Mars, Mercury, Jupiter) while it is in fact the fainter one by magnitude, and the more northern declination when it is not. Option yuddhaWinner 'north': the more northern declination in every war without Venus (BPHS, Pravrajya yogas 9); 'brighter': the usually dimmer planet when it is in fact the brighter one, otherwise the northern. The difference of the two Shad Bala totals (the other five balas) is added to the winner and taken from the loser (BPHS 27.20).",
+      "Two of Mars to Saturn within 1 degree of apparent longitude, measured on the prime vertical from the place (the Campanus house position; `getShadBala` default `yuddha: 'prime-vertical'`), or of ecliptic longitude with `yuddha: 'ecliptic'` (the only choice for `calculateShadBala` without `wars`, which has no place). Venus always wins, otherwise the planet with the more northern declination (BPHS, Pravrajya yogas 9). The difference of the two Shad Bala totals (the other five balas) is added to the winner and taken from the loser (BPHS 27.20).",
   },
   cheshta:
-    "Mars to Saturn: cheshta kendra = sighrocca - (mean + true) / 2, reduced to 0..180, / 3. Mars, Jupiter, Saturn: sighrocca is the mean Sun and mean the planet's mean heliocentric longitude (Meeus, Astronomical Algorithms, table 31.A, mean equinox of date). Mercury, Venus: mean is the mean Sun and sighrocca comes from an almanac table counted from midnight at Ujjain (76 E) opening 1 January 1900: Mercury 164 + 4.0923 a day + 6.67 - 0.00133 a year, Venus 328.51 + 1.60215 a day - 5 - 0.0001 a year, plus 21 17' to reach the tropical zodiac. The table is approximate: Mercury stands 8 to 13 degrees and Venus about 1 degree ahead of the modern mean longitude in 1900-2050. The Sun's cheshta is its ayana bala, the Moon's its paksha bala.",
-  exceptions:
-    "Kept by default because the default tables have them, although no verse gives them (option exceptions false reads every planet by the same rule). Saptavargaja: the Moon has 45 in the whole of Taurus; Mercury in Virgo has 45 up to 15 degrees, then from 15 to 20 nothing in the D1 and 45 in the other vargas, and from 20 to 30 own sign 30 in the D1 and nothing in the others; Venus in Pisces reads Jupiter as a natural enemy; the Sun's D1 is neutral (10) while Venus is in Scorpio, Sagittarius or Capricorn. Cheshta: when the mean and true longitudes stand on either side of 0 Aries, their half-sum is corrected only with one in Pisces and the other in Aries; elsewhere the kendra is 180 degrees off.",
-  naisargika: "60 x k / 7 to two decimals: Sun 60, Moon 51.43, Venus 42.86, Jupiter 34.29, Mercury 25.71, Mars 17.14, Saturn 8.57.",
+    "Mars to Saturn: cheshta kendra = sighrocca - (mean + true) / 2, reduced to 0..180, / 3. Sighrocca is the mean Sun for Mars, Jupiter, Saturn and the planet's mean heliocentric longitude for Mercury and Venus; mean is the other one. The half-sum is taken along the shorter arc between the two. Mean longitudes: Meeus, Astronomical Algorithms, table 31.A (mean equinox of date). The Sun's cheshta is its ayana bala, the Moon's its paksha bala.",
+  naisargika: "60 x k / 7: Sun 60, Moon 51.43, Venus 42.86, Jupiter 34.29, Mercury 25.71, Mars 17.14, Saturn 8.57.",
   drik:
     "A quarter of each benefic's sputa drishti is added and a quarter of each malefic's subtracted, except Mercury and Jupiter, whose full aspect is added (BPHS 27.19). Benefic: Venus, the waxing Moon. Special aspects use the default curve model.",
   ishtaKashta: {
@@ -153,7 +138,7 @@ export const SHAD_BALA_METHOD = Object.freeze({
       "The Shad Bala cheshta of every planet, so the Sun's is its ayana bala. Option ishtaKashtaSunMoon 'kendra': the Sun's is (tropical Sun + 90 degrees), reduced to 0..180, / 3 (BPHS 28.3); the Moon's is the arc between the Moon and the Sun / 3 in both.",
   },
   validation:
-    "Formulas follow BPHS ch. 27 as listed; the conventions above are choices where texts differ. Every component and total was compared, to the one or two decimals printed, with an independent calculation of synthetic charts from 1805 to 2390 in both hemispheres.",
+    "Formulas follow BPHS ch. 27 as listed; the conventions above are choices where texts differ.",
 });
 
 export interface ShadBalaFacts {
@@ -165,8 +150,6 @@ export interface ShadBalaFacts {
   tropicalLongitudes: Readonly<Record<Graha, number>>;
   /** Declinations of Sun..Saturn, degrees north positive: decide planetary war (needed only when one occurs). */
   declinations?: Readonly<Record<Graha, number>>;
-  /** Apparent magnitudes of Mars..Saturn: with the declinations, they decide planetary war. */
-  magnitudes?: Readonly<Partial<Record<Graha, number>>>;
   /** Rahu and Ketu in the same frame as `longitudes` (only used to classify Mercury). */
   nodes?: Readonly<{ rahu: number; ketu: number }>;
   /** Ascendant and MC in the same frame as `longitudes`. */
@@ -215,11 +198,6 @@ export interface ShadBalaCalculationOptions {
   houses?: ShadBalaHouses;
   /** Default "male-neuter-female"; "male-female-neuter" is the order of BPHS 27.6. */
   drekkana?: DrekkanaOrder;
-  /**
-   * Keep the exceptions of the default tables (`SHAD_BALA_METHOD.exceptions`: four saptavargaja cells and
-   * the cheshta average across 0 Aries). Default true; false reads every planet by the same rule.
-   */
-  exceptions?: boolean;
   /** Default "yamakoti", which needs `facts.yamakoti` ("local" does not). */
   varaBasis?: ShadBalaVaraBasis;
   /** D2 of the saptavargaja: "opposite" (default, the sign and its 7th) or "parasari" (Leo and Cancer). */
@@ -236,8 +214,6 @@ export interface ShadBalaCalculationOptions {
    * totals (the other five balas) from the loser to the winner.
    */
   wars?: readonly { winner: Graha; loser: Graha }[];
-  /** Winner of a war without Venus: "dimmer" (default, needs `facts.magnitudes`), "brighter" or "north" (see `WAR_WINNER_RULES`). Without magnitudes the northern declination decides. */
-  yuddhaWinner?: WarWinnerRule;
 }
 
 /**
@@ -315,7 +291,6 @@ export interface ShadBalaResult {
   mercury: ShadBalaMercuryRule;
   houses: ShadBalaHouses;
   drekkana: DrekkanaOrder;
-  exceptions: boolean;
   ishtaKashta: { formula: IshtaKashtaFormula; sunMoon: "kendra" | "shad-bala" };
   method: typeof SHAD_BALA_METHOD;
 }
@@ -324,40 +299,23 @@ export interface ShadBalaResult {
 // Components
 // ---------------------------------------------------------------------------
 
-type SthanaRules = Pick<ShadBalaResult, "d2" | "houses" | "drekkana" | "exceptions">;
+type SthanaRules = Pick<ShadBalaResult, "d2" | "houses" | "drekkana">;
 
 /** Prime vertical position; `calculateShadBala` checks that `facts.primeVertical` is there. */
 const onPrimeVertical = (planet: Graha, facts: ShadBalaFacts) => normalizeDegrees(facts.primeVertical![planet]);
 
 const TAURUS = 1;
 const VIRGO = 5;
-const PISCES = 11;
 
 /**
- * The cells of the default saptavargaja table that differ from the uniform rule (`undefined` elsewhere).
- * They are taken as the table has them: no verse gives them, so `exceptions: false` drops them all.
+ * Mulatrikona for the saptavargaja. Two signs hold both the exaltation and the mulatrikona, and the
+ * exalted part counts with it: the Moon in all of Taurus, Mercury in 0-20 Virgo.
  */
-function saptavargajaException(planet: Graha, division: VargaDivision, sign: number, degree: number, d1Signs: Record<Graha, number>): number | undefined {
-  const { mulatrikona, own, neutral } = SAPTAVARGAJA_VALUES;
-  // The Moon in Taurus: the whole sign counts as mulatrikona, not only from 3 degrees.
-  if (planet === "moon" && sign === TAURUS) return mulatrikona;
-  // Mercury in Virgo: 45 up to 15 degrees; 15 to 20 is empty in the D1, 20 to 30 in the other six vargas.
-  if (planet === "mercury" && sign === VIRGO) {
-    if (degree < 15) return mulatrikona;
-    if (degree < 20) return division === 1 ? 0 : mulatrikona;
-    return division === 1 ? own : 0;
-  }
-  // Venus in Pisces: Jupiter is read as a natural enemy.
-  if (planet === "venus" && sign === PISCES) return SAPTAVARGAJA_VALUES[combineRelationships("enemy", getTemporalRelationship(d1Signs.venus, d1Signs.jupiter))];
-  // The Sun in the D1 is neutral while Venus is in Scorpio, Sagittarius or Capricorn.
-  if (planet === "sun" && division === 1 && d1Signs.venus >= 7 && d1Signs.venus <= 9) return neutral;
-  return undefined;
-}
+const countsAsMulatrikona = (planet: Graha, sign: number, degree: number) =>
+  (planet === "moon" && sign === TAURUS) || (planet === "mercury" && sign === VIRGO && degree < 20) || isInMulatrikona(planet, sign * 30 + degree);
 
-function saptavargajaValue(planet: Graha, division: VargaDivision, sign: number, degree: number, d1Signs: Record<Graha, number>, exceptions: boolean): number {
-  const exception = exceptions ? saptavargajaException(planet, division, sign, degree, d1Signs) : undefined;
-  if (exception !== undefined) return exception;
-  if (isInMulatrikona(planet, sign * 30 + degree)) return SAPTAVARGAJA_VALUES.mulatrikona;
+function saptavargajaValue(planet: Graha, sign: number, degree: number, d1Signs: Record<Graha, number>): number {
+  if (countsAsMulatrikona(planet, sign, degree)) return SAPTAVARGAJA_VALUES.mulatrikona;
   if (isOwnSign(planet, sign)) return SAPTAVARGAJA_VALUES.own;
   const lord = SIGN_LORDS[sign];
   return SAPTAVARGAJA_VALUES[combineRelationships(getNaturalRelationship(planet, lord), getTemporalRelationship(d1Signs[planet], d1Signs[lord]))];
@@ -370,7 +328,7 @@ function sthanaBala(planet: Graha, facts: ShadBalaFacts, d1Signs: Record<Graha, 
   const saptavargajaByVarga: Record<string, number> = {};
   for (const division of SAPTAVARGA) {
     const sign = getVarga(lon, division, { d2: rules.d2 }).signIndex;
-    const value = saptavargajaValue(planet, division, sign, (lon * division) % 30, d1Signs, rules.exceptions);
+    const value = saptavargajaValue(planet, sign, (lon * division) % 30, d1Signs);
     saptavargajaByVarga[`D${division}`] = value;
   }
   const saptavargaja = Object.values(saptavargajaByVarga).reduce((a, b) => a + b, 0);
@@ -425,30 +383,10 @@ export function getCheshtaKendra(sighrocca: number, madhya: number, sphuta: numb
   return arc(sighrocca, madhya + signedAngleBetween(sphuta, madhya) / 2);
 }
 
-/** Tropical sighrocca of Mercury or Venus from the 1900 table (see `SHAD_BALA_METHOD.cheshta`). */
-export function getInferiorSighrocca(planet: "mercury" | "venus", julianDayUt: number): number {
-  const { start, daily, correction, yearly } = SIGHROCCA_TABLE[planet];
-  const days = julianDayUt - SIGHROCCA_EPOCH_JD;
-  return normalizeDegrees(start + daily * days + correction + (yearly * days) / 365.25 + SIGHROCCA_ZODIAC_OFFSET);
-}
-
-/**
- * Cheshta kendra from half the sum of the mean and true longitudes. The plain half-sum is 180 degrees off
- * when the two stand on either side of 0 Aries; the default corrects it only with one in Pisces and the
- * other in Aries.
- */
-function kendraOf(sighrocca: number, madhya: number, sphuta: number, exceptions: boolean): number {
-  const kendra = getCheshtaKendra(sighrocca, madhya, sphuta);
-  const [low, high] = [signOf(madhya), signOf(sphuta)].sort((a, b) => a - b);
-  const acrossAries = Math.abs(normalizeDegrees(madhya) - normalizeDegrees(sphuta)) > 180;
-  return exceptions && acrossAries && !(low === 0 && high === PISCES) ? 180 - kendra : kendra;
-}
-
-function cheshtaKendra(planet: "mars" | "mercury" | "jupiter" | "venus" | "saturn", facts: ShadBalaFacts, exceptions: boolean): number {
+function cheshtaKendra(planet: "mars" | "mercury" | "jupiter" | "venus" | "saturn", facts: ShadBalaFacts): number {
   const mean = meanLongitudes(facts.julianDayUt);
-  const trueLongitude = facts.tropicalLongitudes[planet];
-  if (planet === "mercury" || planet === "venus") return kendraOf(getInferiorSighrocca(planet, facts.julianDayUt), mean.sun, trueLongitude, exceptions);
-  return kendraOf(mean.sun, mean[planet], trueLongitude, exceptions);
+  const inferior = planet === "mercury" || planet === "venus";
+  return getCheshtaKendra(inferior ? mean[planet] : mean.sun, inferior ? mean.sun : mean[planet], facts.tropicalLongitudes[planet]);
 }
 
 const isBenefic = (planet: Graha, facts: ShadBalaFacts, mercury: ShadBalaMercuryRule) =>
@@ -572,7 +510,6 @@ export function calculateShadBala(
   if (houses === "prime-vertical" && !facts.primeVertical) throw new Error('houses "prime-vertical" needs facts.primeVertical (the planets on the prime vertical)');
   const drekkana = options.drekkana ?? "male-neuter-female";
   if (drekkana !== "male-neuter-female" && drekkana !== "male-female-neuter") throw new Error('drekkana must be "male-neuter-female" or "male-female-neuter"');
-  const exceptions = options.exceptions ?? true;
   if (varaBasis !== "local" && varaBasis !== "yamakoti") throw new Error('varaBasis must be "local" or "yamakoti"');
   const formula = options.ishtaKashta ?? "average";
   if (formula !== "average" && formula !== "geometric") throw new Error('ishtaKashta must be "average" or "geometric"');
@@ -582,7 +519,7 @@ export function calculateShadBala(
   const { lords, vara } = kalaLords(facts, date, varaBasis);
 
   const partial = {} as Record<Graha, { sthana: SthanaBala; dig: number; kala: Omit<KalaBala, "yuddha" | "total"> }>;
-  for (const g of GRAHAS) partial[g] = { sthana: sthanaBala(g, facts, d1Signs, { d2, houses, drekkana, exceptions }), dig: digBala(g, facts, houses), kala: kalaBala(g, facts, date, lords, mercury) };
+  for (const g of GRAHAS) partial[g] = { sthana: sthanaBala(g, facts, d1Signs, { d2, houses, drekkana }), dig: digBala(g, facts, houses), kala: kalaBala(g, facts, date, lords, mercury) };
   const kalaSum = (k: Omit<KalaBala, "yuddha" | "total">) => k.nathonnatha + k.paksha + k.tribhaga + k.abda + k.masa + k.vara + k.hora + k.ayana;
 
   // The five balas other than yuddha.
@@ -591,7 +528,7 @@ export function calculateShadBala(
     let cheshta: number;
     if (g === "sun") cheshta = ayanaBala("sun", facts);
     else if (g === "moon") cheshta = pakshaBase(facts);
-    else cheshta = cheshtaKendra(g, facts, exceptions) / 3;
+    else cheshta = cheshtaKendra(g, facts) / 3;
 
     let drik = 0;
     for (const other of GRAHAS) {
@@ -624,7 +561,7 @@ export function calculateShadBala(
         const b = warriors[j] as StarPlanet;
         if (arc(facts.longitudes[a], facts.longitudes[b]) >= 1) continue;
         if (!facts.declinations && a !== "venus" && b !== "venus") throw new Error(`Planetary war between ${a} and ${b} needs the planets' declinations`);
-        const { winner, loser } = decidePlanetaryWar(a, b, facts.declinations ?? {}, facts.magnitudes, options.yuddhaWinner);
+        const { winner, loser } = decidePlanetaryWar(a, b, facts.declinations ?? {});
         pairs.push({ winner, loser });
       }
     }
@@ -652,7 +589,7 @@ export function calculateShadBala(
       ishta, kashta, ishtaKashtaInputs: { uchcha: sthana.uchcha, cheshta: ishtaCheshta },
     };
   }
-  return { planets, wars, lords, vara, d2, mercury, houses, drekkana, exceptions, ishtaKashta: { formula, sunMoon }, method: SHAD_BALA_METHOD };
+  return { planets, wars, lords, vara, d2, mercury, houses, drekkana, ishtaKashta: { formula, sunMoon }, method: SHAD_BALA_METHOD };
 }
 
 function jdToDateLocal(jd: number): Date {
@@ -686,8 +623,6 @@ export interface ShadBalaOptions extends EphemerisCheckOptions {
   houses?: ShadBalaHouses;
   /** Decanates of the drekkana bala: "male-neuter-female" (default) or "male-female-neuter". */
   drekkana?: DrekkanaOrder;
-  /** Keep the exceptions of the default tables (default true); false reads every planet by the same rule. */
-  exceptions?: boolean;
   /** Ishta/Kashta formula. Default "average" (BPHS 28.6). */
   ishtaKashta?: IshtaKashtaFormula;
   /** The Sun's cheshta for Ishta/Kashta: "shad-bala" (default) or "kendra" (BPHS 28.3). */
@@ -697,9 +632,7 @@ export interface ShadBalaOptions extends EphemerisCheckOptions {
    * Campanus house position) or "ecliptic" (within 1 degree of longitude).
    */
   yuddha?: "ecliptic" | "prime-vertical";
-  /** Winner of a war without Venus: "dimmer" (default), "brighter" or "north" (see `WAR_WINNER_RULES`). */
-  yuddhaWinner?: WarWinnerRule;
-  /** With yuddha "prime-vertical": the same as `yuddhaWinner: "brighter"`. Default false. */
+  /** With yuddha "prime-vertical": a usually dimmer planet wins when it is in fact the brighter one (see `getPrimeVerticalConditions`). Default false. */
   yuddhaBrightness?: boolean;
 }
 
@@ -715,7 +648,7 @@ export function shadBalaCalculationOptions(options: ShadBalaOptions): ShadBalaCa
   if (yuddha !== "ecliptic" && yuddha !== "prime-vertical") throw new TimelineError("INVALID_INPUT", 'yuddha must be "ecliptic" or "prime-vertical".');
   const wars =
     yuddha === "prime-vertical"
-      ? getPrimeVerticalFacts(julianDayOf(options.date), options.latitude, options.longitude, options.ephemeris ?? "swiss", undefined, { brightness: options.yuddhaBrightness, warWinner: options.yuddhaWinner }).conditions.wars
+      ? getPrimeVerticalFacts(julianDayOf(options.date), options.latitude, options.longitude, options.ephemeris ?? "swiss", undefined, { brightness: options.yuddhaBrightness }).conditions.wars
       : undefined;
   return {
     varaBasis: options.varaBasis,
@@ -723,10 +656,8 @@ export function shadBalaCalculationOptions(options: ShadBalaOptions): ShadBalaCa
     mercury: options.mercury,
     houses: options.houses,
     drekkana: options.drekkana,
-    exceptions: options.exceptions,
     ishtaKashta: options.ishtaKashta,
     ishtaKashtaSunMoon: options.ishtaKashtaSunMoon,
-    yuddhaWinner: options.yuddhaWinner,
     ...(wars ? { wars: wars.map((w) => ({ winner: w.winner, loser: w.loser })) } : {}),
   };
 }
@@ -781,7 +712,6 @@ export function getShadBalaFacts(options: ShadBalaOptions): { facts: ShadBalaFac
       ...(before.available ? { previousSunset: before.sunset } : {}),
       ...(after.available ? { nextSunset: after.sunset } : {}),
       primeVertical: place.primeVertical,
-      magnitudes: place.magnitudes,
       weekday: hours.weekday,
       geoLongitude: options.longitude,
       ...(yamakoti ? { yamakoti } : {}),

@@ -9,7 +9,6 @@ import {
   calculateShadBala,
   getAbdaMasaLords,
   getCheshtaKendra,
-  getInferiorSighrocca,
   getShadBala,
   meanLongitudes,
   type ShadBalaFacts,
@@ -58,22 +57,17 @@ describe("Shad Bala components", () => {
     expect(Object.keys(sun.saptavargajaByVarga)).toEqual(["D1", "D2", "D3", "D7", "D9", "D12", "D30"]);
   });
 
-  it("keeps the exceptions of the default saptavargaja table, and drops them with exceptions false", () => {
-    const d1 = (planet: Graha, lons: Partial<Record<Graha, number>>, exceptions?: boolean) =>
-      calcLocal(facts(lons), undefined, { exceptions }).planets[planet].sthana.saptavargajaByVarga.D1;
-    // Moon at 1 Taurus: 45 by the table; otherwise the sign lord (Venus, neutral, in the 11th: friend).
-    expect([d1("moon", { moon: 31 }), d1("moon", { moon: 31 }, false)]).toEqual([45, 15]);
-    // Mercury in Virgo at 5, 17 and 25 degrees: the D1.
-    expect([155, 167, 175].map((mercury) => d1("mercury", { mercury }))).toEqual([45, 0, 30]);
-    expect([155, 167, 175].map((mercury) => d1("mercury", { mercury }, false))).toEqual([30, 45, 30]);
-    // Mercury in Virgo past 20 degrees in another varga: 28.8 Virgo is Virgo 21.6 in the D7 (7 x 28.8 = 201.6).
-    const d7 = (exceptions: boolean) => calcLocal(facts({ mercury: 178.8 }), undefined, { exceptions }).planets.mercury.sthana.saptavargajaByVarga.D7;
-    expect([d7(true), d7(false)]).toEqual([0, 30]);
-    // Venus in Pisces with Jupiter in the 5th (temporal enemy): great enemy instead of enemy.
-    expect([d1("venus", { venus: 335 }), d1("venus", { venus: 335 }, false)]).toEqual([2, 4]);
-    // The Sun in Sagittarius with Jupiter in the 2nd is with a great friend, but neutral while Venus is in Scorpio.
-    expect([d1("sun", { sun: 250, jupiter: 280, venus: 235 }), d1("sun", { sun: 250, jupiter: 280, venus: 235 }, false)]).toEqual([10, 20]);
-    expect(d1("sun", { sun: 250, jupiter: 280, venus: 205 })).toBe(20);
+  it("counts the exalted part of a sign that also holds the mulatrikona as mulatrikona, and reads every other sign by its lord", () => {
+    const varga = (planet: Graha, lons: Partial<Record<Graha, number>>, key = "D1") => calcLocal(facts(lons)).planets[planet].sthana.saptavargajaByVarga[key];
+    // The Moon at 1 and 10 Taurus; Mercury at 5, 17 and 25 Virgo (the last 10 degrees are own sign).
+    expect([31, 40].map((moon) => varga("moon", { moon }))).toEqual([45, 45]);
+    expect([155, 167, 175].map((mercury) => varga("mercury", { mercury }))).toEqual([45, 45, 30]);
+    // The same in another varga: 28.8 Virgo is Virgo 21.6 in the D7 (7 x 28.8 = 201.6).
+    expect(varga("mercury", { mercury: 178.8 }, "D7")).toBe(30);
+    // Venus in Pisces goes by its lord: Jupiter, a neutral and here a temporal enemy.
+    expect(varga("venus", { venus: 335 })).toBe(4);
+    // The Sun's own sign lord decides, wherever Venus is.
+    for (const venus of [205, 235, 265]) expect(varga("sun", { sun: 250, jupiter: 280, venus })).toBe(20);
   });
 
   it("reads the D2 as the sign and its 7th by default and as Leo and Cancer with d2 parasari", () => {
@@ -87,7 +81,7 @@ describe("Shad Bala components", () => {
   });
 
   it("echoes the resolved d2 and mercury rules and validates the mercury rule", () => {
-    expect(calcLocal(facts({}))).toMatchObject({ d2: "opposite", mercury: "benefic", houses: "prime-vertical", drekkana: "male-neuter-female", exceptions: true });
+    expect(calcLocal(facts({}))).toMatchObject({ d2: "opposite", mercury: "benefic", houses: "prime-vertical", drekkana: "male-neuter-female" });
     expect(calcLocal(facts({}), undefined, { d2: "parasari", mercury: "bphs" })).toMatchObject({ d2: "parasari", mercury: "bphs" });
     expect(() => calcLocal(facts({}), undefined, { mercury: "bad" as never })).toThrow(/mercury/);
   });
@@ -216,23 +210,17 @@ describe("Shad Bala components", () => {
     expect(sun.cheshta).toBe(sun.kala.ayana);
   });
 
-  it("takes the sighrocca of Mercury and Venus from the 1900 table", () => {
-    // Midnight at Ujjain (76 E) opening 1 January 1900.
-    const epoch = 2415020.5 - 76 / 360;
-    expect(getInferiorSighrocca("mercury", epoch)).toBeCloseTo(164 + 6.67 + 21 + 17 / 60, 9);
-    expect(getInferiorSighrocca("venus", epoch)).toBeCloseTo(328.51 - 5 + 21 + 17 / 60, 9);
-    expect(getInferiorSighrocca("mercury", epoch + 10) - getInferiorSighrocca("mercury", epoch)).toBeCloseTo(40.923, 3);
-  });
-
-  it("corrects the cheshta average across 0 Aries only between Pisces and Aries, unless exceptions is false", () => {
+  it("takes the cheshta of Mercury and Venus from their mean heliocentric longitudes, along the shorter arc across 0 Aries", () => {
     const day = 2461120.75; // the mean Sun is near 0 Aries
-    const sun = meanLongitudes(day).sun;
-    const venusCheshta = (venus: number, exceptions?: boolean) => calcLocal(facts({ venus }, { julianDayUt: day }), undefined, { exceptions }).planets.venus.cheshta;
-    const uniform = (venus: number) => getCheshtaKendra(getInferiorSighrocca("venus", day), sun, venus) / 3;
-    const across = sun < 180 ? { near: 340, far: 325 } : { near: 20, far: 35 };
-    expect(venusCheshta(across.near)).toBeCloseTo(uniform(across.near), 9);
-    expect(venusCheshta(across.far)).toBeCloseTo(60 - uniform(across.far), 9);
-    expect(venusCheshta(across.far, false)).toBeCloseTo(uniform(across.far), 9);
+    const mean = meanLongitudes(day);
+    for (const planet of ["mercury", "venus"] as const) {
+      for (const longitude of [20, 45, 320, 340]) {
+        const { cheshta } = calcLocal(facts({ [planet]: longitude }, { julianDayUt: day })).planets[planet];
+        const middle = mean.sun + (((longitude - mean.sun + 540) % 360) - 180) / 2;
+        const kendra = Math.abs(((((mean[planet] - middle) % 360) + 540) % 360) - 180);
+        expect(cheshta).toBeCloseTo(kendra / 3, 6);
+      }
+    }
   });
 
   it("measures the cheshta kendra from the sighrocca to the mean of mean and true longitudes", () => {
@@ -263,18 +251,7 @@ describe("Shad Bala components", () => {
     }
   });
 
-  it("decides a war by the magnitudes when they are given", () => {
-    const declinations = { sun: 0, moon: 0, mars: 8, mercury: 0, jupiter: 0, venus: 0, saturn: -7 };
-    const winner = (magnitudes: Partial<Record<Graha, number>>, yuddhaWinner?: "north" | "brighter") =>
-      calcLocal(facts({ mars: 200, saturn: 200.5 }, { declinations, magnitudes }), undefined, { yuddhaWinner }).wars[0].winner;
-    // Saturn, usually the dimmer, wins from the south while it is the fainter; Mars by the north when it is not.
-    expect(winner({ mars: -1, saturn: 0.5 })).toBe("saturn");
-    expect(winner({ mars: 1.5, saturn: 0.5 })).toBe("mars");
-    expect(winner({ mars: -1, saturn: 0.5 }, "north")).toBe("mars");
-    expect(winner({ mars: 1.5, saturn: 0.5 }, "brighter")).toBe("saturn");
-  });
-
-  it("gives a planetary war to the more northern planet without magnitudes, moving the difference of the two totals", () => {
+  it("gives a planetary war to the more northern planet, moving the difference of the two totals", () => {
     const declinations = { sun: 0, moon: 0, mars: -8, mercury: 0, jupiter: 0, venus: 0, saturn: -7 };
     const r = calcLocal(facts({ mars: 200, saturn: 200.5 }, { declinations }));
     expect(r.wars).toHaveLength(1);

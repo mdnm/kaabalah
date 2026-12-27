@@ -107,7 +107,6 @@ export function getAvasthas(options: AvasthaOptions): AvasthaChart {
     speeds,
     combust: Object.fromEntries(Object.entries(nashta).map(([g, fact]) => [g, fact.nashta])),
     declinations: facts.declinations,
-    magnitudes: facts.magnitudes,
   };
   const totals = Object.fromEntries(GRAHAS.map((g) => [g, shadBala.planets[g].total])) as Record<Graha, number>;
   const lajjitadi = getLajjitadiAvasthas(chart, {

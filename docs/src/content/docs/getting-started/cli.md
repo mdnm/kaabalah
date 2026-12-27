@@ -739,9 +739,7 @@ kaabalah astrology:shadbala 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --jso
 | `--mercury` | string | benefic | Mercury in the paksha bala: `benefic`, or by its company, `majority` or `bphs` |
 | `--houses` | string | prime-vertical | Dig and kendradi bala: `prime-vertical` (Campanus, the cusp in the middle of the bhava) or `ecliptic` (arc of longitude, whole-sign houses) |
 | `--drekkana` | string | male-neuter-female | Decanates of the drekkana bala: `male-neuter-female` or `male-female-neuter` (BPHS 27.6) |
-| `--exceptions` | string | on | The exceptions of the default tables (`method.exceptions`): `on`, or `off` to read every planet by the same rule |
-| `--yuddha` | string | prime-vertical | Planetary war: `prime-vertical` (within 1 degree of apparent longitude from the place) or `ecliptic` (within 1 degree of longitude); Venus always wins |
-| `--yuddha-winner` | string | dimmer | Winner of a war without Venus: `dimmer` (the usually dimmer planet while it is the fainter one, else the more northern), `brighter` (the usually dimmer planet when it is the brighter one, else the more northern) or `north` |
+| `--yuddha` | string | prime-vertical | Planetary war: `prime-vertical` (within 1 degree of apparent longitude from the place) or `ecliptic` (within 1 degree of longitude); Venus always wins, otherwise the northern declination |
 
 ### astrology:drishti
 
@@ -780,7 +778,6 @@ kaabalah astrology:avasthas 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --fri
 | `--base-only` | boolean | false | Same as `--special-aspects=none` |
 | `--shayanadi-amsa` | string | pada | Amsa in the Shayanadi formula: `pada` or `navamsa` |
 | `--node-aspects` | boolean | false | Let Rahu and Ketu cast aspects (base curve only) |
-| `--yuddha-winner` | string | dimmer | Winner of a planetary war without Venus, as in `astrology:shadbala` |
 
 ### astrology:tara
 
