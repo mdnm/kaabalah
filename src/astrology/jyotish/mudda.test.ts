@@ -7,6 +7,7 @@ import { getVarga } from "./vargas";
 import pairNotes from "./dasha-pair-notes.json";
 import {
   MUDDA_LORDS,
+  MUDDA_VARGAS,
   MUDDA_YEARS,
   findActiveMudda,
   generateMuddaPeriods,
@@ -18,6 +19,7 @@ import {
   type MuddaPeriod,
 } from "./mudda";
 import { getMuddaDasha } from "./mudda-chart";
+import { GRAHAS, getCompoundRelationship, type Graha } from "./relationships";
 
 const YEAR = 365.25;
 const base = { returnJd: 2460000, nextReturnJd: 2460000 + YEAR, completedYears: 10, birthNakshatraNumber: 1 };
@@ -163,6 +165,15 @@ describe("readMuddaLords", () => {
     expect(lords.venus.vargas[1].dignity).toBe("great-friend");
     // Mercury in Leo: the Sun is a natural friend, but in Aries it is the 9th from Leo (temporary enemy).
     expect(lords.mercury.vargas[1].dignity).toBe("neutral");
+  });
+
+  it("takes the temporary friendship from the annual rasi in every varga", () => {
+    const rasi = Object.fromEntries(GRAHAS.map((g) => [g, Math.floor(longitudes[g] / 30)])) as Record<Graha, number>;
+    for (const g of GRAHAS) for (const division of MUDDA_VARGAS) {
+      const v = lords[g].vargas[division];
+      if (["exalted", "debilitated", "own"].includes(v.dignity!)) continue;
+      expect(v.dignity).toBe(getCompoundRelationship(g, v.dispositor, rasi));
+    }
   });
 
   it("marks the dead degrees inside the varga sign", () => {

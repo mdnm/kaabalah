@@ -17,7 +17,7 @@ import {
   type PlanetPosition,
   type SwissEphemerisKind,
 } from "../swisseph";
-import { normalizeDegrees } from "./frames";
+import { normalizeDegrees, type ApparentPlaceFacts } from "./frames";
 
 export type JyotishEphemeris = "swiss" | "moshier";
 
@@ -156,6 +156,24 @@ export function trueObliquity(
   tracker: EphemerisTracker = new EphemerisTracker(ephemeris)
 ): number {
   return tracker.calc(julianDayUt, SWISS_ECL_NUT, ephemerisFlags(ephemeris)).longitude;
+}
+
+/** Swiss flag for rectangular coordinates, in the slots of longitude, latitude and distance. */
+const SEFLG_XYZ = 4096;
+
+/** Obliquity, nutation and the Earth's velocity (minus the geometric Sun's): what a star's apparent place needs. */
+export function apparentPlaceFacts(julianDayUt: number, tracker: EphemerisTracker): ApparentPlaceFacts {
+  const flags = ephemerisFlags(tracker.requested);
+  // Swiss returns true obliquity, mean obliquity and nutation in longitude in the first three slots.
+  const nut = tracker.calc(julianDayUt, SWISS_ECL_NUT, flags);
+  const sun = tracker.calc(julianDayUt, Planet.SUN, flags | CalcFlag.TRUE_POS | CalcFlag.EQUATORIAL | SEFLG_XYZ);
+  const velocity = [sun.longitudeSpeed, sun.latitudeSpeed, sun.distanceSpeed].map((v) => -(v ?? NaN)) as [number, number, number];
+  return {
+    trueObliquity: nut.longitude,
+    meanObliquity: nut.latitude,
+    nutationInLongitude: nut.distance,
+    earthVelocity: velocity,
+  };
 }
 
 /** Tropical ascendant (degrees) at a UT Julian day (computed with Equal houses, which never fail at polar latitudes; the ASC is house-system independent). */

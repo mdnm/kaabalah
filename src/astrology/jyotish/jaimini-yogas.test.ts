@@ -135,6 +135,17 @@ describe("focal bhavas", () => {
     expect(supplied.bhavas[1].contacts).not.toContainEqual(contact);
   });
 
+  it("takes a planet in the sign of a cusp as with that cusp when no conjunctions are given", () => {
+    // Mars (Taurus) with cusps 1 and 2, no cusp in Gemini or Sagittarius.
+    const cuspSignIndices = [1, 1, 3, 4, 5, 6, 7, 7, 9, 10, 11, 0] as const;
+    const { method, bhavas } = getFocalBhavas(longitudes, { atmakaraka: "mars", geometry: { kind: "cusps", cuspSignIndices } });
+    expect(method).toMatchObject({ geometry: "cusps", cuspConjunctions: "sign" });
+    const joined = bhavas.filter((b) => b.contacts.some((c) => c.role === "atmakaraka-to-bhava" && c.kind === "conjunction"));
+    expect(joined.map((b) => b.house)).toEqual([1, 2]);
+    // Jupiter stands in Sagittarius, which holds no cusp, and rules only the 11th here.
+    expect(bhavas.filter((b) => b.lord === "jupiter").map((b) => b.house)).toEqual([11]);
+  });
+
   it("preserves repeated cusp signs and explicit conjunctions without inferring an orb", () => {
     const result = getFocalBhavas(longitudes, {
       atmakaraka: "venus",

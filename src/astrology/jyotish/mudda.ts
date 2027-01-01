@@ -64,7 +64,7 @@ export const MUDDA_METHOD = Object.freeze({
     vargas:
       "Each lord is read in the annual chart's rasi (D1), Shashtiamsa (D60), Akshavedamsa (D45) and Khavedamsa (D40): the maha lord matters most in the D60, the antar lord in the D45 (how things are set up) and the D40 (the extremes).",
     dignity:
-      "Parashara dignity, not Tajika: exalted, debilitated or own sign by sign; otherwise the compound (natural plus temporary) relationship of the planet to the lord of the sign it occupies, the temporary part read from the signs of the same varga.",
+      "Parashara dignity, not Tajika: exalted, debilitated or own sign by sign; otherwise the compound (natural plus temporary) relationship of the planet to the lord of the sign it occupies, the temporary part read once from the signs of the annual rasi and carried into every varga.",
     dead: "Dead: the last 6 degrees of an odd sign or the first 6 degrees of an even sign (Baladi Mrita), measured with the degree inside the varga sign.",
     nodes: "Rahu and Ketu act for the lord of the sign they occupy; Rahu also always acts for Saturn and Ketu for Mars.",
     antar:
@@ -291,11 +291,11 @@ export interface MuddaPairNote {
 /** Longitudes of the annual chart: the seven grahas, Rahu, Ketu and the lagna, in one frame. */
 export type MuddaLongitudes = Record<Graha | "rahu" | "ketu" | "lagna", number>;
 
-function dignityIn(planet: Graha, signIndex: number, signs: Record<Graha, number>): MuddaDignity {
+function dignityIn(planet: Graha, signIndex: number, rasiSigns: Record<Graha, number>): MuddaDignity {
   if (isExaltationSign(planet, signIndex)) return "exalted";
   if (isDebilitationSign(planet, signIndex)) return "debilitated";
   if (isOwnSign(planet, signIndex)) return "own";
-  return getCompoundRelationship(planet, SIGN_LORDS[signIndex], signs);
+  return getCompoundRelationship(planet, SIGN_LORDS[signIndex], rasiSigns);
 }
 
 /** Every Mudda lord read in the annual D1, D60, D45 and D40. */
@@ -308,6 +308,7 @@ export function readMuddaLords(longitudes: MuddaLongitudes): Record<MuddaLord, M
     const signs = Object.fromEntries(GRAHAS.map((g) => [g, placements[g].signIndex])) as Record<Graha, number>;
     byVarga[division] = { lagna: getVarga(longitudes.lagna, division).signIndex, placements, signs };
   }
+  const rasiSigns = byVarga[1].signs;
   const out = {} as Record<MuddaLord, MuddaLordReading>;
   for (const lord of MUDDA_LORDS) {
     const vargas = {} as Record<MuddaVarga, MuddaVargaReading>;
@@ -327,9 +328,9 @@ export function readMuddaLords(longitudes: MuddaLongitudes): Record<MuddaLord, M
       if (lord === "rahu" || lord === "ketu") {
         const fixed: Graha = lord === "rahu" ? "saturn" : "mars";
         const planets = dispositor === fixed ? [dispositor] : [dispositor, fixed];
-        reading.actsFor = planets.map((planet) => ({ planet, dignity: dignityIn(planet, signs[planet], signs) }));
+        reading.actsFor = planets.map((planet) => ({ planet, dignity: dignityIn(planet, signs[planet], rasiSigns) }));
       } else {
-        reading.dignity = dignityIn(lord, p.signIndex, signs);
+        reading.dignity = dignityIn(lord, p.signIndex, rasiSigns);
       }
       vargas[division] = reading;
     }

@@ -21,6 +21,7 @@ import {
   NAKSHATRA_WIDTH_DEGREES,
   VIMSHOTTARI_YEARS,
   calculateCharaKarakas,
+  getKarakasInFrame,
   calculateDhruvaChart,
   calculateLahiriChart,
   dhruvaKetuFromRahu,
@@ -46,6 +47,7 @@ import {
   type DhruvaPoint,
   type KarakaInput,
 } from "./index";
+import { EphemerisTracker } from "./bodies";
 
 const W = NAKSHATRA_WIDTH_DEGREES;
 
@@ -174,13 +176,8 @@ describe("Dhruva helpers", () => {
     expect(Math.abs(signedAngleBetween(l.rightAscension, 30))).toBeGreaterThan(0.5);
   });
 
-  it("constants are explicit and as supplied", () => {
-    expect(DHRUVA_CONSTANTS).toMatchObject({
-      gcIcrsRightAscension: 266.40499, gcIcrsDeclination: -28.93617, anchorOffsetDegrees: 246 + 2 / 3, yearLengthDays: 365.2422,
-    });
-    expect(DHRUVA_CONSTANTS.sectorWidthDegrees).toBe(40 / 3);
-    const o = getDhruvaOrigin(2451545.0);
-    expect(o.zeroRightAscension).toBeCloseTo((o.gcRightAscensionOfDate - (246 + 2 / 3) + 360) % 360, 12);
+  it("constants are explicit", () => {
+    expect(DHRUVA_CONSTANTS).toMatchObject({ anchorOffsetDegrees: 246 + 2 / 3, sectorWidthDegrees: 40 / 3, yearLengthDays: 365.2422 });
   });
 });
 
@@ -200,15 +197,15 @@ describe("chara karakas", () => {
     const r = calculateCharaKarakas(base, { scheme: 7, degreeFrame: "tropical" });
     expect(r.entries.map((e) => e.body)).toEqual(["mars", "saturn", "mercury", "sun", "venus", "moon", "jupiter"]);
     expect(r.entries.map((e) => e.karaka)).toEqual([
-      "Atmakaraka", "Amatyakaraka", "Bhratrukaraka", "Matrukaraka", "Putrakaraka", "Gnatikaraka", "Darakaraka",
+      "Atmakaraka", "Amatyakaraka", "Bhratrukaraka", "Matrukaraka", "Pitrukaraka", "Gnatikaraka", "Darakaraka",
     ]);
     expect(r.entries[0]).toMatchObject({ rankingValue: 28.1, abbreviation: "AK" });
     expect(r.degreeFrame).toBe("tropical");
     expect(r.rahuConvention).toBeUndefined();
   });
 
-  it("8-karaka: Rahu ranks by 30 - degree and Pitrukaraka appears", () => {
-    const r = calculateCharaKarakas(base, { scheme: 8, degreeFrame: "sidereal", node: "true" });
+  it("8-karaka with Rahu on request: Rahu ranks by 30 - degree", () => {
+    const r = calculateCharaKarakas(base, { scheme: 8, eighth: "rahu", degreeFrame: "sidereal", node: "true" });
     const rahu = r.entries.find((e) => e.body === "rahu")!;
     expect(rahu.rankingValue).toBe(26);
     expect(r.entries.map((e) => e.body)).toEqual(["mars", "rahu", "saturn", "mercury", "sun", "venus", "moon", "jupiter"]);
@@ -335,6 +332,57 @@ describe("ephemeris-backed Jyotish", () => {
     await getSwissEph({ ephePath: EPHE_PATH, wasmPath: WASM_PATH });
   });
   afterAll(() => closeSwissEph());
+
+  it("the Galactic Center's apparent place agrees with ERFA through the year, 1900 to 2050", () => {
+    // [UT Julian day, right ascension, declination]: pyerfa 2.0.1.5 atci13 minus the equation of the
+    // origins, from the same ICRS position and proper motion.
+    const reference = [
+      [2415040.5, 264.8297647, -28.9643242],
+      [2415131.5, 264.8421225, -28.9644893],
+      [2415222.5, 264.8481235, -28.9650565],
+      [2415313.5, 264.8423529, -28.9650709],
+      [2426362.5, 265.3147603, -28.9818780],
+      [2426453.5, 265.3274387, -28.9822682],
+      [2426544.5, 265.3342161, -28.9831462],
+      [2426635.5, 265.3292264, -28.9833769],
+      [2432206.5, 265.5655237, -28.9873908],
+      [2432297.5, 265.5779580, -28.9879589],
+      [2432388.5, 265.5846925, -28.9889442],
+      [2432479.5, 265.5793236, -28.9892794],
+      [2438050.5, 265.8199018, -28.9919456],
+      [2438141.5, 265.8321161, -28.9924947],
+      [2438232.5, 265.8384337, -28.9934184],
+      [2438323.5, 265.8325509, -28.9938315],
+      [2444260.5, 266.0922560, -28.9977454],
+      [2444351.5, 266.1042763, -28.9981184],
+      [2444442.5, 266.1100625, -28.9990022],
+      [2444533.5, 266.1041783, -28.9993754],
+      [2451565.5, 266.4082142, -29.0058103],
+      [2451656.5, 266.4202088, -29.0062538],
+      [2451747.5, 266.4263691, -29.0072264],
+      [2451838.5, 266.4206596, -29.0076150],
+      [2455948.5, 266.6086381, -29.0107295],
+      [2456039.5, 266.6207453, -29.0108019],
+      [2456130.5, 266.6269918, -29.0113558],
+      [2456221.5, 266.6211839, -29.0113552],
+      [2460331.5, 266.7921900, -29.0176060],
+      [2460422.5, 266.8049732, -29.0179699],
+      [2460513.5, 266.8118542, -29.0187174],
+      [2460604.5, 266.8066104, -29.0189694],
+      [2469827.5, 267.2119838, -29.0215648],
+      [2469918.5, 267.2240396, -29.0216115],
+      [2470009.5, 267.2302944, -29.0221657],
+      [2470100.5, 267.2243337, -29.0222334],
+    ];
+    for (const [jd, rightAscension, declination] of reference) {
+      for (const ephemeris of ["swiss", "moshier"] as const) {
+        const o = getDhruvaOrigin(jd, { tracker: new EphemerisTracker(ephemeris) });
+        expect(Math.abs(signedAngleBetween(o.gcRightAscensionOfDate, rightAscension)) * 3600).toBeLessThan(0.05);
+        expect(Math.abs(o.gcDeclinationOfDate - declination) * 3600).toBeLessThan(0.05);
+        expect(dhruvaPlacementFromRightAscension(o.gcRightAscensionOfDate, o)).toMatchObject({ nakshatraId: "Mula", elapsedFraction: expect.closeTo(0.5, 9) });
+      }
+    }
+  });
 
   it("tropical results are bit-identical before and after interleaved sidereal calls", async () => {
     const before = await calculatePlanetaryPositions(date);
@@ -473,7 +521,9 @@ describe("ephemeris-backed Jyotish", () => {
     expect(d.karakas!.degreeFrame).toBe("tropical");
     expect(l.karakas!.scheme).toBe(8);
     expect(l.karakas!.degreeFrame).toBe("sidereal");
-    expect(l.karakas!.rahuConvention!.node).toBe("true");
+    expect(l.karakas!.eighth).toBe("lagna");
+    expect(l.karakas!.entries.find((e) => e.body === "lagna")!.degreeInSign).toBeCloseTo(l.lahiri.ascendant!.longitude % 30, 9);
+    expect(getKarakasInFrame(l, "lahiri", 8, "rahu").rahuConvention!.node).toBe("true");
     expect(d.method.dhruva.notEquivalentTo).toContain("Swiss sidereal mode 36");
     expect(getJyotishChart({ date, latitude: lat, longitude: lon, yearLengthDays: 360 }).yogini!.yearLengthDays).toBe(360);
     expect(findActiveDasha(d.vimshottari!, date)!.maha.lord).toBe(d.dhruva.points.moon!.lord);

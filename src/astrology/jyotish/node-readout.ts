@@ -11,6 +11,7 @@
 
 import type { PlanetLajjitadi } from "./avasthas";
 import { getHousePlacement, readDashaLord, type CharaKarakaRole, type DashaLordFacts, type DashaLordOptions, type DashaLordReadout, type HousePlacement, type ReadoutDignity } from "./dasha-lord";
+import { normalizeDegrees } from "./frames";
 import { GRAHAS, SIGN_LORDS, getNaturalRelationship, type Graha } from "./relationships";
 import { SUPPORTED_VARGAS, type VargaDivision } from "./vargas";
 
@@ -34,10 +35,16 @@ export const NODE_READOUT_METHOD = Object.freeze({
   vargas:
     "Vargas to examine: those that relate to the bhava cusps the node joins and to its house from the lagna, the vargas whose karaka (`VARGA_KARAKAS`, as a graha or a chara karaka) it joins, and those that relate to the bhavas ruled (by cusp and by sign) by the grahas it joins; in Rahu's dasha always the D7 (children) and the D9 (marriage), in Ketu's the D4 (property). A varga relates first to the bhava of its number less multiples of twelve (D40: 4th) and secondarily to the bhavas of its number reduced to one digit, of the sum 1..n reduced, of its square root and of its square reduced.",
   harmony:
-    "Rahu and Ketu work together more harmoniously when one lord is with the other node, when the lords are together or in signs of the same graha, or when they stand in signs of mutual natural friends. Grahas 4th and 10th from the nodes balance them. The nodal axis splits the chart in two sides. A graha on Rahu's side moves (in its own forward motion) from the point opposite Rahu towards Rahu, while Rahu, moving backwards, comes towards it: these grahas urge the native towards Rahu and are part of the quest. A graha on Ketu's side moves towards Ketu: it keeps the native on Ketu and is being resolved and completed. More grahas on one side lean the chart that way.",
+    "Rahu and Ketu work together more harmoniously when one lord is with the other node, when the lords are together or in signs of the same graha, or when they stand in signs of mutual natural friends. Grahas 4th and 10th from the nodes balance them.",
+  halves:
+    "The part of the circle a graha stands in, by ecliptic longitude and not by sign. Everything within 90 degrees of Ketu, before or after it, is Ketu's half: what is familiar and secure, available from early in life, and a reason to stay with Ketu. Everything within 90 degrees of Rahu is Rahu's half: what is reached by going into the new, given more after Rahu matures, and a reason to go there. The nearer the node, the stronger its influence. A graha exactly 90 degrees from both belongs to neither half (`dividing`). From 60 to 120 degrees from both nodes (`between`) the influence of either is very small: these grahas keep their half, can be used the most consciously and are the ones that best balance the two nodes. `leaning` is the half with more grahas.",
+  approach:
+    "The node that reaches a graha first, whichever half the graha stands in. The nodes move backwards through the zodiac, so Rahu approaches the grahas in the 180 degrees before it (from Ketu forwards to Rahu) and Ketu those in the 180 degrees before it (from Rahu forwards to Ketu). A graha Rahu approaches is to be transformed and seen in a new way; one Ketu approaches is to be resolved and completed. Only the longitudes count: the grahas' mean motion is forwards, towards the node that approaches them, and a retrograde graha, or a true node briefly direct, does not change the arc. A graha exactly on a node is `conjunct` and approached by neither. `leaning` is the node that approaches more grahas.",
+  quadrants:
+    "The two splits are independent and are read together. Ketu's half and approached by Ketu: completed within what is familiar. Rahu's half and approached by Rahu: comes alive only by going into Rahu's matters. Ketu's half and approached by Rahu: has given security and still has to be transformed. Rahu's half and approached by Ketu: has to be lived in a new way before it can be completed.",
   joined:
     "Joined means the same sign, as the dasha rules read the rasi chart; `distance` gives how close each graha is, for readings that ask for grahas close to a node.",
-  varga: "Signs, degrees and cusps come from the chart read (the rasi by default), as in the dasha-lord readout.",
+  varga: "Signs, degrees and cusps come from the chart read (the rasi by default), as in the dasha-lord readout. The halves and the approach are arcs of the sky, so they are always those of the rasi longitudes, whichever varga is read.",
 });
 
 // ---------------------------------------------------------------------------
@@ -223,23 +230,53 @@ export type NodeEmphasis = "completion" | "development" | "both" | "even";
 export type NodeEmphasisReason = "ketu-lord-with-ketu" | "rahu-lord-with-ketu" | "rahu-lord-with-rahu" | "ketu-lord-with-rahu";
 export type NodeHarmonyFactor = "lord-with-other-node" | "lords-together" | "lords-in-signs-of-same-graha" | "lords-in-signs-of-mutual-friends";
 
+/** The seven grahas by the node they stand within 90 degrees of (`NODE_READOUT_METHOD.halves`). */
+export interface NodeHalves {
+  rahu: Graha[];
+  ketu: Graha[];
+  /** Exactly 90 degrees from both nodes, in neither half. */
+  dividing: Graha[];
+  /** 60 to 120 degrees from both nodes, both limits included: little influence from either. They are also listed in their half. */
+  between: Graha[];
+  /** The half with more grahas. */
+  leaning: NodeBody | "even";
+  /** Degrees from each node along the ecliptic, 0..180. */
+  distances: Record<Graha, { rahu: number; ketu: number }>;
+}
+
+/** The seven grahas by the node that moves towards them (`NODE_READOUT_METHOD.approach`). */
+export interface NodeApproach {
+  /** Grahas Rahu moves towards: in the 180 degrees before Rahu. */
+  rahu: Graha[];
+  /** Grahas Ketu moves towards: in the 180 degrees before Ketu. */
+  ketu: Graha[];
+  /** Exactly on a node, approached by neither. */
+  conjunct: Graha[];
+  /** The node that approaches more grahas. */
+  leaning: NodeBody | "even";
+}
+
 export interface NodeReadout {
   rahu: NodeReading;
   ketu: NodeReading;
   emphasis: NodeEmphasis;
   emphasisReasons: NodeEmphasisReason[];
   harmony: NodeHarmonyFactor[];
-  /**
-   * The two sides of the nodal axis: Rahu's holds the grahas moving towards Rahu (from the point
-   * opposite it), part of the quest; Ketu's those moving towards Ketu, being completed.
-   */
-  sides: { rahu: Graha[]; ketu: Graha[]; leaning: NodeBody | "even" };
+  /** Where the grahas stand: within 90 degrees of Rahu or of Ketu. */
+  halves: NodeHalves;
+  /** Which backward-moving node reaches each graha first, whichever half it stands in. */
+  approach: NodeApproach;
   method: typeof NODE_READOUT_METHOD;
 }
 
 export interface NodeReadoutOptions extends DashaLordOptions {
   /** Lajjitaadi states of the grahas (from `getAvasthas` or `getLajjitadiAvasthas`). */
   lajjitadi?: Readonly<Partial<Record<Graha, PlanetLajjitadi>>>;
+  /**
+   * Rasi longitudes of the grahas and of Rahu, for `halves` and `approach`. Default: the signs and
+   * degrees of the facts. Give them when the facts are those of another varga.
+   */
+  longitudes?: Readonly<Record<Graha | "rahu", number>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -358,6 +395,39 @@ function readNode(facts: DashaLordFacts, node: NodeBody, readouts: Readonly<Reco
   };
 }
 
+const chartLongitudes = (facts: DashaLordFacts) =>
+  Object.fromEntries([...GRAHAS, "rahu" as const].map((b) => [b, facts.signs[b] * 30 + facts.degrees[b]])) as Record<Graha | "rahu", number>;
+
+/** Absorbs floating-point error at the exact limits, in degrees. */
+const LIMIT_TOLERANCE = 1e-9;
+
+const leaningOf = (rahu: readonly Graha[], ketu: readonly Graha[]): NodeBody | "even" =>
+  rahu.length > ketu.length ? "rahu" : ketu.length > rahu.length ? "ketu" : "even";
+
+/** The two independent splits of the grahas by the nodal axis: where they stand and which node approaches. */
+function splitByNodes(longitudes: Readonly<Record<Graha | "rahu", number>>): { halves: NodeHalves; approach: NodeApproach } {
+  const halves: Omit<NodeHalves, "leaning"> = { rahu: [], ketu: [], dividing: [], between: [], distances: {} as NodeHalves["distances"] };
+  const approach: Omit<NodeApproach, "leaning"> = { rahu: [], ketu: [], conjunct: [] };
+  for (const g of GRAHAS) {
+    // Degrees Rahu has to move backwards to reach the graha; Ketu is always opposite Rahu.
+    const beforeRahu = normalizeDegrees(longitudes.rahu - longitudes[g]);
+    const rahu = Math.min(beforeRahu, 360 - beforeRahu);
+    const ketu = 180 - rahu;
+    halves.distances[g] = { rahu, ketu };
+
+    if (Math.abs(rahu - 90) <= LIMIT_TOLERANCE) halves.dividing.push(g);
+    else halves[rahu < 90 ? "rahu" : "ketu"].push(g);
+    if (Math.min(rahu, ketu) >= 60 - LIMIT_TOLERANCE) halves.between.push(g);
+
+    if (Math.min(rahu, ketu) <= LIMIT_TOLERANCE) approach.conjunct.push(g);
+    else approach[beforeRahu < 180 ? "rahu" : "ketu"].push(g);
+  }
+  return {
+    halves: { ...halves, leaning: leaningOf(halves.rahu, halves.ketu) },
+    approach: { ...approach, leaning: leaningOf(approach.rahu, approach.ketu) },
+  };
+}
+
 /** Read Rahu and Ketu: their lords, the grahas with them, the sub-periods and vargas to examine, and how the pair balances. */
 export function readNodes(facts: DashaLordFacts, options: NodeReadoutOptions = {}): NodeReadout {
   const readouts = Object.fromEntries(GRAHAS.map((g) => [g, readDashaLord(facts, g, options)])) as Record<Graha, DashaLordReadout>;
@@ -388,24 +458,13 @@ export function readNodes(facts: DashaLordFacts, options: NodeReadoutOptions = {
     harmony.push("lords-together");
   }
 
-  // A node's side: the half of the zodiac that ends at the node (from the opposite point forwards to the
-  // node), where the grahas move towards it and the backward-moving node comes towards them.
-  const lon = (b: Graha | NodeBody) => facts.signs[b] * 30 + facts.degrees[b];
-  const sideOf = (node: NodeBody) => GRAHAS.filter((g) => {
-    const behind = ((lon(node) - lon(g)) % 360 + 360) % 360;
-    return behind > 0 && behind < 180;
-  });
-  const rahuSide = sideOf("rahu");
-  const ketuSide = sideOf("ketu");
-  const leaning = rahuSide.length > ketuSide.length ? "rahu" : ketuSide.length > rahuSide.length ? "ketu" : "even";
-
   return {
     rahu,
     ketu,
     emphasis,
     emphasisReasons,
     harmony,
-    sides: { rahu: rahuSide, ketu: ketuSide, leaning },
+    ...splitByNodes(options.longitudes ?? chartLongitudes(facts)),
     method: NODE_READOUT_METHOD,
   };
 }

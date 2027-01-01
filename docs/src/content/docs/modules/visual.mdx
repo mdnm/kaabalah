@@ -53,6 +53,7 @@ import {
 
 - `generateAstroWheelSvg`, `generateSynastryWheelSvg`, `generateTransitWheelSvg`
 - `ASTRO_WHEEL_ASPECT_NATURE`, `ASTRO_WHEEL_MAJOR_ASPECT_SPECS`
+- `generateJyotishChartSvg`
 - `generateGlyphSvg`
 - `generateAstroGlyphSvg`
 - `getAstroGlyph`
@@ -343,6 +344,21 @@ The options are the natal wheel's plus `labels` (`natal`, `transit`) and `layout
 </div>
 
 ---
+
+## Jyotish square charts
+
+### `generateJyotishChartSvg(chart, options?)`
+
+Draws a varga as a square chart. `style: "south"` (default) keeps the signs in place, clockwise, with the lagna's sign tinted and marked by a slash. `style: "north"` keeps the houses in place, counterclockwise from the top diamond, with the number of each sign; it needs the lagna. `chart` is the result of `getVargaChart`, with optional `cusps` (`{ bhava, signIndex }[]`) written as Roman numerals.
+
+```typescript
+import { getVargaChart } from 'kaabalah/astrology';
+import { generateJyotishChartSvg } from 'kaabalah/visual';
+
+const svg = generateJyotishChartSvg(getVargaChart(longitudes, 9), { style: 'north', theme: 'auto' });
+```
+
+Options: `style`, `theme` (`light`, `dark` or `auto`), `background`, `size`, `title`, `degrees` (whole degrees beside each body, on by default). CLI: `astrology:jyotish-chart`.
 
 ## Glyphs
 

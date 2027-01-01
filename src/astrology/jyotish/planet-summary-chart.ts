@@ -5,7 +5,7 @@
 
 import { DEFAULT_NODE_CONVENTION } from "./frames";
 import { HouseSystem, calculateHousesAtJulianDay } from "../swisseph";
-import { julianDayOf, mergeEphemerisUsage, type EphemerisUsage, type JyotishEphemeris, type NodeConvention } from "./bodies";
+import { EphemerisTracker, julianDayOf, mergeEphemerisUsage, type EphemerisUsage, type JyotishEphemeris, type NodeConvention } from "./bodies";
 import type { DashaLordCusps } from "./dasha-lord-chart";
 import { READOUT_BODIES, type ReadoutBody } from "./dasha-lord";
 import { calculateDhruvaChart } from "./dhruva";
@@ -13,6 +13,7 @@ import { normalizeDegrees } from "./frames";
 import type { NakshatraFrame } from "./index";
 import { calculateLahiriChart } from "./lahiri";
 import type { NakshatraPlacement } from "./nakshatra";
+import { getPrimeVerticalFacts, type CombustionMethod } from "./prime-vertical";
 import { readPlanetSummaries, type PlanetSummaryOptions, type PlanetSummaryReading } from "./planet-summary";
 
 export interface PlanetSummaryChartInput extends PlanetSummaryOptions {
@@ -27,7 +28,9 @@ export interface PlanetSummaryChartInput extends PlanetSummaryOptions {
   node?: NodeConvention;
   /** Bhava cusps: "campanus" (default), "sripati" (Porphyry) or "none". */
   cusps?: DashaLordCusps;
-  /** Default true. Untimed: no Moon, lagna, houses or cusps. */
+  /** Combustion by the setting of the planet and the Sun ("setting", default) or on the prime vertical. */
+  combustion?: CombustionMethod;
+  /** Default true. Untimed: no Moon, lagna, houses, cusps or combustion. */
   timed?: boolean;
   ephemeris?: JyotishEphemeris;
   strictEphemeris?: boolean;
@@ -80,14 +83,20 @@ export function getPlanetSummaryChart(input: PlanetSummaryChartInput): PlanetSum
     cuspLongitudes = list.map(inFrame);
   }
 
+  const tracker = new EphemerisTracker(base.ephemeris, input.strictEphemeris);
+  const nashta = timed
+    ? getPrimeVerticalFacts(julianDayOf(input.date), input.latitude, input.longitude, base.ephemeris, tracker, { combustion: input.combustion }).conditions.nashta
+    : undefined;
+
   const reading = readPlanetSummaries(
     {
       longitudes,
       ...(timed && lagnaPoint ? { lagna: inFrame(lagnaPoint.longitude) } : {}),
       ...(cuspLongitudes ? { cuspLongitudes } : {}),
       nakshatras,
+      nashta,
     },
     { mercury: input.mercury }
   );
-  return { ...reading, frame, nakshatraFrame, cusps, ephemerisUsage: mergeEphemerisUsage(dhruva.ephemerisUsage, lahiri.ephemerisUsage) };
+  return { ...reading, frame, nakshatraFrame, cusps, ephemerisUsage: mergeEphemerisUsage(mergeEphemerisUsage(dhruva.ephemerisUsage, lahiri.ephemerisUsage), tracker.usage()) };
 }

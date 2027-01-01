@@ -50,7 +50,7 @@ describe("getUntimedRobustness", () => {
 
   it("says per karaka whether it holds for the whole window, with the body at each end", () => {
     const r = getUntimedRobustness({ from, to, ...place });
-    expect(r.karakas.roles.map((k) => k.abbreviation)).toEqual(["AK", "AmK", "BK", "MK", "PK", "GK", "DK"]);
+    expect(r.karakas.roles.map((k) => k.abbreviation)).toEqual(["AK", "AmK", "BK", "MK", "PiK", "GK", "DK"]);
     const start = getJyotishChart({ date: from, ...place }).karakas!.entries;
     const end = getJyotishChart({ date: to, ...place }).karakas!.entries;
     for (const [i, role] of r.karakas.roles.entries()) {

@@ -17,14 +17,17 @@ import {
   getCompoundRelationship,
   getDegreeDignity,
   getDignity,
+  getDignityValue,
   getNaturalRelationship,
   getMercuryNature,
   type CompoundRelationship,
   type Dignity,
+  type DignityEffect,
   type Graha,
   type MercuryNature,
   type MercuryRule,
 } from "./relationships";
+import type { NashtaFact } from "./prime-vertical";
 
 export const PLANET_SUMMARY_METHOD = Object.freeze({
   houses:
@@ -33,6 +36,8 @@ export const PLANET_SUMMARY_METHOD = Object.freeze({
     "Gentle: Jupiter, Venus, the waxing Moon (0 up to 180 degrees ahead of the Sun) and Mercury by its company in the sign (`mercury` rule, majority by default). Cruel: the Sun, Mars, Saturn, Rahu, Ketu and the waning Moon. The Moon also gives its quarter: new from 0, first quarter from 90, full from 180, last quarter from 270 degrees ahead of the Sun.",
   dignity:
     "Exaltation and debilitation (by degree for the Moon and Mercury), mulatrikona and own sign; otherwise the compound relationship of the graha toward its sign lord, natural plus temporary from the rasi signs, read from the graha's own row. Rahu and Ketu have no dignity of their own: they take their sign lord's (`dignityVia`).",
+  combustion:
+    "Combustion by the rule of `COMBUSTION_METHOD` at the place of birth, beside the dignity and not part of it: a combust graha has less capacity to deliver, and so do the bhavas it rules. Never the Sun, Rahu or Ketu; null without a birth time.",
   contacts:
     "Joined: the same sign. Aspecting: whole-sign graha drishti onto the sign (every graha the 7th; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th); Rahu and Ketu cast none. `relation` is how the summarized graha regards each body (compound relationship, its own row); the nodes have no friends or enemies, so it is null for them and toward them. `friends` and `enemies` collect the joined and aspecting bodies with a friendly (friend, great friend) or hostile (enemy, great enemy) relation.",
   cusps: "Bhava cusps are points: a body influences every cusp in its sign; cusps never change the whole-sign house.",
@@ -51,6 +56,8 @@ export interface PlanetSummaryFacts {
   cuspLongitudes?: readonly number[];
   /** Nakshatra placements in the chart's nakshatra frame. Omit to leave `nakshatra` out. */
   nakshatras?: Readonly<Partial<Record<ReadoutBody, NakshatraPlacement>>>;
+  /** Combustion of the Moon to Saturn (`getPrimeVerticalFacts(...).conditions.nashta`). Omit to leave `combustion` null. */
+  nashta?: Readonly<Partial<Record<Exclude<Graha, "sun">, NashtaFact>>>;
 }
 
 export interface PlanetSummaryOptions {
@@ -86,6 +93,10 @@ export interface PlanetSummary {
   dignity: Dignity | null;
   /** For Rahu and Ketu: the sign lord whose dignity they take. */
   dignityVia: Graha | null;
+  /** What that dignity does to the bhavas and points it influences, with its signed value (`DIGNITY_VALUE_METHOD`); null without a dignity. */
+  dignityValue: { effect: DignityEffect; value: number } | null;
+  /** Combustion with its distance from the Sun and orb; null for the Sun, the nodes and when not computed. */
+  combustion: NashtaFact | null;
   joined: PlanetContact[];
   aspectedBy: PlanetContact[];
   friends: ReadoutBody[];
@@ -182,6 +193,8 @@ export function readPlanetSummaries(facts: PlanetSummaryFacts, options: PlanetSu
       ...(mercury ? { mercury } : {}),
       dignity,
       dignityVia: via,
+      dignityValue: dignity ? getDignityValue(dignity) : null,
+      combustion: isNode(body) || body === "sun" ? null : facts.nashta?.[body] ?? null,
       joined,
       aspectedBy,
       friends,

@@ -7,6 +7,10 @@ import { cmdAstrologyDashas } from "./commands/astrology-dashas";
 import { cmdAstrologyDashaLords } from "./commands/astrology-dasha-lords";
 import { cmdAstrologyDashaTexts } from "./commands/astrology-dasha-texts";
 import { cmdAstrologyNodes } from "./commands/astrology-nodes";
+import { cmdAstrologyBhavaIndications } from "./commands/astrology-bhava-indications";
+import { cmdAstrologyBhavas } from "./commands/astrology-bhavas";
+import { cmdAstrologyJyotishChart } from "./commands/astrology-jyotish-chart";
+import { cmdAstrologyRasiDashaSubjects } from "./commands/astrology-rasi-dasha-subjects";
 import { cmdAstrologyPlanetSummary } from "./commands/astrology-planet-summary";
 import { cmdAstrologyVarshaphala } from "./commands/astrology-varshaphala";
 import { cmdAstrologyRectifySahams } from "./commands/astrology-rectify-sahams";
@@ -480,6 +484,18 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
         return;
       case "astrology:planet-summary":
         await cmdAstrologyPlanetSummary(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:bhava-indications":
+        cmdAstrologyBhavaIndications(flags, inputPayload);
+        return;
+      case "astrology:jyotish-chart":
+        await cmdAstrologyJyotishChart(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:rasi-dasha-subjects":
+        cmdAstrologyRasiDashaSubjects(flags, inputPayload);
+        return;
+      case "astrology:bhavas":
+        await cmdAstrologyBhavas(args.slice(1), flags, inputPayload, execution);
         return;
       case "astrology:mudda":
         await cmdAstrologyMudda(args.slice(1), flags, inputPayload, execution);

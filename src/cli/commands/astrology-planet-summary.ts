@@ -66,6 +66,7 @@ export async function cmdAstrologyPlanetSummary(args: string[], flags: Flags, pa
       console.log(
         cliText("  {0} {1} {2}, house {3}, {4}{5}, {6}", [cliValue(p.body), cliValue(p.sign), p.degree.toFixed(2), house, cliValue(p.nature), phase, dignity])
       );
+      if (p.combustion?.nashta) console.log(cliText("      combust: {0} degrees from the Sun (orb {1})", [p.combustion.separation.toFixed(1), p.combustion.orb]));
       console.log(
         cliText("      joined: {0}  aspected by: {1}  friends: {2}  enemies: {3}  cusps: {4}", [
           list(p.joined.map((c) => c.body)),

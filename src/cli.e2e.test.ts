@@ -193,6 +193,10 @@ describe("CLI contract", () => {
       "astrology:dasha-texts",
       "astrology:nodes",
       "astrology:planet-summary",
+      "astrology:bhavas",
+      "astrology:bhava-indications",
+      "astrology:jyotish-chart",
+      "astrology:rasi-dasha-subjects",
       "astrology:mudda",
       "astrology:varshaphala",
       "astrology:rectify-sahams",
@@ -2586,7 +2590,102 @@ describe("chart facts commands", () => {
     expect(all.vargas.map((v: { division: number }) => v.division)).toEqual([1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60]);
     expect(all.karakamsha.sign).toBe("Leo");
     cliError(["astrology:varga", ...BR, "--division=5"], "INVALID_ARGUMENT");
-    cliError(["astrology:varga", ...BR, "--karaka-scheme=9"], "INVALID_ARGUMENT");
+    // The Karakamsha is always read from the seven planets, so there is no scheme to choose.
+    cliError(["astrology:varga", ...BR, "--karaka-scheme=8"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:varga --cusps projects the twelve bhava cusps into each varga, in the frame of the bodies", () => {
+    expect(cli(["astrology:varga", ...BR]).vargas[0].cusps).toBeUndefined();
+    for (const frame of ["tropical", "lahiri", "dhruva"]) {
+      const { vargas, input } = cli(["astrology:varga", ...BR, "--division=1,9", "--cusps=campanus", `--frame=${frame}`]);
+      expect(input.cusps).toBe("campanus");
+      for (const varga of vargas) {
+        expect(varga.cusps.map((c: { cusp: number }) => c.cusp)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+        expect(varga.cusps[0]).toEqual({ cusp: 1, ...varga.placements.lagna });
+        for (const c of varga.cusps) expect(c.house).toBe(((c.signIndex - varga.placements.lagna.signIndex + 12) % 12) + 1);
+      }
+    }
+    const [campanus, sripati] = ["campanus", "sripati"].map((system) =>
+      cli(["astrology:varga", ...BR, "--division=1", `--cusps=${system}`]).vargas[0].cusps);
+    expect(sripati[9]).toEqual(campanus[9]);
+    expect(sripati[1].degree).not.toBeCloseTo(campanus[1].degree, 1);
+    cliError(["astrology:varga", ...BR, "--cusps=placidus"], "INVALID_ARGUMENT");
+    cliError(["astrology:varga", ...BR, "--house-system=campanus"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:varga counts the grahas in angles and adds the profiles on request", () => {
+    const [d1, d9] = cli(["astrology:varga", ...BR, "--division=1,9"]).vargas;
+    for (const v of [d1, d9]) {
+      const inAngles = Object.entries(v.placements as Record<string, { house: number }>)
+        .filter(([body, p]) => !["rahu", "ketu", "lagna"].includes(body) && [1, 4, 7, 10].includes(p.house));
+      expect(v.angular.count).toBe(inAngles.length);
+      expect([...v.angular.grahas].sort()).toEqual(inAngles.map(([body]) => body).sort());
+      expect(v.profile).toBeUndefined();
+    }
+    const withProfile = (...args: string[]) => cli(["astrology:varga", ...BR, "--division=20", "--profiles", ...args]).vargas[0].profile;
+    expect(withProfile()).toMatchObject({ division: 20, language: "en", position: 8, group: { element: "air" } });
+    expect(withProfile("--language=pt-BR").language).toBe("pt");
+  });
+
+  it("astrology:bhavas reads the connections once and each varga's dignities", () => {
+    const out = cli(["astrology:bhavas", ...BR, "--division=1,9", "--from=7"]);
+    expect(out.connections).toHaveLength(12);
+    expect(out.vargas.map((v: { division: number }) => v.division)).toEqual([1, 9]);
+    expect(out.input).toMatchObject({ from: 7, cusps: "campanus", divisions: [1, 9] });
+    // The same signs and cusps as astrology:varga.
+    const varga = cli(["astrology:varga", ...BR, "--division=1,9", "--cusps=campanus"]).vargas;
+    out.vargas.forEach((v: any, i: number) => {
+      for (const [body, b] of Object.entries<any>(v.bodies)) expect(b.signIndex).toBe(varga[i].placements[body].signIndex);
+      expect(v.bhavas.map((b: any) => b.signIndex)).toEqual(varga[i].cusps.map((c: any) => c.signIndex));
+      expect(v.bhavas[6].house).toBe(1);
+    });
+    expect(cli(["astrology:bhavas", ...BR]).vargas.map((v: { division: number }) => v.division)).toEqual([1]);
+    cliError(["astrology:bhavas", ...BR, "--from=13"], "INVALID_ARGUMENT");
+    cliError(["astrology:bhavas", ...BR, "--cusps=none"], "INVALID_ARGUMENT");
+    cliError(["astrology:bhavas", ...BR, "--division=5"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:bhavas --margins adds the time margins", () => {
+    const out = cli(["astrology:bhavas", ...BR, "--division=1,60", "--margins", "--fields=margins,vargas"]);
+    expect(out.margins.vargas.map((v: { division: number }) => v.division)).toEqual([1, 60]);
+    out.margins.vargas.forEach((v: any, i: number) => expect(v.cusps.map((c: any) => c.signIndex)).toEqual(out.vargas[i].bhavas.map((b: any) => b.signIndex)));
+    expect(cli(["astrology:bhavas", ...BR]).margins).toBeUndefined();
+  });
+
+  it("astrology:jyotish-chart draws one varga in both styles", () => {
+    for (const style of ["south", "north"]) {
+      const { svg, input } = cli(["astrology:jyotish-chart", ...BR, `--style=${style}`, "--division=9", "--cusps=campanus"]);
+      expect(svg).toContain(`data-chart-style="${style}"`);
+      expect(svg.match(/data-point=/g)).toHaveLength(10);
+      expect(input).toMatchObject({ division: 9, style });
+    }
+    cliError(["astrology:jyotish-chart", ...BR, "--division=1,9"], "INVALID_ARGUMENT");
+    cliError(["astrology:jyotish-chart", ...BR, "--style=east"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:rasi-dasha-subjects filters by bhava and varga", () => {
+    expect(cli(["astrology:rasi-dasha-subjects"]).dashas).toHaveLength(12);
+    expect(cli(["astrology:rasi-dasha-subjects", "--bhava=10"]).dashas.map((d: { id: string }) => d.id)).toEqual(["trikona"]);
+    expect(cli(["astrology:rasi-dasha-subjects", "--division=9"]).dashas.map((d: { id: string }) => d.id)).toEqual(["drig"]);
+    cliError(["astrology:rasi-dasha-subjects", "--bhava=13"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:jyotish --ayanamsa moves only the sidereal chart", () => {
+    const read = (...args: string[]) => cli(["astrology:jyotish", ...BR, ...args, "--fields=lahiri.ayanamsa,lahiri.ayanamsaName,dhruva.points.moon.nakPos"]);
+    const [lahiri, plane] = [read(), read("--ayanamsa=galactic-plane")];
+    expect(plane.lahiri.ayanamsaName).toBe("galactic-plane");
+    expect((lahiri.lahiri.ayanamsa - plane.lahiri.ayanamsa) * 60).toBeCloseTo(27, 0);
+    expect(plane.dhruva).toEqual(lahiri.dhruva);
+    cliError(["astrology:jyotish", ...BR, "--ayanamsa=raman"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:bhava-indications needs no chart", () => {
+    expect(cli(["astrology:bhava-indications"]).bhavas).toHaveLength(12);
+    expect(cli(["astrology:bhava-indications", "--bhava=9", "--language=pt-BR"]).bhavas[0]).toMatchObject({ bhava: 9, language: "pt" });
+    const conflict = cli(["astrology:bhava-indications", "--matter=conflict"]);
+    expect(conflict.roles.map((r: { bhava: number }) => r.bhava)).toEqual(conflict.bhavas.map((b: { bhava: number }) => b.bhava));
+    cliError(["astrology:bhava-indications", "--bhava=13"], "INVALID_ARGUMENT");
+    cliError(["astrology:bhava-indications", "--matter=weather"], "INVALID_ARGUMENT");
   });
 
   it("astrology:yogakarakas works from an ascendant sign or from birth data", () => {
@@ -2772,7 +2871,7 @@ describe("chart facts commands", () => {
   });
 
   it("astrology:nodes reads Rahu and Ketu through their lords", () => {
-    const out = cli(["astrology:nodes", ...BR, "--fields=rahu,ketu,emphasis,harmony,sides,input,method"]);
+    const out = cli(["astrology:nodes", ...BR, "--fields=rahu,ketu,emphasis,harmony,halves,approach,input,method"]);
     expect(out.rahu.role).toBe("develops");
     expect(out.ketu.role).toBe("completes");
     expect(out.rahu.signIndex).toBe((out.ketu.signIndex + 6) % 12);
@@ -2780,7 +2879,8 @@ describe("chart facts commands", () => {
     expect(out.rahu.importantSubPeriods.map((s: { lord: string }) => s.lord)).toEqual(expect.arrayContaining(["saturn", "venus"]));
     expect(out.ketu.vargas.some((v: { varga: number; always: boolean }) => v.varga === 4 && v.always)).toBe(true);
     expect(["completion", "development", "both", "even"]).toContain(out.emphasis);
-    expect(out.sides.rahu.length + out.sides.ketu.length).toBeLessThanOrEqual(7);
+    expect(out.halves.rahu.length + out.halves.ketu.length + out.halves.dividing.length).toBe(7);
+    expect(out.approach.rahu.length + out.approach.ketu.length + out.approach.conjunct.length).toBe(7);
     expect(out.rahu.importantSubPeriods.map((s: { lord: string }) => s.lord)).toContain("ketu");
     expect(out.input).toMatchObject({ signFrame: "tropical", varga: 1, cusps: "campanus", lajjitadi: true });
     expect(typeof out.method.lordFromNode).toBe("string");
@@ -2798,6 +2898,7 @@ describe("chart facts commands", () => {
     for (const p of out.planets) {
       expect(["smooth", "effort", "challenging"]).toContain(p.houseGroup);
       expect(p.nakshatra).toBeDefined();
+      expect(p.combustion === null).toBe(["sun", "rahu", "ketu"].includes(p.body));
     }
     expect(out.input).toMatchObject({ signFrame: "tropical", nakshatraFrame: "dhruva", cusps: "campanus", untimed: false });
     const untimed = cli(["astrology:planet-summary", ...BR, "--untimed", "--fields=lagna,planets"]);

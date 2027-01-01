@@ -22,6 +22,7 @@ export const COMBUSTION_METHOD = Object.freeze({
     "Default. The difference of the oblique descensions of the planet and the Sun: right ascension plus the ascensional difference, asin(tan(declination) x tan(latitude)). It is the arc of the equator that sets between them, 15 degrees an hour. The setting side is used by day and by night, and whether the planet is ahead of the Sun or behind it. Where the planet or the Sun does not rise or set at that latitude, the difference of their longitudes is used.",
   "prime-vertical": "The distance between the two on the prime vertical (Campanus house positions).",
   orbs: "Moon 12, Mars 17, Mercury 14, Jupiter 11, Venus 10, Saturn 15.",
+  phase: "Setting while the distance from the Sun in longitude shrinks, rising while it grows. Longitude, because the setting difference also swings with the place and the day.",
   exempt: "Retrograde Mercury and Venus, between the Sun and the Earth, are not combust.",
 });
 
@@ -43,6 +44,8 @@ export interface NashtaFact {
   /** Retrograde Mercury or Venus, between the Sun and the Earth: not Nashta even within the orb. */
   exempt: boolean;
   nashta: boolean;
+  /** "setting": nearing the Sun along the zodiac, its effect fading; "rising": moving away, its effect coming back. Given when the speeds are known. */
+  phase?: "setting" | "rising";
 }
 
 export interface PlanetaryWar {
@@ -58,6 +61,8 @@ export interface PlanetaryWar {
   amount?: number;
   /** The loser's Shad Bala over its required strength after the war, when computed: below 1 the loss is severe. */
   loserRatio?: number;
+  /** The winner's Shad Bala over its required strength after the war, when computed: a winner can still be below 1. */
+  winnerRatio?: number;
 }
 
 export interface PrimeVerticalConditions {
@@ -106,6 +111,8 @@ export function getPrimeVerticalConditions(input: {
   retrograde: Readonly<Record<Graha, boolean>>;
   /** Distance of each planet from the Sun by setting (`getSettingSeparation`). */
   settingSeparations?: Readonly<Record<Exclude<Graha, "sun">, number>>;
+  /** Whether each planet nears the Sun or moves away from it (`NashtaFact.phase`). */
+  phases?: Readonly<Partial<Record<Exclude<Graha, "sun">, "setting" | "rising">>>;
   /** Apparent magnitudes of the star planets: recorded on each war, and used to decide it with `brightness`. */
   magnitudes?: Readonly<Partial<Record<Graha, number>>>;
   /**
@@ -122,7 +129,7 @@ export function getPrimeVerticalConditions(input: {
     const orb = NASHTA_ORBS[g];
     const withinOrb = separation <= orb;
     const exempt = (g === "mercury" || g === "venus") && input.retrograde[g];
-    nashta[g] = { separation, method: input.settingSeparations ? "setting" : "prime-vertical", orb, withinOrb, exempt, nashta: withinOrb && !exempt };
+    nashta[g] = { separation, method: input.settingSeparations ? "setting" : "prime-vertical", orb, withinOrb, exempt, nashta: withinOrb && !exempt, ...(input.phases?.[g] ? { phase: input.phases[g] } : {}) };
   }
   const wars: PlanetaryWar[] = [];
   for (let i = 0; i < STAR_PLANETS.length; i++) {
@@ -175,6 +182,13 @@ export function getPrimeVerticalFacts(
   ) as Record<Graha, number>;
   const declinations = Object.fromEntries(GRAHAS.map((g) => [g, bodies.planets[g].declination])) as Record<Graha, number>;
   const retrograde = Object.fromEntries(GRAHAS.map((g) => [g, (geo[g].longitudeSpeed ?? 0) < 0])) as Record<Graha, boolean>;
+  const phases = Object.fromEntries(
+    GRAHAS.filter((g) => g !== "sun").map((g) => {
+      const ahead = ((geo[g].longitude - geo.sun.longitude + 540) % 360) - 180;
+      const gaining = (geo[g].longitudeSpeed ?? 0) - (geo.sun.longitudeSpeed ?? 0);
+      return [g, ahead * gaining < 0 ? "setting" : "rising"];
+    })
+  ) as Record<Exclude<Graha, "sun">, "setting" | "rising">;
   const sunDistance = geo.sun.distance;
   const magnitudes = {} as Record<StarPlanet, number>;
   for (const p of STAR_PLANETS) {
@@ -192,6 +206,6 @@ export function getPrimeVerticalFacts(
     declinations,
     retrograde,
     magnitudes,
-    conditions: getPrimeVerticalConditions({ primeVertical, declinations, retrograde, magnitudes, settingSeparations, brightness: options.brightness }),
+    conditions: getPrimeVerticalConditions({ primeVertical, declinations, retrograde, magnitudes, settingSeparations, phases, brightness: options.brightness }),
   };
 }

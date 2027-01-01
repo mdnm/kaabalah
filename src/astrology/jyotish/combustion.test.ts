@@ -52,12 +52,12 @@ describe("combustion by setting", () => {
     expect(at(retro).venus).toMatchObject({ withinOrb: true, exempt: true, nashta: false });
   });
 
-  it("is the same in the dasha-lord facts, Kopa and relationship capacity", () => {
+  it("is the same in the dasha-lord facts, the avasthas and relationship capacity", () => {
     for (const i of [near, retro]) {
       const nashta = at(i);
       expect(getDashaLordFacts(i).facts.primeVertical!.nashta).toEqual(nashta);
       const other = getAvasthas(i).other;
-      for (const g of GRAHAS) if (g !== "sun") expect(other[g].deeptadi.kopa).toBe(nashta[g].nashta);
+      for (const g of GRAHAS) if (g !== "sun") expect(other[g].deeptadi.combust).toBe(nashta[g].nashta);
       const chart = getJyotishChart(i);
       const lons = getCapacityLongitudes(chart)!;
       const combust = Object.fromEntries(Object.entries(nashta).map(([g, f]) => [g, f.nashta])) as Record<Graha, boolean>;
@@ -68,9 +68,9 @@ describe("combustion by setting", () => {
     }
   });
 
-  it("follows the option in the dasha-lord facts and Kopa", () => {
+  it("follows the option in the dasha-lord facts and the avasthas", () => {
     expect(getDashaLordFacts({ ...near, combustion: "prime-vertical" }).facts.primeVertical!.nashta.mercury.nashta).toBe(false);
-    expect(getAvasthas({ ...near, combustion: "prime-vertical" }).other.mercury.deeptadi.kopa).toBe(false);
+    expect(getAvasthas({ ...near, combustion: "prime-vertical" }).other.mercury.deeptadi.combust).toBe(false);
   });
 
   it("reads the prime vertical in the pure function when no separations are given", () => {

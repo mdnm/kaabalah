@@ -5,7 +5,9 @@ import {
   getRasiDrishti,
   getRasiDrishtiOnSign,
   getSvamsa,
+  getLagnaYogas,
   getYogakarakas,
+  isYogakaraka,
   housesFromKarakamsha,
 } from "./jaimini";
 import { calculateCharaKarakas, type KarakaBody } from "./karakas";
@@ -101,6 +103,46 @@ describe("getYogakarakas", () => {
     expect(planets("Virgo")).toEqual([]);
     expect(planets("Sagittarius")).toEqual([]);
     expect(planets("Pisces")).toEqual([]);
+  });
+});
+
+describe("yogakarakas alone and in pairs", () => {
+  it("reports placement only when signs are given", () => {
+    expect(getYogakarakas("Libra", { saturn: "Capricorn" })[0]).toMatchObject({ planet: "saturn", placed: true });
+    expect(getYogakarakas("Libra", { saturn: "Aries", moon: 0 })[0].placed).toBe(true);
+    expect(getYogakarakas("Libra", { saturn: { signIndex: 11 } })[0].placed).toBe(false);
+    expect(getYogakarakas("Libra", {})[0]).not.toHaveProperty("placed");
+  });
+
+  it("keeps the single planet and the pair as separate facts", () => {
+    const libra = getLagnaYogas("Libra");
+    expect(libra.yogakarakas.map((y) => y.planet)).toEqual(["saturn"]);
+    expect(libra.pair).toEqual({ planets: ["moon", "mercury"], houses: [[10], [9, 12]] });
+    const leo = getLagnaYogas("Leo");
+    expect(leo.yogakarakas.map((y) => y.planet)).toEqual(["mars"]);
+    expect(leo).toMatchObject({ pair: null, named: [], denied: { planets: ["jupiter", "venus"] } });
+    expect(getLagnaYogas("Taurus")).toMatchObject({ pair: null, denied: null, named: ["saturn"] });
+  });
+
+  it("names or refuses only pairs that hold an angle and a trine between them", () => {
+    for (let lagna = 0; lagna < 12; lagna++) {
+      const { pair, denied } = getLagnaYogas(lagna);
+      for (const found of [pair, denied]) {
+        if (!found) continue;
+        const [a, b] = found.houses;
+        const angle = (h: number[]) => h.some((n) => [1, 4, 7, 10].includes(n));
+        const trine = (h: number[]) => h.some((n) => [1, 5, 9].includes(n));
+        expect((angle(a) && trine(b)) || (angle(b) && trine(a))).toBe(true);
+      }
+    }
+  });
+
+  it("counts a planet as a yogakaraka by either definition", () => {
+    expect(isYogakaraka("saturn", "Libra")).toBe(true);
+    expect(isYogakaraka("moon", "Libra")).toBe(true);
+    expect(isYogakaraka("mars", "Leo")).toBe(true);
+    expect(isYogakaraka("jupiter", "Leo")).toBe(false);
+    expect(isYogakaraka("moon", 0)).toBe(false);
   });
 });
 

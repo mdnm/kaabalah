@@ -128,7 +128,7 @@ export function getMoonPosition(
   const nak =
     nakshatraFrame === "lahiri"
       ? nakshatraFromPosition(sidereal.longitude)
-      : dhruvaPlacementFromRightAscension(tracker.calc(jd, Planet.MOON, ephemerisFlags(ephemeris) | CalcFlag.EQUATORIAL).longitude, getDhruvaOrigin(jd));
+      : dhruvaPlacementFromRightAscension(tracker.calc(jd, Planet.MOON, ephemerisFlags(ephemeris) | CalcFlag.EQUATORIAL).longitude, getDhruvaOrigin(jd, { tracker }));
   const signIndex = Math.min(11, Math.floor((rasiFrame === "lahiri" ? sidereal.longitude : tropical) / 30));
   return {
     nakshatraIndex: nak.nakshatraIndex,

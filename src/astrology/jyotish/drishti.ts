@@ -26,7 +26,7 @@ export const SPUTA_DRISHTI_SPECIAL: Readonly<Partial<Record<Graha, Readonly<{ ra
     saturn: { ranges: [[60, 90], [270, 300]], add: 45 },
   });
 
-/** Whole-sign graha drishti: houses (counted from the aspecting planet's sign, itself = 1) each planet aspects in full. */
+/** Whole-sign graha drishti: houses (counted from the aspecting planet's sign, itself = 1) each planet aspects in full. Rahu and Ketu receive aspects but cast none. */
 export const GRAHA_DRISHTI_HOUSES: Readonly<Record<DrishtiBody, readonly number[]>> = Object.freeze({
   sun: [7],
   moon: [7],
@@ -35,8 +35,30 @@ export const GRAHA_DRISHTI_HOUSES: Readonly<Record<DrishtiBody, readonly number[
   mars: [4, 7, 8],
   jupiter: [5, 7, 9],
   saturn: [3, 7, 10],
-  rahu: [7],
-  ketu: [7],
+  rahu: [],
+  ketu: [],
+});
+
+export interface GrahaQualities {
+  temperature: "heating" | "cooling" | null;
+  /** "between": neither dry nor moist to excess. */
+  moisture: "drying" | "moistening" | "between";
+  manner: readonly ("intensifying" | "soothing" | "distancing")[];
+}
+
+/**
+ * The qualities each graha passes on to what it aspects or joins. Moisture: the Sun, Mars and Saturn
+ * dry, the Moon and Venus moist, Mercury and Jupiter between (Jataka Tattva 1.65). Temperature is
+ * null where no heating or cooling is given. Rahu and Ketu cast no graha drishti and have no entry.
+ */
+export const GRAHA_QUALITIES: Readonly<Record<Graha, Readonly<GrahaQualities>>> = Object.freeze({
+  sun: { temperature: "heating", moisture: "drying", manner: [] },
+  moon: { temperature: null, moisture: "moistening", manner: [] },
+  mars: { temperature: "heating", moisture: "drying", manner: ["intensifying"] },
+  mercury: { temperature: null, moisture: "between", manner: [] },
+  jupiter: { temperature: null, moisture: "between", manner: [] },
+  venus: { temperature: "cooling", moisture: "moistening", manner: ["soothing"] },
+  saturn: { temperature: "cooling", moisture: "drying", manner: ["distancing"] },
 });
 
 export const SPUTA_DRISHTI_METHOD = Object.freeze({
@@ -45,7 +67,7 @@ export const SPUTA_DRISHTI_METHOD = Object.freeze({
   special:
     "Default 'curve', BPHS ch. 26 verses 10-12: Saturn (d-30)x2 on 30-60, 60-(d-60)/2 on 60-90, 30+(d-240) on 240-270, (300-d)x2 on 270-300; Mars 15+1.5(d-60) on 60-90, 60-(d-90) on 90-120, 60 on 180-210, 60-(d-210) on 210-240; Jupiter 45+(d-90)/2 on 90-120, 60-2(d-120) on 120-150, 45+(d-210)/2 on 210-240, 15+1.5(270-d) on 240-270 (the transmitted verse ends Jupiter's aspect at 270; this reading ends it at 300). 'additive': Mars +15 on 90-120 and 210-240, Jupiter +30 on 120-150 and 240-270, Saturn +45 on 60-90 and 270-300 (translator's summary), values up to 90.",
   nodes: "Rahu and Ketu cast no aspect unless asked; when asked they use the base curve only.",
-  wholeSign: "Graha drishti by sign: every planet aspects the 7th sign; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th.",
+  wholeSign: "Graha drishti by sign: every planet aspects the 7th sign; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Rahu and Ketu cast none.",
 });
 
 /** Base sputa drishti (virupas) for an angle in degrees, BPHS ch. 26. */

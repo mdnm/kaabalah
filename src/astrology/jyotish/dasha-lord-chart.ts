@@ -31,6 +31,7 @@ import {
   type DashaStartReadout,
   type ReadoutBody,
 } from "./dasha-lord";
+import { calculateCharaKarakas } from "./karakas";
 import { getDashasOnDates, type DashaLookupPeriod } from "./dasha-lookup";
 import { readDashaTexts, type DashaTextExtras, type DashaTextsReading } from "./dasha-texts";
 import { readDeeperDashaTexts } from "./dasha-deeper-texts";
@@ -83,11 +84,6 @@ export interface DashaLordChartFacts {
   warSeverityNotice?: string;
   ephemerisUsage: EphemerisUsage;
 }
-
-/** The teacher's order of the seven chara karakas, highest degree first; the MK is also the PuK. */
-const CHARA_ORDER_7: readonly CharaKarakaRole[] = ["AK", "AmK", "BK", "MK", "PiK", "GK", "DK"];
-/** The Upadesa Sutras order of eight (1.1.14-16): the mother, then the father, then the child. */
-const CHARA_ORDER_8: readonly CharaKarakaRole[] = ["AK", "AmK", "BK", "MK", "PiK", "PuK", "GK", "DK"];
 
 interface Positions {
   tropical: Record<ReadoutBody, number>;
@@ -152,14 +148,12 @@ export function getDashaLordFacts(input: DashaLordChartInput): DashaLordChartFac
   // eight factors with the lagna as the eighth.
   const scheme = input.karakaScheme ?? 7;
   if (scheme !== 7 && scheme !== 8) throw new Error("karakaScheme must be 7 or 8");
-  const factors: { body: Graha | "lagna"; degree: number }[] = GRAHAS.map((g) => ({ body: g, degree: rasiLongitudes[g] % 30 }));
-  if (scheme === 8) factors.push({ body: "lagna", degree: inFrame(campanus.ascendant) % 30 });
-  const ranked = [...factors].sort((a, b) => b.degree - a.degree);
-  const order = scheme === 8 ? CHARA_ORDER_8 : CHARA_ORDER_7;
   const charaKarakas: Partial<Record<CharaKarakaRole, Graha | "lagna">> = {};
-  ranked.forEach((e, i) => {
-    charaKarakas[order[i]] = e.body;
-  });
+  const ranked = calculateCharaKarakas(
+    [...GRAHAS.map((body) => ({ body, degreeInSign: rasiLongitudes[body] % 30 })), { body: "lagna", degreeInSign: inFrame(campanus.ascendant) % 30 }],
+    { scheme, degreeFrame: frame === "lahiri" ? "sidereal" : "tropical" }
+  );
+  for (const { abbreviation, body } of ranked.entries) if (body !== "rahu") charaKarakas[abbreviation] = body;
 
   const pv = getPrimeVerticalFacts(jd, input.latitude, input.longitude, ephemeris, tracker, { brightness: input.warBrightness, combustion: input.combustion });
   // War severity: Shad Bala with the prime-vertical wars.
@@ -170,7 +164,7 @@ export function getDashaLordFacts(input: DashaLordChartInput): DashaLordChartFac
       const sb = getShadBala({ date: input.date, latitude: input.latitude, longitude: input.longitude, frame, node: input.node, ephemeris, yuddha: "prime-vertical", yuddhaBrightness: input.warBrightness });
       wars = wars.map((w) => {
         const fought = sb.wars.find((x) => x.winner === w.winner && x.loser === w.loser);
-        return { ...w, ...(fought ? { amount: fought.amount, loserRatio: sb.planets[w.loser].ratio } : {}) };
+        return { ...w, ...(fought ? { amount: fought.amount, loserRatio: sb.planets[w.loser].ratio, winnerRatio: sb.planets[w.winner].ratio } : {}) };
       });
     } catch (error) {
       warSeverityNotice = error instanceof Error ? error.message : String(error);

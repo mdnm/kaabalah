@@ -244,6 +244,31 @@ export function icrsToFk5OfDate(
   return fromUnit(apply(mul(prec, bias), toUnit(rightAscensionIcrs, declinationIcrs)));
 }
 
+const SPEED_OF_LIGHT_AU_PER_DAY = 173.14463267424;
+
+export interface ApparentPlaceFacts {
+  meanObliquity: number;
+  trueObliquity: number;
+  /** Nutation in longitude, degrees. */
+  nutationInLongitude: number;
+  /** The Earth's velocity in au per day, on the true equator and equinox of date. */
+  earthVelocity: readonly [number, number, number];
+}
+
+/**
+ * Apparent geocentric place of a star, on the true equator and equinox of date, from its mean place of
+ * date: nutation, then annual aberration to first order in v/c (the rest is below 0.001 arcsec).
+ */
+export function apparentPlaceOfDate(mean: EquatorialCoordinate, facts: ApparentPlaceFacts): EquatorialCoordinate {
+  const nutation = mul(
+    rotX(-facts.trueObliquity * DEG),
+    mul(rotZ(-facts.nutationInLongitude * DEG), rotX(facts.meanObliquity * DEG))
+  );
+  const [x, y, z] = apply(nutation, toUnit(mean.rightAscension, mean.declination));
+  const [vx, vy, vz] = facts.earthVelocity;
+  return fromUnit([x + vx / SPEED_OF_LIGHT_AU_PER_DAY, y + vy / SPEED_OF_LIGHT_AU_PER_DAY, z + vz / SPEED_OF_LIGHT_AU_PER_DAY]);
+}
+
 /** Right ascension (degrees) of an ecliptic point on the ecliptic (beta = 0) of obliquity `obliquityDegrees`. */
 export function ecliptic0ToRightAscension(longitude: number, obliquityDegrees: number): number {
   const l = longitude * DEG;

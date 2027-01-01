@@ -108,7 +108,7 @@ export const PANCHAVARGIYA_POINTS: Readonly<Record<PanchavargiyaComponent, Reado
   rasi: { own: 30, friend: 22.5, neutral: 15, enemy: 7.5 },
   hadda: { own: 15, friend: 11.25, neutral: 7.5, enemy: 3.75 },
   drekkana: { own: 10, friend: 7.5, neutral: 5, enemy: 2.5 },
-  navamsa: { own: 5, friend: 3.75, neutral: 2.5, enemy: 1.5 },
+  navamsa: { own: 5, friend: 3.75, neutral: 2.5, enemy: 1.25 },
 });
 
 export interface PanchavargiyaPart {
@@ -132,14 +132,14 @@ export interface PanchavargiyaBala {
 }
 
 /** Panchavargiya Bala of every graha from the annual chart's longitudes (one frame). */
-/** Points of a navamsa lord that is an enemy: 1.5 (default) or 1.25, the strict quarter of 5. */
+/** Points of a navamsa lord that is an enemy: 1.25 (default, a quarter of 5 as in the other parts) or the 1.5 of some later tables. */
 export type NavamsaEnemyPoints = 1.5 | 1.25;
 
 export function getPanchavargiyaBala(
   longitudes: Readonly<Record<Graha, number>>,
   options: { navamsaEnemy?: NavamsaEnemyPoints } = {}
 ): Record<Graha, PanchavargiyaBala> {
-  const navamsaEnemy = options.navamsaEnemy ?? 1.5;
+  const navamsaEnemy = options.navamsaEnemy ?? PANCHAVARGIYA_POINTS.navamsa.enemy;
   if (navamsaEnemy !== 1.5 && navamsaEnemy !== 1.25) throw new Error("navamsaEnemy must be 1.5 or 1.25");
   const signs = Object.fromEntries(GRAHAS.map((g) => [g, signOf(longitudes[g])])) as Record<Graha, number>;
   const part = (planet: Graha, component: PanchavargiyaComponent, lord: Graha): PanchavargiyaPart => {
@@ -328,7 +328,7 @@ export const TAJIKA_METHOD = Object.freeze({
   friendship:
     "Positional only, in the chart read: 5/9 (open) and 3/11 (secret) friends; same sign, 7th (open) and 4/10 (secret) enemies; 2/12 and 6/8 neutral. Used for the Panchavargiya lords too.",
   panchavargiya:
-    "Rasi 30, Hadda 15, Tajika drekkana 10, navamsa 5 points for own; friend 3/4, neutral 1/2, enemy 1/4 (the navamsa enemy 1.5 by default; `navamsaEnemy: 1.25` takes the strict quarter, as Tajika Nilakanthi tabulates it); plus Uccha Bala (distance from deep debilitation / 9); total / 4, at most 20. The friendship is the position of the division's lord in the annual chart.",
+    "Rasi 30, Hadda 15, Tajika drekkana 10, navamsa 5 points for own; friend 3/4, neutral 1/2, enemy 1/4 (`navamsaEnemy: 1.5` takes the value some later tables print for a navamsa enemy); plus Uccha Bala (distance from deep debilitation / 9); total / 4, at most 20. The friendship is the position of the division's lord in the annual chart.",
   hadda: "Egyptian terms (Hadda) as tabulated for Varshaphala, Scorpio Mars, Venus, Mercury, Jupiter, Saturn.",
   drekkana: "Tajika drekkanas: faces in Chaldean order beginning with Mars at 0 Aries.",
   uccha: "Deep exaltation points of BPHS (Saturn 20 Libra, so deep debilitation 20 Aries).",

@@ -251,7 +251,7 @@ export async function cmdAstrologyAvasthas(args: string[], flags: Flags, payload
     }
     console.log(cliText("\nBaladi / Jagradadi / Deeptadi\n"));
     for (const [g, o] of Object.entries(result.other)) {
-      const flagsText = [o.deeptadi.vikala ? "vikala" : "", o.deeptadi.kopa ? "kopa" : ""].filter(Boolean).join(", ");
+      const flagsText = [...o.deeptadi.states.slice(1), ...(["combust", "nipeedita", "retrograde"] as const).filter((f) => o.deeptadi[f] === true)].join(", ");
       console.log(cliText("  {0} {1} / {2} / {3}{4}", [cliValue(g.padEnd(8)), o.baladi.state, o.jagradadi, o.deeptadi.state, flagsText ? ` (${flagsText})` : ""]));
     }
     console.log(cliText("\nShayanadi ({0} amsa, ghati {1})\n", [result.shayanadi.amsa, result.shayanadi.ghati]));

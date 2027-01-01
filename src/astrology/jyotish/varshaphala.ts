@@ -80,7 +80,7 @@ export interface VarshaphalaInput {
   sahamCusps?: SahamCuspSystem;
   /** When the Muntha lord takes the year (see `getTajikaYearLord`). Default "winner". */
   munthaFallback?: "winner" | "all";
-  /** Panchavargiya navamsa enemy points: 1.5 (default) or 1.25. */
+  /** Panchavargiya navamsa enemy points: 1.25 (default) or 1.5. */
   navamsaEnemy?: 1.5 | 1.25;
   /** How the Patyayini and Hadda dasa shares become dates. */
   dasaTiming?: TajikaDasaTimingOptions;

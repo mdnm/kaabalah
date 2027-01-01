@@ -1,0 +1,567 @@
+{
+  "groups": {
+    "1": {
+      "element": "ether",
+      "name": {
+        "en": "Concrete existence",
+        "pt": "Existência concreta"
+      },
+      "description": {
+        "en": "The concrete things and people that make up a life: body, means, siblings, property, children, partner, work, parents. Like ether, they make the space a person lives and chooses in.",
+        "pt": "As coisas e pessoas concretas que formam uma vida: corpo, meios, irmãos, bens, filhos, cônjuge, trabalho, pais. Como o éter, criam o espaço em que a pessoa vive e escolhe."
+      },
+      "question": {
+        "en": "What is there in my life?",
+        "pt": "O que existe na minha vida?"
+      }
+    },
+    "2": {
+      "element": "air",
+      "name": {
+        "en": "Relation to what exists",
+        "pt": "Relação com o que existe"
+      },
+      "description": {
+        "en": "How a person moves toward what the first group shows: open to it, devoted to it, understanding it. Like air, it moves and connects.",
+        "pt": "Como a pessoa se move em direção ao que o primeiro grupo mostra: aberta, devotada, compreendendo. Como o ar, move e conecta."
+      },
+      "question": {
+        "en": "Can I enjoy, love and understand it?",
+        "pt": "Consigo desfrutar, amar e compreender isso?"
+      }
+    },
+    "3": {
+      "element": "fire",
+      "name": {
+        "en": "Strength and obstacles",
+        "pt": "Força e obstáculos"
+      },
+      "description": {
+        "en": "The hunger that closeness wakes, the abilities that answer it and the troubles on the way. Like fire, it asks for effort.",
+        "pt": "A fome que a proximidade desperta, as capacidades que respondem a ela e as dificuldades do caminho. Como o fogo, pede esforço."
+      },
+      "question": {
+        "en": "Can I make the effort and overcome what stands in the way?",
+        "pt": "Consigo fazer o esforço e vencer o que está no caminho?"
+      }
+    },
+    "4": {
+      "element": "water",
+      "name": {
+        "en": "Cohesion and merit",
+        "pt": "Coesão e mérito"
+      },
+      "description": {
+        "en": "Whether things hold together long enough to grow and ripen. Like water, it binds.",
+        "pt": "Se as coisas se mantêm unidas o bastante para crescer e amadurecer. Como a água, une."
+      },
+      "question": {
+        "en": "Does it hold together and mature?",
+        "pt": "Isso se mantém unido e amadurece?"
+      }
+    },
+    "5": {
+      "element": "earth",
+      "name": {
+        "en": "Physical realization",
+        "pt": "Realização física"
+      },
+      "description": {
+        "en": "What in the end takes up a person's time, energy and resources. Like earth, it is what is actually built and kept.",
+        "pt": "O que afinal ocupa o tempo, a energia e os recursos da pessoa. Como a terra, é o que de fato se constrói e se mantém."
+      },
+      "question": {
+        "en": "Do I have the time, energy and means to live it?",
+        "pt": "Tenho tempo, energia e meios para viver isso?"
+      }
+    }
+  },
+  "vargas": {
+    "1": {
+      "title": {
+        "en": "Body",
+        "pt": "Corpo"
+      },
+      "description": {
+        "en": "The body and the path of life it travels; everything the other vargas show is met along it.",
+        "pt": "O corpo e o caminho de vida que ele percorre; tudo o que as outras vargas mostram é encontrado nele."
+      },
+      "matters": {
+        "en": [
+          "body",
+          "path of life"
+        ],
+        "pt": [
+          "corpo",
+          "caminho de vida"
+        ]
+      }
+    },
+    "2": {
+      "title": {
+        "en": "Accomplishment",
+        "pt": "Realização material"
+      },
+      "description": {
+        "en": "The means to meet one's responsibilities, for oneself and for those one provides for.",
+        "pt": "Os meios para cumprir as próprias responsabilidades, consigo e com quem se sustenta."
+      },
+      "matters": {
+        "en": [
+          "wealth",
+          "resources",
+          "responsibilities"
+        ],
+        "pt": [
+          "riqueza",
+          "recursos",
+          "responsabilidades"
+        ]
+      }
+    },
+    "3": {
+      "title": {
+        "en": "Siblings",
+        "pt": "Irmãos"
+      },
+      "description": {
+        "en": "Happiness with siblings: the bond and how well they get along.",
+        "pt": "A felicidade com os irmãos: o vínculo e como se dão."
+      },
+      "matters": {
+        "en": [
+          "siblings"
+        ],
+        "pt": [
+          "irmãos"
+        ]
+      }
+    },
+    "4": {
+      "title": {
+        "en": "Fortune",
+        "pt": "Fortuna"
+      },
+      "description": {
+        "en": "One's share of the world beyond what is needed: savings, property, comforts.",
+        "pt": "A parte do mundo que cabe a cada um além do necessário: reservas, imóveis, confortos."
+      },
+      "matters": {
+        "en": [
+          "fortune",
+          "property",
+          "savings"
+        ],
+        "pt": [
+          "fortuna",
+          "imóveis",
+          "reservas"
+        ]
+      }
+    },
+    "7": {
+      "title": {
+        "en": "Offspring",
+        "pt": "Descendência"
+      },
+      "description": {
+        "en": "Children and later generations; more widely, what a partnership brings forth.",
+        "pt": "Filhos e gerações seguintes; de modo mais amplo, o que uma parceria gera."
+      },
+      "matters": {
+        "en": [
+          "children",
+          "grandchildren",
+          "fruits of a partnership"
+        ],
+        "pt": [
+          "filhos",
+          "netos",
+          "frutos de uma parceria"
+        ]
+      }
+    },
+    "9": {
+      "title": {
+        "en": "Spouse and way of life",
+        "pt": "Cônjuge e modo de vida"
+      },
+      "description": {
+        "en": "The spouse, and the committed way of life that anchors and narrows the path; marriage is its most common form.",
+        "pt": "O cônjuge, e o modo de vida assumido que ancora e estreita o caminho; o casamento é sua forma mais comum."
+      },
+      "matters": {
+        "en": [
+          "spouse",
+          "marriage",
+          "commitment"
+        ],
+        "pt": [
+          "cônjuge",
+          "casamento",
+          "compromisso"
+        ]
+      }
+    },
+    "10": {
+      "title": {
+        "en": "Great deeds",
+        "pt": "Grandes feitos"
+      },
+      "description": {
+        "en": "The great things a person does and their fruits, usually through work.",
+        "pt": "As grandes coisas que a pessoa faz e seus frutos, em geral pelo trabalho."
+      },
+      "matters": {
+        "en": [
+          "achievements",
+          "career"
+        ],
+        "pt": [
+          "conquistas",
+          "carreira"
+        ]
+      }
+    },
+    "12": {
+      "title": {
+        "en": "Parents",
+        "pt": "Pais"
+      },
+      "description": {
+        "en": "Parents and ancestors: the relationship with them and what comes from them.",
+        "pt": "Pais e ancestrais: a relação com eles e o que vem deles."
+      },
+      "matters": {
+        "en": [
+          "parents",
+          "ancestors"
+        ],
+        "pt": [
+          "pais",
+          "ancestrais"
+        ]
+      }
+    },
+    "16": {
+      "title": {
+        "en": "Happiness",
+        "pt": "Felicidade"
+      },
+      "description": {
+        "en": "Happiness and unhappiness with vehicles, the body being the first of them: how comfortably one rides through life, and how open one is to what comes.",
+        "pt": "Felicidade e infelicidade com veículos, sendo o corpo o primeiro deles: o conforto com que se atravessa a vida e a abertura ao que vem."
+      },
+      "matters": {
+        "en": [
+          "vehicles",
+          "emotional well-being",
+          "openness"
+        ],
+        "pt": [
+          "veículos",
+          "bem-estar emocional",
+          "abertura"
+        ]
+      }
+    },
+    "20": {
+      "title": {
+        "en": "Devotion",
+        "pt": "Devoção"
+      },
+      "description": {
+        "en": "Worship, and the capacity to bond with something through love.",
+        "pt": "Adoração, e a capacidade de se vincular a algo pelo amor."
+      },
+      "matters": {
+        "en": [
+          "worship",
+          "devotion",
+          "bonding"
+        ],
+        "pt": [
+          "adoração",
+          "devoção",
+          "vínculo"
+        ]
+      }
+    },
+    "24": {
+      "title": {
+        "en": "Knowledge",
+        "pt": "Conhecimento"
+      },
+      "description": {
+        "en": "Learning, and the understanding that connects a person to what is understood.",
+        "pt": "O aprendizado, e a compreensão que liga a pessoa ao que é compreendido."
+      },
+      "matters": {
+        "en": [
+          "learning",
+          "understanding"
+        ],
+        "pt": [
+          "aprendizado",
+          "compreensão"
+        ]
+      }
+    },
+    "27": {
+      "title": {
+        "en": "Strengths and weaknesses",
+        "pt": "Forças e fraquezas"
+      },
+      "description": {
+        "en": "Talents, skills and focus, and where they are lacking: the capacity to deal with problems.",
+        "pt": "Talentos, habilidades e foco, e onde faltam: a capacidade de lidar com problemas."
+      },
+      "matters": {
+        "en": [
+          "talents",
+          "skills",
+          "focus"
+        ],
+        "pt": [
+          "talentos",
+          "habilidades",
+          "foco"
+        ]
+      }
+    },
+    "30": {
+      "title": {
+        "en": "Misfortune",
+        "pt": "Infortúnio"
+      },
+      "description": {
+        "en": "The suffering and misfortunes met on the way, those of the body included.",
+        "pt": "O sofrimento e os infortúnios encontrados no caminho, inclusive os do corpo."
+      },
+      "matters": {
+        "en": [
+          "suffering",
+          "misfortune",
+          "difficulties"
+        ],
+        "pt": [
+          "sofrimento",
+          "infortúnio",
+          "dificuldades"
+        ]
+      }
+    },
+    "40": {
+      "title": {
+        "en": "Auspicious and inauspicious effects",
+        "pt": "Efeitos auspiciosos e inauspiciosos"
+      },
+      "description": {
+        "en": "Merited good and bad fortune in every area; its effects tend to the extremes.",
+        "pt": "A boa e a má fortuna merecidas em todas as áreas; seus efeitos tendem aos extremos."
+      },
+      "matters": {
+        "en": [
+          "merited luck",
+          "lasting or not"
+        ],
+        "pt": [
+          "sorte merecida",
+          "durar ou não"
+        ]
+      }
+    },
+    "45": {
+      "title": {
+        "en": "All effects",
+        "pt": "Todos os efeitos"
+      },
+      "description": {
+        "en": "Every area of life: with the D60, the underlying extent of what the other vargas show.",
+        "pt": "Todas as áreas da vida: com a D60, o alcance de fundo do que as outras vargas mostram."
+      },
+      "matters": {
+        "en": [
+          "every area",
+          "underlying potential"
+        ],
+        "pt": [
+          "todas as áreas",
+          "potencial de fundo"
+        ]
+      }
+    },
+    "60": {
+      "title": {
+        "en": "All effects, with most weight",
+        "pt": "Todos os efeitos, com maior peso"
+      },
+      "description": {
+        "en": "Every area of life, and the varga with the greatest weight: strong planets here make up for much elsewhere, and weak ones take away from it.",
+        "pt": "Todas as áreas da vida, e a varga de maior peso: planetas fortes aqui compensam muito nas outras, e os fracos tiram delas."
+      },
+      "matters": {
+        "en": [
+          "every area",
+          "what becomes lived reality"
+        ],
+        "pt": [
+          "todas as áreas",
+          "o que se torna realidade vivida"
+        ]
+      }
+    }
+  },
+  "matters": {
+    "path-of-life": {
+      "name": {
+        "en": "Path of life",
+        "pt": "Caminho de vida"
+      },
+      "vargas": [
+        1
+      ]
+    },
+    "responsibilities": {
+      "name": {
+        "en": "Making ends meet",
+        "pt": "Dar conta das despesas"
+      },
+      "vargas": [
+        2
+      ]
+    },
+    "wealth": {
+      "name": {
+        "en": "Accumulated wealth and property",
+        "pt": "Riqueza acumulada e imóveis"
+      },
+      "vargas": [
+        4
+      ]
+    },
+    "siblings": {
+      "name": {
+        "en": "Siblings",
+        "pt": "Irmãos"
+      },
+      "vargas": [
+        3
+      ]
+    },
+    "children": {
+      "name": {
+        "en": "Children",
+        "pt": "Filhos"
+      },
+      "vargas": [
+        7
+      ]
+    },
+    "marriage": {
+      "name": {
+        "en": "Marriage and commitment",
+        "pt": "Casamento e compromisso"
+      },
+      "vargas": [
+        9
+      ]
+    },
+    "achievements": {
+      "name": {
+        "en": "Great accomplishments",
+        "pt": "Grandes realizações"
+      },
+      "vargas": [
+        10
+      ]
+    },
+    "parents": {
+      "name": {
+        "en": "Parents",
+        "pt": "Pais"
+      },
+      "vargas": [
+        12
+      ]
+    },
+    "parents-and-siblings": {
+      "name": {
+        "en": "How parents treat the siblings",
+        "pt": "Como os pais tratam os irmãos"
+      },
+      "vargas": [
+        12,
+        3
+      ]
+    },
+    "happiness": {
+      "name": {
+        "en": "Emotional satisfaction",
+        "pt": "Satisfação emocional"
+      },
+      "vargas": [
+        16
+      ]
+    },
+    "devotion": {
+      "name": {
+        "en": "Devotion",
+        "pt": "Devoção"
+      },
+      "vargas": [
+        20
+      ]
+    },
+    "knowledge": {
+      "name": {
+        "en": "Knowledge and understanding",
+        "pt": "Conhecimento e compreensão"
+      },
+      "vargas": [
+        24
+      ]
+    },
+    "inner-relation": {
+      "name": {
+        "en": "How one relates inwardly to anything",
+        "pt": "Como a pessoa se relaciona por dentro com algo"
+      },
+      "vargas": [
+        16,
+        20,
+        24
+      ]
+    },
+    "talents": {
+      "name": {
+        "en": "Natural talents",
+        "pt": "Talentos naturais"
+      },
+      "vargas": [
+        27
+      ]
+    },
+    "bodily-misfortune": {
+      "name": {
+        "en": "Misfortunes of the body (in the D4, its 1st bhava)",
+        "pt": "Infortúnios do corpo (na D4, o 1º bhava)"
+      },
+      "vargas": [
+        30,
+        1,
+        4
+      ]
+    },
+    "extent": {
+      "name": {
+        "en": "What limits or widens the whole",
+        "pt": "O que limita ou amplia o conjunto"
+      },
+      "vargas": [
+        45,
+        60
+      ]
+    }
+  }
+}

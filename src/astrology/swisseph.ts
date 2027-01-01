@@ -1637,6 +1637,9 @@ export const SWISS_ECL_NUT = -1;
 /** Swiss Ephemeris sidereal mode id for Lahiri (SE_SIDM_LAHIRI). */
 export const SWISS_SIDM_LAHIRI = 1;
 
+/** Swiss Ephemeris sidereal mode id for the galactic plane at the middle of Mula (SE_SIDM_GALEQU_MULA). */
+export const SWISS_SIDM_GALACTIC_PLANE_MULA = 33;
+
 /**
  * Calculate one body at an explicit UT Julian day with explicit Swiss flags
  * (a bitwise OR of {@link CalcFlag}). `body` may be a {@link Planet} or

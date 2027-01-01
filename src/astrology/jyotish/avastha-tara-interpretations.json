@@ -176,56 +176,70 @@
         "pt": "Aflito"
       },
       "summary": {
-        "en": "A planet in an enemy's sign is miserable: its matters are lived with discomfort and unhappiness.",
-        "pt": "Um planeta em signo inimigo está aflito: seus assuntos são vividos com desconforto e infelicidade."
+        "en": "A planet in the sign of an enemy or a great enemy is miserable: its matters are lived with discomfort and unhappiness.",
+        "pt": "Um planeta em signo de inimigo ou de grande inimigo está aflito: seus assuntos são vividos com desconforto e infelicidade."
       },
       "text": {
-        "en": "Dukhita belongs to the planet in an enemy's sign. Placed among hostile surroundings, it suffers, and the native tends to feel distress around its significations, the houses it rules and the house it occupies. Its dasa or bhukti often carries a sense of sorrow or dissatisfaction. It remains possible to accomplish something worthwhile while feeling this way, since the state describes the emotional weather and the stresses that accompany an activity, not the outcome of the activity.",
-        "pt": "Dukhita pertence ao planeta em signo inimigo. Cercado por um ambiente hostil, ele sofre, e o nativo tende a sentir aflição em torno de seus significados, das casas que rege e da casa que ocupa. Sua dasa ou bhukti costuma trazer sensação de tristeza ou insatisfação. Ainda é possível realizar algo valioso sentindo-se assim, pois o estado descreve o clima emocional e as tensões que acompanham uma atividade, não o resultado dela."
+        "en": "Dukhita belongs to the planet in the sign of an enemy or a great enemy. Placed among hostile surroundings, it suffers, and the native tends to feel distress around its significations, the houses it rules and the house it occupies. Its dasa or bhukti often carries a sense of sorrow or dissatisfaction. It remains possible to accomplish something worthwhile while feeling this way, since the state describes the emotional weather and the stresses that accompany an activity, not the outcome of the activity.",
+        "pt": "Dukhita pertence ao planeta em signo de inimigo ou de grande inimigo. Cercado por um ambiente hostil, ele sofre, e o nativo tende a sentir aflição em torno de seus significados, das casas que rege e da casa que ocupa. Sua dasa ou bhukti costuma trazer sensação de tristeza ou insatisfação. Ainda é possível realizar algo valioso sentindo-se assim, pois o estado descreve o clima emocional e as tensões que acompanham uma atividade, não o resultado dela."
       }
     },
     "khala": {
       "title": {
-        "en": "Cruelly treated",
-        "pt": "Maltratado"
+        "en": "Low",
+        "pt": "Rebaixado"
       },
       "summary": {
-        "en": "A planet in a great enemy's sign suffers harshness: its matters feel hostile, bitter and hard to bear.",
-        "pt": "Um planeta em signo de grande inimigo sofre dureza: seus assuntos parecem hostis, amargos e difíceis de suportar."
+        "en": "A debilitated planet is low: its matters reach a bottom point and ask for attention.",
+        "pt": "Um planeta debilitado está rebaixado: seus assuntos chegam a um ponto baixo e pedem atenção."
       },
       "text": {
-        "en": "Khala belongs to the planet in the sign of a great enemy. It is treated harshly, and the native tends to experience its significations, the houses it rules and the house it occupies as areas of cruelty, either receiving rough treatment or meeting these matters with a hardened attitude. Periods of such a planet can feel bitter and combative. As with every Deeptadi state, it shows how the native feels and the strain carried, while the concrete events are read elsewhere.",
-        "pt": "Khala pertence ao planeta no signo de um grande inimigo. Ele é tratado com dureza, e o nativo tende a viver seus significados, as casas que rege e a casa que ocupa como áreas de crueldade, seja recebendo tratamento áspero, seja encarando esses assuntos com atitude endurecida. Os períodos de tal planeta podem parecer amargos e combativos. Como todo estado Deeptadi, mostra como o nativo se sente e a tensão que carrega, enquanto os fatos concretos são lidos em outro lugar."
-      }
-    },
-    "bhita": {
-      "title": {
-        "en": "Alarmed",
-        "pt": "Alarmado"
-      },
-      "summary": {
-        "en": "A debilitated planet is alarmed: its matters reach a low point that demands attention.",
-        "pt": "Um planeta debilitado está alarmado: seus assuntos chegam a um ponto baixo que exige atenção."
-      },
-      "text": {
-        "en": "Bhita belongs to the debilitated planet. Having reached its lowest point, it creates enough trouble that its issues can no longer be ignored, which is why it is felt as alarm. Debilitation also carries the sense of lowness and pettiness, so the native may encounter meanness around the planet's significations, the houses it rules and the house it occupies, either acting it out or receiving it from others. Its periods tend to be lived with anxiety and a pressing need to deal with what has been neglected.",
-        "pt": "Bhita pertence ao planeta debilitado. Tendo chegado ao ponto mais baixo, ele causa problemas suficientes para que seus temas não possam mais ser ignorados, e por isso é sentido como alarme. A debilitação também traz a ideia de baixeza e mesquinhez, de modo que o nativo pode encontrar mesquinharia em torno dos significados do planeta, das casas que rege e da casa que ocupa, seja praticando-a, seja recebendo-a. Seus períodos tendem a ser vividos com ansiedade e urgência de tratar do que foi negligenciado."
+        "en": "Khala belongs to the debilitated planet. The native tends to feel down about its significations, the houses it rules and the house it occupies, and things there go wrong often enough that they can no longer be ignored. The word also carries the sense of baseness, so there may be pettiness around these matters, either acted out or received from others. Its periods tend to be lived as low moments that press the native to deal with what has been neglected.",
+        "pt": "Khala pertence ao planeta debilitado. O nativo tende a se sentir para baixo em relação aos significados do planeta, às casas que ele rege e à casa que ocupa, e as coisas ali dão errado com frequência suficiente para não poderem mais ser ignoradas. A palavra também traz a ideia de baixeza, de modo que pode haver mesquinhez em torno desses assuntos, praticada ou recebida dos outros. Seus períodos tendem a ser vividos como momentos de baixa que obrigam o nativo a tratar do que foi negligenciado."
       }
     }
   },
   "deeptadiFlags": {
     "vikala": {
       "title": {
-        "en": "Mutilated",
-        "pt": "Mutilado"
+        "en": "Impaired",
+        "pt": "Prejudicado"
       },
       "summary": {
-        "en": "A planet in the same sign as a malefic is mutilated: its significations are damaged by that company.",
-        "pt": "Um planeta no mesmo signo de um maléfico está mutilado: seus significados ficam danificados por essa companhia."
+        "en": "A planet in the same sign as a malefic other than the Sun is impaired: it cannot work at its full ability.",
+        "pt": "Um planeta no mesmo signo de um maléfico que não seja o Sol está prejudicado: não consegue atuar com toda a sua capacidade."
       },
       "text": {
-        "en": "Vikala applies when a planet shares its sign with a malefic: the Sun, Mars, Saturn, Rahu or Ketu. The malefic companion wounds the planet, so the things it signifies, and the houses it rules and occupies, tend to be impaired or spoiled. The native may feel that these areas never come out whole, that something always cuts into them. Vikala is a flag added to the dignity state: a planet can be, for instance, both confident in its own sign and mutilated by a malefic beside it.",
-        "pt": "Vikala se aplica quando um planeta divide o signo com um maléfico: Sol, Marte, Saturno, Rahu ou Ketu. O companheiro maléfico fere o planeta, de modo que aquilo que ele significa, e as casas que rege e ocupa, tendem a ficar prejudicados ou estragados. O nativo pode sentir que essas áreas nunca saem inteiras, que algo sempre as corta. Vikala é uma marca somada ao estado de dignidade: um planeta pode estar, por exemplo, confiante em seu signo e mutilado por um maléfico ao lado."
+        "en": "Vikala applies when a planet shares its sign with Mars, Saturn, Rahu, Ketu or the waning Moon. The companion burdens the planet, so what it signifies, and the houses it rules and occupies, become a struggle: something always cuts into them or holds them back. Vikala is added to the dignity state, and both give their effects: a planet can be confident in its own sign and still be impaired by a malefic beside it.",
+        "pt": "Vikala se aplica quando um planeta divide o signo com Marte, Saturno, Rahu, Ketu ou a Lua minguante. O companheiro pesa sobre o planeta, de modo que aquilo que ele significa, e as casas que rege e ocupa, viram uma luta: algo sempre as corta ou as segura. Vikala se soma ao estado de dignidade, e os dois dão seus efeitos: um planeta pode estar confiante em seu próprio signo e ainda assim prejudicado por um maléfico ao lado."
+      }
+    },
+    "kopa": {
+      "title": {
+        "en": "Angry",
+        "pt": "Irado"
+      },
+      "summary": {
+        "en": "A planet in the same sign as the Sun is angry: it does not fit beside the Sun, and its matters bring frustration.",
+        "pt": "Um planeta no mesmo signo do Sol está irado: não se encaixa ao lado do Sol, e seus assuntos trazem frustração."
+      },
+      "text": {
+        "en": "Kopa applies when a planet shares its sign with the Sun, at any distance. The Sun leaves little room for another, so the planet feels unable to do its work and reacts with irritation. The native may keep trying to make its significations, and the houses it rules and occupies, fit into life and find that they do not quite agree with it. Kopa is added to the dignity state, and it weighs most when the planet is also combust.",
+        "pt": "Kopa se aplica quando um planeta divide o signo com o Sol, a qualquer distância. O Sol deixa pouco espaço para outro, então o planeta se sente incapaz de fazer seu trabalho e reage com irritação. O nativo pode insistir em encaixar na vida os significados do planeta, as casas que ele rege e a casa que ocupa, e descobrir que eles não combinam bem com ela. Kopa se soma ao estado de dignidade e pesa mais quando o planeta também está combusto."
+      }
+    },
+    "combust": {
+      "title": {
+        "en": "Combust",
+        "pt": "Combusto"
+      },
+      "summary": {
+        "en": "A combust planet is hidden by the Sun: its functions turn into sources of frustration and insecurity.",
+        "pt": "Um planeta combusto está oculto pelo Sol: suas funções viram fonte de frustração e insegurança."
+      },
+      "text": {
+        "en": "Combustion applies to a planet that sets too close to the Sun to be seen. Retrograde Mercury and Venus, which pass in front of the Sun, are not combust. The closer to the Sun, the stronger the effect. The planet has spent its power, feels unable to do its job and reacts with frustration. Psychologically the self is so attached to that planet's function that it can only use it awkwardly, which breeds vulnerability. Malefics hide this by overdoing their traits, benefics by seeming indifferent. Anger and setbacks extend to the houses it rules and occupies; consciously treating the planet as a tool rather than as oneself eases the strain.",
+        "pt": "A combustão se aplica a um planeta que se põe perto demais do Sol para ser visto. Mercúrio e Vênus retrógrados, que passam à frente do Sol, não ficam combustos. Quanto mais perto do Sol, mais forte o efeito. O planeta gastou seu poder, sente-se incapaz de cumprir sua função e reage com frustração. Psicologicamente o eu está tão apegado à função desse planeta que só consegue usá-la de modo desajeitado, o que gera vulnerabilidade. Maléficos disfarçam isso exagerando seus traços, benéficos parecendo indiferentes. Raiva e reveses se estendem às casas que ele rege e ocupa; tratar conscientemente o planeta como ferramenta, e não como si mesmo, alivia a tensão."
       }
     },
     "nipeedita": {
@@ -238,36 +252,22 @@
         "pt": "Um planeta derrotado na guerra planetária está oprimido: sua força passa ao vencedor e seus assuntos perdem ênfase."
       },
       "text": {
-        "en": "Nipeedita applies to a star planet (Mars, Mercury, Jupiter, Venus or Saturn) that loses a planetary war, being within a degree of another and further south. The winner takes its strength. The loser's traits and the houses it rules recede, while the victor's come forward. A malefic beaten by a benefic loses much of its harm, which the benefic turns to good; a benefic beaten by a malefic loses most of its good, which the malefic turns to harm. Between two malefics the winner grows harsher; between two benefics the winner grows kinder. The defeated planet's bodily areas also become more sensitive.",
-        "pt": "Nipeedita se aplica a um planeta estelar (Marte, Mercúrio, Júpiter, Vênus ou Saturno) que perde uma guerra planetária, estando a menos de um grau de outro e mais ao sul. O vencedor toma sua força. Os traços do perdedor e as casas que rege recuam, enquanto os do vencedor avançam. Um maléfico vencido por um benéfico perde boa parte do mal, que o benéfico converte em bem; um benéfico vencido por um maléfico perde quase todo o bem, que o maléfico converte em mal. Entre dois maléficos o vencedor fica mais duro; entre dois benéficos, mais generoso. As áreas do corpo ligadas ao derrotado também ficam mais sensíveis."
+        "en": "Nipeedita applies to a star planet (Mars, Mercury, Jupiter, Venus or Saturn) that loses a planetary war. The winner takes its strength. The loser's traits and the houses it rules recede, while the victor's come forward. A malefic beaten by a benefic loses much of its harm, which the benefic turns to good; a benefic beaten by a malefic loses most of its good, which the malefic turns to harm. Between two malefics the winner grows harsher; between two benefics the winner grows kinder. The defeated planet's bodily areas also become more sensitive.",
+        "pt": "Nipeedita se aplica a um planeta estelar (Marte, Mercúrio, Júpiter, Vênus ou Saturno) que perde uma guerra planetária. O vencedor toma sua força. Os traços do perdedor e as casas que rege recuam, enquanto os do vencedor avançam. Um maléfico vencido por um benéfico perde boa parte do mal, que o benéfico converte em bem; um benéfico vencido por um maléfico perde quase todo o bem, que o maléfico converte em mal. Entre dois maléficos o vencedor fica mais duro; entre dois benéficos, mais generoso. As áreas do corpo ligadas ao derrotado também ficam mais sensíveis."
       }
     },
-    "shakta": {
+    "retrograde": {
       "title": {
-        "en": "Powerful",
-        "pt": "Poderoso"
+        "en": "Retrograde",
+        "pt": "Retrógrado"
       },
       "summary": {
         "en": "A retrograde planet is powerful: closest to the Earth, it acts with force and under the native's conscious direction.",
         "pt": "Um planeta retrógrado é poderoso: mais perto da Terra, age com força e sob a direção consciente do nativo."
       },
       "text": {
-        "en": "Shakta applies to a retrograde star planet. Retrogradation happens when the planet is nearest the Earth and brightest, so it acts strongly in its own nature. Whatever good its placement and yogas promise comes in greater measure, and whatever harm they promise is softened. Shakti is the power of consciousness, so the native tends to make deliberate choices about the planet's affairs and during its periods. Retrograde planets also individualize the native, bring unexpected turns, revive old interests and past themes, are less supportive of physical vitality, and can slow progress in partnership when tied to the 7th house.",
-        "pt": "Shakta se aplica a um planeta estelar retrógrado. A retrogradação ocorre quando o planeta está mais perto da Terra e mais brilhante, por isso ele age com força em sua própria natureza. O bem que sua posição e seus yogas prometem vem em maior medida, e o mal prometido se atenua. Shakti é o poder da consciência, então o nativo tende a fazer escolhas deliberadas sobre os assuntos do planeta e durante seus períodos. Planetas retrógrados também individualizam o nativo, trazem viradas inesperadas, revivem interesses antigos e temas do passado, apoiam menos a vitalidade física e podem atrasar o avanço da parceria quando ligados à casa 7."
-      }
-    },
-    "kopa": {
-      "title": {
-        "en": "Angry",
-        "pt": "Irado"
-      },
-      "summary": {
-        "en": "A combust planet is angry: hidden by the Sun, its functions turn into sources of frustration and insecurity.",
-        "pt": "Um planeta combusto está irado: oculto pelo Sol, suas funções viram fonte de frustração e insegurança."
-      },
-      "text": {
-        "en": "Kopa applies to a planet combust by the Sun: within 12 degrees for the Moon, 17 for Mars, 14 for Mercury (12 retrograde), 11 for Jupiter, 10 for Venus (8 retrograde) and 15 for Saturn. The closer to the Sun, the stronger the effect. The planet has spent its power, feels unable to do its job and reacts with frustration. Psychologically the self is so attached to that planet's function that it can only use it awkwardly, which breeds vulnerability. Malefics hide this by overdoing their traits, benefics by seeming indifferent. Anger and setbacks extend to the houses it rules and occupies; consciously treating the planet as a tool rather than as oneself eases the strain.",
-        "pt": "Kopa se aplica a um planeta combusto pelo Sol: a até 12 graus para a Lua, 17 para Marte, 14 para Mercúrio (12 retrógrado), 11 para Júpiter, 10 para Vênus (8 retrógrado) e 15 para Saturno. Quanto mais perto do Sol, mais forte o efeito. O planeta gastou seu poder, sente-se incapaz de cumprir sua função e reage com frustração. Psicologicamente o eu está tão apegado à função desse planeta que só consegue usá-la de modo desajeitado, o que gera vulnerabilidade. Maléficos disfarçam isso exagerando seus traços, benéficos parecendo indiferentes. Raiva e reveses se estendem às casas que ele rege e ocupa; tratar conscientemente o planeta como ferramenta, e não como si mesmo, alivia a tensão."
+        "en": "This applies to the retrograde star planets (Mars to Saturn). Retrogradation happens when the planet is nearest the Earth and brightest, so it acts strongly in its own nature. Whatever good its placement and yogas promise comes in greater measure, and whatever harm they promise is softened. Shakti is the power of consciousness, so the native tends to make deliberate choices about the planet's affairs and during its periods. Retrograde planets also individualize the native, bring unexpected turns, revive old interests and past themes, are less supportive of physical vitality, and can slow progress in partnership when tied to the 7th house.",
+        "pt": "Isto se aplica aos planetas estelares retrógrados (Marte a Saturno). A retrogradação ocorre quando o planeta está mais perto da Terra e mais brilhante, por isso ele age com força em sua própria natureza. O bem que sua posição e seus yogas prometem vem em maior medida, e o mal prometido se atenua. Shakti é o poder da consciência, então o nativo tende a fazer escolhas deliberadas sobre os assuntos do planeta e durante seus períodos. Planetas retrógrados também individualizam o nativo, trazem viradas inesperadas, revivem interesses antigos e temas do passado, apoiam menos a vitalidade física e podem atrasar o avanço da parceria quando ligados à casa 7."
       }
     }
   },

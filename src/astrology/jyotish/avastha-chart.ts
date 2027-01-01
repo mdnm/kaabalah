@@ -53,7 +53,7 @@ export interface AvasthaOptions extends ShadBalaOptions {
   /** Relationships for Jagradadi (default natural) and Deeptadi (default compound). */
   jagradadiRelationships?: RelationshipMode;
   deeptadiRelationships?: RelationshipMode;
-  /** Combustion for Kopa: by setting (default) or on the prime vertical. */
+  /** Combustion (`combust` beside the Deeptadi states): by setting (default) or on the prime vertical. */
   combustion?: CombustionMethod;
   /** Divisional chart for the Lajjitaadi signs, conjunctions and aspects. Default 1 (the rasi). */
   varga?: VargaDivision;

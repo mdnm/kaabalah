@@ -94,6 +94,20 @@ describe("getJaiminiChart", () => {
     expect(odd.karakamsha.houses).toEqual(getJaiminiChart({ ...oddOrigin, counting: "forward" }).karakamsha.houses);
   });
 
+  it("reads focal bhavas on the cusps, projected into each division", () => {
+    const { focalBhavas, vargas } = getJaiminiChart({ ...instant, divisions: [1, 9] });
+    expect(focalBhavas.method.geometry).toBe("cusps");
+    // Two cusps in Virgo and two in Pisces; none in Scorpio or Taurus.
+    expect(focalBhavas.bhavas.map((b) => b.signIndex)).toEqual([3, 4, 5, 5, 6, 8, 9, 10, 11, 11, 0, 2]);
+    for (const { focalBhavas: focal, padas } of vargas) {
+      expect(focal.bhavas.map((b) => b.signIndex)).toEqual(padas.cuspSignIndices);
+    }
+    const whole = getJaiminiChart({ ...instant, houseSystem: HouseSystem.WHOLE_SIGN, divisions: [9] });
+    expect(whole.focalBhavas.bhavas.map((b) => b.signIndex)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2]);
+    // The first bhava is the projected ascendant, not the projected start of its sign.
+    expect(whole.vargas[0].focalBhavas.bhavas[0].signIndex).toBe(whole.vargas[0].padas.lagnaSignIndex);
+  });
+
   it.each([
     ["twelfth", 2, "mercury", 10],
     ["second", 4, "sun", 8],

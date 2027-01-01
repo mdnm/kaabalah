@@ -7,7 +7,8 @@ import { calculateCharaKarakas } from "./karakas";
 import { getKarakamsha, housesFromKarakamsha } from "./jaimini";
 import { getJaiminiShares } from "./jaimini-shares";
 import { type JaiminiCounting } from "./jaimini-counting";
-import { getFocalBhavas, getJaiminiKemadruma } from "./jaimini-yogas";
+import { getFocalBhavas, getJaiminiKemadruma, type FocalBhavaGeometry } from "./jaimini-yogas";
+import type { TwelveCuspSigns } from "./padas";
 import { getVargaPadas } from "./padas-varga";
 import { type UpapadaBase } from "./padas";
 import { getArgalaFromLongitudes } from "./argala";
@@ -35,6 +36,11 @@ export interface JaiminiChartInput extends YogadaChartOptions, VargaOptions {
   chara?: Pick<CharaDashaOptions, "direction" | "years">;
   drig?: Pick<DrigDashaOptions, "start" | "peaks" | "listing" | "years">;
 }
+
+/** Bhavas by the sign of each cusp, projected into the division; the first is always the lagna's sign. */
+const focalGeometry = (lagnaSignIndex: number, cuspSignIndices: readonly number[]): FocalBhavaGeometry => ({
+  kind: "cusps", cuspSignIndices: [lagnaSignIndex, ...cuspSignIndices.slice(1)] as unknown as TwelveCuspSigns,
+});
 
 /** Timed chart. Use the same zodiac for bodies, cusps and sunrise positions. */
 export function getJaiminiChart(input: JaiminiChartInput) {
@@ -66,7 +72,6 @@ export function getJaiminiChart(input: JaiminiChartInput) {
     strongerOfTwo: (first: number, second: number) => compareFirstStrength(first, second, longitudes, input.strength).winner,
   };
   const padaOptions = { ...variants, upapadaBase, lagnaLongitude: ascendant, midheavenLongitude: tenthSource === "mc" ? midheavenLongitude : undefined };
-  const focalBhavas = getFocalBhavas(longitudes, { atmakaraka, geometry: { kind: "whole-sign", lagnaSignIndex } });
   const vargas = [...new Set(divisions)].map(division => {
     const padas = getVargaPadas(longitudes, cusps, division, padaOptions);
     const shares = getJaiminiShares(longitudes, division, variants);
@@ -76,10 +81,11 @@ export function getJaiminiChart(input: JaiminiChartInput) {
     }
     return {
       division, padas, shares,
-      focalBhavas: division === 1 ? focalBhavas : getFocalBhavas(projected, {
-        atmakaraka, geometry: { kind: "whole-sign", lagnaSignIndex: padas.lagnaSignIndex },
-      }),
+      focalBhavas: getFocalBhavas(projected, { atmakaraka, geometry: focalGeometry(padas.lagnaSignIndex, padas.cuspSignIndices) }),
     };
+  });
+  const focalBhavas = getFocalBhavas(longitudes, {
+    atmakaraka, geometry: focalGeometry(lagnaSignIndex, cusps.map(cusp => getVarga(cusp, 1).signIndex)),
   });
   return {
     natal: { ...natal, houseSystem, cusps, midheavenLongitude, lagnaSignIndex, date: input.date },

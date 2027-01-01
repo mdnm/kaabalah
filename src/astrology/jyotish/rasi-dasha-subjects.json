@@ -1,0 +1,86 @@
+{
+  "caranavamsa": {
+    "name": "Caranavamsa",
+    "subject": {
+      "en": "The path: changes of direction in life and in what one strongly identifies with",
+      "pt": "O caminho: mudanças de rumo na vida e naquilo com que a pessoa mais se identifica"
+    }
+  },
+  "aya": {
+    "name": "Aya",
+    "subject": {
+      "en": "Means: having what is needed to meet one's responsibilities, and whether the effort is rewarded",
+      "pt": "Meios: ter o necessário para cumprir as responsabilidades, e se o esforço é recompensado"
+    }
+  },
+  "svakendra": {
+    "name": "Svakendra",
+    "subject": {
+      "en": "Effort: the strength and discipline put into things",
+      "pt": "Esforço: a força e a disciplina postas nas coisas"
+    }
+  },
+  "chatushtaya": {
+    "name": "Chatushtaya",
+    "subject": {
+      "en": "Happiness: property, vehicles and auspicious events",
+      "pt": "Felicidade: imóveis, veículos e acontecimentos auspiciosos"
+    }
+  },
+  "manduka": {
+    "name": "Manduka",
+    "subject": {
+      "en": "Consistency: how steadily something is kept up, and how much the heart is in it",
+      "pt": "Constância: quão firmemente algo é mantido, e quanto o coração está nisso"
+    }
+  },
+  "niryana": {
+    "name": "Niryana",
+    "subject": {
+      "en": "Wear: illness, accidents and what drains vitality",
+      "pt": "Desgaste: doenças, acidentes e o que drena a vitalidade"
+    }
+  },
+  "kalachakra": {
+    "name": "Kalachakra",
+    "subject": {
+      "en": "Partnership and what it brings forth, children above all",
+      "pt": "A parceria e o que ela gera, sobretudo filhos"
+    }
+  },
+  "yogardha": {
+    "name": "Yogardha",
+    "subject": {
+      "en": "Weak points: disruptive events that reveal a weakness",
+      "pt": "Pontos fracos: acontecimentos perturbadores que revelam uma fraqueza"
+    }
+  },
+  "drig": {
+    "name": "Drig",
+    "subject": {
+      "en": "Purpose: where energy goes because it has meaning",
+      "pt": "Propósito: para onde a energia vai porque tem sentido"
+    }
+  },
+  "trikona": {
+    "name": "Trikona",
+    "subject": {
+      "en": "Great deeds, obligations and power",
+      "pt": "Grandes feitos, obrigações e poder"
+    }
+  },
+  "tara-arkamsa": {
+    "name": "Tara Arkamsa",
+    "subject": {
+      "en": "Gains: using what one has to get more",
+      "pt": "Ganhos: usar o que se tem para obter mais"
+    }
+  },
+  "sva": {
+    "name": "Sva",
+    "subject": {
+      "en": "Acceptance: parents and ancestors, understanding, and final outcomes",
+      "pt": "Aceitação: pais e ancestrais, compreensão e resultados finais"
+    }
+  }
+}

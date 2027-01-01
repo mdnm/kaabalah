@@ -14,7 +14,7 @@ import {
 import { normalizeDegrees } from "./frames";
 import { calculateLahiriAyanamsa, calculateSiderealPositions } from "./lahiri";
 import { GRAHAS, type Graha } from "./relationships";
-import { calculateTimeLagnas, type TimeLagnaBasis, type TimeLagnaSunOrigin } from "./time-lagnas";
+import { calculateTimeLagnas, DEFAULT_TIME_LAGNA_SUN_ORIGIN, type TimeLagnaBasis, type TimeLagnaSunOrigin } from "./time-lagnas";
 import { getYamakotiVara, YAMAKOTI, type YamakotiSunrise } from "./yamakoti";
 export type { YamakotiSunrise } from "./yamakoti";
 import { calculateYogada } from "./yogada";
@@ -24,6 +24,7 @@ export const YAMAKOTI_TIME_LAGNA_METHOD = Object.freeze({
   sunrise: "hindu",
   sunriseDefinition: YAMAKOTI.sunriseDefinition,
   timeBasis: "sunrise-day",
+  sunOrigin: DEFAULT_TIME_LAGNA_SUN_ORIGIN,
   interval: "From the preceding or coincident Yamakoti sunrise up to the next sunrise",
   sunPosition: "Apparent geocentric ecliptic longitude in the selected zodiac",
 } as const);
@@ -42,7 +43,8 @@ export interface TimeLagnaChartOptions extends EphemerisCheckOptions {
   sunrise?: YamakotiSunrise;
   /** Default "sunrise-day": 60 equal ghatis from one sunrise to the next. */
   timeBasis?: TimeLagnaBasis;
-  sunOrigin: TimeLagnaSunOrigin;
+  /** Default "birth": the Sun at the birth moment. "sunrise" starts from the Sun at the preceding sunrise. */
+  sunOrigin?: TimeLagnaSunOrigin;
 }
 
 export interface YogadaChartOptions extends TimeLagnaChartOptions {
@@ -57,7 +59,7 @@ function readTimeLagnas(options: TimeLagnaChartOptions, tracker: EphemerisTracke
     throw new TimelineError("INVALID_INPUT", 'frame must be "tropical" or "lahiri".');
   }
   const sunriseConvention = options.sunrise ?? YAMAKOTI_TIME_LAGNA_METHOD.sunrise;
-  const sunOrigin = options.sunOrigin;
+  const sunOrigin = options.sunOrigin ?? YAMAKOTI_TIME_LAGNA_METHOD.sunOrigin;
   if (sunOrigin !== "birth" && sunOrigin !== "sunrise") {
     throw new TimelineError("INVALID_INPUT", 'sunOrigin must be "birth" or "sunrise".');
   }

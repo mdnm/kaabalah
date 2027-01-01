@@ -56,7 +56,7 @@ npx kaabalah help
 | `astrology:jyotish <date> [time]` | Dhruva and Lahiri nakshatras, karakas, Vimshottari and Yogini dashas |
 | `astrology:condition <date> [time]` | Planetary condition per body: dispositor chain, dignities, sect, joy, station, receptions; final dispositors and loops |
 | `astrology:rulers` | Sign to ruler table, traditional or modern (no birth data) |
-| `astrology:jaimini <date> <time>` | Padas, strength, argala, time lagnas, Yogada and sign periods. Requires `--sun-origin` |
+| `astrology:jaimini <date> <time>` | Padas, strength, argala, time lagnas, Yogada and sign periods |
 | `astrology:varga <date> [time]` | Divisional charts (D1 to D60) with the lagna, tropical by default (`--frame` lahiri or dhruva); Karakamsha for D9 |
 | `astrology:yogakarakas [date] [time]` | Yogakaraka planets for an ascendant sign (`--ascendant`) or a birth chart |
 | `astrology:shadbala <date> [time]` | Shad Bala of the seven planets in virupas and rupas, each component and the required minimum |
@@ -68,6 +68,10 @@ npx kaabalah help
 | `astrology:dasha-texts` | Maha, maha/antar, pratyantar, sookshma, prana, bhava-lord and yogini texts with their conditions and remedies, without a chart (`--maha`, `--antar`, `--level`, `--upper`, `--lower`, `--bhava`, `--yogini`) |
 | `astrology:nodes <date> [time]` | Rahu and Ketu through their lords: lord from the lagna and from the node, joined grahas, important sub-periods, vargas to examine, completion or development |
 | `astrology:planet-summary <date> [time]` | One summary per graha and node: sign, whole-sign house and its group, gentle or cruel with the Moon's quarter, dignity, joined and aspecting bodies with friends and enemies, cusps in its sign, nakshatra and lord |
+| `astrology:bhavas <date> [time]` | What reaches each bhava cusp (joined bodies, exact aspects) and, per varga, every body's dignity and effect and the cusp lords; houses from any bhava (`--from`) |
+| `astrology:bhava-indications` | What each bhava stands for, without a chart (`--bhava`, `--matter`) |
+| `astrology:jyotish-chart <date> [time]` | One varga as a South or North Indian square chart SVG (`--style`, `--division`) |
+| `astrology:rasi-dasha-subjects` | Which rasi dasha to read for an area of life, without a chart (`--bhava`, `--division`) |
 | `astrology:mudda <date> [time]` | Mudda dasa of a solar-return year (`--year`), each lord read in the annual D1, D60, D45 and D40 |
 | `astrology:rectify-sahams <date> [time]` | Birth-time rectification: scores minute offsets by the Mudda periods at known events against the Sahams' activators |
 | `astrology:varshaphala <date> [time]` | Tajika annual chart (`--year`): Muntha, office-bearers and year lord, Panchavargiya and Harsha Bala, the Sahams with their Mudda activators |
@@ -677,7 +681,7 @@ kaabalah astrology:rulers --rulers=modern --json --compact --fields=table
 
 ### astrology:jaimini
 
-Supply the birth time and choose `--sun-origin=sunrise` or `--sun-origin=birth`. Both measure elapsed minutes from Yamakoti sunrise. Use `--sunrise=hindu` (default), `center-refracted` or `apparent` to compare sunrise conventions. Select tropical or Lahiri signs with `--frame` and mean or true nodes with `--node`.
+Supply the birth time. The time lagnas start from the Sun at birth by default (`--sun-origin=birth`); `--sun-origin=sunrise` starts from the Sun at sunrise. Both measure elapsed minutes from Yamakoti sunrise. Use `--sunrise=hindu` (default), `center-refracted` or `apparent` to compare sunrise conventions. Select tropical or Lahiri signs with `--frame` and mean or true nodes with `--node`.
 
 The default `--time-basis=sunrise-day` divides the measured sunrise interval into 60 equal ghatis. Choose `--time-basis=clock` for fixed 24-minute ghatis. Compare `timeLagnas.elapsedMinutes`, `rateMinutes` and `elapsedGhatis` before comparing Yogada rows.
 
@@ -698,6 +702,8 @@ First Strength (`firstStrength`, argala and the `bphs` antar order) compares the
 
 Jyotish divisional charts (`getVargaChart`) on tropical longitudes by default, with the lagna and the whole-sign house of each point counted from the varga lagna. `--division` takes any supported division (1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60), a comma-separated list (`60,45,40`) or `all`. Each placement's `degree` is its position inside the varga sign, scaled to 0-30 (what the dead-degree and Baladi rules read in a varga). `--frame=lahiri` uses Lahiri sidereal longitudes and `--frame=dhruva` the position on the Dhruva nakshatra circle (`getFrameLongitudes`). When D9 is included the output also carries `karakamsha` (`getKarakamsha`, with the Atmakaraka ranked on the same frame; `astrology:jyotish` reports it for every frame in `atmakarakaByFrame`) and `karakamsha.houses`, the house of each point counted from the Karakamsha.
 
+Each varga also has `angular`: how many of the seven grahas stand in its angles, and which. `--profiles` adds `profile`, what the varga is for (matters, element group, key bhavas and karakas), in the language of `--language`.
+
 Add `--deities` to return each placement's `deity`, `deityLord`, `deitySource`, and `deityConfidence`. `--deity-rule=santhanam` selects the alternate D9 sequence. `--deity-rule=bphs` also selects the BPHS D30 deity names. The D30 deities belong to the five unequal portions, so `deity` and `deityLord` follow those while the placement follows `--d30` (equal by default); an explicit `--d30=equal` gives no deity.
 
 ```bash
@@ -710,7 +716,7 @@ kaabalah astrology:varga 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --divisi
 |------|------|---------|-------------|
 | `--division` | string | 9 | A supported division, or `all` |
 | `--node` | string | true | Rahu/Ketu node convention: `mean` or `true` |
-| `--karaka-scheme` | string | 7 | Chara karaka scheme for the Karakamsha: `7` or `8` |
+| `--cusps` | string | none | Add the twelve bhava cusps projected into each varga: `campanus`, `sripati` or `none` |
 | `--frame` | string | tropical | Longitude frame for the vargas and the Atmakaraka: `tropical`, `lahiri` or `dhruva` |
 
 ### astrology:yogakarakas
@@ -754,7 +760,7 @@ kaabalah astrology:drishti 1990-05-17 14:30 --lat=-23.5505 --lon=-46.6333 --json
 The planetary avasthas (`getAvasthas`), each set reported on its own:
 
 - `lajjitadi`: Lajjita, Garvita, Kshudhita, Trishita, Mudita, Kshobhita and Svastha (own sign, no weight). `--mode=weighted` (default) weights each contribution by Shad Bala: every contribution names the planet, its source (`sign`, `conjunction`, `same-lord` (only with `--same-lord`), `aspect`, `fifth-house`, `node-conjunction`, `exaltation`, `mulatrikona`, `own-sign`), the aspect in virupas, the Shad Bala gained or lost and, for losses, the severity (`below-required` or `devastating`). Each planet also gets a `net` figure and a `balance` (favourable and unfavourable totals, the planet that gives most and the one that takes most). `--weights=virupa` weighs without Shad Bala: 60 for a sign or conjunction, the aspect's virupas (`weight` instead of `shadBalaDelta`, no `net`). `--mode=bphs` reports the classic rules as present or absent.
-- `other`: Baladi (age), Jagradadi (alertness) and Deeptadi (dignity, with the `vikala`, `nipeedita`, `shakta` and `kopa` flags).
+- `other`: Baladi (age), Jagradadi (alertness) and Deeptadi (`state` by dignity, `states` with `vikala` and `kopa`, and the facts `combust`, `nipeedita` and `retrograde`).
 - `shayanadi`: the Shayanadi state of the nine bodies (BPHS 45.30-37).
 
 Conjunctions, relationships and aspects are read in the D1 only. `--friendships` sets the relationship table for every set; without it Lajjitaadi and Jagradadi use natural relationships and Deeptadi compound ones.
@@ -1591,19 +1597,37 @@ kaabalah astrology:dasha-texts --level=pratyantar --upper=moon --lower=rahu --js
 kaabalah astrology:dasha-texts --bhava=10 --json --compact --fields=bhavaLord
 ```
 
-`astrology:nodes <YYYY-MM-DD> [HH:MM] --lat --lon` reads Rahu and Ketu through their lords: for each node its `role` (`develops`, `completes`), house and the cusps in its sign, its `lord` (with its Lajjitaadi states) counted from the lagna (`lordFromLagna`) and from the node (`lordFromNode` with its meaning), the grahas `joined` with it by distance, `secondary` (Saturn for Rahu, Mars for Ketu), the grahas 4th and 10th from it (`balancing`), the `importantSubPeriods` of its dasha (the other node's included) and the `vargas` to examine with the bhavas and the varga karakas that bring each in. For the pair it gives `emphasis` (completion or development), `harmony` and `sides` (the grahas moving towards Rahu or towards Ketu, and which side has more). `--no-lajjitadi` skips the Lajjitaadi states (they need Shad Bala); `--varga`, `--cusps`, `--aspects`, `--sign-frame`, `--karaka-scheme` and `--node` work as in `astrology:dasha-lords`.
+`astrology:nodes <YYYY-MM-DD> [HH:MM] --lat --lon` reads Rahu and Ketu through their lords: for each node its `role` (`develops`, `completes`), house and the cusps in its sign, its `lord` (with its Lajjitaadi states) counted from the lagna (`lordFromLagna`) and from the node (`lordFromNode` with its meaning), the grahas `joined` with it by distance, `secondary` (Saturn for Rahu, Mars for Ketu), the grahas 4th and 10th from it (`balancing`), the `importantSubPeriods` of its dasha (the other node's included) and the `vargas` to examine with the bhavas and the varga karakas that bring each in. For the pair it gives `emphasis` (completion or development), `harmony` and `halves` (the grahas within 90 degrees of each node) and `approach` (the grahas each node moves towards), each with its `leaning`. `--no-lajjitadi` skips the Lajjitaadi states (they need Shad Bala); `--varga`, `--cusps`, `--aspects`, `--sign-frame`, `--karaka-scheme` and `--node` work as in `astrology:dasha-lords`.
 
 ```bash
 kaabalah astrology:nodes 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=emphasis,rahu.lordFromNode,ketu.lordFromNode
 kaabalah astrology:nodes 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=rahu.importantSubPeriods,rahu.vargas
 ```
 
-`astrology:planet-summary <YYYY-MM-DD> [HH:MM] --lat --lon` gives one summary per graha and node (`planets`): `sign` and `degree`, `house` (whole sign) with `houseGroup` (`smooth`, `effort` or `challenging`) and the houses it `rules`, `nature` (`gentle` or `cruel`; the Moon with `moonPhase.quarter`, Mercury with the company that decides it), nine-step `dignity` (the nodes take their sign lord's, `dignityVia`), the bodies `joined` with it and `aspectedBy` it with how it regards each (`relation`), its `friends` and `enemies` among them, the bhava `cusps` in its sign and its `nakshatra` with pada and lord. `sharedNakshatraLords` lists the bodies whose nakshatras share a lord. `--sign-frame`, `--nakshatra-frame`, `--cusps`, `--mercury`, `--untimed` and `--node` set the conventions.
+`astrology:planet-summary <YYYY-MM-DD> [HH:MM] --lat --lon` gives one summary per graha and node (`planets`): `sign` and `degree`, `house` (whole sign) with `houseGroup` (`smooth`, `effort` or `challenging`) and the houses it `rules`, `nature` (`gentle` or `cruel`; the Moon with `moonPhase.quarter`, Mercury with the company that decides it), nine-step `dignity` (the nodes take their sign lord's, `dignityVia`), `combustion`, the bodies `joined` with it and `aspectedBy` it with how it regards each (`relation`), its `friends` and `enemies` among them, the bhava `cusps` in its sign and its `nakshatra` with pada and lord. `sharedNakshatraLords` lists the bodies whose nakshatras share a lord. `--sign-frame`, `--nakshatra-frame`, `--cusps`, `--mercury`, `--untimed` and `--node` set the conventions.
 
 ```bash
 kaabalah astrology:planet-summary 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=planets
 kaabalah astrology:planet-summary 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=sharedNakshatraLords
 ```
+
+`astrology:bhavas <YYYY-MM-DD> [HH:MM] --lat --lon` gives the bhava readout (`getBhavaReadoutChart`). `connections` has each cusp's `joined` bodies (with `separation` in degrees) and `aspects` (in virupas), read in the rasi and valid in every varga. `vargas` has, for each `--division` (1 by default, a list, or `all`), the house, dignity, `effect` (`supports`, `maintains` or `disrupts`) and `value` of every body and the `lord` of every cusp. `--from=7` counts houses from the 7th cusp. `--margins` adds how many seconds earlier or later the birth can be before each cusp changes sign. `--cusps`, `--sign-frame`, `--mercury`, `--node`, `--d2`, `--d10`, `--d24` and `--d30` set the conventions.
+
+```bash
+kaabalah astrology:bhavas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --json --compact --fields=connections
+kaabalah astrology:bhavas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --division=1,9 --from=7 --json --compact --fields=vargas
+kaabalah astrology:bhavas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --division=all --margins --json --compact --fields=margins
+```
+
+`astrology:bhava-indications` lists what the bhavas stand for, without a chart: all twelve, one (`--bhava=9`) or those of a matter (`--matter=conflict`). `psychology` is the inner side of each.
+
+`astrology:jyotish-chart <YYYY-MM-DD> [HH:MM] --lat --lon` draws one varga (`--division`, 1 by default) as an SVG: `--style=south` (signs fixed) or `--style=north` (houses fixed). `--cusps=campanus` writes the bhava cusps in their signs. `--theme`, `--background`, `--title`, `--sign-frame`, `--node` and `--output` set the rest.
+
+```bash
+kaabalah astrology:jyotish-chart 1991-04-12 14:30 --lat=48.856 --lon=2.352 --style=north --division=9 --output=d9.svg --json
+```
+
+`astrology:rasi-dasha-subjects` lists the twelve rasi dashas with the bhavas, vargas and karakas each is read for (`--bhava`, `--division`).
 
 ```bash
 kaabalah astrology:jyotish 1991-04-12 12:00 --lat=48.856 --lon=2.352 --untimed --robustness --json --compact --fields=robustness.moon.nakshatras,robustness.karakas.roles

@@ -31,8 +31,11 @@ describe("calculateTimeLagnas", () => {
       .toEqual({ bhava: 359.5, hora: 0, ghatika: 1.5 });
   });
 
-  it("rejects an implicit solar origin", () => {
-    expect(() => calculateTimeLagnas({ elapsedMinutes: 0, sunriseSunLongitude: 1 } as never)).toThrow(/sunOrigin/);
+  it("starts from the birth Sun by default and never takes a sunrise Sun for it", () => {
+    const input = { birthSunLongitude: 10, elapsedMinutes: 300 };
+    expect(calculateTimeLagnas(input)).toEqual(calculateTimeLagnas({ ...input, sunOrigin: "birth" }));
+    expect(() => calculateTimeLagnas({ elapsedMinutes: 0, sunriseSunLongitude: 1 } as never)).toThrow(/solar longitude/);
+    expect(() => calculateTimeLagnas({ ...input, sunOrigin: "noon" } as never)).toThrow(/sunOrigin/);
   });
 
   it("requires a finite sunrise Sun and finite non-negative elapsed minutes", () => {

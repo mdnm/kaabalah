@@ -40,9 +40,9 @@ export interface AvasthaChartInput {
   longitudes: Readonly<Record<Graha | "rahu" | "ketu", number>>;
   /** Lagna longitude in the same frame (needed for the 5th-house rule of Lajjita). */
   ascendant: number;
-  /** Daily motion in degrees per day, for combustion (Kopa). Optional; missing means direct. */
+  /** Daily motion in degrees per day, for `retrograde` and `combust` in the Deeptadi result. Optional; missing means direct. */
   speeds?: Readonly<Partial<Record<Graha, number>>>;
-  /** Combust or not, when judged from the place of birth (`getPrimeVerticalFacts`). Missing: Kopa uses the orbs on the ecliptic. */
+  /** Combust or not, when judged from the place of birth (`getPrimeVerticalFacts`). Missing: the orbs on the ecliptic (`COMBUSTION_ORBS`). */
   combust?: Readonly<Partial<Record<Graha, boolean>>>;
   /** Declinations, degrees north positive, for planetary war (Nipeedita). Optional; only Venus can win without declinations. */
   declinations?: Readonly<Partial<Record<Graha, number>>>;
@@ -702,42 +702,64 @@ export function getJagradadiAvastha(
   return rel === "enemy" ? "sushupti" : "svapna";
 }
 
-export type DeeptadiState = "deepta" | "svastha" | "mudita" | "shanta" | "dina" | "dukhita" | "khala" | "bhita";
+/** The nine Deeptadi states in the order of BPHS 45.7. */
+export const DEEPTADI_STATES = ["deepta", "svastha", "mudita", "shanta", "dina", "dukhita", "vikala", "khala", "kopa"] as const;
+export type DeeptadiState = (typeof DEEPTADI_STATES)[number];
+/** The states given by company in the sign; they hold together with the dignity state. */
+export type DeeptadiCompanyState = "vikala" | "kopa";
+/** The seven states given by the sign the planet stands in; every planet has exactly one. */
+export type DeeptadiDignityState = Exclude<DeeptadiState, DeeptadiCompanyState>;
 
-/** Ecliptic combustion orbs (degrees), for Kopa without a place of birth; Mercury and Venus have smaller orbs when retrograde. */
-export const COMBUSTION_ORBS: Readonly<Record<Exclude<Graha, "sun">, { direct: number; retrograde: number }>> = Object.freeze({
+/**
+ * Ecliptic combustion orbs (degrees), used without a place of birth. `null`: not combust, as
+ * retrograde Mercury and Venus stand between the Sun and the Earth (the rule of `COMBUSTION_METHOD`).
+ */
+export const COMBUSTION_ORBS: Readonly<Record<Exclude<Graha, "sun">, { direct: number; retrograde: number | null }>> = Object.freeze({
   moon: { direct: 12, retrograde: 12 },
   mars: { direct: 17, retrograde: 17 },
-  mercury: { direct: 14, retrograde: 12 },
+  mercury: { direct: 14, retrograde: null },
   jupiter: { direct: 11, retrograde: 11 },
-  venus: { direct: 10, retrograde: 8 },
+  venus: { direct: 10, retrograde: null },
   saturn: { direct: 15, retrograde: 15 },
 });
 
 export const DEEPTADI_METHOD = Object.freeze({
-  states:
-    "Twelve: eight by dignity and four flags that can hold together with them (a planet may be in more than one Deeptadi state).",
+  states: "The nine states of BPHS 45.7-9: seven by the sign the planet stands in and two (Vikala, Kopa) by the company it keeps there.",
   dignity:
-    "Exaltation sign Deepta, own sign Svastha, great friend's sign Mudita, friend's Shanta, neutral's Dina, enemy's Dukhita, great enemy's Khala, debilitation Bhita. Compound relationships by default. The Moon is exalted only in 0-3 Taurus (its mulatrikona in the rest of Taurus also counts as Deepta) and debilitated only in 0-3 Scorpio; Mercury exalted only in 0-15 Virgo (the rest of Virgo is own sign) and debilitated only in 0-15 Pisces.",
-  vikala: "Flag: joined (same rasi) with a malefic (Sun, Mars, Saturn, Rahu, Ketu).",
-  nipeedita: "Flag: overcome in planetary war: Mars to Saturn within 1 degree of longitude. Venus always wins; otherwise the more southern declination loses (decidePlanetaryWar). Judged when Venus is in the war or declinations are given.",
-  shakta: "Flag: retrograde (Mars to Saturn).",
-  kopa: "Flag: combust. `getAvasthas` judges it by the setting of the planet and the Sun at the place of birth (`COMBUSTION_METHOD`; retrograde Mercury and Venus are exempt). Without `combust` in the input, within the orb of the Sun in longitude (Moon 12, Mars 17, Mercury 14 or 12 retrograde, Jupiter 11, Venus 10 or 8 retrograde, Saturn 15).",
+    "Exaltation Deepta, own sign Svastha, great friend's sign Mudita (Pramudita), friend's Shanta, neutral's Dina, enemy's or great enemy's Dukhita, debilitation Khala. Compound relationships by default. The Moon is exalted only in 0-3 Taurus (its mulatrikona in the rest of Taurus also counts as Deepta) and debilitated only in 0-3 Scorpio; Mercury exalted only in 0-15 Virgo (the rest of Virgo is own sign) and debilitated only in 0-15 Pisces.",
+  khala:
+    "BPHS 45.9 says only 'in the sign of the khala' (the low or wicked one). It is read as debilitation: the verse has already given the enemy's sign to Dukhita, and debilitation would otherwise have no state. Another reading takes it as an enemy's or a malefic's sign.",
+  vikala: "In the same rasi as a malefic other than the Sun: Mars, Saturn, Rahu, Ketu or the waning Moon.",
+  kopa: "In the same rasi as the Sun, at any distance. The Sun's company gives Kopa and not Vikala; with the Sun and another malefic both hold.",
+  combination:
+    "BPHS gives no order of precedence. A planet has one dignity state and can have Vikala and Kopa as well; all that apply are reported and all give their effects.",
+  facts:
+    "Not Deeptadi states, reported beside them: `combust`, `nipeedita` and `retrograde`.",
+  combust:
+    "`getAvasthas` judges it by the setting of the planet and the Sun at the place of birth (`COMBUSTION_METHOD`). Without `combust` in the input, within the orb of the Sun in longitude (Moon 12, Mars 17, Mercury 14, Jupiter 11, Venus 10, Saturn 15). Retrograde Mercury and Venus are exempt in both.",
+  nipeedita: "Overcome in planetary war: Mars to Saturn within 1 degree of longitude. Venus always wins; otherwise the more southern declination loses (decidePlanetaryWar). Judged when Venus is in the war or declinations are given.",
+  retrograde: "Mars to Saturn with negative daily motion.",
 });
 
 export interface DeeptadiResult {
-  /** The dignity state. */
-  state: DeeptadiState;
+  /** The state by dignity. */
+  state: DeeptadiDignityState;
+  /** Every state that applies: the dignity state, then `vikala` and `kopa` when they hold. */
+  states: DeeptadiState[];
+  /** Joined with a malefic other than the Sun. */
   vikala: boolean;
+  /** Joined with the Sun (same rasi), combust or not. */
+  kopa: boolean;
+  /** Combust: a fact apart from Kopa, and possible across a sign boundary. */
+  combust: boolean;
   /** Overcome in planetary war; null when no declinations were given to judge one. */
   nipeedita: boolean | null;
-  shakta: boolean;
-  kopa: boolean;
+  retrograde: boolean;
 }
 
 const STAR_PLANETS: readonly Graha[] = ["mars", "mercury", "jupiter", "venus", "saturn"];
 
-/** Deeptadi avastha: the dignity state with the Vikala, Nipeedita, Shakta and Kopa flags. */
+/** Deeptadi avasthas (BPHS 45.7-9), with combustion, planetary war and retrogradation as separate facts. */
 export function getDeeptadiAvastha(
   planet: Graha,
   input: AvasthaChartInput,
@@ -745,9 +767,9 @@ export function getDeeptadiAvastha(
 ): DeeptadiResult {
   const signs = Object.fromEntries(GRAHAS.map((g) => [g, signOf(input.longitudes[g])])) as Record<Graha, number>;
   const s = signs[planet];
-  let state: DeeptadiState;
+  let state: DeeptadiDignityState;
   const dignity = getDegreeDignity(planet, input.longitudes[planet]);
-  if (dignity === "debilitated") state = "bhita";
+  if (dignity === "debilitated") state = "khala";
   // The Moon's mulatrikona portion of Taurus counts as Deepta with its exaltation.
   else if (dignity === "exalted" || (planet === "moon" && dignity === "mulatrikona")) state = "deepta";
   else if (dignity === "own" || dignity === "mulatrikona") state = "svastha";
@@ -757,21 +779,23 @@ export function getDeeptadiAvastha(
       (options.relationships ?? "compound") === "compound"
         ? getCompoundRelationship(planet, lord, signs)
         : getRelationship(planet, lord, "natural");
-    state = ({ "great-friend": "mudita", friend: "shanta", neutral: "dina", enemy: "dukhita", "great-enemy": "khala" } as const)[rel];
+    state = ({ "great-friend": "mudita", friend: "shanta", neutral: "dina", enemy: "dukhita", "great-enemy": "dukhita" } as const)[rel];
   }
-  const vikala = (["sun", "mars", "saturn", "rahu", "ketu"] as const).some(
-    (m) => m !== planet && signOf(input.longitudes[m]) === s
-  );
-  let kopa = false;
-  if (planet !== "sun" && input.combust?.[planet] !== undefined) kopa = input.combust[planet]!;
+  const joined = (body: Graha | "rahu" | "ketu") => body !== planet && signOf(input.longitudes[body]) === s;
+  const kopa = joined("sun");
+  const vikala =
+    (["mars", "saturn", "rahu", "ketu"] as const).some(joined) ||
+    (joined("moon") && !isNaturalBenefic("moon", { longitudes: input.longitudes }));
+  const states: DeeptadiState[] = [state, ...(vikala ? (["vikala"] as const) : []), ...(kopa ? (["kopa"] as const) : [])];
+  let combust = false;
+  if (planet !== "sun" && input.combust?.[planet] !== undefined) combust = input.combust[planet]!;
   else if (planet !== "sun") {
-    const orb = COMBUSTION_ORBS[planet];
-    const retro = (input.speeds?.[planet] ?? 1) < 0;
+    const orb = COMBUSTION_ORBS[planet][(input.speeds?.[planet] ?? 1) < 0 ? "retrograde" : "direct"];
     const distance = Math.abs(((input.longitudes[planet] - input.longitudes.sun + 540) % 360) - 180);
-    kopa = distance <= (retro ? orb.retrograde : orb.direct);
+    combust = orb !== null && distance <= orb;
   }
   const star = STAR_PLANETS.includes(planet);
-  const shakta = star && (input.speeds?.[planet] ?? 0) < 0;
+  const retrograde = star && (input.speeds?.[planet] ?? 0) < 0;
   let nipeedita: boolean | null = star ? null : false;
   if (star) {
     const dec = input.declinations ?? {};
@@ -793,7 +817,7 @@ export function getDeeptadiAvastha(
     // Without the planet's declination and without a Venus war nothing is judged (null).
     nipeedita = lost ? true : undecided ? null : dec[planet] !== undefined || venusWar ? false : null;
   }
-  return { state, vikala, nipeedita, shakta, kopa };
+  return { state, states, vikala, kopa, combust, nipeedita, retrograde };
 }
 
 export const SHAYANADI_STATES = [

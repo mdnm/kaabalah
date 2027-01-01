@@ -7,7 +7,7 @@
  * No private data is involved.
  *
  * Three separately-reported comparisons:
- *  (a) frame mathematics (GC RA of date, zero RA): pure TypeScript vs Astropy;
+ *  (a) frame mathematics (mean place of date of a fixed ICRS direction): pure TypeScript vs Astropy;
  *  (b) Swiss-file ephemeris: same Swiss files in both, so a binding/
  *      implementation cross-check, NOT independent ephemeris validation;
  *  (c) Moshier ephemeris (the reference-fixture setting): separately recorded.
@@ -15,9 +15,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fixture from "./fixtures/reference-synthetic.json";
 import { closeSwissEph, getSwissEph } from "../swisseph";
-import { calculateDhruvaChart, getDhruvaOrigin } from "./dhruva";
+import { calculateDhruvaChart } from "./dhruva";
 import { calculateLahiriChart } from "./lahiri";
-import { signedAngleBetween } from "./frames";
+import { icrsToFk5OfDate, normalizeDegrees, signedAngleBetween } from "./frames";
+import { nakshatraFromPosition } from "./nakshatra";
 
 type Eph = "swiss" | "moshier";
 
@@ -50,19 +51,18 @@ const isTrueNode = (name: string) => name === "true_node" || name === "ketu_true
 const absDiff = (a: number, b: number) => Math.abs(signedAngleBetween(a, b));
 
 describe("jyotish reference fixtures: (a) frame mathematics vs Astropy", () => {
-  it("matches the FK5-of-date GC right ascension, declination and zero RA", () => {
-    let maxRa = 0, maxDec = 0, maxZero = 0;
+  it("matches the FK5-of-date right ascension and declination of a fixed direction", () => {
+    let maxRa = 0, maxDec = 0;
     for (const r of records) {
-      const o = getDhruvaOrigin(r.julianDayUt);
-      maxRa = Math.max(maxRa, absDiff(o.gcRightAscensionOfDate, r.origin.gcRaOfDate));
-      maxDec = Math.max(maxDec, Math.abs(o.gcDeclinationOfDate - r.origin.gcDecOfDate));
-      maxZero = Math.max(maxZero, absDiff(o.zeroRightAscension, r.origin.zeroRa));
+      // The direction the fixture was made with: the origin of galactic coordinates.
+      const mean = icrsToFk5OfDate(266.40499, -28.93617, r.julianDayUt);
+      maxRa = Math.max(maxRa, absDiff(mean.rightAscension, r.origin.gcRaOfDate));
+      maxDec = Math.max(maxDec, Math.abs(mean.declination - r.origin.gcDecOfDate));
     }
     // eslint-disable-next-line no-console
-    console.info("[jyotish frame residuals deg]", { records: records.length, maxRa, maxDec, maxZero });
+    console.info("[jyotish frame residuals deg]", { records: records.length, maxRa, maxDec });
     expect(maxRa).toBeLessThan(FRAME_TOLERANCE_DEG);
     expect(maxDec).toBeLessThan(FRAME_TOLERANCE_DEG);
-    expect(maxZero).toBeLessThan(FRAME_TOLERANCE_DEG);
   });
 });
 
@@ -73,7 +73,7 @@ for (const eph of ["swiss", "moshier"] as Eph[]) {
     });
     afterAll(() => closeSwissEph());
 
-    it("Dhruva placements match the reference", () => {
+    it("equatorial positions match the reference, and placements follow from the anchor of date", () => {
       let maxRa = 0, maxNak = 0, maxObl = 0, labels = 0, labelMismatches = 0;
       const bad: string[] = [];
       const worst: Record<string, number> = {};
@@ -94,19 +94,20 @@ for (const eph of ["swiss", "moshier"] as Eph[]) {
         for (const [name, rp] of Object.entries(ref.points)) {
           const p = mine[name];
           if (!p) continue;
+          const expected = nakshatraFromPosition(normalizeDegrees(rp.ra - chart.origin.zeroRightAscension));
           if (absDiff(p.rightAscension, rp.ra) > 1e-7) worst[name] = Math.max(worst[name] ?? 0, absDiff(p.rightAscension, rp.ra));
           if (isTrueNode(name)) {
             maxTrueNode = Math.max(maxTrueNode, absDiff(p.rightAscension, rp.ra));
             
           } else {
             maxRa = Math.max(maxRa, absDiff(p.rightAscension, rp.ra));
-            maxNak = Math.max(maxNak, absDiff(p.nakPos, rp.nakPos));
+            maxNak = Math.max(maxNak, absDiff(p.nakPos, expected.nakPos));
           }
           labels++;
-          const same = p.nakshatraId === rp.nakshatra && p.pada === rp.pada;
+          const same = p.nakshatraId === expected.nakshatraId && p.pada === expected.pada;
           if (!same) {
             labelMismatches++;
-            bad.push(`${r.kind}/${name}: ${p.nakshatraId}-${p.pada} vs ${rp.nakshatra}-${rp.pada} dNak=${absDiff(p.nakPos, rp.nakPos)}`);
+            bad.push(`${r.kind}/${name}: ${p.nakshatraId}-${p.pada} vs ${expected.nakshatraId}-${expected.pada} dNak=${absDiff(p.nakPos, expected.nakPos)}`);
           }
         }
       }

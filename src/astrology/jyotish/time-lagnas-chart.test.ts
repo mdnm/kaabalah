@@ -11,9 +11,12 @@ describe("Yamakoti time lagnas", () => {
   });
   afterAll(() => closeSwissEph());
 
-  it("requires an origin even with a known sunrise convention", () => {
-    expect(() => getTimeLagnas({ date, sunrise: "hindu" } as never)).toThrow(/sunOrigin/);
-    expect(getTimeLagnas({ date, sunOrigin: "birth" }).sunriseMethod).toMatchObject({ sunrise: "hindu", timeBasis: "sunrise-day" });
+  it("defaults to the birth Sun, Hindu sunrise and the sunrise day", () => {
+    const chart = getTimeLagnas({ date });
+    expect(chart).toEqual(getTimeLagnas({ date, sunOrigin: "birth", sunrise: "hindu", timeBasis: "sunrise-day" }));
+    expect(chart.sunriseMethod).toMatchObject({ sunOrigin: "birth", sunrise: "hindu", timeBasis: "sunrise-day" });
+    expect(chart.longitudes).not.toEqual(getTimeLagnas({ date, sunOrigin: "sunrise" }).longitudes);
+    expect(() => getTimeLagnas({ date, sunOrigin: "noon" } as never)).toThrow(/sunOrigin/);
   });
 
   it("uses the preceding Yamakoti sunrise and retains fractional clock minutes", () => {

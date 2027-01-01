@@ -9,6 +9,7 @@
 
 import { normalizeDegrees } from "./frames";
 import { TROPICAL_SIGNS, type SignName } from "./nakshatra";
+import { GRAHAS, type Graha } from "./relationships";
 
 export const SUPPORTED_VARGAS = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60] as const;
 export type VargaDivision = (typeof SUPPORTED_VARGAS)[number];
@@ -298,4 +299,62 @@ export function getVargaChart<K extends string>(
     };
   }
   return { division: getVarga(0, division).division, ...(hasLagna ? { lagnaKey } : {}), placements };
+}
+
+export interface VargaAngularity {
+  division: VargaDivision;
+  /** How many of the seven grahas stand in an angle of this varga. */
+  count: number;
+  grahas: Graha[];
+}
+
+/**
+ * The grahas (Sun to Saturn, never Rahu or Ketu) in the 1st, 4th, 7th or 10th whole-sign house from
+ * each varga's own lagna. A varga with many marks a prominent area of life; there is no cut-off, and
+ * the count says nothing about quality. Needs every graha and the lagna.
+ */
+export function getVargaAngularity(
+  points: Readonly<Record<Graha | "lagna", number>>,
+  divisions: readonly number[] = SUPPORTED_VARGAS,
+  options: VargaOptions = {}
+): VargaAngularity[] {
+  for (const key of [...GRAHAS, "lagna"] as const) if (!Number.isFinite(points[key])) throw new Error(`Missing longitude for ${key}`);
+  return divisions.map((division) => {
+    const { division: d, placements } = getVargaChart(points, division, options);
+    const grahas = GRAHAS.filter((g) => [1, 4, 7, 10].includes(placements[g].house as number));
+    return { division: d, count: grahas.length, grahas };
+  });
+}
+
+/** Least common multiple of the sixteen divisions: every varga boundary is a whole number of these units. */
+const PORTION_UNITS = 15120;
+/** Boundaries of all sixteen vargas inside a sign, in units of 30 / 15120 degrees. The unequal D30 adds none (its edges are whole degrees). */
+const PORTION_EDGES: readonly number[] = Object.freeze(
+  [...new Set(SUPPORTED_VARGAS.flatMap((n) => Array.from({ length: n }, (_, k) => (k * PORTION_UNITS) / n)))].sort((a, b) => a - b)
+);
+
+/** How many portions the boundaries of the sixteen vargas cut a sign into: 150, unequal, 12 minutes on average. */
+export const COMBINED_VARGA_PORTIONS = PORTION_EDGES.length;
+
+export interface CombinedVargaPortion {
+  signIndex: number;
+  /** 1 to 150 within the sign. */
+  portion: number;
+  /** Degrees inside the sign, [from, to). */
+  from: number;
+  to: number;
+}
+
+/**
+ * The portion of its sign a longitude falls in when the boundaries of all sixteen vargas are laid
+ * over each other. Inside one portion no varga placement changes, so two bodies in the same portion
+ * share all sixteen signs.
+ */
+export function getCombinedVargaPortion(longitude: number): CombinedVargaPortion {
+  const { signIndex, degree } = getVarga(longitude, 1);
+  const unit = (degree * PORTION_UNITS) / 30 + 1e-6;
+  let i = PORTION_EDGES.length - 1;
+  while (PORTION_EDGES[i] > unit) i--;
+  const deg = (u: number) => (u * 30) / PORTION_UNITS;
+  return { signIndex, portion: i + 1, from: deg(PORTION_EDGES[i]), to: deg(PORTION_EDGES[i + 1] ?? PORTION_UNITS) };
 }

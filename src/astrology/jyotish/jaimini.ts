@@ -30,7 +30,7 @@ const ref = (i: number): SignRef => ({ signIndex: i, sign: TROPICAL_SIGNS[i] });
 // ---------------------------------------------------------------------------
 
 export interface Karakamsha {
-  /** The Atmakaraka (rank 1 of the supplied chara karakas). */
+  /** The Atmakaraka: the highest of the seven grahas in the supplied chara karakas. */
   atmakaraka: KarakaBody;
   /** Navamsa placement of the Atmakaraka. */
   navamsa: VargaPlacement;
@@ -43,7 +43,8 @@ export interface Karakamsha {
  * (at least the Atmakaraka) to ecliptic longitudes in the same frame the karakas were ranked in.
  */
 export function getKarakamsha(karakas: KarakaResult, longitudes: Partial<Record<string, number>>): Karakamsha {
-  const ak = karakas.entries.find((e) => e.rank === 1);
+  // The navamsa is that of a graha: of the seven, never the eighth factor of an 8 ranking.
+  const ak = karakas.entries.find((e) => e.body !== "lagna" && e.body !== "rahu");
   if (!ak) throw new Error("Karaka result has no Atmakaraka");
   const lon = longitudes[ak.body];
   if (lon === undefined) throw new Error(`Missing longitude for the Atmakaraka (${ak.body})`);
@@ -118,16 +119,25 @@ export interface Yogakaraka {
   planet: ClassicalPlanet;
   /** Whole-sign houses it rules from the given ascendant. */
   houses: number[];
+  /** Stands in an angle or a trine from the ascendant, as BPHS 34.13 asks. Only when placements are given. */
+  placed?: boolean;
 }
 
 /**
- * Planets ruling both a kendra (4, 7, 10) and a trikona (5, 9) by whole-sign houses and
- * traditional rulers. The 1st house is left out on purpose: a lagna lord that also rules a
- * kendra (Mercury for Gemini and Virgo, Jupiter for Sagittarius and Pisces) is not a
- * yogakaraka. This gives the classical six: Saturn for Taurus and Libra rising, Mars for
+ * Planets that are yogakarakas alone (BPHS 34.13-14): one planet ruling both a kendra (4, 7, 10)
+ * and a trikona (5, 9) by whole-sign houses and traditional rulers. The 1st house is left out on
+ * purpose: it is both an angle and a trine, and the verses for each lagna do not make a lagna lord
+ * that also rules a kendra (Mercury for Gemini and Virgo, Jupiter for Sagittarius and Pisces) a
+ * yogakaraka alone. This gives the classical six: Saturn for Taurus and Libra rising, Mars for
  * Cancer and Leo, Venus for Capricorn and Aquarius.
+ *
+ * The verse also asks the planet to stand in an angle or a trine. Pass `placements` (signs in the
+ * same frame) to get that as `placed`. The pairs named for each lagna are in `getLagnaYogas`.
  */
-export function getYogakarakas(ascendantSign: SignInput): Yogakaraka[] {
+export function getYogakarakas(
+  ascendantSign: SignInput,
+  placements?: Partial<Record<string, SignInput | { signIndex: number }>>
+): Yogakaraka[] {
   const asc = toSignIndex(ascendantSign);
   const ruled = new Map<ClassicalPlanet, number[]>();
   for (let h = 1; h <= 12; h++) {
@@ -139,9 +149,82 @@ export function getYogakarakas(ascendantSign: SignInput): Yogakaraka[] {
   const out: Yogakaraka[] = [];
   for (const [planet, houses] of ruled) {
     const ok = houses.some((k) => kendra.includes(k)) && houses.some((t) => trikona.includes(t));
-    if (ok) out.push({ planet, houses });
+    if (!ok) continue;
+    const at = placements?.[planet];
+    out.push({
+      planet,
+      houses,
+      ...(at === undefined ? {} : { placed: [1, 4, 5, 7, 9, 10].includes(mod12(toSignIndex(at) - asc) + 1) }),
+    });
   }
   return out;
+}
+
+export interface LagnaYogaPair {
+  planets: [ClassicalPlanet, ClassicalPlanet];
+  /** Whole-sign houses each planet rules, in the order of `planets`. */
+  houses: [number[], number[]];
+}
+
+export interface LagnaYogas {
+  /** Planets that are yogakarakas alone by ruling an angle and a trine (BPHS 34.13-14). */
+  yogakarakas: Yogakaraka[];
+  /** Two planets the lagna's own verses name as makers of yoga together. They need a link (BPHS 34.11-12). */
+  pair: LagnaYogaPair | null;
+  /** Two planets, lords of an angle and a trine, whose link the lagna's verses say gives no yoga. */
+  denied: LagnaYogaPair | null;
+  /** Every planet the lagna's verses name as a yogakaraka, alone or in the pair. */
+  named: ClassicalPlanet[];
+  /** Verses of BPHS for this lagna. */
+  verses: string;
+}
+
+/** BPHS 34.19-44, Aries to Pisces: planets named as yogakarakas, and pairs refused. */
+const LAGNA_YOGAS: readonly {
+  verses: string;
+  named?: readonly ClassicalPlanet[];
+  denied?: readonly [ClassicalPlanet, ClassicalPlanet];
+}[] = [
+  { verses: "34.19-22", denied: ["saturn", "jupiter"] },
+  { verses: "34.23-24", named: ["saturn"] },
+  { verses: "34.25-26", denied: ["saturn", "jupiter"] },
+  { verses: "34.27-28", named: ["mars"] },
+  { verses: "34.29-30", denied: ["jupiter", "venus"] },
+  { verses: "34.31-32", named: ["venus", "mercury"] },
+  { verses: "34.33-34", named: ["moon", "mercury"] },
+  { verses: "34.35-36", named: ["sun", "moon"] },
+  { verses: "34.37-38", named: ["sun", "mercury"] },
+  { verses: "34.39-40", named: ["venus"] },
+  { verses: "34.41-42", named: ["venus"] },
+  { verses: "34.43-44", named: ["mars", "jupiter"] },
+];
+
+/**
+ * What makes yoga for one lagna, as two separate facts: the planet that is a yogakaraka alone by
+ * its lordships, and the pair the lagna's own verses name (or refuse). The two do not replace each
+ * other: Libra has Saturn alone and the Moon with Mercury as a pair; for Leo, Mars is a yogakaraka
+ * alone while Jupiter with Venus gives no yoga. A pair makes its yoga only when the two are linked
+ * (exchange, same sign, one in the other's sign, or full aspect); this function does not check it.
+ */
+export function getLagnaYogas(ascendantSign: SignInput): LagnaYogas {
+  const asc = toSignIndex(ascendantSign);
+  const { verses, named = [], denied } = LAGNA_YOGAS[asc];
+  const ruled = (planet: ClassicalPlanet) =>
+    Array.from({ length: 12 }, (_, i) => i + 1).filter((h) => TRADITIONAL_RULERS[mod12(asc + h - 1)] === planet);
+  const pairOf = (planets?: readonly ClassicalPlanet[]): LagnaYogaPair | null =>
+    planets?.length === 2
+      ? { planets: [planets[0], planets[1]], houses: [ruled(planets[0]), ruled(planets[1])] }
+      : null;
+  return { yogakarakas: getYogakarakas(asc), pair: pairOf(named), denied: pairOf(denied), named: [...named], verses };
+}
+
+/**
+ * Is `planet` a yogakaraka by lordship for this lagna: alone (BPHS 34.13-14) or named by the
+ * lagna's own verses (34.19-44)? Placement and links are not checked.
+ */
+export function isYogakaraka(planet: ClassicalPlanet, ascendantSign: SignInput): boolean {
+  const { yogakarakas, named } = getLagnaYogas(ascendantSign);
+  return named.includes(planet) || yogakarakas.some((y) => y.planet === planet);
 }
 
 export interface Parivartana {

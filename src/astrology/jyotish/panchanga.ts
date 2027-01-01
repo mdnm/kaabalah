@@ -881,7 +881,7 @@ export function getPanchanga(options: PanchangaOptions): PanchangaResult {
         const flags = frame === "dhruva" ? tropicalFlags | CalcFlag.EQUATORIAL : tropicalFlags;
         const sun = tracker.calc(jd, Planet.SUN, flags).longitude;
         const moon = tracker.calc(jd, Planet.MOON, flags).longitude;
-        const origin = frame === "dhruva" ? getDhruvaOrigin(jd).zeroRightAscension : 0;
+        const origin = frame === "dhruva" ? getDhruvaOrigin(jd, { tracker }).zeroRightAscension : 0;
         return normalizeDegrees(sun + moon - 2 * origin);
       },
       // The solver differentiates non-Lahiri sums, including motion of the Dhruva origin.

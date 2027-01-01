@@ -24,7 +24,7 @@ describe("getCapabilities", () => {
     expect(a.nodeConventions).toEqual(["mean", "true"]);
     expect(a.defaults.yearLengthDays.dhruva).toBe(365.2422);
     expect(a.defaults).toMatchObject({ houseSystem: "O", houseSystemName: "PORPHYRIUS" });
-    expect(a.gcConstants.dhruva.gcIcrsRightAscension).toBe(266.40499);
+    expect(a.gcConstants.dhruva.gcIcrsRightAscension).toBeCloseTo(266.4168, 4);
     expect(a.inputQualities.map((q) => q.id)).toEqual(["recorded", "rectified", "untimed", "partial"]);
   });
 

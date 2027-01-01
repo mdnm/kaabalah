@@ -112,5 +112,6 @@ describe("whole-sign graha drishti", () => {
     expect(hasGrahaDrishti("jupiter", 10, 2)).toBe(true);
     expect(hasGrahaDrishti("saturn", 11, 1)).toBe(true);
     expect(hasGrahaDrishti("saturn", 11, 8)).toBe(true);
+    for (const node of ["rahu", "ketu"] as const) expect(Array.from({ length: 12 }, (_, s) => hasGrahaDrishti(node, 0, s)).some(Boolean)).toBe(false);
   });
 });

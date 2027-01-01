@@ -7,6 +7,8 @@ export type TimeLagnaLongitudes = Readonly<Record<TimeLagnaId, number>>;
 export const TIME_LAGNA_BASES = ["clock", "sunrise-day"] as const;
 export type TimeLagnaBasis = (typeof TIME_LAGNA_BASES)[number];
 export type TimeLagnaSunOrigin = "birth" | "sunrise";
+/** The lagnas advance from the Sun at the birth moment, not from the Sun at sunrise. */
+export const DEFAULT_TIME_LAGNA_SUN_ORIGIN = "birth" satisfies TimeLagnaSunOrigin;
 
 export const TIME_LAGNA_METHOD = Object.freeze({
   source: "BPHS 5.2–8",
@@ -23,16 +25,16 @@ export type TimeLagnaInput = {
   | { timeBasis: "sunrise-day"; sunriseDayMinutes: number }
 ) & (
   | { sunOrigin: "sunrise"; sunriseSunLongitude: number }
-  | { sunOrigin: "birth"; birthSunLongitude: number }
+  | { /** Default. */ sunOrigin?: "birth"; birthSunLongitude: number }
 );
 
 export function calculateTimeLagnas(input: TimeLagnaInput) {
   const { elapsedMinutes } = input;
-  const sunOrigin = input.sunOrigin;
+  const sunOrigin = input.sunOrigin ?? DEFAULT_TIME_LAGNA_SUN_ORIGIN;
   if (sunOrigin !== "birth" && sunOrigin !== "sunrise") {
     throw new TimelineError("INVALID_INPUT", 'sunOrigin must be "birth" or "sunrise".');
   }
-  const sunLongitude = input.sunOrigin === "birth" ? input.birthSunLongitude : input.sunriseSunLongitude;
+  const sunLongitude = input.sunOrigin === "sunrise" ? input.sunriseSunLongitude : input.birthSunLongitude;
   if (!Number.isFinite(elapsedMinutes) || elapsedMinutes < 0 || !Number.isFinite(sunLongitude)) {
     throw new TimelineError("INVALID_INPUT", "Time lagnas require finite non-negative elapsed minutes and a finite solar longitude.");
   }

@@ -50,7 +50,7 @@ function nakshatrasAt(jd: number, nakshatraFrame: NakshatraFrame, ephemeris: Jyo
     return out;
   }
   const flags = ephemerisFlags(ephemeris) | CalcFlag.EQUATORIAL;
-  const origin = getDhruvaOrigin(jd);
+  const origin = getDhruvaOrigin(jd, { tracker });
   // The node has ecliptic latitude 0, as in the Dhruva chart.
   for (const b of bodies) out[b] = dhruvaPlacementFromRightAscension(tracker.calc(jd, RULE_BODIES[b], flags).longitude, origin);
   return out;

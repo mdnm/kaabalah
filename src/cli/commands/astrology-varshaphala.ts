@@ -27,7 +27,7 @@ export async function cmdAstrologyVarshaphala(args: string[], flags: Flags, payl
   if (!(yearLengthDays > 300 && yearLengthDays < 400)) {
     exitWithError("INVALID_ARGUMENT", cliText("--year-length must be a number of days between 300 and 400, got \"{0}\".", [yearLengthDays]), flags);
   }
-  const navamsaEnemy = Number(enumValue(stringOption(flags, payload, "navamsa-enemy", "navamsaEnemy") ?? (typeof payload?.navamsaEnemy === "number" ? String(payload.navamsaEnemy) : undefined), ["1.5", "1.25"] as const, "navamsa-enemy", flags) ?? "1.5") as 1.5 | 1.25;
+  const navamsaEnemy = Number(enumValue(stringOption(flags, payload, "navamsa-enemy", "navamsaEnemy") ?? (typeof payload?.navamsaEnemy === "number" ? String(payload.navamsaEnemy) : undefined), ["1.5", "1.25"] as const, "navamsa-enemy", flags) ?? "1.25") as 1.5 | 1.25;
   const sensitivity = numberOption(flags, payload, "sensitivity", "sensitivity") ?? 0;
   if (!Number.isInteger(sensitivity) || sensitivity < 0 || sensitivity > 30) {
     exitWithError("INVALID_ARGUMENT", cliText("--sensitivity must be an integer number of minutes from 0 to 30, got \"{0}\".", [sensitivity]), flags);

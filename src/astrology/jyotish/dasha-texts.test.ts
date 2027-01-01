@@ -191,6 +191,11 @@ describe("checkDashaCondition", () => {
     const aquarius = facts({ ...CHART.signs, lagna: 10 });
     expect(check("is-yogakaraka", "venus", {}, undefined, aquarius)).toBe(true);
     expect(check("is-yogakaraka", "venus")).toBe(false);
+    // Libra lagna: Saturn alone, and the Moon by the pair its verses name.
+    const libra = facts({ ...CHART.signs, lagna: 6 });
+    expect(check("is-yogakaraka", "saturn", {}, undefined, libra)).toBe(true);
+    expect(check("is-yogakaraka", "moon", {}, undefined, libra)).toBe(true);
+    expect(check("is-yogakaraka", "moon")).toBe(false);
     expect(check("in-sign", "mars", { signs: ["capricorn"] })).toBe(true);
     // Related: Mars (lagna lord, Capricorn) aspects Jupiter in Cancer; Venus in Libra is neither joined, aspected nor exchanged with Mars.
     expect(check("related-to-lord-of", "jupiter", { houses: [1] })).toBe(true);

@@ -8,7 +8,7 @@ import { getAvasthas } from "./avastha-chart";
 import type { PlanetLajjitadi } from "./avasthas";
 import { getDashaLordFacts, type DashaLordChartFacts, type DashaLordChartInput, type DashaLordCusps } from "./dasha-lord-chart";
 import { readNodes, type NodeReadout } from "./node-readout";
-import type { Graha } from "./relationships";
+import { GRAHAS, type Graha } from "./relationships";
 import type { VargaDivision } from "./vargas";
 
 export interface NodeReadoutChartInput extends DashaLordChartInput {
@@ -25,6 +25,12 @@ export interface NodeReadoutChart extends NodeReadout {
   /** Why the Lajjitaadi states are missing, when they are (Shad Bala needs a sunrise and a sunset). */
   lajjitadiNotice?: string;
   ephemerisUsage: EphemerisUsage;
+}
+
+/** Rasi longitudes of the grahas and of Rahu, for the halves and the approach. */
+function rasiLongitudesOf(input: NodeReadoutChartInput, facts: DashaLordChartFacts["facts"]): Record<Graha | "rahu", number> {
+  const rasi = (input.varga ?? 1) === 1 ? facts : getDashaLordFacts({ ...input, varga: 1, cusps: "none" }).facts;
+  return Object.fromEntries([...GRAHAS, "rahu" as const].map((b) => [b, rasi.signs[b] * 30 + rasi.degrees[b]])) as Record<Graha | "rahu", number>;
 }
 
 /** Rahu and Ketu of a birth chart: their lords, the grahas with them, the sub-periods and vargas to examine. */
@@ -60,7 +66,7 @@ export function getNodeReadout(input: NodeReadoutChartInput): NodeReadoutChart {
     cusps: input.cusps ?? "campanus",
     aspects,
     facts,
-    ...readNodes(facts.facts, { aspects, lajjitadi }),
+    ...readNodes(facts.facts, { aspects, lajjitadi, longitudes: rasiLongitudesOf(input, facts.facts) }),
     ...(lajjitadiNotice ? { lajjitadiNotice } : {}),
     ephemerisUsage: mergeEphemerisUsage(...usages),
   };

@@ -335,6 +335,7 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
   const scheme = enumValue(schemeRaw, ["7", "8"] as const, "karaka-scheme", flags);
   const untimed = booleanOption(flags, payload, "untimed", "untimed");
   const asOfCivil = civilOption(stringOption(flags, payload, "as-of", "asOf"), flags);
+  const ayanamsa = enumValue(stringOption(flags, payload, "ayanamsa", "ayanamsa"), ["lahiri", "galactic-plane"] as const, "ayanamsa", flags) ?? "lahiri";
   const throughCivil = civilOption(stringOption(flags, payload, "through", "through"), flags);
   const dashaDepthRaw = numberOption(flags, payload, "depth", "depth");
   const dashaDepth = Number(enumValue(dashaDepthRaw === undefined ? undefined : String(dashaDepthRaw), ["1", "2", "3", "4"] as const, "depth", flags) ?? "2") as 1 | 2 | 3 | 4;
@@ -381,6 +382,7 @@ export async function cmdAstrologyJyotish(args: string[], flags: Flags, payload:
       latitude: natal.latitude,
       longitude: natal.longitude,
       nakshatraFrame: frame,
+      ayanamsa,
       node,
       yearLengthDays,
       dashaYear,
@@ -481,10 +483,10 @@ export function parseDivisions(raw: string | undefined, flags: Flags): (typeof V
 export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
   const counting = enumValue(stringOption(flags, payload, "counting", "counting"), ["forward", "odd-even"] as const, "counting", flags) ?? "forward";
   const includeDeities = booleanOption(flags, payload, "deities", "deities");
+  const includeProfiles = booleanOption(flags, payload, "profiles", "profiles");
   const divisions = parseDivisions(stringOption(flags, payload, "division", "division") ?? (typeof payloadValue(payload, "division") === "number" ? String(payloadValue(payload, "division")) : undefined), flags);
   const node = enumValue(stringOption(flags, payload, "node", "node"), NODE_CONVENTION_NAMES, "node", flags);
-  const schemeRaw = stringOption(flags, payload, "karaka-scheme", "karakaScheme") ?? (typeof payloadValue(payload, "karakaScheme") === "number" ? String(payloadValue(payload, "karakaScheme")) : undefined);
-  const scheme = enumValue(schemeRaw, ["7", "8"] as const, "karaka-scheme", flags);
+  const cusps = enumValue(stringOption(flags, payload, "cusps", "cusps"), ["campanus", "sripati", "none"] as const, "cusps", flags) ?? "none";
   const frame = enumValue(stringOption(flags, payload, "frame", "frame"), PANCHANGA_FRAME_NAMES, "frame", flags) ?? "tropical";
   const variants = {
     d2: enumValue(stringOption(flags, payload, "d2", "d2"), ["opposite", "parasari"] as const, "d2", flags) ?? "opposite",
@@ -494,7 +496,7 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
   };
   const natal = await readNatal(args, flags, payload, ctx);
   await withSwissEph(flags, ctx, async (astro) => {
-    const { toUtcDate } = await import("../../astrology/swisseph");
+    const { HouseSystem, calculateHousesAtJulianDay, getJulianDay, toUtcDate } = await import("../../astrology/swisseph");
     const date = await toUtcDate(natal.birthDate, natal.latitude, natal.longitude, natal.timeZoneSettings as never);
     // Same path as astrology:jyotish (dhruva frame, tropical karaka degrees), so the Atmakaraka matches that command.
     const chart = astro.getJyotishChart({
@@ -502,13 +504,22 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
       latitude: natal.latitude,
       longitude: natal.longitude,
       node,
-      karakaScheme: scheme ? (Number(scheme) as 7 | 8) : undefined,
     });
     ctx.throwIfInterrupted();
     const all = astro.getFrameLongitudes(chart, frame);
     const longitudes = Object.fromEntries(VARGA_BODIES.filter((body) => all[body] !== undefined).map((body) => [body, all[body]]));
+    // Bhava cusps (cusp 1 is the lagna), taken into the frame of the bodies the way the lagna is.
+    const cuspLongitudes = cusps === "none" ? undefined
+      : calculateHousesAtJulianDay(getJulianDay(date), natal.latitude, natal.longitude, cusps === "campanus" ? HouseSystem.CAMPANUS : HouseSystem.PORPHYRIUS)
+        .houses.slice(1, 13).map((cusp) => {
+          if (frame === "tropical") return cusp;
+          if (frame === "lahiri") return astro.normalizeDegrees(cusp - (chart.dhruva.points.lagna!.longitude - chart.lahiri.ascendant!.longitude));
+          const point = astro.dhruvaLagnaFromAscendant(cusp, chart.dhruva.trueObliquity!, chart.dhruva.origin);
+          return (point.nakshatraIndex + point.elapsedFraction) * (40 / 3);
+        });
     const rule = enumValue(stringOption(flags, payload, "deity-rule", "deityRule"), astro.VARGA_DEITY_RULES, "deity-rule", flags);
-    const vargas = divisions.map((division) => {
+    const angularity = astro.getVargaAngularity(longitudes as Parameters<typeof astro.getVargaAngularity>[0], divisions, variants);
+    const vargas = divisions.map((division, i) => {
       const varga = astro.getVargaChart(longitudes, division, variants);
       let needsVerification = false;
       const placements = Object.fromEntries(Object.entries(varga.placements).map(([body, placement]) => {
@@ -519,12 +530,19 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
           deityConfidence: deity.confidence, ...(deity.nature ? { deityNature: deity.nature } : {}) }];
       }));
       if (needsVerification && !flags.quiet && !flags.silent) console.warn(cliText("⚠️ verify: D{0} deity data.", [division]));
-      return { division: varga.division, name: astro.VARGA_NAMES[varga.division], lagnaKey: varga.lagnaKey, placements };
+      const cuspPlacements = cuspLongitudes?.map((longitude, i) => {
+        const { cusp, lagna } = astro.getVargaChart({ cusp: longitude, lagna: longitudes.lagna }, division, variants).placements;
+        return { cusp: i + 1, ...(i === 0 ? lagna : cusp) };
+      });
+      return { division: varga.division, name: astro.VARGA_NAMES[varga.division], lagnaKey: varga.lagnaKey, placements,
+        angular: { count: angularity[i].count, grahas: angularity[i].grahas },
+        ...(cuspPlacements ? { cusps: cuspPlacements } : {}),
+        ...(includeProfiles ? { profile: astro.getVargaProfile(division, currentCliLanguage()) } : {}) };
     });
     let karakamsha: Record<string, unknown> | undefined;
     if (divisions.includes(9) && chart.karakas) {
-      // The Atmakaraka is ranked on the same frame as the vargas.
-      const found = astro.getKarakamsha(astro.getKarakasInFrame(chart, frame, chart.karakas.scheme), longitudes);
+      // The Atmakaraka, always one of the seven grahas, is ranked on the same frame as the vargas.
+      const found = astro.getKarakamsha(astro.getKarakasInFrame(chart, frame), longitudes);
       karakamsha = { ...found, counting, houses: astro.housesFromKarakamsha(found, longitudes, counting) };
     }
     if (isJsonMode(flags)) {
@@ -535,7 +553,7 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
           karakaScheme: chart.karakas?.scheme,
           vargas,
           ...(karakamsha ? { karakamsha } : {}),
-          input: { natal: natalEcho(natal), birthUtc: date.toISOString(), divisions, d2: variants.d2, d10: variants.d10 ?? astro.DEFAULT_VARGA_VARIANTS.d10, d24: variants.d24 ?? astro.DEFAULT_VARGA_VARIANTS.d24, d30: variants.d30 ?? astro.DEFAULT_VARGA_VARIANTS.d30 },
+          input: { natal: { date: natal.dateStr, time: natal.timeStr, lat: natal.latitude, lon: natal.longitude }, birthUtc: date.toISOString(), divisions, cusps, d2: variants.d2, d10: variants.d10 ?? astro.DEFAULT_VARGA_VARIANTS.d10, d24: variants.d24 ?? astro.DEFAULT_VARGA_VARIANTS.d24, d30: variants.d30 ?? astro.DEFAULT_VARGA_VARIANTS.d30 },
         },
         flags
       );
@@ -543,9 +561,14 @@ export async function cmdAstrologyVarga(args: string[], flags: Flags, payload: I
     }
     for (const varga of vargas) {
       console.log(cliText("\nD{0} {1} ({2} longitudes)\n", [varga.division, varga.name, frame]));
+      if (varga.profile) console.log(cliText("  {0}: {1}\n", [varga.profile.title, varga.profile.description]));
       for (const [body, placement] of Object.entries(varga.placements)) {
         console.log(cliText("  {0} {1} {2}° House {3}", [body.padEnd(10), cliValue(placement.sign.padEnd(12)), placement.degree.toFixed(2).padStart(5), placement.house ?? "-"]));
         if ("deity" in placement && "deityLord" in placement) console.log(cliText("    Deity {0}, lord {1}", [placement.deity ?? "-", cliValue(placement.deityLord)]));
+      }
+      console.log(cliText("  Grahas in angles: {0} ({1})", [varga.angular.count, varga.angular.grahas.map((g) => cliValue(g)).join(", ") || "-"]));
+      for (const cusp of varga.cusps ?? []) {
+        console.log(cliText("  Cusp {0} {1} {2}° House {3}", [String(cusp.cusp).padEnd(5), cliValue(cusp.sign.padEnd(12)), cusp.degree.toFixed(2).padStart(5), cusp.house ?? "-"]));
       }
     }
     if (karakamsha) console.log(cliText("\n  Karakamsha: {0} (Atmakaraka {1})", [karakamsha.sign, karakamsha.atmakaraka]));

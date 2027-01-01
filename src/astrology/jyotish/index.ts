@@ -10,10 +10,11 @@ import {
   DhruvaChart,
   calculateDhruvaChart,
 } from "./dhruva";
-import { LahiriChart, calculateLahiriChart } from "./lahiri";
+import { type Ayanamsa, LahiriChart, calculateLahiriChart } from "./lahiri";
 import {
   KarakaBody,
   KarakaDegreeFrame,
+  KarakaEighth,
   KarakaInput,
   KarakaResult,
   KarakaScheme,
@@ -50,13 +51,20 @@ export * from "./node-readout";
 export * from "./node-readout-chart";
 export * from "./planet-summary";
 export * from "./planet-summary-chart";
+export * from "./varga-profiles";
+export * from "./graha-avataras";
+export * from "./bhava-readout";
+export * from "./bhava-readout-chart";
+export * from "./bhava-indications";
+export * from "./varga-time-margins";
+export * from "./rasi-dasha-subjects";
 export * from "./prime-vertical";
 export * from "./brightness";
 export {
   DEFAULT_VARGA_VARIANTS, D2_VARIANTS, D10_VARIANTS, D24_VARIANTS, D30_VARIANTS, SUPPORTED_VARGAS, VARGA_NAMES, VARGA_VARIANT_METHOD,
-  getVarga, getVargaChart, isSupportedVarga, isVargottama,
+  COMBINED_VARGA_PORTIONS, getCombinedVargaPortion, getVarga, getVargaAngularity, getVargaChart, isSupportedVarga, isVargottama,
   type D2Variant, type D10Variant, type D24Variant, type D30Variant, type VargaChart, type VargaChartOptions,
-  type VargaDivision, type VargaHousePlacement, type VargaOptions, type VargaPlacement,
+  type CombinedVargaPortion, type VargaAngularity, type VargaDivision, type VargaHousePlacement, type VargaOptions, type VargaPlacement,
 } from "./vargas";
 export * from "./jaimini";
 export * from "./jaimini-counting";
@@ -132,9 +140,9 @@ export const JYOTISH_METHODS = Object.freeze({
     name: "Dhruva equatorial nakshatras (Galactic Center anchor)",
     provenance:
       "Equatorial nakshatra algorithm with fixed constants; constants are never calibrated against individual charts.",
-    anchor: "Galactic Center Sgr A*, ICRS RA 266.40499 deg, Dec -28.93617 deg",
+    anchor: "The radio source Sgr A* at the Galactic Center: ICRS 17h45m40.032863s, -29d00m28.2426s at 2020.0, proper motion -3.152 and -5.586 mas a year (Xu et al. 2022).",
     anchorFrame:
-      "FK5 mean equator and equinox of date: ICRS->FK5J2000 frame bias (USNO Circular 179) then bias-free IAU 2006 (Capitaine) precession; no nutation. Equivalent to Astropy ICRS->FK5(equinox=Time(jd, format='jd', scale='utc')).",
+      "Geocentric apparent place on the true equator and equinox of date, like the bodies: proper motion, IAU 2006 precession, nutation and annual aberration. Within 0.05 arcsec of ERFA from 1900 to 2050.",
     equinoxTimeScale: "Input Julian date read on the UTC scale, converted UTC->TAI->TT (leap seconds, +32.184 s).",
     origin: "zeroRA = (GC_RA_of_date - (246 + 2/3)) mod 360",
     bodyFrame:
@@ -152,31 +160,32 @@ export const JYOTISH_METHODS = Object.freeze({
     wholeSign: "Houses counted from the sidereal ascendant's sign.",
     referenceYearLengthDays: DASHA_YEAR_LENGTH_REFERENCES.lahiriReference,
   },
-  karakas: "Degree-in-sign ranking, 7 or 8 scheme; Rahu ranks by 30 - degree in the 8 scheme.",
+  karakas:
+    "Degree-in-sign ranking. 7 scheme (default): Sun to Saturn, the Matrukaraka is also the Putrakaraka and the 5th is the Pitrukaraka (Upadesa Sutras 1.1.14-19). 8 scheme: the lagna is the eighth factor; Rahu, ranked by 30 - degree (BPHS 32.1-2), only on request.",
   vargas: {
     name: "Parashari divisional charts D1 to D60 (sixteen vargas)",
     provenance: "Brihat Parashara Hora Shastra rules; pure arithmetic on an ecliptic longitude, no ephemeris call.",
     frame: "The caller chooses the frame (tropical by default: tropical rasis with Vedic techniques); nothing is converted here.",
     supported: [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60],
-    degree: "Position inside the varga sign scaled back to [0, 30); D30 scales across each unequal part.",
+    degree: "Position inside the varga sign scaled back to [0, 30); the parasari D30 scales across each unequal part.",
     d2: "Same sign then seventh by default. Choose parasari for Leo and Cancer by parity.",
     d9: "Fire signs from Aries, earth from Capricorn, air from Libra, water from Cancer.",
     vargottama:
       "Same sign in the D1 and the D9, both read from the one longitude supplied (tropical unless the caller converts): first navamsa of a movable sign, fifth of a fixed sign, ninth of a dual sign.",
-    d30: "Unequal five-part division (5/5/8/7/5 degrees; Mars, Saturn, Jupiter, Mercury, Venus), reversed for even signs.",
+    d30: "Thirty equal parts by default, one sign per degree counted on from Aries. Choose parasari for the unequal division (5/5/8/7/5 degrees; Mars, Saturn, Jupiter, Mercury, Venus), reversed for even signs.",
     d60: "Counted from the sign itself, 0.5 degree each, same for odd and even signs.",
     houses: "Whole-sign houses counted from the varga lagna when a lagna is supplied.",
   },
   jaimini: {
     counting: "Odd signs forward and even signs backward for relative signs in the combined chart. Padas, numbered bhavas and ordinary years count forward. Only Ketu reverses argala.",
     upapada: "Project the actual tenth cusp by default. The MC and lagna-relative bases are separate options.",
-    timeLagnas: "Yamakoti disc centre with refraction. Specify the Sun at birth or sunrise. Yogada uses D1, D9 and D3.",
+    timeLagnas: "From the Sun at birth by default, by the time since the Yamakoti sunrise (disc centre, no refraction), in sixtieths of the day from sunrise to sunrise. Yogada uses D1, D9 and D3.",
     signPeriods: "Caranavamsa (primary) starts at the navamsa lagna or its mirror and always runs forward, with its sub-periods by the same rule. The lagna-started Chara of the older reading follows the lagna's parity, and its sub-period order is inferred. Drig starts at Mars's sign, whose modality (dual signs by parity) sets one direction for every peak and listing; the other peak models are options. Each runs one round of twelve signs unless a span is asked for. These are calculation conventions without predictive validation.",
-    karakamsha: "Navamsa sign of the Atmakaraka (rank 1 of the supplied chara karakas); Svamsa is the same sign.",
+    karakamsha: "Navamsa sign of the Atmakaraka, always the highest of the seven grahas (never the eighth factor of an 8 ranking); Svamsa is the same sign.",
     rasiDrishti:
       "Movable aspect fixed signs except the adjacent (next) one; fixed aspect movable except the adjacent (previous) one; dual aspect the other three duals.",
     yogakarakas:
-      "Planet ruling a kendra (1,4,7,10) and a trikona (5,9) by whole-sign houses and traditional rulers; the 1st counts as both only together with another house.",
+      "One planet ruling a kendra (4,7,10) and a trikona (5,9) by whole-sign houses and traditional rulers is a yogakaraka alone, when it stands in an angle or a trine (BPHS 34.13-14); the 1st, both angle and trine, is left out. The pairs each lagna's verses name or refuse (BPHS 34.19-44) are a separate fact and need a link between the two planets (34.11-12).",
     parivartana: "Mutual exchange of signs between two of the seven classical planets by traditional rulership.",
   },
   dashas: {
@@ -192,7 +201,7 @@ export const JYOTISH_METHODS = Object.freeze({
     layers: [
       "Unit/invariant tests (synthetic): sector/pada boundaries, RA wrap, Ketu antipode, durations, half-open boundaries.",
       "Independent numerical reference (synthetic fixtures generated by the reference Python implementation: Astropy 8.0.2, pyerfa 2.0.1.5, pyswisseph 2.10.3.2).",
-      "Placement-label comparisons reproduce the expected labels; first-major start dates retain residuals under the reference Moshier settings (-2.368444 and -11.501848 days). The same comparison with the production Swiss ephemeris files gives -2.379069 and -11.429322 days, with identical placement labels. No constant was fitted and exact date parity with other software is not claimed.",
+      "The apparent place of the Galactic Center agrees with ERFA (pyerfa 2.0.1.5) within 0.05 arcsec from 1900 to 2050. No constant was fitted to a chart or to other software, and exact date parity with other software is not claimed.",
     ],
     residualStatement:
       "Placement labels and calendar dates are validated separately. Frame mathematics matches the reference to well under 1e-6 degrees; ephemeris differences (Swiss files vs Moshier) are recorded separately.",
@@ -208,7 +217,9 @@ export interface JyotishChartInput {
   longitude: number;
   /** Frame for nakshatras/dashas. Default "dhruva". */
   nakshatraFrame?: NakshatraFrame;
-  /** Node convention for Rahu/Ketu and the 8-karaka scheme. Default "true". */
+  /** Zero point of the sidereal chart (`chart.lahiri`) and of what is read from it: "lahiri" (default) or "galactic-plane". */
+  ayanamsa?: Ayanamsa;
+  /** Node convention for Rahu/Ketu. Default "true". */
   node?: NodeConvention;
   /** Dasha year length in days; overrides `dashaYear`. Default 365.2422 (dhruva) or 365.25 (lahiri reference). */
   yearLengthDays?: number;
@@ -216,7 +227,7 @@ export interface JyotishChartInput {
   dashaYear?: DashaYearKind;
   /** Point whose nakshatra starts the Vimshottari and Yogini dashas. Default "moon". */
   dashaFrom?: DashaCastPoint;
-  /** 7 (default) or 8. */
+  /** 7 (default) or 8, the lagna being the eighth factor. */
   karakaScheme?: KarakaScheme;
   /** Frame of the karaka degrees. Default: tropical for dhruva, sidereal for lahiri. */
   karakaDegreeFrame?: KarakaDegreeFrame;
@@ -283,20 +294,22 @@ export function getFrameLongitudes(chart: Pick<JyotishChart, "dhruva" | "lahiri"
 
 const KARAKA_DEGREE_FRAME: Record<VargaFrame, KarakaDegreeFrame> = { tropical: "tropical", lahiri: "sidereal", dhruva: "dhruva" };
 
-/** Chara karakas ranked on one frame's degrees. */
+/** Chara karakas ranked on one frame's degrees. `eighth` is the eighth factor of the 8 scheme. */
 export function getKarakasInFrame(
   chart: Pick<JyotishChart, "dhruva" | "lahiri" | "node">,
   frame: VargaFrame,
-  scheme: KarakaScheme = 7
+  scheme: KarakaScheme = 7,
+  eighth: KarakaEighth = "lagna"
 ): KarakaResult {
   const longitudes = getFrameLongitudes(chart, frame);
-  const bodies: KarakaBody[] = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu"];
+  const bodies: KarakaBody[] = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"];
+  if (scheme === 8) bodies.push(eighth);
   const inputs: KarakaInput[] = bodies.map((body) => {
     const lon = longitudes[body];
     if (lon === undefined) throw new Error(`Missing point ${body}`);
     return { body, degreeInSign: lon - Math.floor(lon / 30) * 30 };
   });
-  return calculateCharaKarakas(inputs, { scheme, degreeFrame: KARAKA_DEGREE_FRAME[frame], node: chart.node });
+  return calculateCharaKarakas(inputs, { scheme, eighth, degreeFrame: KARAKA_DEGREE_FRAME[frame], node: chart.node });
 }
 
 /** Top-level convenience: both frames are computed, dashas/karakas follow the selected one. */
@@ -324,7 +337,7 @@ export function getJyotishChart(input: JyotishChartInput): JyotishChart {
     strictEphemeris: input.strictEphemeris,
   };
   const dhruva = calculateDhruvaChart(base);
-  const lahiri = calculateLahiriChart(base);
+  const lahiri = calculateLahiriChart({ ...base, ayanamsa: input.ayanamsa });
 
   const result: JyotishChart = {
     method: JYOTISH_METHODS,

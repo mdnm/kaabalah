@@ -14,8 +14,6 @@ export async function cmdAstrologyJaimini(args: string[], flags: Flags, payload:
   if (!(payload?.time ?? args[1])) exitWithError("MISSING_ARGUMENT", cliText("Jaimini calculations require an explicit birth time."), flags);
   const option = <T extends string>(name: string, values: readonly T[], key = name) =>
     enumValue(stringOption(flags, payload, name, key), values, name, flags);
-  const sunOrigin = option("sun-origin", ["birth", "sunrise"] as const, "sunOrigin");
-  if (!sunOrigin) exitWithError("MISSING_ARGUMENT", cliText("Choose --sun-origin=birth or --sun-origin=sunrise."), flags);
   const division = payloadValue(payload, "division");
   const divisions = parseDivisions(typeof division === "number" ? String(division) : stringOption(flags, payload, "division", "division") ?? "1", flags);
   const signNames = ZODIAC_SIGN_NAMES.map(s => s.toLowerCase());
@@ -40,7 +38,8 @@ export async function cmdAstrologyJaimini(args: string[], flags: Flags, payload:
       date, latitude: natal.latitude, longitude: natal.longitude, houseSystem: natal.houseSystemCode as HouseSystem,
       strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
       timeBasis: option("time-basis", astro.TIME_LAGNA_BASES, "timeBasis"),
-      sunOrigin, sunrise: option("sunrise", ["center-refracted", "hindu", "apparent"] as const),
+      sunOrigin: option("sun-origin", ["birth", "sunrise"] as const, "sunOrigin"),
+      sunrise: option("sunrise", ["center-refracted", "hindu", "apparent"] as const),
       mercury: option("mercury", ["majority", "bphs"] as const),
       frame: option("frame", ["tropical", "lahiri"] as const),
       node: option("node", NODE_CONVENTION_NAMES),

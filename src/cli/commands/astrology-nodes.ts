@@ -83,7 +83,16 @@ export async function cmdAstrologyNodes(args: string[], flags: Flags, payload: I
       console.log(cliText("      vargas: {0}", [list(n.vargas.filter((v) => v.primary).map((v) => `D${v.varga}`))]));
     }
     console.log(cliText("\n  emphasis: {0} ({1}); harmony: {2}", [cliValue(r.emphasis), list(r.emphasisReasons), list(r.harmony)]));
-    console.log(cliText("  Rahu's side: {0}; Ketu's side: {1}; leaning {2}", [list(r.sides.rahu), list(r.sides.ketu), cliValue(r.sides.leaning)]));
+    const { halves, approach } = r;
+    console.log(
+      cliText("  within 90 degrees of Rahu: {0}; of Ketu: {1}; leaning {2}; 60 to 120 degrees from both: {3}", [
+        list(halves.rahu),
+        list(halves.ketu),
+        cliValue(halves.leaning),
+        list(halves.between),
+      ])
+    );
+    console.log(cliText("  Rahu moves towards: {0}; Ketu moves towards: {1}; leaning {2}", [list(approach.rahu), list(approach.ketu), cliValue(approach.leaning)]));
     if (r.lajjitadiNotice) console.log(cliText("  Lajjitaadi not computed: {0}", [r.lajjitadiNotice]));
     console.log();
   });

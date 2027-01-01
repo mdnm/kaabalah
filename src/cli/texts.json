@@ -1,6 +1,5 @@
 {
   "Time lagna units, clock or sunrise-day": {"en": "Time lagna units, clock or sunrise-day", "pt": "Unidades dos lagnas temporais, clock ou sunrise-day"},
-  "Choose --sun-origin=birth or --sun-origin=sunrise.": {"en": "Choose --sun-origin=birth or --sun-origin=sunrise.", "pt": "Escolha --sun-origin=birth ou --sun-origin=sunrise."},
   "Required Sun position, birth or sunrise": {"en": "Required Sun position, birth or sunrise", "pt": "Posição obrigatória do Sol, birth ou sunrise"},
   "Yamakoti sunrise, center-refracted, hindu or apparent": {"en": "Yamakoti sunrise, center-refracted, hindu or apparent", "pt": "Nascer do Sol em Yamakoti, center-refracted, hindu ou apparent"},
   "Use cusp ten or the midheaven, cusp or mc": {"en": "Use cusp ten or the midheaven, cusp or mc", "pt": "Usar a décima cúspide (cusp) ou o meio do céu (mc)"},
@@ -2992,9 +2991,9 @@
     "en": "Dasha year length in days (default 365.2422 for dhruva, 365.25 for lahiri)",
     "pt": "Duração do ano de dasha em dias (padrão 365,2422 para dhruva, 365,25 para lahiri)"
   },
-  "Chara karaka scheme: 7 or 8": {
-    "en": "Chara karaka scheme: 7 or 8",
-    "pt": "Esquema de chara karaka: 7 ou 8"
+  "Chara karakas: 7 (Sun to Saturn, the MK also the PuK) or 8 (the lagna as the eighth factor)": {
+    "en": "Chara karakas: 7 (Sun to Saturn, the MK also the PuK) or 8 (the lagna as the eighth factor)",
+    "pt": "Chara karakas: 7 (do Sol a Saturno, o MK também é o PuK) ou 8 (com o lagna como oitavo fator)"
   },
   "Birth time unknown: no Moon, lagna, karakas or dashas": {
     "en": "Birth time unknown: no Moon, lagna, karakas or dashas",
@@ -3524,9 +3523,13 @@
     "en": "Division: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, a comma-separated list (60,45,40), or all for all sixteen",
     "pt": "Divisão: 1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, uma lista separada por vírgulas (60,45,40) ou all para as dezesseis"
   },
-  "Chara karaka scheme for the Karakamsha: 7 or 8": {
-    "en": "Chara karaka scheme for the Karakamsha: 7 or 8",
-    "pt": "Esquema de chara karakas para o Karakamsha: 7 ou 8"
+  "Add the twelve bhava cusps projected into each varga: campanus, sripati or none": {
+    "en": "Add the twelve bhava cusps projected into each varga: campanus, sripati or none",
+    "pt": "Inclui as doze cúspides de bhava projetadas em cada varga: campanus, sripati ou none"
+  },
+  "  Cusp {0} {1} {2}° House {3}": {
+    "en": "  Cusp {0} {1} {2}° House {3}",
+    "pt": "  Cúspide {0} {1} {2}° Casa {3}"
   },
   "Ascendant sign (Aries to Pisces); skips the birth chart": {
     "en": "Ascendant sign (Aries to Pisces); skips the birth chart",
@@ -4568,9 +4571,9 @@
     "en": "Sign frame: tropical, lahiri or dhruva",
     "pt": "Referencial dos signos: tropical, lahiri ou dhruva"
   },
-  "Chara karaka scheme for the Atmakaraka: 7 or 8": {
-    "en": "Chara karaka scheme for the Atmakaraka: 7 or 8",
-    "pt": "Esquema de chara karakas para o Atmakaraka: 7 ou 8"
+  "Chara karaka scheme for the Atmakaraka: 7 (Sun to Saturn) or 8 (the lagna as the eighth factor)": {
+    "en": "Chara karaka scheme for the Atmakaraka: 7 (Sun to Saturn) or 8 (the lagna as the eighth factor)",
+    "pt": "Esquema de chara karakas para o Atmakaraka: 7 (do Sol a Saturno) ou 8 (com o lagna como oitavo fator)"
   },
   "\nAditya circle ({0} signs, {1} node)\n": {
     "en": "\nAditya circle ({0} signs, {1} node)\n",
@@ -4802,7 +4805,8 @@
   "      key sub-periods: {0}": {"en": "      key sub-periods: {0}", "pt": "      subperíodos-chave: {0}"},
   "      vargas: {0}": {"en": "      vargas: {0}", "pt": "      vargas: {0}"},
   "\n  emphasis: {0} ({1}); harmony: {2}": {"en": "\n  emphasis: {0} ({1}); harmony: {2}", "pt": "\n  ênfase: {0} ({1}); harmonia: {2}"},
-  "  Rahu's side: {0}; Ketu's side: {1}; leaning {2}": {"en": "  Rahu's side: {0}; Ketu's side: {1}; leaning {2}", "pt": "  lado de Rahu: {0}; lado de Ketu: {1}; inclina para {2}"},
+  "  within 90 degrees of Rahu: {0}; of Ketu: {1}; leaning {2}; 60 to 120 degrees from both: {3}": {"en": "  within 90 degrees of Rahu: {0}; of Ketu: {1}; leaning {2}; 60 to 120 degrees from both: {3}", "pt": "  a até 90 graus de Rahu: {0}; de Ketu: {1}; inclina para {2}; entre 60 e 120 graus de ambos: {3}"},
+  "  Rahu moves towards: {0}; Ketu moves towards: {1}; leaning {2}": {"en": "  Rahu moves towards: {0}; Ketu moves towards: {1}; leaning {2}", "pt": "  Rahu se move em direção a: {0}; Ketu se move em direção a: {1}; inclina para {2}"},
   "  Lajjitaadi not computed: {0}": {"en": "  Lajjitaadi not computed: {0}", "pt": "  Lajjitaadi não calculado: {0}"},
   "      holds ({0}, v. {1}): {2}": {"en": "      holds ({0}, v. {1}): {2}", "pt": "      vale ({0}, v. {1}): {2}"},
   "      remedy (v. {0}): {1}": {"en": "      remedy (v. {0}): {1}", "pt": "      remédio (v. {0}): {1}"},
@@ -4865,5 +4869,45 @@
   "  Strong: {0}": {"en": "  Strong: {0}", "pt": "  Forte: {0}"},
   "  Weak: {0}": {"en": "  Weak: {0}", "pt": "  Fraco: {0}"},
   "  Personal note: {0}, mantra {1}": {"en": "  Personal note: {0}, mantra {1}", "pt": "  Nota pessoal: {0}, mantra {1}"},
-  "  Frequencies: {0} Hz ({1})": {"en": "  Frequencies: {0} Hz ({1})", "pt": "  Frequências: {0} Hz ({1})"}
+  "  Frequencies: {0} Hz ({1})": {"en": "  Frequencies: {0} Hz ({1})", "pt": "  Frequências: {0} Hz ({1})"},
+  "What reaches each bhava cusp, read once in the rasi (bodies in its sign with their distance, exact aspects in virupas), and for each varga the sign, house and dignity of every body with what it does to the bhavas (supports, maintains or disrupts, with its value) and the lord of every cusp; houses can be counted from any bhava": {"en": "What reaches each bhava cusp, read once in the rasi (bodies in its sign with their distance, exact aspects in virupas), and for each varga the sign, house and dignity of every body with what it does to the bhavas (supports, maintains or disrupts, with its value) and the lord of every cusp; houses can be counted from any bhava", "pt": "O que alcança cada cúspide de bhava, lido uma vez no rasi (corpos no seu signo com a distância, aspectos exatos em virupas), e para cada varga o signo, a casa e a dignidade de cada corpo com o que ele faz aos bhavas (apoia, mantém ou prejudica, com seu valor) e o regente de cada cúspide; as casas podem ser contadas de qualquer bhava"},
+  "Add what each varga is for: its matters, element group, key bhavas and karakas": {"en": "Add what each varga is for: its matters, element group, key bhavas and karakas", "pt": "Inclui para que serve cada varga: seus assuntos, grupo de elemento, bhavas principais e karakas"},
+  "Vargas to read: a supported division, a comma-separated list, or all": {"en": "Vargas to read: a supported division, a comma-separated list, or all", "pt": "Vargas a ler: uma divisão suportada, uma lista separada por vírgulas ou all"},
+  "Bhava whose cusp is the 1st house, 1 to 12 (the lagna by default)": {"en": "Bhava whose cusp is the 1st house, 1 to 12 (the lagna by default)", "pt": "Bhava cuja cúspide é a casa 1, de 1 a 12 (o lagna por padrão)"},
+  "Bhava cusp system: campanus or sripati": {"en": "Bhava cusp system: campanus or sripati", "pt": "Sistema das cúspides de bhava: campanus ou sripati"},
+  "Frame of the signs, houses and cusps: tropical or lahiri": {"en": "Frame of the signs, houses and cusps: tropical or lahiri", "pt": "Referencial dos signos, casas e cúspides: tropical ou lahiri"},
+  "Mercury's nature: majority (the greater part of its company in the sign) or bphs (cruel with any malefic)": {"en": "Mercury's nature: majority (the greater part of its company in the sign) or bphs (cruel with any malefic)", "pt": "Natureza de Mercúrio: majority (a maior parte da companhia no signo) ou bphs (cruel com qualquer maléfico)"},
+  "D2 method: opposite (same sign then seventh) or parasari (Leo and Cancer)": {"en": "D2 method: opposite (same sign then seventh) or parasari (Leo and Cancer)", "pt": "Método da D2: opposite (o próprio signo e depois o sétimo) ou parasari (Leão e Câncer)"},
+  "\nBhava cusps: what reaches them (rasi, {0} signs, {1} cusps)\n": {"en": "\nBhava cusps: what reaches them (rasi, {0} signs, {1} cusps)\n", "pt": "\nCúspides de bhava: o que as alcança (rasi, signos {0}, cúspides {1})\n"},
+  "  {0} {1} {2}  joined: {3}  aspects: {4}": {"en": "  {0} {1} {2}  joined: {3}  aspects: {4}", "pt": "  {0} {1} {2}  juntos: {3}  aspectos: {4}"},
+  "\nD{0}, houses from bhava {1}; key bhava {2}\n": {"en": "\nD{0}, houses from bhava {1}; key bhava {2}\n", "pt": "\nD{0}, casas a partir do bhava {1}; bhava principal {2}\n"},
+  "  {0} {1}, house {2}, {3}: {4} {5}": {"en": "  {0} {1}, house {2}, {3}: {4} {5}", "pt": "  {0} {1}, casa {2}, {3}: {4} {5}"},
+  "  cusp lords: {0}": {"en": "  cusp lords: {0}", "pt": "  regentes das cúspides: {0}"},
+  "  Grahas in angles: {0} ({1})": {"en": "  Grahas in angles: {0} ({1})", "pt": "  Grahas em ângulos: {0} ({1})"},
+  "  {0}: {1}\n": {"en": "  {0}: {1}\n", "pt": "  {0}: {1}\n"},
+  "supports": {"en": "supports", "pt": "apoia"},
+  "maintains": {"en": "maintains", "pt": "mantém"},
+  "disrupts": {"en": "disrupts", "pt": "prejudica"},
+  "Add how many seconds earlier or later the birth can be before each cusp changes sign in each varga": {"en": "Add how many seconds earlier or later the birth can be before each cusp changes sign in each varga", "pt": "Inclui quantos segundos antes ou depois o nascimento pode ser até cada cúspide mudar de signo em cada varga"},
+  "What the twelve bhavas stand for (BPHS 11.2-13, with additions and counted meanings marked), for one bhava, for the bhavas of a matter, or for all; no chart needed": {"en": "What the twelve bhavas stand for (BPHS 11.2-13, with additions and counted meanings marked), for one bhava, for the bhavas of a matter, or for all; no chart needed", "pt": "O que os doze bhavas representam (BPHS 11.2-13, com acréscimos e significados por contagem marcados), para um bhava, para os bhavas de um assunto ou para todos; sem mapa"},
+  "Bhava 1 to 12 (all by default)": {"en": "Bhava 1 to 12 (all by default)", "pt": "Bhava de 1 a 12 (todos por padrão)"},
+  "Matter spread over several bhavas: conflict, journeys, father, intelligence, animals, money, career-fall or liberation": {"en": "Matter spread over several bhavas: conflict, journeys, father, intelligence, animals, money, career-fall or liberation", "pt": "Assunto distribuído por vários bhavas: conflict, journeys, father, intelligence, animals, money, career-fall ou liberation"},
+  "      combust: {0} degrees from the Sun (orb {1})": {"en": "      combust: {0} degrees from the Sun (orb {1})", "pt": "      combusto: a {0} graus do Sol (orbe {1})"},
+  "  cusps hold for a birth {0} s earlier or {1} s later": {"en": "  cusps hold for a birth {0} s earlier or {1} s later", "pt": "  as cúspides se mantêm para um nascimento {0} s antes ou {1} s depois"},
+  " [{0} from {1}]": {"en": " [{0} from {1}]", "pt": " [{0} a partir do {1}]"},
+  " (added)": {"en": " (added)", "pt": " (acréscimo)"},
+  "What each of the twelve Jaimini rasi dashas is read for: its bhavas, main vargas and karakas, and whether the library calculates it; no chart needed": {"en": "What each of the twelve Jaimini rasi dashas is read for: its bhavas, main vargas and karakas, and whether the library calculates it; no chart needed", "pt": "Para que serve cada uma das doze rasi dashas de Jaimini: seus bhavas, vargas principais e karakas, e se a biblioteca a calcula; sem mapa"},
+  "Only the dasha of this bhava, 1 to 12": {"en": "Only the dasha of this bhava, 1 to 12", "pt": "Apenas a dasha deste bhava, de 1 a 12"},
+  "Only the dashas that matter most in this varga": {"en": "Only the dashas that matter most in this varga", "pt": "Apenas as dashas mais importantes nesta varga"},
+  "Render one varga as a South or North Indian square chart SVG": {"en": "Render one varga as a South or North Indian square chart SVG", "pt": "Desenha uma varga como mapa quadrado do sul ou do norte da Índia em SVG"},
+  "Layout: south (signs fixed) or north (houses fixed)": {"en": "Layout: south (signs fixed) or north (houses fixed)", "pt": "Formato: south (signos fixos) ou north (casas fixas)"},
+  "Varga to draw: one supported division": {"en": "Varga to draw: one supported division", "pt": "Varga a desenhar: uma divisão suportada"},
+  "Theme: light, dark or auto (follows prefers-color-scheme)": {"en": "Theme: light, dark or auto (follows prefers-color-scheme)", "pt": "Tema: light, dark ou auto (segue prefers-color-scheme)"},
+  "Write the bhava cusps in their signs: campanus, sripati or none": {"en": "Write the bhava cusps in their signs: campanus, sripati or none", "pt": "Escreve as cúspides de bhava em seus signos: campanus, sripati ou none"},
+  "Zero point of the sidereal chart: lahiri or galactic-plane (the galactic plane at the middle of Mula, about 27 arcminutes less)": {"en": "Zero point of the sidereal chart: lahiri or galactic-plane (the galactic plane at the middle of Mula, about 27 arcminutes less)", "pt": "Ponto zero do mapa sideral: lahiri ou galactic-plane (o plano galáctico no meio de Mula, cerca de 27 minutos de arco a menos)"},
+  "--division takes one division here.": {"en": "--division takes one division here.", "pt": "--division aceita uma divisão aqui."},
+  "  {0} {1} {2} ({5} {6})  joined: {3}  aspects: {4}": {"en": "  {0} {1} {2} ({5} {6})  joined: {3}  aspects: {4}", "pt": "  {0} {1} {2} ({5} {6})  juntos: {3}  aspectos: {4}"},
+  "all alike": {"en": "all alike", "pt": "todas igualmente"},
+  "\n{0}. {1}: {2}": {"en": "\n{0}. {1}: {2}", "pt": "\n{0}. {1}: {2}"},
+  "   vargas: {0}; karakas: {1}": {"en": "   vargas: {0}; karakas: {1}", "pt": "   vargas: {0}; karakas: {1}"}
 }

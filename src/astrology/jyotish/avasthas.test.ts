@@ -418,32 +418,66 @@ describe("other avastha sets", () => {
     // Mercury is debilitated only in 0-15 Pisces; later it sits in Jupiter's sign, a natural neutral.
     expect(getJagradadiAvastha("mercury", 340)).toBe("sushupti");
     expect(getJagradadiAvastha("mercury", 350)).toBe("svapna");
-    expect(getDeeptadiAvastha("moon", chart({ moon: 211 })).state).toBe("bhita");
-    expect(getDeeptadiAvastha("moon", chart({ moon: 225 })).state).not.toBe("bhita");
+    expect(getDeeptadiAvastha("moon", chart({ moon: 211 })).state).toBe("khala");
+    expect(getDeeptadiAvastha("moon", chart({ moon: 225 })).state).not.toBe("khala");
     // The Moon's mulatrikona part of Taurus stays Deepta; Mercury after 15 Virgo is own sign (Svastha).
     expect(getDeeptadiAvastha("moon", chart({ moon: 50 })).state).toBe("deepta");
     expect(getDeeptadiAvastha("mercury", chart({ mercury: 160 })).state).toBe("deepta");
     expect(getDeeptadiAvastha("mercury", chart({ mercury: 175 })).state).toBe("svastha");
   });
 
-  it("Deeptadi grades the sign lord compound-wise and flags Vikala and Kopa", () => {
-    // Mercury in Libra with Venus (a friend) in Virgo, the 12th: great friend; the Sun in Libra too (Vikala), 15 degrees away.
+  it("Deeptadi grades the sign lord compound-wise and adds Kopa for the Sun's company", () => {
+    // Mercury in Libra with Venus (a friend) in Virgo, the 12th: great friend; the Sun in Libra too, 15 degrees away.
     const libra = chart({ mercury: 200, venus: 160, sun: 185, mars: 290, moon: 40 });
-    expect(getDeeptadiAvastha("mercury", libra)).toEqual({ state: "mudita", vikala: true, nipeedita: null, shakta: false, kopa: false });
-    expect(getDeeptadiAvastha("sun", libra).state).toBe("bhita");
+    expect(getDeeptadiAvastha("mercury", libra)).toEqual({
+      state: "mudita", states: ["mudita", "kopa"], vikala: false, kopa: true, combust: false, nipeedita: null, retrograde: false,
+    });
+    expect(getDeeptadiAvastha("sun", libra)).toMatchObject({ state: "khala", kopa: false, combust: false });
     expect(getDeeptadiAvastha("mars", libra).state).toBe("deepta");
     expect(getDeeptadiAvastha("moon", libra).state).toBe("deepta");
-    const combust = chart({ venus: 105 });
-    expect(getDeeptadiAvastha("venus", combust).kopa).toBe(true);
-    expect(getDeeptadiAvastha("venus", { ...combust, speeds: { venus: -0.5 } }).kopa).toBe(true);
+  });
+
+  it("Deeptadi: an enemy's and a great enemy's sign are both Dukhita", () => {
+    // Saturn in Leo: the Sun is a natural enemy, a great enemy when joined and a neutral from the 2nd.
+    expect(getDeeptadiAvastha("saturn", chart({ saturn: 130, sun: 131 })).state).toBe("dukhita");
+    expect(getDeeptadiAvastha("saturn", chart({ saturn: 130, sun: 155 })).state).toBe("dina");
+    // Moon in Aquarius: Saturn is a natural neutral, a temporary enemy when joined.
+    expect(getDeeptadiAvastha("moon", chart({ moon: 305, saturn: 310 })).state).toBe("dukhita");
+  });
+
+  it("Deeptadi: Vikala comes from Mars, Saturn, the nodes and the waning Moon, and holds together with Kopa", () => {
+    const at = (o: Partial<AvasthaChartInput["longitudes"]>) => getDeeptadiAvastha("venus", chart({ venus: 70, ...o }));
+    expect(at({}).states).toHaveLength(1);
+    for (const body of ["mars", "saturn", "rahu", "ketu"] as const) expect(at({ [body]: 85 }), body).toMatchObject({ vikala: true, kopa: false });
+    expect(at({ jupiter: 85 }).vikala).toBe(false);
+    // The same Moon, waning and then waxing.
+    expect(at({ moon: 85, sun: 100 }).vikala).toBe(true);
+    expect(at({ moon: 85, sun: 10 }).vikala).toBe(false);
+    expect(at({ sun: 85 })).toMatchObject({ vikala: false, kopa: true });
+    expect(at({ sun: 85, mars: 62 }).states.slice(1)).toEqual(["vikala", "kopa"]);
+    // A malefic does not impair itself.
+    expect(getDeeptadiAvastha("mars", chart({})).vikala).toBe(false);
+    expect(getDeeptadiAvastha("moon", chart({ moon: 85, sun: 100 })).vikala).toBe(false);
+  });
+
+  it("Deeptadi: combustion is a fact apart from Kopa", () => {
+    // Combust across a sign boundary, and joined with the Sun without being combust.
+    expect(getDeeptadiAvastha("venus", chart({ venus: 89, sun: 92 }))).toMatchObject({ kopa: false, combust: true });
+    expect(getDeeptadiAvastha("venus", chart({ venus: 119, sun: 92 }))).toMatchObject({ kopa: true, combust: false });
+    // Retrograde Mercury and Venus are not combust; the others are.
+    const near = chart({ venus: 105, mars: 105 });
+    expect(getDeeptadiAvastha("venus", near).combust).toBe(true);
+    expect(getDeeptadiAvastha("venus", { ...near, speeds: { venus: -0.5 } })).toMatchObject({ kopa: true, combust: false });
+    expect(getDeeptadiAvastha("mars", { ...near, speeds: { mars: -0.5 } }).combust).toBe(true);
     // Combustion judged from the place of birth replaces the longitude orbs.
-    expect(getDeeptadiAvastha("venus", { ...combust, combust: { venus: false } }).kopa).toBe(false);
-    expect(getDeeptadiAvastha("venus", { ...chart({ venus: 160 }), combust: { venus: true } }).kopa).toBe(true);
-    expect(getDeeptadiAvastha("venus", { ...chart({ venus: 109 }), speeds: { venus: -0.5 } }).kopa).toBe(false);
-    // Shakta: retrograde. Nipeedita: within a degree of another star planet that is further north.
+    expect(getDeeptadiAvastha("venus", { ...near, combust: { venus: false } })).toMatchObject({ kopa: true, combust: false });
+    expect(getDeeptadiAvastha("venus", { ...chart({ venus: 160 }), combust: { venus: true } })).toMatchObject({ kopa: false, combust: true });
+  });
+
+  it("Deeptadi: retrogradation and war stand beside the states", () => {
     const war = { ...chart({ mars: 200, saturn: 200.6 }), speeds: { mars: -0.1 }, declinations: { mars: -9, saturn: -8 } };
-    expect(getDeeptadiAvastha("mars", war)).toMatchObject({ shakta: true, nipeedita: true });
-    expect(getDeeptadiAvastha("saturn", war)).toMatchObject({ shakta: false, nipeedita: false });
+    expect(getDeeptadiAvastha("mars", war)).toMatchObject({ retrograde: true, nipeedita: true });
+    expect(getDeeptadiAvastha("saturn", war)).toMatchObject({ retrograde: false, nipeedita: false });
     expect(getDeeptadiAvastha("sun", war).nipeedita).toBe(false);
   });
 

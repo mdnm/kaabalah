@@ -1,12 +1,12 @@
 /**
- * Readings of the avasthas (Lajjitaadi, Deeptadi and its flags, Baladi, Jagradadi, Shayanadi with
+ * Readings of the avasthas (Lajjitaadi, Deeptadi and the facts beside it, Baladi, Jagradadi, Shayanadi with
  * its sub-states) and of Tara, Chandra Ashtama and Chandra Avastha, with `{ en, pt }` text. The texts
  * live in `avastha-tara-interpretations.json`; these functions pick them by state.
  */
 
 import data from "./avastha-tara-interpretations.json";
 import type { AvasthaChart } from "./avastha-chart";
-import type { BaladiState, DeeptadiState, JagradadiState, LajjitadiAvastha, ShayanadiState, ShayanadiSubState } from "./avasthas";
+import type { BaladiState, DeeptadiCompanyState, DeeptadiDignityState, DeeptadiState, JagradadiState, LajjitadiAvastha, ShayanadiState, ShayanadiSubState } from "./avasthas";
 import type { Graha } from "./relationships";
 import type { ChandraAvasthaName, TaraName } from "./tara";
 
@@ -36,14 +36,17 @@ const D = data as unknown as {
   chandraAvastha: Section;
 };
 
-export type DeeptadiFlag = "vikala" | "nipeedita" | "shakta" | "kopa";
+/** What can hold beside the dignity state: the states Vikala and Kopa, then the facts that are not Deeptadi states. */
+export const DEEPTADI_FLAGS = ["vikala", "kopa", "combust", "nipeedita", "retrograde"] as const satisfies readonly (DeeptadiCompanyState | "combust" | "nipeedita" | "retrograde")[];
+export type DeeptadiFlag = (typeof DEEPTADI_FLAGS)[number];
 export type TaraSpecial = "anujanma" | "trijanma" | "twentySeventh" | "vainasika" | "pada88";
 type Body = Graha | "rahu" | "ketu";
 
 const taraKey = (name: TaraName) => (name === "Parama Maitra" ? "paramaMaitra" : name.toLowerCase());
 
 export const getLajjitadiReading = (state: LajjitadiAvastha): StateReading | undefined => D.lajjitadi[state];
-export const getDeeptadiReading = (state: DeeptadiState): StateReading | undefined => D.deeptadi[state];
+/** Any of the nine states. */
+export const getDeeptadiReading = (state: DeeptadiState): StateReading | undefined => D.deeptadi[state] ?? D.deeptadiFlags[state];
 export const getDeeptadiFlagReading = (flag: DeeptadiFlag): StateReading | undefined => D.deeptadiFlags[flag];
 export const getBaladiReading = (state: BaladiState): StateReading | undefined => D.baladi[state];
 export const getJagradadiReading = (state: JagradadiState): StateReading | undefined => D.jagradadi[state];
@@ -69,7 +72,9 @@ export function getChandraAshtamaReading(type?: string | null): StateReading & {
 
 export interface PlanetAvasthaReadings {
   lajjitadi: (StateReading & { state: LajjitadiAvastha })[];
-  deeptadi?: StateReading & { state: DeeptadiState };
+  /** The dignity state. */
+  deeptadi?: StateReading & { state: DeeptadiDignityState };
+  /** Vikala and Kopa, then combustion, planetary war and retrogradation, where they hold. */
   deeptadiFlags: (StateReading & { flag: DeeptadiFlag })[];
   baladi?: StateReading & { state: BaladiState };
   jagradadi?: StateReading & { state: JagradadiState };
@@ -90,7 +95,7 @@ export function getAvasthaReadings(chart: Pick<AvasthaChart, "lajjitadi" | "othe
     if (other) {
       const dp = getDeeptadiReading(other.deeptadi.state);
       if (dp) r.deeptadi = { state: other.deeptadi.state, ...dp };
-      for (const flag of ["vikala", "nipeedita", "shakta", "kopa"] as const) {
+      for (const flag of DEEPTADI_FLAGS) {
         if (other.deeptadi[flag] !== true) continue;
         const t = getDeeptadiFlagReading(flag);
         if (t) r.deeptadiFlags.push({ flag, ...t });

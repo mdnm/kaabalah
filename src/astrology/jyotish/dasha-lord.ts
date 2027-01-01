@@ -13,6 +13,7 @@
  */
 
 import { getRasiDrishti } from "./jaimini";
+import type { CharaKarakaRole } from "./karakas";
 import { getSputaDrishti, hasGrahaDrishti } from "./drishti";
 import type { NashtaFact, PlanetaryWar, PrimeVerticalConditions } from "./prime-vertical";
 import { getBaladiAvastha, BALADI_RESULTS, type BaladiState, type JagradadiState } from "./avasthas";
@@ -50,7 +51,7 @@ export const NATURAL_KARAKAS: Readonly<Record<number, readonly Graha[]>> = Objec
   11: ["jupiter"],
 });
 
-export type CharaKarakaRole = "AK" | "AmK" | "BK" | "MK" | "PuK" | "PiK" | "GK" | "DK";
+export type { CharaKarakaRole };
 
 /** The bhava each chara karaka stands for: self, wealth, siblings, mother, children, father, the 8th's disruptions, partner. */
 export const CHARA_KARAKA_BHAVAS: Readonly<Record<CharaKarakaRole, number>> = Object.freeze({

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeSwissEph, getSwissEph } from "../swisseph";
 import { getAvasthas } from "./avastha-chart";
 import {
+  DEEPTADI_FLAGS,
   getAvasthaReadings,
   getBaladiReading,
   getChandraAshtamaReading,
@@ -17,7 +18,7 @@ import {
   getTaraSpecialReading,
   type StateReading,
 } from "./avastha-interpretations";
-import { BALADI_STATES, SHAYANADI_STATES } from "./avasthas";
+import { BALADI_STATES, DEEPTADI_STATES, SHAYANADI_STATES } from "./avasthas";
 import { CHANDRA_AVASTHA_NAMES, getPersonalMoonCondition, TARA_NAMES } from "./tara";
 
 const complete = (r: StateReading | undefined, where: string) => {
@@ -31,8 +32,8 @@ const complete = (r: StateReading | undefined, where: string) => {
 describe("avastha and Tara readings", () => {
   it("have English and Portuguese for every state", () => {
     for (const s of ["lajjita", "garvita", "kshudhita", "trishita", "mudita", "kshobhita", "svastha"] as const) complete(getLajjitadiReading(s), s);
-    for (const s of ["deepta", "svastha", "mudita", "shanta", "dina", "dukhita", "khala", "bhita"] as const) complete(getDeeptadiReading(s), s);
-    for (const f of ["vikala", "nipeedita", "shakta", "kopa"] as const) complete(getDeeptadiFlagReading(f), f);
+    for (const s of DEEPTADI_STATES) complete(getDeeptadiReading(s), s);
+    for (const f of DEEPTADI_FLAGS) complete(getDeeptadiFlagReading(f), f);
     for (const s of BALADI_STATES) complete(getBaladiReading(s), s);
     for (const s of ["jagrat", "svapna", "sushupti"] as const) complete(getJagradadiReading(s), s);
     for (const s of SHAYANADI_STATES) complete(getShayanadiReading(s), s);
@@ -69,6 +70,9 @@ describe("readings from the ephemeris", () => {
     expect(readings.sun.baladi?.state).toBe(chart.other.sun.baladi.state);
     expect(readings.sun.shayanadi?.state).toBe(chart.shayanadi.planets.sun.state);
     expect(readings.sun.shayanadi?.subState?.state).toBe(chart.shayanadi.planets.sun.subState);
+    for (const [g, o] of Object.entries(chart.other) as [keyof typeof chart.other, (typeof chart.other)["sun"]][]) {
+      expect(readings[g].deeptadiFlags.map((r) => r.flag)).toEqual(DEEPTADI_FLAGS.filter((f) => o.deeptadi[f] === true));
+    }
     expect(readings.rahu.deeptadi).toBeUndefined();
     expect(readings.rahu.shayanadi).toBeDefined();
     const lj = new Set(chart.lajjitadi.planets.mars.avasthas.map((a) => a.avastha));

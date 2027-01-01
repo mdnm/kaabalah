@@ -1,0 +1,1171 @@
+{
+  "bhavas": {
+    "1": {
+      "title": {
+        "en": "Own existence",
+        "pt": "Existência própria"
+      },
+      "indications": [
+        {
+          "id": "body",
+          "text": {
+            "en": "Body and physical well-being",
+            "pt": "Corpo e bem-estar físico"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "appearance",
+          "text": {
+            "en": "Appearance",
+            "pt": "Aparência"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "cognizance",
+          "text": {
+            "en": "Cognizance: taking in information",
+            "pt": "Cognição: captar a informação"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "occupation-class",
+          "text": {
+            "en": "Class, by what one does in the world",
+            "pt": "Classe, pelo que se faz no mundo"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "strength-weakness",
+          "text": {
+            "en": "Strengths and weaknesses",
+            "pt": "Forças e fraquezas"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "comfort-pain",
+          "text": {
+            "en": "Comfort and pain",
+            "pt": "Conforto e dor"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "own-nature",
+          "text": {
+            "en": "One's own true state",
+            "pt": "O próprio estado verdadeiro"
+          },
+          "source": "bphs"
+        }
+      ]
+    },
+    "2": {
+      "title": {
+        "en": "Wealth and responsibility",
+        "pt": "Riqueza e responsabilidade"
+      },
+      "indications": [
+        {
+          "id": "wealth",
+          "text": {
+            "en": "Wealth that sustains one's responsibilities",
+            "pt": "Riqueza que sustenta as responsabilidades"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "food",
+          "text": {
+            "en": "Grains and food",
+            "pt": "Grãos e alimento"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "family",
+          "text": {
+            "en": "Immediate family, the household",
+            "pt": "Família imediata, a casa"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "death",
+          "text": {
+            "en": "Power to bring death",
+            "pt": "Poder de trazer a morte"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "collections",
+          "text": {
+            "en": "Collections",
+            "pt": "Coleções"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "friends",
+          "text": {
+            "en": "Friends",
+            "pt": "Amigos"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "valuables",
+          "text": {
+            "en": "Metals, minerals and gems",
+            "pt": "Metais, minerais e gemas"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "sight",
+          "text": {
+            "en": "Sight",
+            "pt": "Visão"
+          },
+          "source": "added"
+        }
+      ]
+    },
+    "3": {
+      "title": {
+        "en": "Difficulty and discernment",
+        "pt": "Dificuldade e discernimento"
+      },
+      "indications": [
+        {
+          "id": "courage",
+          "text": {
+            "en": "Courage",
+            "pt": "Coragem"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "employees",
+          "text": {
+            "en": "Servants and employees",
+            "pt": "Servidores e empregados"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "siblings",
+          "text": {
+            "en": "Siblings",
+            "pt": "Irmãos"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "first-instruction",
+          "text": {
+            "en": "First instruction in a discipline",
+            "pt": "Primeira instrução em uma disciplina"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "journeys",
+          "text": {
+            "en": "Journeys and their effort",
+            "pt": "Viagens e seu esforço"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "parents-death",
+          "text": {
+            "en": "Loss of the parents",
+            "pt": "Perda dos pais"
+          },
+          "source": "bphs",
+          "derivation": {
+            "from": 9,
+            "count": 7
+          }
+        },
+        {
+          "id": "death-nature",
+          "text": {
+            "en": "Death and its nature",
+            "pt": "A morte e sua natureza"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "discernment",
+          "text": {
+            "en": "Discernment: logic and testing",
+            "pt": "Discernimento: lógica e experimentação"
+          },
+          "source": "bphs"
+        }
+      ]
+    },
+    "4": {
+      "title": {
+        "en": "Happiness and yearnings",
+        "pt": "Felicidade e anseios"
+      },
+      "indications": [
+        {
+          "id": "vehicles",
+          "text": {
+            "en": "Vehicles",
+            "pt": "Veículos"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "relatives",
+          "text": {
+            "en": "Extended family and ancestors",
+            "pt": "Parentes e ancestrais"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "mother",
+          "text": {
+            "en": "Mother",
+            "pt": "Mãe"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "happiness",
+          "text": {
+            "en": "Happiness",
+            "pt": "Felicidade"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "yearnings",
+          "text": {
+            "en": "Heartfelt yearnings",
+            "pt": "Anseios do coração"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "savings",
+          "text": {
+            "en": "Deposits and buried treasure",
+            "pt": "Depósitos e tesouros enterrados"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "land-house",
+          "text": {
+            "en": "Land and houses",
+            "pt": "Terras e casas"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "pets",
+          "text": {
+            "en": "Pets",
+            "pt": "Animais de estimação"
+          },
+          "source": "added"
+        }
+      ]
+    },
+    "5": {
+      "title": {
+        "en": "Creative intelligence and continuance",
+        "pt": "Inteligência criativa e continuidade"
+      },
+      "indications": [
+        {
+          "id": "yantra-mantra",
+          "text": {
+            "en": "Yantras and mantras, spiritual practice",
+            "pt": "Yantras e mantras, prática espiritual"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "knowledge",
+          "text": {
+            "en": "Knowledge",
+            "pt": "Conhecimento"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "intelligence",
+          "text": {
+            "en": "Creative intelligence",
+            "pt": "Inteligência criativa"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "continuance",
+          "text": {
+            "en": "Continuance: keeping at something",
+            "pt": "Continuidade: persistir em algo"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "children",
+          "text": {
+            "en": "Children",
+            "pt": "Filhos"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "fall-from-position",
+          "text": {
+            "en": "Fall from position, professional setbacks",
+            "pt": "Queda de posição, reveses profissionais"
+          },
+          "source": "bphs",
+          "derivation": {
+            "from": 10,
+            "count": 8
+          }
+        }
+      ]
+    },
+    "6": {
+      "title": {
+        "en": "Difficulties that can be overcome",
+        "pt": "Dificuldades que podem ser vencidas"
+      },
+      "indications": [
+        {
+          "id": "maternal-uncle",
+          "text": {
+            "en": "Mother's siblings",
+            "pt": "Irmãos da mãe"
+          },
+          "source": "bphs",
+          "derivation": {
+            "from": 4,
+            "count": 3
+          }
+        },
+        {
+          "id": "enemies",
+          "text": {
+            "en": "Open enemies",
+            "pt": "Inimigos declarados"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "wounds-disease",
+          "text": {
+            "en": "Wounds and diseases",
+            "pt": "Feridas e doenças"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "stepmother",
+          "text": {
+            "en": "Stepmother or adoptive mother",
+            "pt": "Madrasta ou mãe adotiva"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "debts",
+          "text": {
+            "en": "Financial debts",
+            "pt": "Dívidas financeiras"
+          },
+          "source": "added"
+        },
+        {
+          "id": "wild-animals",
+          "text": {
+            "en": "Wild animals",
+            "pt": "Animais selvagens"
+          },
+          "source": "added"
+        }
+      ]
+    },
+    "7": {
+      "title": {
+        "en": "Partners, trade and distant journeys",
+        "pt": "Parceiros, comércio e viagens distantes"
+      },
+      "indications": [
+        {
+          "id": "spouse",
+          "text": {
+            "en": "Spouse",
+            "pt": "Cônjuge"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "sexual-relations",
+          "text": {
+            "en": "Sexual relations",
+            "pt": "Relações sexuais"
+          },
+          "source": "added"
+        },
+        {
+          "id": "business-partners",
+          "text": {
+            "en": "Business partners",
+            "pt": "Sócios"
+          },
+          "source": "added"
+        },
+        {
+          "id": "distant-journeys",
+          "text": {
+            "en": "Distant and foreign journeys",
+            "pt": "Viagens distantes e ao estrangeiro"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "trade",
+          "text": {
+            "en": "Trade: buying and selling",
+            "pt": "Comércio: compra e venda"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "loss-of-sight",
+          "text": {
+            "en": "Loss of sight",
+            "pt": "Perda da visão"
+          },
+          "source": "bphs",
+          "derivation": {
+            "from": 2,
+            "count": 6
+          }
+        },
+        {
+          "id": "own-death",
+          "text": {
+            "en": "Death of one's own body",
+            "pt": "Morte do próprio corpo"
+          },
+          "source": "bphs"
+        }
+      ]
+    },
+    "8": {
+      "title": {
+        "en": "Hidden flaws and breakdowns",
+        "pt": "Falhas ocultas e rupturas"
+      },
+      "indications": [
+        {
+          "id": "longevity",
+          "text": {
+            "en": "Longevity",
+            "pt": "Longevidade"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "battles",
+          "text": {
+            "en": "Battles and court cases",
+            "pt": "Batalhas e processos judiciais"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "cheats",
+          "text": {
+            "en": "Cheats and thieves: hidden enemies",
+            "pt": "Trapaceiros e ladrões: inimigos ocultos"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "impassables",
+          "text": {
+            "en": "Impassable obstacles and strongholds",
+            "pt": "Obstáculos intransponíveis e fortalezas"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "inheritance",
+          "text": {
+            "en": "Wealth of the dead: inheritances and legacies",
+            "pt": "Riqueza dos mortos: heranças e legados"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "soul-course",
+          "text": {
+            "en": "The soul's course, what was and what follows",
+            "pt": "O curso da alma, o que foi e o que segue"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "occult-sciences",
+          "text": {
+            "en": "Prediction and occult sciences",
+            "pt": "Previsão e ciências ocultas"
+          },
+          "source": "added"
+        }
+      ]
+    },
+    "9": {
+      "title": {
+        "en": "Fortune and dharma",
+        "pt": "Fortuna e dharma"
+      },
+      "indications": [
+        {
+          "id": "fortune",
+          "text": {
+            "en": "Fortune: things going smoothly",
+            "pt": "Fortuna: as coisas fluindo bem"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "spouse-siblings",
+          "text": {
+            "en": "Spouse's siblings",
+            "pt": "Irmãos do cônjuge"
+          },
+          "source": "bphs",
+          "derivation": {
+            "from": 7,
+            "count": 3
+          }
+        },
+        {
+          "id": "dharma",
+          "text": {
+            "en": "Dharma, religious law",
+            "pt": "Dharma, a lei religiosa"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "sibling-spouse",
+          "text": {
+            "en": "Sibling's spouse",
+            "pt": "Cônjuge do irmão"
+          },
+          "source": "bphs",
+          "derivation": {
+            "from": 3,
+            "count": 7
+          }
+        },
+        {
+          "id": "pilgrimage",
+          "text": {
+            "en": "Pilgrimages, at any distance",
+            "pt": "Peregrinações, a qualquer distância"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "parents",
+          "text": {
+            "en": "The parents as a unit",
+            "pt": "Os pais como unidade"
+          },
+          "source": "added"
+        }
+      ]
+    },
+    "10": {
+      "title": {
+        "en": "Occupation and obligation",
+        "pt": "Ocupação e obrigação"
+      },
+      "indications": [
+        {
+          "id": "empire",
+          "text": {
+            "en": "Empire: the domain one governs",
+            "pt": "Império: o domínio que se governa"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "space",
+          "text": {
+            "en": "Space",
+            "pt": "Espaço"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "occupation",
+          "text": {
+            "en": "Occupation and professional success",
+            "pt": "Ocupação e sucesso profissional"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "respect",
+          "text": {
+            "en": "Respect",
+            "pt": "Respeito"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "father",
+          "text": {
+            "en": "Father as an individual",
+            "pt": "Pai como indivíduo"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "absence-from-home",
+          "text": {
+            "en": "Absence from home",
+            "pt": "Ausência de casa"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "obligation",
+          "text": {
+            "en": "Obligations, what one owes",
+            "pt": "Obrigações, o que se deve"
+          },
+          "source": "bphs"
+        }
+      ]
+    },
+    "11": {
+      "title": {
+        "en": "Acquisition and increase",
+        "pt": "Aquisição e aumento"
+      },
+      "indications": [
+        {
+          "id": "acquisition",
+          "text": {
+            "en": "Acquisition of things",
+            "pt": "Aquisição de coisas"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "child-spouse",
+          "text": {
+            "en": "Child's spouse",
+            "pt": "Cônjuge do filho"
+          },
+          "source": "bphs",
+          "derivation": {
+            "from": 5,
+            "count": 7
+          }
+        },
+        {
+          "id": "income",
+          "text": {
+            "en": "Income",
+            "pt": "Renda"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "increase",
+          "text": {
+            "en": "Increase and advancement",
+            "pt": "Aumento e progresso"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "livestock",
+          "text": {
+            "en": "Animals raised for production",
+            "pt": "Animais criados para produção"
+          },
+          "source": "bphs"
+        }
+      ]
+    },
+    "12": {
+      "title": {
+        "en": "Loss, expense and release",
+        "pt": "Perda, despesa e liberação"
+      },
+      "indications": [
+        {
+          "id": "loss-expense",
+          "text": {
+            "en": "Loss and expense",
+            "pt": "Perda e despesa"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "enemy-results",
+          "text": {
+            "en": "Results of an enemy's actions",
+            "pt": "Resultados das ações de um inimigo"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "last-desire",
+          "text": {
+            "en": "The last possession and last desire",
+            "pt": "A última posse e o último desejo"
+          },
+          "source": "bphs"
+        },
+        {
+          "id": "liberation",
+          "text": {
+            "en": "Liberation",
+            "pt": "Libertação"
+          },
+          "source": "added"
+        }
+      ]
+    }
+  },
+  "matters": {
+    "conflict": {
+      "name": {
+        "en": "Conflicts and litigation",
+        "pt": "Conflitos e litígios"
+      },
+      "bhavas": [
+        {
+          "bhava": 6,
+          "role": {
+            "en": "the opponent",
+            "pt": "o oponente"
+          }
+        },
+        {
+          "bhava": 8,
+          "role": {
+            "en": "the battle and how hard it is",
+            "pt": "a batalha e sua dureza"
+          }
+        },
+        {
+          "bhava": 12,
+          "role": {
+            "en": "the damage the opponent does",
+            "pt": "o dano que o oponente causa"
+          }
+        }
+      ]
+    },
+    "journeys": {
+      "name": {
+        "en": "Journeys",
+        "pt": "Viagens"
+      },
+      "bhavas": [
+        {
+          "bhava": 3,
+          "role": {
+            "en": "the journey and its effort",
+            "pt": "a viagem e seu esforço"
+          }
+        },
+        {
+          "bhava": 7,
+          "role": {
+            "en": "distant or foreign journeys",
+            "pt": "viagens distantes ou ao estrangeiro"
+          }
+        },
+        {
+          "bhava": 9,
+          "role": {
+            "en": "pilgrimages, at any distance",
+            "pt": "peregrinações, a qualquer distância"
+          }
+        },
+        {
+          "bhava": 10,
+          "role": {
+            "en": "absence from home for any reason",
+            "pt": "ausência de casa por qualquer motivo"
+          }
+        }
+      ]
+    },
+    "father": {
+      "name": {
+        "en": "Father",
+        "pt": "Pai"
+      },
+      "bhavas": [
+        {
+          "bhava": 10,
+          "role": {
+            "en": "the father as an individual",
+            "pt": "o pai como indivíduo"
+          }
+        },
+        {
+          "bhava": 9,
+          "role": {
+            "en": "the parents as a unit",
+            "pt": "os pais como unidade"
+          }
+        }
+      ]
+    },
+    "intelligence": {
+      "name": {
+        "en": "Intelligence",
+        "pt": "Inteligência"
+      },
+      "bhavas": [
+        {
+          "bhava": 1,
+          "role": {
+            "en": "cognizance",
+            "pt": "cognição"
+          }
+        },
+        {
+          "bhava": 3,
+          "role": {
+            "en": "discernment",
+            "pt": "discernimento"
+          }
+        },
+        {
+          "bhava": 5,
+          "role": {
+            "en": "creative intelligence",
+            "pt": "inteligência criativa"
+          }
+        },
+        {
+          "bhava": 12,
+          "role": {
+            "en": "contemplation and understanding",
+            "pt": "contemplação e compreensão"
+          }
+        }
+      ]
+    },
+    "animals": {
+      "name": {
+        "en": "Animals",
+        "pt": "Animais"
+      },
+      "bhavas": [
+        {
+          "bhava": 4,
+          "role": {
+            "en": "pets",
+            "pt": "animais de estimação"
+          }
+        },
+        {
+          "bhava": 6,
+          "role": {
+            "en": "wild animals",
+            "pt": "animais selvagens"
+          }
+        },
+        {
+          "bhava": 11,
+          "role": {
+            "en": "animals raised for production",
+            "pt": "animais criados para produção"
+          }
+        }
+      ]
+    },
+    "money": {
+      "name": {
+        "en": "Money",
+        "pt": "Dinheiro"
+      },
+      "bhavas": [
+        {
+          "bhava": 2,
+          "role": {
+            "en": "wealth that sustains responsibilities",
+            "pt": "riqueza que sustenta responsabilidades"
+          }
+        },
+        {
+          "bhava": 4,
+          "role": {
+            "en": "property, savings and comforts",
+            "pt": "imóveis, reservas e confortos"
+          }
+        },
+        {
+          "bhava": 6,
+          "role": {
+            "en": "debts",
+            "pt": "dívidas"
+          }
+        },
+        {
+          "bhava": 7,
+          "role": {
+            "en": "trade",
+            "pt": "comércio"
+          }
+        },
+        {
+          "bhava": 8,
+          "role": {
+            "en": "inheritances",
+            "pt": "heranças"
+          }
+        },
+        {
+          "bhava": 10,
+          "role": {
+            "en": "occupation",
+            "pt": "ocupação"
+          }
+        },
+        {
+          "bhava": 11,
+          "role": {
+            "en": "income and gains",
+            "pt": "renda e ganhos"
+          }
+        },
+        {
+          "bhava": 12,
+          "role": {
+            "en": "expense and loss",
+            "pt": "despesa e perda"
+          }
+        }
+      ]
+    },
+    "career-fall": {
+      "name": {
+        "en": "Professional downfall and elections",
+        "pt": "Queda profissional e eleições"
+      },
+      "bhavas": [
+        {
+          "bhava": 5,
+          "role": {
+            "en": "the fall from position",
+            "pt": "a queda de posição"
+          }
+        },
+        {
+          "bhava": 10,
+          "role": {
+            "en": "the position itself",
+            "pt": "a própria posição"
+          }
+        }
+      ]
+    },
+    "liberation": {
+      "name": {
+        "en": "Liberation",
+        "pt": "Libertação"
+      },
+      "bhavas": [
+        {
+          "bhava": 4,
+          "role": {
+            "en": "deep yearnings",
+            "pt": "anseios profundos"
+          }
+        },
+        {
+          "bhava": 8,
+          "role": {
+            "en": "what is hidden, the soul's course",
+            "pt": "o que está oculto, o curso da alma"
+          }
+        },
+        {
+          "bhava": 12,
+          "role": {
+            "en": "the last desire and release",
+            "pt": "o último desejo e a liberação"
+          }
+        }
+      ]
+    }
+  },
+  "psychology": {
+    "goals": {
+      "dharma": {
+        "name": {
+          "en": "Self",
+          "pt": "O eu"
+        },
+        "text": {
+          "en": "Following one's own nature; gives self-confidence",
+          "pt": "Seguir a própria natureza; dá autoconfiança"
+        },
+        "lacking": {
+          "en": "lack of self-confidence",
+          "pt": "falta de autoconfiança"
+        }
+      },
+      "artha": {
+        "name": {
+          "en": "Worth",
+          "pt": "Valor"
+        },
+        "text": {
+          "en": "The material needs that keep the self going; gives self-worth",
+          "pt": "As necessidades materiais que sustentam o eu; dá senso de valor próprio"
+        },
+        "lacking": {
+          "en": "lack of self-worth",
+          "pt": "falta de valor próprio"
+        }
+      },
+      "kama": {
+        "name": {
+          "en": "Social",
+          "pt": "O social"
+        },
+        "text": {
+          "en": "Fulfilling desires with others; gives satisfaction from outside",
+          "pt": "Realizar desejos com os outros; dá satisfação vinda de fora"
+        },
+        "lacking": {
+          "en": "lack of confidence in fulfilling desires and difficulty among people",
+          "pt": "falta de confiança para realizar desejos e dificuldade no convívio"
+        }
+      },
+      "moksha": {
+        "name": {
+          "en": "Emotion and contemplation",
+          "pt": "Emoção e contemplação"
+        },
+        "text": {
+          "en": "Freedom from worldly concerns; gives inner strength",
+          "pt": "Liberdade das preocupações mundanas; dá força interior"
+        },
+        "lacking": {
+          "en": "lack of emotional strength and of the capacity to contemplate",
+          "pt": "falta de força emocional e de capacidade de contemplar"
+        }
+      }
+    },
+    "strengths": {
+      "action": {
+        "name": {
+          "en": "Strength of action",
+          "pt": "Força de ação"
+        },
+        "lacking": {
+          "en": "lack of confidence in acting",
+          "pt": "falta de confiança para agir"
+        }
+      },
+      "security": {
+        "name": {
+          "en": "Security",
+          "pt": "Segurança"
+        },
+        "lacking": {
+          "en": "lack of security",
+          "pt": "falta de segurança"
+        }
+      },
+      "ability": {
+        "name": {
+          "en": "Skill and ability",
+          "pt": "Habilidade e capacidade"
+        },
+        "lacking": {
+          "en": "lack of skill or ability",
+          "pt": "falta de habilidade ou capacidade"
+        }
+      }
+    },
+    "bhavas": {
+      "1": {
+        "en": "Strength of the self in action",
+        "pt": "Força do eu na ação"
+      },
+      "2": {
+        "en": "Security in one's own worth",
+        "pt": "Segurança no próprio valor"
+      },
+      "3": {
+        "en": "Ease among people",
+        "pt": "Facilidade no convívio"
+      },
+      "4": {
+        "en": "Strength to act on feeling and contemplation",
+        "pt": "Força para agir a partir do sentimento e da contemplação"
+      },
+      "5": {
+        "en": "Security in oneself",
+        "pt": "Segurança em si"
+      },
+      "6": {
+        "en": "Ability to be of worth",
+        "pt": "Capacidade de ser valioso"
+      },
+      "7": {
+        "en": "Strength in acting with others",
+        "pt": "Força na ação com os outros"
+      },
+      "8": {
+        "en": "Emotional security, trust",
+        "pt": "Segurança emocional, confiança"
+      },
+      "9": {
+        "en": "Ability to understand oneself and one's beliefs",
+        "pt": "Capacidade de compreender a si e às próprias crenças"
+      },
+      "10": {
+        "en": "Strength to do things of worth",
+        "pt": "Força para fazer coisas de valor"
+      },
+      "11": {
+        "en": "Security among people",
+        "pt": "Segurança no convívio"
+      },
+      "12": {
+        "en": "Ability to feel, contemplate and let go",
+        "pt": "Capacidade de sentir, contemplar e desapegar"
+      }
+    }
+  }
+}

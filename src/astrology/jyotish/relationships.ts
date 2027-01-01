@@ -13,6 +13,11 @@ import { normalizeDegrees } from "./frames";
 export const GRAHAS = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"] as const;
 export type Graha = (typeof GRAHAS)[number];
 
+/** The Sun and Moon give light, Mars to Saturn are the star planets (the only ones that fight planetary wars), Rahu and Ketu are shadows without a body. */
+export const GRAHA_CLASS: Readonly<Record<Graha | "rahu" | "ketu", "luminary" | "star" | "shadow">> = Object.freeze({
+  sun: "luminary", moon: "luminary", mars: "star", mercury: "star", jupiter: "star", venus: "star", saturn: "star", rahu: "shadow", ketu: "shadow",
+});
+
 export type NaturalRelationship = "friend" | "neutral" | "enemy";
 export type TemporalRelationship = "friend" | "enemy";
 export type CompoundRelationship = "great-friend" | "friend" | "neutral" | "enemy" | "great-enemy";
@@ -226,6 +231,31 @@ export function getDignity(planet: Graha, longitude: number, signIndices: Readon
   const special = getDegreeDignity(planet, longitude);
   if (special) return special;
   return getCompoundRelationship(planet, SIGN_LORDS[signOf(longitude)], signIndices);
+}
+
+/** What a graha does, by its dignity, to the bhavas and sensitive points it influences. */
+export type DignityEffect = "supports" | "maintains" | "disrupts";
+
+/**
+ * Signed value of each dignity in the rasi: the good done in the five auspicious dignities, the harm
+ * (negative) in the three inauspicious ones, nothing in a neutral's sign. Half in the other vargas.
+ */
+export const DIGNITY_VALUES: Readonly<Record<Dignity, number>> = Object.freeze({
+  exalted: 60, mulatrikona: 45, own: 30, "great-friend": 22, friend: 15, neutral: 0, enemy: -56, "great-enemy": -58, debilitated: -60,
+});
+
+export const DIGNITY_VALUE_METHOD = Object.freeze({
+  effect:
+    "From exaltation to a friend's sign a graha supports the bhavas and points (lagna, cusps, Rahu, Ketu) it influences, in a neutral's sign it maintains them, in an enemy's sign, a great enemy's or debilitation it disrupts them. What one graha does to another is read from their natural relationship and the avasthas, not from dignity.",
+  value:
+    "60, 45, 30, 22 and 15 for the good dignities, 0 for neutral, -56, -58 and -60 for the bad ones (the auspicious values of BPHS ch. 28, and 60 less them). One badly placed graha can undo several well placed ones. Half of this in every varga but the rasi. Whether the experience is gentle or cruel is a separate question.",
+});
+
+/** Effect and signed value of a dignity; the value is halved outside the rasi (`division` other than 1). */
+export function getDignityValue(dignity: Dignity, division: number = 1): { effect: DignityEffect; value: number } {
+  const full = DIGNITY_VALUES[dignity];
+  if (full === undefined) throw new Error(`Unknown dignity: ${String(dignity)}`);
+  return { effect: full > 0 ? "supports" : full < 0 ? "disrupts" : "maintains", value: division === 1 ? full : full / 2 };
 }
 
 // ---------------------------------------------------------------------------

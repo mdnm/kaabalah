@@ -24,6 +24,7 @@
 import { DEFAULT_NODE_CONVENTION } from "./frames";
 import {
   CalcFlag,
+  SWISS_SIDM_GALACTIC_PLANE_MULA,
   SWISS_SIDM_LAHIRI,
   withSiderealMode,
 } from "../swisseph";
@@ -45,6 +46,19 @@ import { normalizeDegrees, signedAngleBetween } from "./frames";
 import { NakshatraPlacement, SignPlacement, nakshatraFromPosition, signPlacement } from "./nakshatra";
 import { Planet } from "../swisseph";
 
+/**
+ * Zero points of the sidereal zodiac: "lahiri" (default), or "galactic-plane", which puts the crossing
+ * of the galactic plane and the ecliptic at the middle of Mula (so the other crossing falls in Ardra),
+ * about 27 arcminutes less than Lahiri.
+ */
+export const AYANAMSAS = ["lahiri", "galactic-plane"] as const;
+export type Ayanamsa = (typeof AYANAMSAS)[number];
+const SIDEREAL_MODES: Readonly<Record<Ayanamsa, number>> = { lahiri: SWISS_SIDM_LAHIRI, "galactic-plane": SWISS_SIDM_GALACTIC_PLANE_MULA };
+function siderealModeOf(ayanamsa: Ayanamsa): number {
+  if (!AYANAMSAS.includes(ayanamsa)) throw new Error(`ayanamsa must be one of ${AYANAMSAS.join(", ")}`);
+  return SIDEREAL_MODES[ayanamsa];
+}
+
 export interface LahiriPoint extends NakshatraPlacement {
   /** Sidereal (Lahiri) ecliptic longitude, [0, 360). */
   longitude: number;
@@ -64,7 +78,9 @@ export interface LahiriPoint extends NakshatraPlacement {
 export type LahiriPointId = JyotishBodyId | "rahu" | "ketu" | "lagna";
 
 export interface LahiriChart {
-  /** Swiss sidereal mode id used (SE_SIDM_LAHIRI = 1). */
+  /** The zero point used: everything in this chart follows it. */
+  ayanamsaName: Ayanamsa;
+  /** Swiss sidereal mode id used (1 Lahiri, 33 galactic plane). */
   siderealMode: number;
   /** True (nutation-included) ayanamsa in degrees at the instant. */
   ayanamsa: number;
@@ -90,6 +106,8 @@ export interface LahiriChartInput extends EphemerisCheckOptions {
   node?: NodeConvention;
   timed?: boolean;
   ephemeris?: JyotishEphemeris;
+  /** Zero point of the sidereal zodiac. Default "lahiri". */
+  ayanamsa?: Ayanamsa;
 }
 
 export function wholeSignHouseOf(longitude: number, ascendantLongitude: number): number {
@@ -106,16 +124,17 @@ interface RawSidereal {
 
 /**
  * Sidereal ecliptic positions for several Swiss bodies, computed with the
- * Lahiri mode selected only for the duration of the (synchronous) call.
+ * sidereal mode selected only for the duration of the (synchronous) call.
  */
 export function calculateSiderealPositions(
   julianDayUt: number,
   bodies: readonly number[],
   ephemeris: JyotishEphemeris = "swiss",
-  tracker: EphemerisTracker = new EphemerisTracker(ephemeris)
+  tracker: EphemerisTracker = new EphemerisTracker(ephemeris),
+  ayanamsa: Ayanamsa = "lahiri"
 ): RawSidereal[] {
   const flags = ephemerisFlags(ephemeris) | CalcFlag.SIDEREAL;
-  return withSiderealMode(SWISS_SIDM_LAHIRI, () =>
+  return withSiderealMode(siderealModeOf(ayanamsa), () =>
     bodies.map((b) => {
       const p = tracker.calc(julianDayUt, b, flags);
       return { longitude: normalizeDegrees(p.longitude), latitude: p.latitude, speed: p.longitudeSpeed };
@@ -123,13 +142,23 @@ export function calculateSiderealPositions(
   );
 }
 
-/** True ayanamsa (degrees) in the same flag frame as sidereal planets. */
+/** True Lahiri ayanamsa (degrees) in the same flag frame as sidereal planets. */
 export function calculateLahiriAyanamsa(
   julianDayUt: number,
   ephemeris: JyotishEphemeris = "swiss",
   tracker: EphemerisTracker = new EphemerisTracker(ephemeris)
 ): number {
-  const [sid] = calculateSiderealPositions(julianDayUt, [Planet.SUN], ephemeris, tracker);
+  return calculateAyanamsa(julianDayUt, "lahiri", ephemeris, tracker);
+}
+
+/** True ayanamsa (degrees) of the chosen zero point, in the same flag frame as sidereal planets. */
+export function calculateAyanamsa(
+  julianDayUt: number,
+  ayanamsa: Ayanamsa,
+  ephemeris: JyotishEphemeris = "swiss",
+  tracker: EphemerisTracker = new EphemerisTracker(ephemeris)
+): number {
+  const [sid] = calculateSiderealPositions(julianDayUt, [Planet.SUN], ephemeris, tracker, ayanamsa);
   const trop = tracker.calc(julianDayUt, Planet.SUN, ephemerisFlags(ephemeris));
   return signedAngleBetween(trop.longitude, sid.longitude);
 }
@@ -163,8 +192,9 @@ export function calculateLahiriChart(input: LahiriChartInput): LahiriChart {
   const ids = [...JYOTISH_BODY_IDS];
   const swissIds = [...ids.map(planetIdFor), Planet.MEAN_NODE, Planet.TRUE_NODE];
   const tracker = new EphemerisTracker(ephemeris, input.strictEphemeris);
-  const raw = calculateSiderealPositions(jd, swissIds, ephemeris, tracker);
-  const ayanamsa = calculateLahiriAyanamsa(jd, ephemeris, tracker);
+  const ayanamsaName = input.ayanamsa ?? "lahiri";
+  const raw = calculateSiderealPositions(jd, swissIds, ephemeris, tracker, ayanamsaName);
+  const ayanamsa = calculateAyanamsa(jd, ayanamsaName, ephemeris, tracker);
 
   const ascendantSidereal = timed
     ? normalizeDegrees(tropicalAscendant(jd, input.latitude, input.longitude) - ayanamsa)
@@ -204,7 +234,8 @@ export function calculateLahiriChart(input: LahiriChartInput): LahiriChart {
   }
 
   return {
-    siderealMode: SWISS_SIDM_LAHIRI,
+    ayanamsaName,
+    siderealMode: siderealModeOf(ayanamsaName),
     ayanamsa,
     ayanamsaKind: "true-nutated, tropical minus sidereal of the same body and flags",
     nodeConvention: node,

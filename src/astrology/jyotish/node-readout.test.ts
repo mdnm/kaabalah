@@ -108,10 +108,59 @@ describe("readNodes", () => {
     expect(d10.karakas).toEqual([{ body: "saturn", as: "saturn" }]);
   });
 
-  it("splits the grahas by the side of the nodal axis they move towards", () => {
+  it("splits the grahas by where they stand and by the node that approaches, independently", () => {
+    // Rahu 15 Leo (135), Ketu 15 Aquarius (315).
     const r = readNodes(facts());
-    expect(r.rahu.agenda.lord).toBe("rahu");
-    expect(r.sides).toEqual({ rahu: ["sun", "moon", "mercury", "jupiter", "venus"], ketu: ["mars"], leaning: "rahu" });
+    expect(r.halves).toMatchObject({ rahu: ["moon", "jupiter"], ketu: ["sun", "mars", "mercury", "saturn"], dividing: ["venus"], between: ["sun", "venus"], leaning: "ketu" });
+    expect(r.approach).toEqual({ rahu: ["sun", "moon", "mercury", "jupiter", "venus"], ketu: ["mars"], conjunct: ["saturn"], leaning: "rahu" });
+    expect(r).not.toHaveProperty("sides");
+  });
+
+  // Rahu at `rahu`, the Sun `offset` degrees after it, the other grahas on Ketu.
+  const sunAt = (rahu: number, offset: number) => {
+    const longitudes = Object.fromEntries(["moon", "mars", "mercury", "jupiter", "venus", "saturn"].map((g) => [g, (rahu + 180) % 360])) as Record<Graha, number>;
+    const { halves, approach } = readNodes(facts(), { longitudes: { ...longitudes, sun: (((rahu + offset) % 360) + 360) % 360, rahu } });
+    return {
+      half: (["rahu", "ketu", "dividing"] as const).filter((k) => halves[k].includes("sun")),
+      between: halves.between.includes("sun"),
+      approach: (["rahu", "ketu", "conjunct"] as const).filter((k) => approach[k].includes("sun")),
+      distance: halves.distances.sun,
+    };
+  };
+
+  // 0 and 359.9 put the arcs across 0 Aries; 135.7 gives longitudes that are not exact in binary.
+  it.each([0, 359.9, 45, 135.7, 270])("covers the four quadrants with Rahu at %d", (rahu) => {
+    expect(sunAt(rahu, -45)).toMatchObject({ half: ["rahu"], between: false, approach: ["rahu"] });
+    expect(sunAt(rahu, 45)).toMatchObject({ half: ["rahu"], between: false, approach: ["ketu"] });
+    expect(sunAt(rahu, 135)).toMatchObject({ half: ["ketu"], between: false, approach: ["ketu"] });
+    expect(sunAt(rahu, -135)).toMatchObject({ half: ["ketu"], between: false, approach: ["rahu"] });
+  });
+
+  it.each([0, 359.9, 135.7])("puts every limit in one place with Rahu at %d", (rahu) => {
+    for (const side of [1, -1]) {
+      const approach = [side === 1 ? "ketu" : "rahu"];
+      expect(sunAt(rahu, side * 59.99)).toMatchObject({ half: ["rahu"], between: false, approach });
+      expect(sunAt(rahu, side * 60)).toMatchObject({ half: ["rahu"], between: true, approach });
+      expect(sunAt(rahu, side * 89.99)).toMatchObject({ half: ["rahu"], between: true, approach });
+      expect(sunAt(rahu, side * 90)).toMatchObject({ half: ["dividing"], between: true, approach });
+      expect(sunAt(rahu, side * 90.01)).toMatchObject({ half: ["ketu"], between: true, approach });
+      expect(sunAt(rahu, side * 120)).toMatchObject({ half: ["ketu"], between: true, approach });
+      expect(sunAt(rahu, side * 120.01)).toMatchObject({ half: ["ketu"], between: false, approach });
+      expect(sunAt(rahu, side * 0.001)).toMatchObject({ half: ["rahu"], approach });
+      expect(sunAt(rahu, side * 179.999)).toMatchObject({ half: ["ketu"], approach });
+    }
+    expect(sunAt(rahu, 0)).toMatchObject({ half: ["rahu"], approach: ["conjunct"] });
+    expect(sunAt(rahu, 180)).toMatchObject({ half: ["ketu"], approach: ["conjunct"] });
+    const { distance } = sunAt(rahu, 45);
+    expect(distance.rahu).toBeCloseTo(45, 9);
+    expect(distance.ketu).toBeCloseTo(135, 9);
+  });
+
+  it("does not change with the grahas' retrogression", () => {
+    const direct = facts();
+    const retro = readNodes({ ...direct, retrograde: { ...direct.retrograde, mars: true, mercury: true } });
+    expect(retro.approach).toEqual(readNodes(direct).approach);
+    expect(retro.halves).toEqual(readNodes(direct).halves);
   });
 
   it("passes the Lajjitaadi states through when given", () => {
@@ -136,5 +185,43 @@ describe("getNodeReadout", () => {
     const d9 = getNodeReadout({ date: new Date(Date.UTC(1990, 5, 15, 12, 30)), latitude: 48.856, longitude: 2.352, varga: 9 });
     expect(d9.varga).toBe(9);
     expect(d9.rahu.lord.lajjitadi).not.toBeNull();
+  });
+
+  it("reads the halves and the approach on the rasi in every varga", () => {
+    const input = { date: new Date(Date.UTC(1990, 5, 15, 12, 30)), latitude: 48.856, longitude: 2.352, lajjitadi: false };
+    const d1 = getNodeReadout(input);
+    const { halves, approach } = d1;
+    expect(halves.rahu.length + halves.ketu.length + halves.dividing.length).toBe(7);
+    expect(approach.rahu.length + approach.ketu.length + approach.conjunct.length).toBe(7);
+    // In an even varga both nodes can fall in one sign, so the varga itself has no such halves.
+    for (const varga of [9, 10] as const) {
+      const v = getNodeReadout({ ...input, varga });
+      expect(v.halves).toEqual(halves);
+      expect(v.approach).toEqual(approach);
+    }
+    const lahiri = getNodeReadout({ ...input, frame: "lahiri" });
+    expect(lahiri.approach).toEqual(approach);
+    expect(lahiri.halves.rahu).toEqual(halves.rahu);
+  });
+
+  it("agrees with the node's real motion: the approaching node reaches the graha's degree first", () => {
+    const start = Date.UTC(1990, 5, 15, 12, 30);
+    const at = (days: number) => getNodeReadout({ date: new Date(start + days * 86_400_000), latitude: 48.856, longitude: 2.352, lajjitadi: false, node: "mean" });
+    const lon = (r: ReturnType<typeof at>, b: Graha | "rahu") => r.facts.facts.signs[b] * 30 + r.facts.facts.degrees[b];
+    const r0 = at(0);
+    const rahu0 = lon(r0, "rahu");
+    const apart = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+    const MEAN_NODE_DEGREES_PER_DAY = 360 / 6798.38;
+    for (const node of ["rahu", "ketu"] as const) {
+      const offset = node === "rahu" ? 0 : 180;
+      for (const g of r0.approach[node]) {
+        const arc = r0.halves.distances[g][node];
+        // In less than half a revolution, so before the other node could get there.
+        const later = lon(at(arc / MEAN_NODE_DEGREES_PER_DAY), "rahu") + offset;
+        expect(arc).toBeLessThan(180);
+        expect(apart(rahu0 + offset, lon(r0, g))).toBeCloseTo(arc, 6);
+        expect(apart(later, lon(r0, g))).toBeLessThan(0.5);
+      }
+    }
   });
 });

@@ -141,7 +141,8 @@ export const FOCAL_BHAVAS_METHOD = Object.freeze({
   rule: "1.3.37–41: the lagna lord and Atmakaraka contact bhavas; bhava lords contact the lagna and Atmakaraka.",
   counting: "forward",
   aspects: "Rasi drishti from the planet's sign to the cusp sign or Atmakaraka sign.",
-  conjunctions: "Whole-sign mode uses sign co-location. Cusp mode uses supplied conjunctions, then supplied house occupancy or, if absent, co-location with the cusp sign. Contacts with the Atmakaraka use signs.",
+  bhavas: "A bhava is the sign its cusp falls in. One sign can hold two cusps, which gives its lord both houses, and a sign without a cusp holds no bhava.",
+  conjunctions: "Whole-sign mode uses sign co-location. In cusp mode a planet in the sign of a cusp is with that cusp. Supplied conjunctions replace that rule, followed by supplied house occupancy or, if absent, co-location with the cusp sign as occupation. Contacts with the Atmakaraka use signs.",
   additional: "A distinct contact from a bhava lord to the lagna lord is shown separately, without assigning a weight.",
   counts: "One contact per role and target. The lagna lord's contact with the lagna is one contact. The role count retains both roles when the lagna lord is the Atmakaraka. The alternate count merges their contacts to each bhava.",
 });
@@ -151,10 +152,10 @@ export type FocalBhavaGeometry =
   | {
     kind: "cusps";
     cuspSignIndices: TwelveCuspSigns;
-    /** One-based cusp numbers for each graha, using the caller's cusp-conjunction rule. */
     /** One-based house occupied by each planet, independent of cusp contacts. */
     occupancy?: Readonly<Record<Graha, number>>;
-    cuspConjunctions: Readonly<Record<Graha, readonly number[]>>;
+    /** One-based cusp numbers for each graha by the caller's own rule. Default: the cusps in the planet's sign. */
+    cuspConjunctions?: Readonly<Record<Graha, readonly number[]>>;
   };
 
 export interface FocalBhavasOptions {
@@ -195,8 +196,8 @@ export function getFocalBhavas(longitudes: FocalLongitudes, { atmakaraka, geomet
         const house = geometry.occupancy[planet];
         if (!Number.isInteger(house) || house < 1 || house > 12) throw new RangeError("Invalid bhava occupancy");
       }
-      const houses = geometry.cuspConjunctions[planet];
-      if (!Array.isArray(houses) || Array.from(houses).some((house) => !Number.isInteger(house) || house < 1 || house > 12)) {
+      const houses = geometry.cuspConjunctions?.[planet];
+      if (geometry.cuspConjunctions && (!Array.isArray(houses) || Array.from(houses).some((house) => !Number.isInteger(house) || house < 1 || house > 12))) {
         throw new RangeError(`Invalid cusp conjunctions for ${planet}`);
       }
     }
@@ -222,7 +223,7 @@ export function getFocalBhavas(longitudes: FocalLongitudes, { atmakaraka, geomet
         contacts.push({ planet, planetSignIndex, targetSignIndex, role, kind: "rasi-aspect" });
       }
     };
-    const conjunctCusp = (planet: Graha, cuspHouse: number) => geometry.kind === "cusps"
+    const conjunctCusp = (planet: Graha, cuspHouse: number) => geometry.kind === "cusps" && geometry.cuspConjunctions
       ? geometry.cuspConjunctions[planet].includes(cuspHouse)
       : signIndexOf(longitudes[planet]) === cuspSigns[cuspHouse - 1];
 
@@ -252,5 +253,6 @@ export function getFocalBhavas(longitudes: FocalLongitudes, { atmakaraka, geomet
   });
 
   return { method: { ...FOCAL_BHAVAS_METHOD, geometry: geometry.kind,
+    cuspConjunctions: geometry.kind === "cusps" && geometry.cuspConjunctions ? "supplied" : "sign",
     occupancy: geometry.kind === "cusps" && geometry.occupancy ? "supplied" : "sign" }, lagnaLord, atmakaraka, bhavas };
 }

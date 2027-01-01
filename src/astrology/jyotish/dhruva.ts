@@ -3,17 +3,17 @@
  *
  * The calculation uses the following method:
  *
- *  - Anchor: Galactic Center (Sgr A*) ICRS RA 266.40499 deg, Dec -28.93617 deg,
- *    taken to the FK5 mean equator/equinox of date (Astropy-equivalent, see
- *    `frames.ts`).
+ *  - Anchor: the radio source Sgr A* at the Galactic Center, from its measured ICRS
+ *    position and proper motion. (The origin of galactic coordinates, RA 266.405 deg,
+ *    is a 1958 convention 43 arcsec away in right ascension, not the Galactic Center.)
  *  - `zeroRA = (GC_RA_of_date - (246 + 2/3)) mod 360`.
  *  - `nakPos = (actual RA of date - zeroRA) mod 360`; 27 equal sectors of
  *    40/3 deg, 4 padas of 10/3 deg each.
- *  - Bodies use their actual geocentric apparent right ascension from Swiss
- *    (`SEFLG_EQUATORIAL`: true equator and equinox of date, i.e. nutation,
- *    aberration and light-time included) with their actual ecliptic latitude.
- *    The GC anchor is the mean FK5 of date (no nutation); this mixture is what the
- *    reference does and is reproduced as-is (difference <= ~0.005 deg).
+ *  - Bodies and anchor are both geocentric apparent places on the true equator and
+ *    equinox of date: precession, nutation and annual aberration are in both. So
+ *    nakPos is the difference in right ascension seen in the sky, and Sgr A* itself
+ *    always stands at 246 2/3 deg, the middle of Mula. Bodies keep their actual
+ *    ecliptic latitude (Swiss `SEFLG_EQUATORIAL`).
  *  - Lagna: RA of the tropical ASC at ecliptic latitude 0 with true obliquity.
  *  - Rahu is the latitude-0 node point (mean primary, true as a variant); Ketu is
  *    the antipode of the corresponding Rahu.
@@ -31,6 +31,7 @@ import {
   JyotishBodyId,
   JyotishEphemeris,
   NodeConvention,
+  apparentPlaceFacts,
   assertFiniteGeo,
   calculateGeocentricBodies,
   julianDayOf,
@@ -39,10 +40,13 @@ import {
   JYOTISH_BODY_IDS,
 } from "./bodies";
 import {
+  JD_J2000,
+  apparentPlaceOfDate,
   ecliptic0ToDeclination,
   ecliptic0ToRightAscension,
   icrsToFk5OfDate,
   normalizeDegrees,
+  utcJdToTtJd,
 } from "./frames";
 import {
   NAKSHATRA_WIDTH_DEGREES,
@@ -54,10 +58,16 @@ import {
 
 /** Explicit, named method constants. Never fitted to any fixture. */
 export interface DhruvaConstants {
-  /** Sgr A* ICRS right ascension, degrees. */
+  /** Sgr A* ICRS right ascension at `gcEpoch`, degrees. */
   gcIcrsRightAscension: number;
-  /** Sgr A* ICRS declination, degrees. */
+  /** Sgr A* ICRS declination at `gcEpoch`, degrees. */
   gcIcrsDeclination: number;
+  /** Julian year of the position. */
+  gcEpoch: number;
+  /** Proper motion in right ascension times cos(declination), milliarcseconds a year. */
+  gcProperMotionRightAscension: number;
+  /** Proper motion in declination, milliarcseconds a year. */
+  gcProperMotionDeclination: number;
   /** Degrees subtracted from the GC RA of date to get the RA origin (246 + 2/3). */
   anchorOffsetDegrees: number;
   /** Nakshatra width (40/3 deg). */
@@ -67,8 +77,12 @@ export interface DhruvaConstants {
 }
 
 export const DHRUVA_CONSTANTS: Readonly<DhruvaConstants> = Object.freeze({
-  gcIcrsRightAscension: 266.40499,
-  gcIcrsDeclination: -28.93617,
+  // Xu et al. 2022 (ApJ 940, 15): 17h45m40.032863s, -29d00m28.24260s at 2020.0.
+  gcIcrsRightAscension: (17 + 45 / 60 + 40.032863 / 3600) * 15,
+  gcIcrsDeclination: -(29 + 28.2426 / 3600),
+  gcEpoch: 2020,
+  gcProperMotionRightAscension: -3.152,
+  gcProperMotionDeclination: -5.586,
   anchorOffsetDegrees: 246 + 2 / 3,
   sectorWidthDegrees: NAKSHATRA_WIDTH_DEGREES,
   yearLengthDays: 365.2422,
@@ -77,7 +91,7 @@ export const DHRUVA_CONSTANTS: Readonly<DhruvaConstants> = Object.freeze({
 export interface DhruvaOrigin {
   /** UT Julian day read on the UTC scale (as the reference does). */
   julianDayUt: number;
-  /** GC right ascension, FK5 mean equator/equinox of date, degrees. */
+  /** Apparent right ascension of the GC, true equator and equinox of date, degrees. */
   gcRightAscensionOfDate: number;
   gcDeclinationOfDate: number;
   /** `(gcRightAscensionOfDate - anchorOffsetDegrees) mod 360`. */
@@ -85,10 +99,21 @@ export interface DhruvaOrigin {
   constants: DhruvaConstants;
 }
 
-/** Date-specific GC anchor and RA origin. */
-export function getDhruvaOrigin(julianDayUt: number, constants: DhruvaConstants = DHRUVA_CONSTANTS): DhruvaOrigin {
+/** Date-specific GC anchor and RA origin. Requires Swiss Ephemeris, for the nutation and the Earth's velocity. */
+export function getDhruvaOrigin(
+  julianDayUt: number,
+  { constants = DHRUVA_CONSTANTS, tracker = new EphemerisTracker("swiss") }: { constants?: DhruvaConstants; tracker?: EphemerisTracker } = {}
+): DhruvaOrigin {
   if (!Number.isFinite(julianDayUt)) throw new Error("Finite Julian day required");
-  const gc = icrsToFk5OfDate(constants.gcIcrsRightAscension, constants.gcIcrsDeclination, julianDayUt);
+  const years = 2000 + (utcJdToTtJd(julianDayUt) - JD_J2000) / 365.25 - constants.gcEpoch;
+  const degrees = years / 3_600_000;
+  const mean = icrsToFk5OfDate(
+    constants.gcIcrsRightAscension +
+      (constants.gcProperMotionRightAscension * degrees) / Math.cos((constants.gcIcrsDeclination * Math.PI) / 180),
+    constants.gcIcrsDeclination + constants.gcProperMotionDeclination * degrees,
+    julianDayUt
+  );
+  const gc = apparentPlaceOfDate(mean, apparentPlaceFacts(julianDayUt, tracker));
   return {
     julianDayUt,
     gcRightAscensionOfDate: gc.rightAscension,
@@ -211,8 +236,8 @@ export function calculateDhruvaChart(input: DhruvaChartInput): DhruvaChart {
   const timed = input.timed !== false;
   const ephemeris = input.ephemeris ?? "swiss";
   const node = input.node ?? DEFAULT_NODE_CONVENTION;
-  const origin = getDhruvaOrigin(jd, input.constants ?? DHRUVA_CONSTANTS);
   const tracker = new EphemerisTracker(ephemeris, input.strictEphemeris);
+  const origin = getDhruvaOrigin(jd, { constants: input.constants, tracker });
   const bodies = calculateGeocentricBodies(jd, ephemeris, tracker);
 
   const points: DhruvaChart["points"] = {};
