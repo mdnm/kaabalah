@@ -10,6 +10,7 @@ import { cmdAstrologyNodes } from "./commands/astrology-nodes";
 import { cmdAstrologyBhavaIndications } from "./commands/astrology-bhava-indications";
 import { cmdAstrologyBhavas } from "./commands/astrology-bhavas";
 import { cmdAstrologyJyotishChart } from "./commands/astrology-jyotish-chart";
+import { cmdAstrologyRasiDashas } from "./commands/astrology-rasi-dashas";
 import { cmdAstrologyRasiDashaSubjects } from "./commands/astrology-rasi-dasha-subjects";
 import { cmdAstrologyPlanetSummary } from "./commands/astrology-planet-summary";
 import { cmdAstrologyVarshaphala } from "./commands/astrology-varshaphala";
@@ -490,6 +491,9 @@ async function runCliInLanguage(argv: string[]): Promise<void> {
         return;
       case "astrology:jyotish-chart":
         await cmdAstrologyJyotishChart(args.slice(1), flags, inputPayload, execution);
+        return;
+      case "astrology:rasi-dashas":
+        await cmdAstrologyRasiDashas(args.slice(1), flags, inputPayload, execution);
         return;
       case "astrology:rasi-dasha-subjects":
         cmdAstrologyRasiDashaSubjects(flags, inputPayload);

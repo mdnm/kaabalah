@@ -34,7 +34,7 @@ describe("Caranavamsa years (1.1.28 on the rasi placements)", () => {
     const mahas = getCaranavamsaDasha({ navamsaLagnaSign: 0, longitudes: CHART }).periods;
     expect(mahas[0]).toMatchObject({ signIndex: 0, startYears: 0, endYears: 3 });
     expect(mahas[5]).toMatchObject({ signIndex: 5, startYears: 22, endYears: 34 });
-    expect(mahas[11]).toMatchObject({ signIndex: 11, startYears: 72, endYears: 76, cycle: 1 });
+    expect(mahas[11]).toMatchObject({ signIndex: 11, startYears: 72, endYears: 76 });
   });
 
   it("gives 10 for Gemini, 7 for Virgo and 11 for Sagittarius with Mercury in Aries and Jupiter in Scorpio", () => {
@@ -121,7 +121,6 @@ describe("Caranavamsa options", () => {
   it("echoes the defaults and the method, and rejects a missing longitude", () => {
     const r = getCaranavamsaDasha({ navamsaLagnaSign: 0, longitudes: CHART });
     expect(r.options).toMatchObject({ antarOrder: "same-rule", depth: 1, strongerOfTwo: false });
-    expect(r.options.untilYears).toBeUndefined();
     expect(r.method.subPeriods.sameRule).toContain("2.4.34");
     expect(() => getCaranavamsaDasha({ navamsaLagnaSign: 0, longitudes: { ...CHART, sun: Number.NaN } })).toThrow(RangeError);
     expect(() => getCaranavamsaDasha({ navamsaLagnaSign: 12, longitudes: CHART })).toThrow(RangeError);

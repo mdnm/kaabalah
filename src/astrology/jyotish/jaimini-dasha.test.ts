@@ -93,10 +93,10 @@ describe("Chara dasha", () => {
     expect(findActiveRasiDasha(r.periods, sag.startYears)[0].signIndex).toBe(9);
   });
 
-  it("splits every level into twelve equal parts and repeats the round", () => {
-    const r = getCharaDasha({ lagnaSign: 0, longitudes: CHART, options: { depth: 3, untilYears: 100 } });
+  it("splits every level into twelve equal parts and stops after one round", () => {
+    const r = getCharaDasha({ lagnaSign: 0, longitudes: CHART, options: { depth: 3 } });
     const first = r.periods[0];
-    expect(first).toMatchObject({ signIndex: 0, years: 4, startYears: 0, endYears: 4, cycle: 1 });
+    expect(first).toMatchObject({ signIndex: 0, years: 4, startYears: 0, endYears: 4 });
     expect(first.subPeriods).toHaveLength(12);
     for (const antar of first.subPeriods!) {
       expect(antar.years).toBeCloseTo(4 / 12, 12);
@@ -104,8 +104,8 @@ describe("Chara dasha", () => {
     }
     expect(first.subPeriods![11].endYears).toBe(4);
     for (let i = 1; i < r.periods.length; i++) expect(r.periods[i].startYears).toBe(r.periods[i - 1].endYears);
-    expect(r.periods[12]).toMatchObject({ signIndex: 0, years: 4, startYears: r.roundYears, cycle: 2 });
-    expect(r.periods[r.periods.length - 1].endYears).toBeGreaterThanOrEqual(100);
+    expect(r.periods).toHaveLength(12);
+    expect(r.periods[11].endYears).toBe(r.roundYears);
   });
 
   it("same-rule sub-periods restart the dasha rule at the parent sign", () => {

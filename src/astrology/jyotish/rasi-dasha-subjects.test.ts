@@ -45,7 +45,8 @@ describe("with the ephemeris", () => {
   const jd = 2451545; // 2000-01-01 12:00 UT
 
   it("says whether a planet nears the Sun or leaves it", () => {
-    for (const days of [0, 40, 80, 120, 160, 200]) {
+    // Day 64 is in the retrograde of Mercury after its conjunction with the Sun on 1 March 2000: leaving the Sun, yet setting.
+    for (const days of [0, 40, 64, 80, 120, 160, 200]) {
       const { nashta } = jyotish.getPrimeVerticalFacts(jd + days, 40, 10).conditions;
       const elongation = (planet: Planet, t: number) => {
         const [p, s] = [planet, Planet.SUN].map((b) => calculateBodyAtJulianDay(t, b, ephemerisFlags("swiss")).longitude);
@@ -53,7 +54,8 @@ describe("with the ephemeris", () => {
       };
       for (const [id, planet] of [["moon", Planet.MOON], ["mars", Planet.MARS], ["mercury", Planet.MERCURY], ["venus", Planet.VENUS], ["jupiter", Planet.JUPITER], ["saturn", Planet.SATURN]] as const) {
         const shrinking = elongation(planet, jd + days + 0.01) < elongation(planet, jd + days);
-        expect(`${id} ${days} ${nashta[id].phase}`).toBe(`${id} ${days} ${shrinking ? "setting" : "rising"}`);
+        const returning = (id === "mercury" || id === "venus") && calculateBodyAtJulianDay(jd + days, planet, ephemerisFlags("swiss")).longitudeSpeed! < 0;
+        expect(`${id} ${days} ${nashta[id].phase}`).toBe(`${id} ${days} ${returning || shrinking ? "setting" : "rising"}`);
       }
     }
   });

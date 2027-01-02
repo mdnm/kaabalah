@@ -196,6 +196,7 @@ describe("CLI contract", () => {
       "astrology:bhavas",
       "astrology:bhava-indications",
       "astrology:jyotish-chart",
+      "astrology:rasi-dashas",
       "astrology:rasi-dasha-subjects",
       "astrology:mudda",
       "astrology:varshaphala",
@@ -2661,6 +2662,20 @@ describe("chart facts commands", () => {
     }
     cliError(["astrology:jyotish-chart", ...BR, "--division=1,9"], "INVALID_ARGUMENT");
     cliError(["astrology:jyotish-chart", ...BR, "--style=east"], "INVALID_ARGUMENT");
+  });
+
+  it("astrology:rasi-dashas lists the twelve and the periods running on dates", () => {
+    const all = cli(["astrology:rasi-dashas", ...BR, "--on=2026-03-01", "--fields=dashas,active,input"]);
+    expect(Object.keys(all.dashas)).toHaveLength(12);
+    for (const [id, chain] of Object.entries<any>(all.active[0].dashas)) expect(chain).toHaveLength(id === "kalachakra" ? 2 : 3);
+    // The same Caranavamsa as astrology:jaimini.
+    expect(all.dashas.caranavamsa.order).toEqual(cli(["astrology:jaimini", ...BR, "--fields=caranavamsa.order"]).caranavamsa.order);
+    const two = cli(["astrology:rasi-dashas", ...BR, "--dasha=sva,niryana", "--rule=bphs", "--depth=2"]);
+    expect(Object.keys(two.dashas)).toEqual(["sva", "niryana"]);
+    expect(two.dashas.niryana.options.rule).toBe("bphs");
+    expect(two.active).toBeUndefined();
+    cliError(["astrology:rasi-dashas", ...BR, "--dasha=narayana"], "INVALID_ARGUMENT");
+    cliError(["astrology:rasi-dashas", ...BR, "--on=2026-02-30"], "INVALID_DATE");
   });
 
   it("astrology:rasi-dasha-subjects filters by bhava and varga", () => {

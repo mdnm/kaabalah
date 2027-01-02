@@ -48,7 +48,7 @@ export const RASI_DASHA_DEFAULT_YEAR_DAYS = DASHA_YEAR_KINDS.saura.days;
 const SUB_PERIODS = Object.freeze({
   depth: "Maha only by default. Request depth 2 for antar or 3 for bhukti.",
   split: "Each level divides its parent into twelve equal intervals.",
-  sameRule: "Inferred order. Restart the selected system at the parent sign.",
+  sameRule: "The same rule at every level (2.4.34): the system's own rule with the parent sign in the place of the lagna.",
   bphs: "Compare the parent sign with its opposite. From the winner, go forward for odd signs and backward for even signs. Use consecutive signs for movable starts, every sixth for fixed starts, and angular groups from the start, fifth and ninth for dual starts. An undecided comparison leaves the order open.",
 });
 
@@ -58,9 +58,9 @@ export const CHARA_DASHA_METHOD = Object.freeze({
   years: "Count forward steps to the ordinary lord, with 12 for the same sign. The BPHS option reverses quarters two and four, considers Scorpio and Aquarius co-lords and adjusts by the counted planet’s whole-sign exaltation (+1) or debilitation (-1). This can give 13 or 0 years. Zero-length periods are listed but never active.",
   subPeriods: Object.freeze({
     ...SUB_PERIODS,
-    sameRule: "Inferred order: no source states a sub-period order for this Chara. Restart Chara at the parent sign with the parent's own direction (2.4.34 read as the same rule).",
+    sameRule: "The same rule at every level, as for every rasi dasha (2.4.34): begin at the parent sign and follow its direction.",
   }),
-  cycles: "One round of twelve signs by default; the rasi dashas are not run into a second round. `untilYears` repeats the sequence with unchanged lengths, an extension with no source.",
+  cycles: "One round of twelve signs. The rasi dashas are not run into a second round.",
   yearDays: "Offsets start at birth without a balance. Julian days use the selected fixed year length.",
 });
 
@@ -137,7 +137,8 @@ export interface RasiDashaYears {
   signIndex: number;
   sign: SignName;
   years: number;
-  rule: CharaYearRule | "sthira";
+  /** "sthira": 7, 8, 9 by modality; "nine": nine for every sign; "yogardha": half the sum of the variable and sthira years. */
+  rule: CharaYearRule | "sthira" | "nine" | "yogardha";
   /** The lord counted to (null for sthira years). */
   lord: JaiminiDashaBody | null;
   lordSignIndex: number | null;
@@ -267,8 +268,6 @@ export interface RasiDashaPeriod {
   endJd?: number;
   /** A 0-year maha (BPHS years only): listed, never active, no sub-periods. */
   zeroYears?: true;
-  /** Maha only: 1 for the first round of twelve, 2 for the repeat, and so on. */
-  cycle?: number;
   /** Sub-periods (antars of a maha, bhuktis of an antar) down to `depth`. */
   subPeriods?: RasiDashaPeriod[];
   /** Order used for `subPeriods`. */
@@ -334,6 +333,7 @@ function buildSubPeriods(
     antarOrder === "same-rule"
       ? (() => {
           const r = sameRule(parent.signIndex);
+          if (r.order.length === 0) return { rule: "same-rule", start: null, direction: null, unresolved: "stronger-of-two", order: [] };
           // The first sub-period: the parent itself for Chara and Drig, its mirror for an even Caranavamsa parent.
           return { rule: "same-rule", start: r.order[0], direction: r.direction, order: r.order };
         })()
@@ -360,7 +360,6 @@ function buildSubPeriods(
 function buildMahas(
   order: readonly number[],
   yearsBySign: ReadonlyMap<number, number>,
-  untilYears: number | undefined,
   depth: RasiDashaDepth,
   sameRule: (sign: number) => { order: number[]; direction: 1 | -1 },
   antarOrder: RasiAntarOrder,
@@ -369,52 +368,37 @@ function buildMahas(
 ): RasiDashaPeriod[] {
   const roundYears = order.reduce((sum, s) => sum + (yearsBySign.get(s) ?? 0), 0);
   if (roundYears <= 0) throw new RangeError("The dasha years of one round sum to zero");
-  const mahas: RasiDashaPeriod[] = [];
-  // Default: one round, as the rule defines. Later rounds only when the caller asks for a span.
-  const limit = untilYears ?? roundYears;
   let t = 0;
-  for (let cycle = 1; t < limit; cycle++) {
-    for (const sign of order) {
-      if (t >= limit) break;
-      const years = yearsBySign.get(sign) ?? 0;
-      const maha = stamp({ level: "maha", ...ref(sign), years, startYears: t, endYears: t + years, cycle }, timing);
-      mahas.push(buildSubPeriods(maha, depth, sameRule, antarOrder, strongerOfTwo, timing));
-      t += years;
-    }
-  }
-  return mahas;
+  return order.map((sign) => {
+    const years = yearsBySign.get(sign) ?? 0;
+    const maha = stamp({ level: "maha", ...ref(sign), years, startYears: t, endYears: t + years }, timing);
+    t += years;
+    return buildSubPeriods(maha, depth, sameRule, antarOrder, strongerOfTwo, timing);
+  });
 }
 
-interface CommonOptions {
+/** Options every rasi dasha takes. */
+export interface RasiDashaCommonOptions {
   /** Sub-period order (default `same-rule`). */
   antarOrder?: RasiAntarOrder;
-  /** Levels to build: 1 maha (default), 2 antar, 3 bhukti. The sub-period order is an inferred reading (see `method.subPeriods`). */
+  /** Levels to build: 1 maha (default), 2 antar, 3 bhukti. See `method.subPeriods` for the order. */
   depth?: RasiDashaDepth;
   /** Needed only by `antarOrder: "bphs"`. */
   strongerOfTwo?: StrongerOfTwo;
-  /**
-   * Build mahas until this many years from birth are covered, repeating the round with unchanged lengths
-   * (an extension with no source). Default: one round of twelve signs only.
-   */
-  untilYears?: number;
   /** Days per dasha year for `startJd`/`endJd` (default the saura year). */
   yearDays?: number;
 }
 
-function resolveCommon(options: CommonOptions) {
+function resolveCommon(options: RasiDashaCommonOptions) {
   const antarOrder = checkOption(options.antarOrder ?? "same-rule", RASI_ANTAR_ORDERS, "antarOrder");
   const depth = options.depth ?? 1;
   if (![1, 2, 3].includes(depth)) throw new RangeError(`Invalid depth ${String(depth)}`);
-  const untilYears = options.untilYears;
-  if (untilYears !== undefined && (!Number.isFinite(untilYears) || untilYears <= 0 || untilYears > 1000)) {
-    throw new RangeError("untilYears must be in (0, 1000]");
-  }
   const yearDays = options.yearDays ?? RASI_DASHA_DEFAULT_YEAR_DAYS;
   if (!Number.isFinite(yearDays) || yearDays <= 0) throw new RangeError("yearDays must be positive");
   if (options.strongerOfTwo !== undefined && typeof options.strongerOfTwo !== "function") {
     throw new RangeError("strongerOfTwo must be a function");
   }
-  return { antarOrder, depth: depth as RasiDashaDepth, untilYears, yearDays };
+  return { antarOrder, depth: depth as RasiDashaDepth, yearDays };
 }
 
 function checkBirthJd(birthJd: number | undefined): void {
@@ -454,7 +438,7 @@ export const CARANAVAMSA_DASHA_METHOD = Object.freeze({
     sameRule: "Stated order (2.4.34, the same rule at every level): an odd parent starts its sub-periods at itself, an even parent at its mirror, always forward.",
     bphs: `${SUB_PERIODS.bphs} The Caranavamsa rule does not use this order; it is kept only for comparison.`,
   }),
-  cycles: "One round of twelve signs by default, as the rule defines. `untilYears` adds later rounds (cycle 2 and up) with unchanged lengths, an extension with no source.",
+  cycles: CHARA_DASHA_METHOD.cycles,
   vargas: "One schedule for every varga: the same signs are read in each divisional chart.",
   yearDays: CHARA_DASHA_METHOD.yearDays,
 });
@@ -482,7 +466,7 @@ function caranavamsaOrder(sign: number): { order: number[]; direction: 1 } {
   return { order: Array.from({ length: 12 }, (_, i) => mod12(start + i)), direction: 1 };
 }
 
-export type CaranavamsaDashaOptions = CommonOptions;
+export type CaranavamsaDashaOptions = RasiDashaCommonOptions;
 
 export interface CaranavamsaDashaInput {
   /** The navamsa (D9) sign of the ascendant. */
@@ -504,7 +488,7 @@ export interface CaranavamsaDashaResult {
   years: RasiDashaYears[];
   roundYears: number;
   periods: RasiDashaPeriod[];
-  options: Required<Omit<CaranavamsaDashaOptions, "strongerOfTwo" | "untilYears">> & { strongerOfTwo: boolean; untilYears?: number };
+  options: Required<Omit<CaranavamsaDashaOptions, "strongerOfTwo">> & { strongerOfTwo: boolean };
   method: typeof CARANAVAMSA_DASHA_METHOD;
 }
 
@@ -519,7 +503,7 @@ export function getCaranavamsaDasha(input: CaranavamsaDashaInput): CaranavamsaDa
   const signs = signsOf(input.longitudes);
   const years = main.order.map((s) => yearsOf(s, signs, "jaimini"));
   const yearsBySign = new Map(years.map((y) => [y.signIndex, y.years]));
-  const periods = buildMahas(main.order, yearsBySign, common.untilYears, common.depth, caranavamsaOrder, common.antarOrder, options.strongerOfTwo, {
+  const periods = buildMahas(main.order, yearsBySign, common.depth, caranavamsaOrder, common.antarOrder, options.strongerOfTwo, {
     birthJd: input.birthJd,
     yearDays: common.yearDays,
   });
@@ -541,7 +525,7 @@ export function getCaranavamsaDasha(input: CaranavamsaDashaInput): CaranavamsaDa
 // Chara dasha
 // ---------------------------------------------------------------------------
 
-export interface CharaDashaOptions extends CommonOptions {
+export interface CharaDashaOptions extends RasiDashaCommonOptions {
   /** Default `lagna-sign`. */
   direction?: CharaDirection;
   /** Default `jaimini`. */
@@ -568,7 +552,7 @@ export interface CharaDashaResult {
   years: RasiDashaYears[];
   roundYears: number;
   periods: RasiDashaPeriod[];
-  options: Required<Omit<CharaDashaOptions, "strongerOfTwo" | "untilYears">> & { strongerOfTwo: boolean; untilYears?: number };
+  options: Required<Omit<CharaDashaOptions, "strongerOfTwo">> & { strongerOfTwo: boolean };
   method: typeof CHARA_DASHA_METHOD;
 }
 
@@ -580,8 +564,7 @@ function charaOrder(start: number, rule: CharaDirection): { order: number[]; dir
 
 /**
  * The lagna-started Chara dasha of the older reading (defaults unchanged): odd lagna forward, even backward,
- * 1.1.28 years, twelfths. Its `same-rule` sub-period order is an inference (no source states one). Not
- * Caranavamsa: for the dasha of 2.4.1 use `getCaranavamsaDasha`.
+ * 1.1.28 years, twelfths. Not Caranavamsa: for the dasha of 2.4.1 use `getCaranavamsaDasha`.
  */
 export function getCharaDasha(input: CharaDashaInput): CharaDashaResult {
   const options = input.options ?? {};
@@ -599,7 +582,7 @@ export function getCharaDasha(input: CharaDashaInput): CharaDashaResult {
     const r = charaOrder(sign, direction);
     return { order: r.order, direction: r.direction };
   };
-  const periods = buildMahas(main.order, yearsBySign, common.untilYears, common.depth, sameRule, common.antarOrder, options.strongerOfTwo, {
+  const periods = buildMahas(main.order, yearsBySign, common.depth, sameRule, common.antarOrder, options.strongerOfTwo, {
     birthJd: input.birthJd,
     yearDays: common.yearDays,
   });
@@ -621,7 +604,7 @@ export function getCharaDasha(input: CharaDashaInput): CharaDashaResult {
 // Drig dasha
 // ---------------------------------------------------------------------------
 
-export interface DrigDashaOptions extends CommonOptions {
+export interface DrigDashaOptions extends RasiDashaCommonOptions {
   /** Default `mars`. */
   start?: DrigStart;
   /** Default `first-peak`. */
@@ -716,7 +699,7 @@ export interface DrigDashaResult {
   years: RasiDashaYears[];
   roundYears: number;
   periods: RasiDashaPeriod[];
-  options: Required<Omit<DrigDashaOptions, "strongerOfTwo" | "untilYears">> & { strongerOfTwo: boolean; untilYears?: number };
+  options: Required<Omit<DrigDashaOptions, "strongerOfTwo">> & { strongerOfTwo: boolean };
   method: typeof DRIG_DASHA_METHOD;
 }
 
@@ -741,7 +724,7 @@ export function getDrigDasha(input: DrigDashaInput): DrigDashaResult {
     const r = getDrigOrder(sign, peaks, listing);
     return { order: r.order, direction: r.peaks[0].direction };
   };
-  const periods = buildMahas(main.order, yearsBySign, common.untilYears, common.depth, sameRule, common.antarOrder, options.strongerOfTwo, {
+  const periods = buildMahas(main.order, yearsBySign, common.depth, sameRule, common.antarOrder, options.strongerOfTwo, {
     birthJd: input.birthJd,
     yearDays: common.yearDays,
   });
@@ -776,3 +759,6 @@ export function findActiveRasiDasha(periods: readonly RasiDashaPeriod[], yearsFr
   }
   return chain;
 }
+
+/** Helpers shared with `rasi-dashas.ts`. Not public API. */
+export const rasiDashaInternals = { mod12, toSignIndex, checkLongitudes, checkOption, checkBirthJd, parityDirection, ref, signsOf, yearsOf, sthiraYears, buildMahas, resolveCommon };

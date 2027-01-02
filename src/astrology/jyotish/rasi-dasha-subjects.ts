@@ -1,7 +1,7 @@
 /**
  * Which of the twelve Jaimini rasi dashas to read for which area of life: each goes with the bhava
  * of its place in the list (Upadesa Sutras 2.4) and with the vargas and karakas of that bhava.
- * A catalogue only; `calculation` names the library function where the dasha can be computed.
+ * `calculation` names the library function where the dasha can be computed.
  */
 
 import raw from "./rasi-dasha-subjects.json";
@@ -21,22 +21,22 @@ interface Row {
   vargas: readonly VargaDivision[];
   secondaryVargas: readonly VargaDivision[];
   karakas: readonly RasiDashaKaraka[];
-  calculation: "getCaranavamsaDasha" | "getDrigDasha" | null;
+  calculation: "getCaranavamsaDasha" | "getAyaDasha" | "getSvakendraDasha" | "getChatushtayaDasha" | "getMandukaDasha" | "getNiryanaDasha" | "getKalachakraDasha" | "getYogardhaDasha" | "getDrigDasha" | "getTrikonaDasha" | "getTaraArkamsaDasha" | "getSvaDasha";
 }
 
 const ROWS: Readonly<Record<RasiDashaId, Row>> = {
   caranavamsa: { secondaryBhava: null, vargas: [1], secondaryVargas: [], karakas: ["sun", "AK"], calculation: "getCaranavamsaDasha" },
-  aya: { secondaryBhava: 3, vargas: [2], secondaryVargas: [], karakas: ["moon", "AmK"], calculation: null },
-  svakendra: { secondaryBhava: 5, vargas: [3, 27], secondaryVargas: [], karakas: ["mars", "BK"], calculation: null },
-  chatushtaya: { secondaryBhava: 7, vargas: [4, 16, 40], secondaryVargas: [], karakas: ["mercury", "mars", "venus", "moon", "MK"], calculation: null },
-  manduka: { secondaryBhava: 9, vargas: [], secondaryVargas: [], karakas: ["jupiter", "PuK"], calculation: null },
-  niryana: { secondaryBhava: 8, vargas: [30], secondaryVargas: [1], karakas: ["saturn", "mars", "GK"], calculation: null },
-  kalachakra: { secondaryBhava: 1, vargas: [1, 7], secondaryVargas: [], karakas: ["venus", "moon", "DK"], calculation: null },
-  yogardha: { secondaryBhava: 3, vargas: [1, 30], secondaryVargas: [], karakas: ["saturn", "GK"], calculation: null },
+  aya: { secondaryBhava: 3, vargas: [2], secondaryVargas: [], karakas: ["moon", "AmK"], calculation: "getAyaDasha" },
+  svakendra: { secondaryBhava: 5, vargas: [3, 27], secondaryVargas: [], karakas: ["mars", "BK"], calculation: "getSvakendraDasha" },
+  chatushtaya: { secondaryBhava: 7, vargas: [4, 16, 40], secondaryVargas: [], karakas: ["mercury", "mars", "venus", "moon", "MK"], calculation: "getChatushtayaDasha" },
+  manduka: { secondaryBhava: 9, vargas: [], secondaryVargas: [], karakas: ["jupiter", "PuK"], calculation: "getMandukaDasha" },
+  niryana: { secondaryBhava: 8, vargas: [30], secondaryVargas: [1], karakas: ["saturn", "mars", "GK"], calculation: "getNiryanaDasha" },
+  kalachakra: { secondaryBhava: 1, vargas: [1, 7], secondaryVargas: [], karakas: ["venus", "moon", "DK"], calculation: "getKalachakraDasha" },
+  yogardha: { secondaryBhava: 3, vargas: [1, 30], secondaryVargas: [], karakas: ["saturn", "GK"], calculation: "getYogardhaDasha" },
   drig: { secondaryBhava: 3, vargas: [9, 45], secondaryVargas: [3, 27], karakas: ["mars"], calculation: "getDrigDasha" },
-  trikona: { secondaryBhava: 7, vargas: [10], secondaryVargas: [1], karakas: ["saturn", "sun"], calculation: null },
-  "tara-arkamsa": { secondaryBhava: 9, vargas: [2], secondaryVargas: [], karakas: ["jupiter"], calculation: null },
-  sva: { secondaryBhava: 11, vargas: [12, 24, 60], secondaryVargas: [], karakas: ["rahu", "ketu", "mercury"], calculation: null },
+  trikona: { secondaryBhava: 7, vargas: [10], secondaryVargas: [1], karakas: ["saturn", "sun"], calculation: "getTrikonaDasha" },
+  "tara-arkamsa": { secondaryBhava: 9, vargas: [2], secondaryVargas: [], karakas: ["jupiter"], calculation: "getTaraArkamsaDasha" },
+  sva: { secondaryBhava: 11, vargas: [12, 24, 60], secondaryVargas: [], karakas: ["rahu", "ketu", "mercury"], calculation: "getSvaDasha" },
 };
 
 /** The bilingual names and subjects, by dasha id. */
@@ -46,7 +46,7 @@ export const RASI_DASHA_SUBJECTS_METHOD = Object.freeze({
   order: "The dashas in the order of Upadesa Sutras 2.4. The place of each is its primary bhava: the first goes with the 1st bhava, the second with the 2nd, and so on.",
   reading: "Each can be read in every varga; `vargas` are the ones where it matters most (none for Manduka, which is read in all alike). The bhavas, karakas and their lords and dispositors are the signs whose periods matter most.",
   sva: "In the Sva dasha the karakas go with the varga: Rahu and Ketu in the D12, Mercury in the D24, every graha in the D60.",
-  calculation: "Only Caranavamsa and Drig are calculated by the library; the others are listed with `calculation: null`.",
+  calculation: "`calculation` is the function that computes each dasha; `getRasiDashaChart` computes them all for a birth.",
 });
 
 export interface RasiDashaSubject extends Row {

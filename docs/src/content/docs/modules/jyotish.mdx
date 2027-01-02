@@ -150,7 +150,7 @@ A Dhruva point (`DhruvaPoint`) carries `nakPos`, `nakshatraIndex`, `nakshatraNum
 
 `dignityValue` says what that dignity does to the bhavas and points the graha influences (`getDignityValue`, `DIGNITY_VALUES`): `supports` from exaltation to a friend's sign (60, 45, 30, 22, 15), `maintains` in a neutral's sign (0), `disrupts` in an enemy's sign, a great enemy's or debilitation (-56, -58, -60); half of that outside the rasi. What one graha does to another is read from their relationship, not from dignity. Gentle or cruel is a separate question.
 
-`combustion` is the graha's distance from the Sun, its orb, whether it is combust (`nashta`) and its `phase` (`setting` while it nears the Sun, `rising` while it moves away), by the setting of both at the place of birth (`COMBUSTION_METHOD`; `combustion: "prime-vertical"` for the other measure). It stands beside the dignity and does not change it. It is null for the Sun and the nodes, and when untimed.
+`combustion` is the graha's distance from the Sun, its orb, whether it is combust (`nashta`) and its `phase` (`setting` while it nears the Sun along the zodiac, `rising` while it moves away; retrograde Mercury and Venus are always `setting`), by the setting of both at the place of birth (`COMBUSTION_METHOD`; `combustion: "prime-vertical"` for the other measure). It stands beside the dignity and does not change it. It is null for the Sun and the nodes, and when untimed.
 
 `sharedNakshatraLords` groups the bodies whose nakshatras have the same lord: they are related through that lord whatever their rasi relationship. `lagna` is null and the Moon, houses and cusps are left out when `timed: false`. The CLI command is `astrology:planet-summary`.
 
@@ -925,7 +925,31 @@ The alternative `timeBasis: "sunrise-day"` divides the actual interval between c
 
 ### Rasi dashas by subject
 
-`getRasiDashaSubject(dasha, language?)`, `listRasiDashaSubjects(language?)` and `getRasiDashasForVarga(division, language?)` say which of the twelve rasi dashas to read for an area of life: each goes with the bhava of its place in the list, with its main `vargas` and `karakas`. `calculation` names the function for the two the library calculates (Caranavamsa and Drig) and is null for the others. CLI: `astrology:rasi-dasha-subjects`.
+`getRasiDashaSubject(dasha, language?)`, `listRasiDashaSubjects(language?)` and `getRasiDashasForVarga(division, language?)` say which of the twelve rasi dashas to read for an area of life: each goes with the bhava of its place in the list, with its main `vargas` and `karakas`. `calculation` names the function that computes it. CLI: `astrology:rasi-dasha-subjects`.
+
+### The twelve rasi dashas
+
+`getRasiDashaChart({ date, latitude, longitude, dashas, depth, on, frame, nakshatraFrame, rule, kalachakra })` computes them for a birth; `on` adds the periods running on given dates. Each is also a pure function. All but Kalachakra run one round of twelve signs from birth, with twelve equal sub-periods at every level, down to three levels. Years are the forward count from a sign to its lord unless the table says otherwise (`RASI_DASHAS_METHOD`).
+
+| Dasha | Starts at | Order | Sub-periods start at |
+|---|---|---|---|
+| Caranavamsa | The navamsa lagna, or its mirror when even | Forward | The parent, or its mirror when even |
+| Aya | The stronger of the lagna and the 7th | Movable: by parity. Fixed: from the sign before, by that sign's parity. Dual: by angles | The stronger of the parent and its 7th, by the same rule |
+| Svakendra | The Atmakaraka's navamsa sign | By angles, forward | The parent |
+| Chatushtaya | The stronger of the lagna's two odd angles | By angles, forward | The stronger odd angle of the parent |
+| Manduka | The lagna, or its mirror when even | The odd signs, then the even ones | The parent, or its mirror when even |
+| Niryana | The 7th from the lagna | By parity; nine years each | The 7th from the parent |
+| Yogardha | The lagna, or its mirror when even | Forward; half the sum of the counted years and 7, 8 or 9 | The parent, or its mirror when even |
+| Drig | Mars's sign | Each peak with the signs it aspects | The parent |
+| Trikona | The strongest of the lagna, 5th and 9th | By trines, in the direction of the start's parity | The parent |
+| Tara Arkamsa | The Sun's twelfth of its nakshatra, counted from Saturn | By parity | The parent |
+| Sva | The Atmakaraka's sign | By parity | The parent |
+
+"Stronger" is the First Source of Strength; on a full tie the dasha is `unresolved` (`stronger-of-two`) and has no periods. `rule: "bphs"` gives the Manduka (Mandooka) and Niryana (Shoola) of BPHS 46, with the sub-periods of BPHS 51. The BPHS Mandooka from an even sign is `unresolved` (`even-start`): the texts give no order for it.
+
+`getKalachakraDasha({ nakshatraIndex, pada, elapsedFraction, birthJd, options })` is the Kalachakra dasha (BPHS 46.52-130): nine sign periods set by the pada of the Moon's nakshatra, with the part already run taken off at birth. `getKalachakraPada` gives a pada's wheel, signs, deha, jiva, amsa and total years. Each period has the `step` that led to it (`gati`: `manduki`, `markati`, `simhavalokana` or `regular`), and each maha its `transition`. It has two levels, maha and antar. After the ninth sign it goes on with the next pada (`continuation`: `next-pada`, `same-pada` or `none`). Its dates move by about three months for each minute of birth time (`daysPerBirthMinute`). See `KALACHAKRA_DASHA_METHOD`.
+
+CLI: `astrology:rasi-dashas`.
 
 ### Sign periods
 
@@ -938,7 +962,7 @@ The alternative `timeBasis: "sunrise-day"` divides the actual interval between c
 - Antars and bhuktis restart the same rule at the parent sign: an odd parent starts at itself and an even one at its mirror (2.4.34).
 - The same schedule is read in every varga.
 
-**Chara** (`getCharaDasha`) is the lagna-started Chara of an older reading. It begins at the lagna and follows its parity, forward from an odd lagna and backward from an even one (1.1.25-26), with the same years. `direction: "ninth-pada"` uses the ninth sign's quarter instead. The separate `years: "bphs"` variant uses quarter direction, co-lords and dignity adjustments. It can produce 0 or 13 years. Zero intervals are never active. No source gives Chara's sub-period order, so its `same-rule` order is an inference. It is not Caranavamsa.
+**Chara** (`getCharaDasha`) is the lagna-started Chara of an older reading. It begins at the lagna and follows its parity, forward from an odd lagna and backward from an even one (1.1.25-26), with the same years. `direction: "ninth-pada"` uses the ninth sign's quarter instead. The separate `years: "bphs"` variant uses quarter direction, co-lords and dignity adjustments. It can produce 0 or 13 years. Zero intervals are never active. Its antars and bhuktis restart at the parent sign and follow its direction (2.4.34). It is not Caranavamsa.
 
 **Drig** (`getDrigDasha`) starts at the sign of Mars. The first peak sets one direction for the whole sequence: forward for movable signs, backward for fixed signs, and by parity for dual signs (Gemini and Sagittarius forward, Virgo and Pisces backward). The second and third peaks are the next two signs in that direction, and each peak is followed by the three signs it aspects by sign, nearest first in the same direction. Mars in Cancer gives Cancer, Scorpio, Aquarius, Taurus, Leo, Libra, Capricorn, Aries, Virgo, Sagittarius, Pisces, Gemini. Every sign occurs once. `firstPeakDirection` echoes the direction. Years count forward from the sign to its lord, 12 for the same sign, as in Caranavamsa. With `same-rule` sub-periods each maha and antar is a new first peak: the sequence restarts at that sign with that sign's own direction.
 
@@ -952,4 +976,4 @@ Earlier Drig reconstructions remain as options:
 
 Every schedule defaults to major periods only. Depth 2 or 3 divides each parent into twelve equal intervals. `antarOrder: "bphs"` compares the parent and its opposite before choosing a sequence; the combined chart supplies First Strength for this comparison, and an undecided start stays unresolved. Caranavamsa's own rule does not use it. Sub-period evidence (`subOrder.start`) names the first sub-period's sign.
 
-The rules define one round of twelve signs, and that is what each schedule returns. `untilYears` repeats the round with unchanged lengths (marked by `cycle`); no source gives later rounds. Intervals include their start and exclude their end. The year length defaults to 365.2422 days.
+Each schedule is one round of twelve signs; no source gives a second one. Intervals include their start and exclude their end. The year length defaults to 365.2422 days.

@@ -22,7 +22,7 @@ export const COMBUSTION_METHOD = Object.freeze({
     "Default. The difference of the oblique descensions of the planet and the Sun: right ascension plus the ascensional difference, asin(tan(declination) x tan(latitude)). It is the arc of the equator that sets between them, 15 degrees an hour. The setting side is used by day and by night, and whether the planet is ahead of the Sun or behind it. Where the planet or the Sun does not rise or set at that latitude, the difference of their longitudes is used.",
   "prime-vertical": "The distance between the two on the prime vertical (Campanus house positions).",
   orbs: "Moon 12, Mars 17, Mercury 14, Jupiter 11, Venus 10, Saturn 15.",
-  phase: "Setting while the distance from the Sun in longitude shrinks, rising while it grows. Longitude, because the setting difference also swings with the place and the day.",
+  phase: "Setting while the distance from the Sun along the zodiac shrinks, rising while it grows. Retrograde Mercury and Venus are always setting.",
   exempt: "Retrograde Mercury and Venus, between the Sun and the Earth, are not combust.",
 });
 
@@ -44,7 +44,7 @@ export interface NashtaFact {
   /** Retrograde Mercury or Venus, between the Sun and the Earth: not Nashta even within the orb. */
   exempt: boolean;
   nashta: boolean;
-  /** "setting": nearing the Sun along the zodiac, its effect fading; "rising": moving away, its effect coming back. Given when the speeds are known. */
+  /** "setting": nearing the Sun along the zodiac (always so for a retrograde Mercury or Venus), its effect fading; "rising": moving away, its effect coming back. Given when the speeds are known. */
   phase?: "setting" | "rising";
 }
 
@@ -186,7 +186,8 @@ export function getPrimeVerticalFacts(
     GRAHAS.filter((g) => g !== "sun").map((g) => {
       const ahead = ((geo[g].longitude - geo.sun.longitude + 540) % 360) - 180;
       const gaining = (geo[g].longitudeSpeed ?? 0) - (geo.sun.longitudeSpeed ?? 0);
-      return [g, ahead * gaining < 0 ? "setting" : "rising"];
+      const returning = retrograde[g] && (g === "mercury" || g === "venus");
+      return [g, returning || ahead * gaining < 0 ? "setting" : "rising"];
     })
   ) as Record<Exclude<Graha, "sun">, "setting" | "rising">;
   const sunDistance = geo.sun.distance;

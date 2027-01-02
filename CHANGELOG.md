@@ -19,8 +19,10 @@
 - Added `getDignityValue`: whether a dignity supports, maintains or disrupts what the graha influences, with its value. The planet summary includes it as `dignityValue`.
 - Added bhava indications (`getBhavaIndications`, `listBhavaIndications`, `getBhavasForMatter`, `getDerivedBhava`, `astrology:bhava-indications`): what each bhava stands for by BPHS 11.2-13, with additions marked, and the bhavas to read together for a matter, in English and Portuguese.
 - Added `getVargaTimeMargins` (`astrology:bhavas --margins`): how many seconds the birth time can be off before the lagna or another cusp changes sign in each varga.
-- The planet summary gives each graha's `combustion`. Combustion facts have a `phase`: `setting` or `rising`.
+- The planet summary gives each graha's `combustion`. Combustion facts have a `phase`: `setting` or `rising`. Retrograde Mercury and Venus are always `setting`.
 - Added South and North Indian square charts (`generateJyotishChartSvg` in `kaabalah/visual`, `astrology:jyotish-chart`).
+- Added the ten remaining Jaimini rasi dashas: Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Trikona, Tara Arkamsa and Sva (`getAyaDasha` and so on), and `getRasiDashaChart` and `astrology:rasi-dashas`, which compute all twelve and the periods running on given dates.
+- **Breaking.** Rasi dashas run one round of twelve signs: `untilYears` and the `cycle` field of a period are removed from `getCaranavamsaDasha`, `getCharaDasha` and `getDrigDasha`, because no source gives a second round.
 - Added `getRasiDashaSubject`, `listRasiDashaSubjects` and `getRasiDashasForVarga` (`astrology:rasi-dasha-subjects`): which of the twelve rasi dashas to read for an area of life.
 - Added `getBhavaPsychology`: the inner side of each bhava, from its goal and its kind of strength (`psychology` in `astrology:bhava-indications`).
 - The bhava readout gives each cusp's `nakshatra`, pada and lord.

@@ -71,6 +71,7 @@ npx kaabalah help
 | `astrology:bhavas <date> [time]` | What reaches each bhava cusp (joined bodies, exact aspects) and, per varga, every body's dignity and effect and the cusp lords; houses from any bhava (`--from`) |
 | `astrology:bhava-indications` | What each bhava stands for, without a chart (`--bhava`, `--matter`) |
 | `astrology:jyotish-chart <date> [time]` | One varga as a South or North Indian square chart SVG (`--style`, `--division`) |
+| `astrology:rasi-dashas <date> <time>` | The twelve Jaimini rasi dashas, and the periods running on dates (`--dasha`, `--on`, `--depth`) |
 | `astrology:rasi-dasha-subjects` | Which rasi dasha to read for an area of life, without a chart (`--bhava`, `--division`) |
 | `astrology:mudda <date> [time]` | Mudda dasa of a solar-return year (`--year`), each lord read in the annual D1, D60, D45 and D40 |
 | `astrology:rectify-sahams <date> [time]` | Birth-time rectification: scores minute offsets by the Mudda periods at known events against the Sahams' activators |
@@ -1625,6 +1626,12 @@ kaabalah astrology:bhavas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --division=a
 
 ```bash
 kaabalah astrology:jyotish-chart 1991-04-12 14:30 --lat=48.856 --lon=2.352 --style=north --division=9 --output=d9.svg --json
+```
+
+`astrology:rasi-dashas <YYYY-MM-DD> <HH:MM> --lat --lon` computes the twelve rasi dashas, or those in `--dasha=trikona,sva`. `--on` gives the periods running on dates and `--depth` lists sub-periods. `--rule=bphs` takes Manduka and Niryana from BPHS; `--balance` and `--continuation` set the Kalachakra.
+
+```bash
+kaabalah astrology:rasi-dashas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --on=2026-03-01 --json --compact --fields=active
 ```
 
 `astrology:rasi-dasha-subjects` lists the twelve rasi dashas with the bhavas, vargas and karakas each is read for (`--bhava`, `--division`).

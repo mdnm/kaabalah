@@ -1587,8 +1587,31 @@ export const COMMANDS: CommandSchema[] = [
     ],
   },
   {
+    name: "astrology:rasi-dashas",
+    description: "The twelve Jaimini rasi dashas of a birth chart (Caranavamsa, Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Drig, Trikona, Tara Arkamsa and Sva), with the periods running on given dates",
+    args: NATAL_ARGS,
+    flags: [
+      ...NATAL_FLAGS.filter((flag) => flag.name !== "house-system"),
+      { name: "dasha", type: "string", default: "all", description: "Dashas to compute, comma-separated, or all" },
+      { name: "on", type: "string", description: "Dates (YYYY-MM-DD, comma-separated) whose running periods to give, to the third level (the second in Kalachakra)" },
+      { name: "depth", type: "number", default: 1, description: "Levels listed: 1 maha, 2 antar, 3 the next (Kalachakra has two)" },
+      { name: "rule", type: "string", default: "jaimini", description: "Manduka and Niryana by the Upadesa Sutras (jaimini) or by BPHS (bphs: Mandooka and Shoola)" },
+      { name: "balance", type: "string", default: "longitude", description: "Kalachakra balance at birth: longitude (the arc of the pada) or time (the time the Moon spends in it)" },
+      { name: "continuation", type: "string", default: "next-pada", description: "Kalachakra after the ninth sign: next-pada, same-pada or none" },
+      { name: "year-length-days", type: "number", description: "Days in a dasha year (default 365.2422)" },
+      { name: "sign-frame", type: "string", default: "tropical", description: "Frame of the signs, houses and cusps: tropical or lahiri" },
+      { name: "nakshatra-frame", type: "string", default: "dhruva", description: "Nakshatra frame: dhruva or lahiri" },
+      { name: "node", type: "string", default: "true", description: "Rahu/Ketu node convention: mean or true" },
+      ...RUNTIME_FLAGS,
+    ],
+    examples: [
+      "kaabalah astrology:rasi-dashas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --on=2026-03-01 --json --compact --fields=active",
+      "kaabalah astrology:rasi-dashas 1990-06-15 14:30 --lat=48.856 --lon=2.352 --dasha=trikona,sva --depth=2 --json --compact --fields=dashas",
+    ],
+  },
+  {
     name: "astrology:rasi-dasha-subjects",
-    description: "What each of the twelve Jaimini rasi dashas is read for: its bhavas, main vargas and karakas, and whether the library calculates it; no chart needed",
+    description: "What each of the twelve Jaimini rasi dashas is read for: its bhavas, main vargas and karakas; no chart needed",
     args: [],
     flags: [
       { name: "bhava", type: "number", description: "Only the dasha of this bhava, 1 to 12" },

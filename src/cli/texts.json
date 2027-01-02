@@ -4896,7 +4896,7 @@
   "  cusps hold for a birth {0} s earlier or {1} s later": {"en": "  cusps hold for a birth {0} s earlier or {1} s later", "pt": "  as cúspides se mantêm para um nascimento {0} s antes ou {1} s depois"},
   " [{0} from {1}]": {"en": " [{0} from {1}]", "pt": " [{0} a partir do {1}]"},
   " (added)": {"en": " (added)", "pt": " (acréscimo)"},
-  "What each of the twelve Jaimini rasi dashas is read for: its bhavas, main vargas and karakas, and whether the library calculates it; no chart needed": {"en": "What each of the twelve Jaimini rasi dashas is read for: its bhavas, main vargas and karakas, and whether the library calculates it; no chart needed", "pt": "Para que serve cada uma das doze rasi dashas de Jaimini: seus bhavas, vargas principais e karakas, e se a biblioteca a calcula; sem mapa"},
+  "What each of the twelve Jaimini rasi dashas is read for: its bhavas, main vargas and karakas; no chart needed": {"en": "What each of the twelve Jaimini rasi dashas is read for: its bhavas, main vargas and karakas; no chart needed", "pt": "Para que serve cada uma das doze rasi dashas de Jaimini: seus bhavas, vargas principais e karakas; sem mapa"},
   "Only the dasha of this bhava, 1 to 12": {"en": "Only the dasha of this bhava, 1 to 12", "pt": "Apenas a dasha deste bhava, de 1 a 12"},
   "Only the dashas that matter most in this varga": {"en": "Only the dashas that matter most in this varga", "pt": "Apenas as dashas mais importantes nesta varga"},
   "Render one varga as a South or North Indian square chart SVG": {"en": "Render one varga as a South or North Indian square chart SVG", "pt": "Desenha uma varga como mapa quadrado do sul ou do norte da Índia em SVG"},
@@ -4909,5 +4909,16 @@
   "  {0} {1} {2} ({5} {6})  joined: {3}  aspects: {4}": {"en": "  {0} {1} {2} ({5} {6})  joined: {3}  aspects: {4}", "pt": "  {0} {1} {2} ({5} {6})  juntos: {3}  aspectos: {4}"},
   "all alike": {"en": "all alike", "pt": "todas igualmente"},
   "\n{0}. {1}: {2}": {"en": "\n{0}. {1}: {2}", "pt": "\n{0}. {1}: {2}"},
-  "   vargas: {0}; karakas: {1}": {"en": "   vargas: {0}; karakas: {1}", "pt": "   vargas: {0}; karakas: {1}"}
+  "   vargas: {0}; karakas: {1}": {"en": "   vargas: {0}; karakas: {1}", "pt": "   vargas: {0}; karakas: {1}"},
+  "The twelve Jaimini rasi dashas of a birth chart (Caranavamsa, Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Drig, Trikona, Tara Arkamsa and Sva), with the periods running on given dates": {"en": "The twelve Jaimini rasi dashas of a birth chart (Caranavamsa, Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Drig, Trikona, Tara Arkamsa and Sva), with the periods running on given dates", "pt": "As doze rasi dashas de Jaimini de um mapa natal (Caranavamsa, Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Drig, Trikona, Tara Arkamsa e Sva), com os períodos em curso em datas dadas"},
+  "Dashas to compute, comma-separated, or all": {"en": "Dashas to compute, comma-separated, or all", "pt": "Dashas a calcular, separadas por vírgulas, ou all"},
+  "Dates (YYYY-MM-DD, comma-separated) whose running periods to give, to the third level (the second in Kalachakra)": {"en": "Dates (YYYY-MM-DD, comma-separated) whose running periods to give, to the third level (the second in Kalachakra)", "pt": "Datas (YYYY-MM-DD, separadas por vírgulas) cujos períodos em curso mostrar, até o terceiro nível (o segundo na Kalachakra)"},
+  "Levels listed: 1 maha, 2 antar, 3 the next (Kalachakra has two)": {"en": "Levels listed: 1 maha, 2 antar, 3 the next (Kalachakra has two)", "pt": "Níveis listados: 1 maha, 2 antar, 3 o seguinte (a Kalachakra tem dois)"},
+  "Manduka and Niryana by the Upadesa Sutras (jaimini) or by BPHS (bphs: Mandooka and Shoola)": {"en": "Manduka and Niryana by the Upadesa Sutras (jaimini) or by BPHS (bphs: Mandooka and Shoola)", "pt": "Manduka e Niryana pelos Upadesa Sutras (jaimini) ou pelo BPHS (bphs: Mandooka e Shoola)"},
+  "Kalachakra balance at birth: longitude (the arc of the pada) or time (the time the Moon spends in it)": {"en": "Kalachakra balance at birth: longitude (the arc of the pada) or time (the time the Moon spends in it)", "pt": "Saldo da Kalachakra no nascimento: longitude (o arco do pada) ou time (o tempo que a Lua passa nele)"},
+  "Kalachakra after the ninth sign: next-pada, same-pada or none": {"en": "Kalachakra after the ninth sign: next-pada, same-pada or none", "pt": "Kalachakra depois do nono signo: next-pada, same-pada ou none"},
+  "Days in a dasha year (default 365.2422)": {"en": "Days in a dasha year (default 365.2422)", "pt": "Dias em um ano de dasha (padrão 365,2422)"},
+  "unresolved: the signs compared tie": {"en": "unresolved: the signs compared tie", "pt": "sem resolução: os signos comparados empatam"},
+  "unresolved: no source gives the order from an even sign": {"en": "unresolved: no source gives the order from an even sign", "pt": "sem resolução: nenhuma fonte dá a ordem a partir de um signo par"},
+  "\nRunning on {0}\n": {"en": "\nRunning on {0}\n", "pt": "\nEm curso em {0}\n"}
 }
