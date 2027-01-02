@@ -929,7 +929,7 @@ The alternative `timeBasis: "sunrise-day"` divides the actual interval between c
 
 ### The twelve rasi dashas
 
-`getRasiDashaChart({ date, latitude, longitude, dashas, depth, on, frame, nakshatraFrame, rule, kalachakra })` computes them for a birth; `on` adds the periods running on given dates. Each is also a pure function. All but Kalachakra run one round of twelve signs from birth, with twelve equal sub-periods at every level, down to three levels. Years are the forward count from a sign to its lord unless the table says otherwise (`RASI_DASHAS_METHOD`).
+`getRasiDashaChart({ date, latitude, longitude, dashas, depth, on, divisions, frame, nakshatraFrame, rule, kalachakra })` computes them for a birth; `on` adds the periods running on given dates. Each is also a pure function. All but Kalachakra run one round of twelve signs from birth, with twelve equal sub-periods at every level, down to three levels. Years are the forward count from a sign to its lord unless the table says otherwise (`RASI_DASHAS_METHOD`).
 
 | Dasha | Starts at | Order | Sub-periods start at |
 |---|---|---|---|
@@ -945,7 +945,21 @@ The alternative `timeBasis: "sunrise-day"` divides the actual interval between c
 | Tara Arkamsa | The Sun's twelfth of its nakshatra, counted from Saturn | By parity | The parent |
 | Sva | The Atmakaraka's sign | By parity | The parent |
 
-"Stronger" is the First Source of Strength; on a full tie the dasha is `unresolved` (`stronger-of-two`) and has no periods. `rule: "bphs"` gives the Manduka (Mandooka) and Niryana (Shoola) of BPHS 46, with the sub-periods of BPHS 51. The BPHS Mandooka from an even sign is `unresolved` (`even-start`): the texts give no order for it.
+"Stronger" is the First Source of Strength; on a full tie the dasha is `unresolved` (`stronger-of-two`) and has no periods. `rule: "bphs"` gives the Manduka (Mandooka) and Niryana (Shoola) of BPHS 46, with the sub-periods of BPHS 51. The BPHS Mandooka from an even sign is `unresolved` (`even-start`): the texts give no order for it. Niryana's `eighths` gives, for each sign, the 8th from it counted forward: its sub-period is the turning point.
+
+#### Door, outside and transition
+
+The sign of a period is its door (*dvara*), and the sign as far from it as it is from the lagna is its outside (*bahya*), counted forward (Upadesa Sutras 2.4.2-6). The sub-period of the outside is when the period makes its transition. For a sub-period the count starts at its parent period's sign. In a varga the lagna is the varga's own, so the same period has a different outside in each.
+
+- `getDvaraBahya(dvara, from)` gives `count`, `bahya` and `bahyaByZodiac`, a lesser outside found by the door's number in the zodiac. That one comes from practice, not from the sutras.
+- `readDvaraSign(sign, longitudes, { division, mercury })` gives what stands in a door or outside sign and aspects it: `harmful` lists the cruel grahas that are not in their own sign or better (those in the sign or, when it is empty, those aspecting it), and `protected` says whether Jupiter joins or aspects it.
+- `getRasiDashaChart({ on, divisions })` adds `transitions` to each date: door, outsides and their dates for the running maha and antar, in each varga of `divisions`.
+
+They apply to the nine dashas with years of variable length (`DVARA_BAHYA_DASHAS`), not to Niryana, Kalachakra or Tara Arkamsa. See `DVARA_BAHYA_METHOD`.
+
+#### Second Source of Strength
+
+`getSecondStrength(sign, longitudes, { division })` says how far a sign can bring its matters about: its lord, Jupiter and Mercury, each joining it or aspecting it by sign (2.3.14). They count by role, so Mercury over Gemini counts twice. A debilitated one is listed with `helps: false` and not counted. `count` runs from 0 to 3, `strong` marks a counted one in its own sign or better, and `grade` goes from `none` to `high`. `getRasiDashaChart` gives the twelve signs of each varga in `vargas`. See `SECOND_STRENGTH_METHOD`.
 
 `getKalachakraDasha({ nakshatraIndex, pada, elapsedFraction, birthJd, options })` is the Kalachakra dasha (BPHS 46.52-130): nine sign periods set by the pada of the Moon's nakshatra, with the part already run taken off at birth. `getKalachakraPada` gives a pada's wheel, signs, deha, jiva, amsa and total years. Each period has the `step` that led to it (`gati`: `manduki`, `markati`, `simhavalokana` or `regular`), and each maha its `transition`. It has two levels, maha and antar. After the ninth sign it goes on with the next pada (`continuation`: `next-pada`, `same-pada` or `none`). Its dates move by about three months for each minute of birth time (`daysPerBirthMinute`). See `KALACHAKRA_DASHA_METHOD`.
 
@@ -966,12 +980,10 @@ CLI: `astrology:rasi-dashas`.
 
 **Drig** (`getDrigDasha`) starts at the sign of Mars. The first peak sets one direction for the whole sequence: forward for movable signs, backward for fixed signs, and by parity for dual signs (Gemini and Sagittarius forward, Virgo and Pisces backward). The second and third peaks are the next two signs in that direction, and each peak is followed by the three signs it aspects by sign, nearest first in the same direction. Mars in Cancer gives Cancer, Scorpio, Aquarius, Taurus, Leo, Libra, Capricorn, Aries, Virgo, Sagittarius, Pisces, Gemini. Every sign occurs once. `firstPeakDirection` echoes the direction. Years count forward from the sign to its lord, 12 for the same sign, as in Caranavamsa. With `same-rule` sub-periods each maha and antar is a new first peak: the sequence restarts at that sign with that sign's own direction.
 
-Earlier Drig reconstructions remain as options:
+The BPHS reading is available through options:
 
-- `peaks: "direction"` steps backward from fixed starts and forward otherwise. It differs from the default only for Virgo and Pisces.
-- `peaks: "quarter"` wraps forward in the starting group of three signs from Aries.
 - `peaks: "consecutive"` always steps forward. Check `missing` and `repeated` in the order evidence.
-- `listing: "own-peak"` lists each peak in its own direction (fixed backward, movable and dual by parity), and `listing: "bphs"` runs movable backward, fixed forward and dual by parity.
+- `listing: "bphs"` runs movable signs backward, fixed forward and dual by parity.
 - `start: "ninth"` starts at the ninth from the lagna, and `years: "sthira"` gives 7, 8 and 9 years by modality.
 
 Every schedule defaults to major periods only. Depth 2 or 3 divides each parent into twelve equal intervals. `antarOrder: "bphs"` compares the parent and its opposite before choosing a sequence; the combined chart supplies First Strength for this comparison, and an undecided start stays unresolved. Caranavamsa's own rule does not use it. Sub-period evidence (`subOrder.start`) names the first sub-period's sign.

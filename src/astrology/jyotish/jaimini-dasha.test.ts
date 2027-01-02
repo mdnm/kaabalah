@@ -260,51 +260,19 @@ describe("Drig dasha", () => {
     }
   });
 
-  describe("earlier reconstructions kept as options", () => {
-    it("starts at Mars's sign and lists each peak with the signs it aspects", () => {
-      const aries = getDrigOrder(0, "quarter", "own-peak");
-      expect(aries.order).toEqual([0, 4, 7, 10, 1, 9, 6, 3, 2, 5, 8, 11]);
-      expect(aries.peaks.map((p) => p.direction)).toEqual([1, -1, 1]);
-      const r = getDrigDasha({ longitudes: CHART, options: { peaks: "quarter", listing: "own-peak" } });
-      expect(r.start).toBe(4);
-      expect(r.order).toEqual([4, 0, 9, 6, 5, 2, 11, 8, 3, 1, 10, 7]);
-      expect(r.years.map((y) => y.years)).toEqual([8, 4, 5, 4, 6, 9, 8, 11, 10, 9, 4, 9]);
-    });
-
-    it("reverses the peak walk for fixed starts in the direction reconstruction", () => {
-      for (let s = 0; s < 12; s++) expect(getDrigOrder(s, "direction", "own-peak").complete).toBe(true);
-      expect(getDrigOrder(1, "direction", "own-peak").order).toEqual([1, 9, 6, 3, 0, 4, 7, 10, 11, 8, 5, 2]);
-      expect(getDrigOrder(2, "direction").peaks.map(p => p.signIndex)).toEqual([2, 3, 4]);
-      // Direction differs from first-peak only for Virgo and Pisces.
-      const diff = Array.from({ length: 12 }, (_, s) => s).filter((s) =>
-        getDrigOrder(s, "direction").order.join() !== getDrigOrder(s).order.join());
-      expect(diff).toEqual([5, 11]);
-    });
-
-    it("keeps peak coverage separate from aspect listing and reverses even dual signs", () => {
-      for (let s = 0; s < 12; s++) {
-        for (const peaks of ["quarter", "direction", "consecutive"] as const) {
-          const order = getDrigOrder(s, peaks, "bphs");
-          expect(order.missing).toEqual(getDrigOrder(s, peaks, "own-peak").missing);
-          expect(order.missing).toEqual(getDrigOrder(s, peaks, "first-peak").missing);
-          expect(order.complete).toBe(peaks !== "consecutive" || s % 3 !== 1);
-        }
-      }
+  describe("the BPHS reading and the options", () => {
+    it("consecutive peaks miss signs from a fixed start and cover all twelve from the others", () => {
+      for (let s = 0; s < 12; s++) for (const listing of ["first-peak", "bphs"] as const) expect(getDrigOrder(s, "consecutive", listing).complete).toBe(s % 3 !== 1);
+      expect(getDrigOrder(1, "consecutive", "bphs")).toMatchObject({ complete: false, repeated: [1, 3], missing: [0, 4] });
       expect(getDrigOrder(5, "consecutive", "bphs").order).toEqual([5, 2, 11, 8, 6, 4, 1, 10, 7, 9, 0, 3]);
     });
 
     it("defaults every option and rejects unknown values", () => {
       expect(getDrigDasha({ longitudes: CHART }).options).toMatchObject({ start: "mars", peaks: "first-peak", listing: "first-peak", years: "variable" });
       expect(() => getDrigOrder(0, "x" as never)).toThrow(RangeError);
-      expect(() => getDrigOrder(0, "first-peak", "jaimini" as never)).toThrow(RangeError);
+      for (const peaks of ["direction", "quarter"]) expect(() => getDrigOrder(0, peaks as never)).toThrow(RangeError);
+      expect(() => getDrigOrder(0, "first-peak", "own-peak" as never)).toThrow(RangeError);
       expect(() => getDrigDasha({ longitudes: CHART, options: { peaks: "x" as never } })).toThrow(RangeError);
-    });
-
-    it("quarter peaks cover all twelve signs from any start; consecutive peaks do not", () => {
-      for (let s = 0; s < 12; s++) expect(getDrigOrder(s, "quarter").complete).toBe(true);
-      const taurus = getDrigOrder(1, "consecutive", "own-peak");
-      expect(taurus).toMatchObject({ complete: false, repeated: [1, 3], missing: [0, 4] });
-      expect(getDrigOrder(1, "quarter").peaks.map((p) => p.signIndex)).toEqual([1, 2, 0]);
     });
 
     it("BPHS reading: 9th from the lagna, consecutive peaks, its listing and Sthira years", () => {
@@ -315,13 +283,13 @@ describe("Drig dasha", () => {
       });
       expect(r.order).toEqual([6, 4, 1, 10, 7, 9, 0, 3, 8, 11, 2, 5]);
       expect(r.years.map((y) => y.years)).toEqual([7, 8, 8, 8, 8, 7, 7, 7, 9, 9, 9, 9]);
-      expect(() => getDrigDasha({ longitudes: CHART, options: { start: "ninth", peaks: "quarter" } })).toThrow(RangeError);
+      expect(() => getDrigDasha({ longitudes: CHART, options: { start: "ninth" } })).toThrow(RangeError);
     });
 
     it("same-rule sub-periods rerun the selected Drig order from the parent sign", () => {
-      const r = getDrigDasha({ longitudes: CHART, options: { peaks: "quarter", listing: "own-peak", depth: 2 } });
-      expect(signs(r.periods[0].subPeriods)).toEqual(getDrigOrder(4, "quarter", "own-peak").order);
-      expect(signs(r.periods[1].subPeriods)).toEqual(getDrigOrder(0, "quarter", "own-peak").order);
+      const r = getDrigDasha({ longitudes: CHART, options: { peaks: "consecutive", listing: "bphs", depth: 2 } });
+      expect(signs(r.periods[0].subPeriods)).toEqual(getDrigOrder(4, "consecutive", "bphs").order);
+      expect(signs(r.periods[1].subPeriods)).toEqual(getDrigOrder(r.periods[1].signIndex, "consecutive", "bphs").order);
     });
   });
 });

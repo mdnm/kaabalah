@@ -2,6 +2,7 @@
 
 import { julianDayOf, mergeEphemerisUsage, type EphemerisUsage, type JyotishEphemeris, type NodeConvention } from "./bodies";
 import { calculateDhruvaChart } from "./dhruva";
+import { DVARA_BAHYA_DASHAS, getDvaraBahya, readDvaraSign, type DvaraBahya, type DvaraSignReading } from "./dvara-bahya";
 import { DEFAULT_NODE_CONVENTION, normalizeDegrees } from "./frames";
 import type { NakshatraFrame } from "./index";
 import { findActiveRasiDasha, getCaranavamsaDasha, getDrigDasha, type NineLongitudes, type RasiDashaDepth, type RasiDashaPeriod } from "./jaimini-dasha";
@@ -14,7 +15,8 @@ import {
   type RasiDashaRule,
 } from "./rasi-dashas";
 import { GRAHAS, type Graha } from "./relationships";
-import { getVarga } from "./vargas";
+import { getSecondStrength, type SecondStrength } from "./second-strength";
+import { getVarga, type VargaDivision } from "./vargas";
 
 export const KALACHAKRA_BALANCES = ["longitude", "time"] as const;
 /** The part of the Moon's pada already run: of its arc (default), or of the time the Moon spends in it. */
@@ -39,6 +41,8 @@ export interface RasiDashaChartInput {
   /** Manduka and Niryana by the Upadesa Sutras (default) or by BPHS. */
   rule?: RasiDashaRule;
   kalachakra?: { balance?: KalachakraBalance; continuation?: KalachakraContinuation; gatis?: KalachakraGatiRule };
+  /** Vargas whose signs are read (`vargas`, `transitions`). Default the rasi. */
+  divisions?: readonly VargaDivision[];
   /** Give the periods running at these instants, to the third level (the second in Kalachakra). */
   on?: readonly Date[];
   ephemeris?: JyotishEphemeris;
@@ -60,20 +64,42 @@ interface DashaResults {
   sva: ReturnType<typeof getSvaDasha>;
 }
 
+/** The sub-period of an outside sign: when the period it belongs to goes through its transition. */
+export interface RasiDashaPassage extends DvaraSignReading {
+  startJd: number;
+  endJd: number;
+}
+
+/** Door and outside of a running period, read in one varga (`DVARA_BAHYA_METHOD`). */
+export interface RasiDashaTransition {
+  level: "maha" | "antar";
+  count: DvaraBahya["count"];
+  dvara: DvaraSignReading;
+  bahya: RasiDashaPassage;
+  bahyaByZodiac: RasiDashaPassage;
+}
+
 export interface RasiDashaChart {
   frame: "tropical" | "lahiri";
   nakshatraFrame: NakshatraFrame;
   lagnaSignIndex: number;
   atmakaraka: Graha;
   dashas: Partial<DashaResults>;
-  /** With `on`: each dasha's running periods, maha first. */
-  active?: { date: Date; dashas: Partial<Record<RasiDashaId, { level: string; signIndex: number; sign: string; startJd: number; endJd: number }[]>> }[];
+  /** The signs of each varga in `divisions`: its lagna and the Second Source of Strength of the twelve signs, Aries first. */
+  vargas: { division: VargaDivision; lagnaSignIndex: number; secondStrength: SecondStrength[] }[];
+  /** With `on`: each dasha's running periods, maha first, and the transitions of the running maha and antar. */
+  active?: {
+    date: Date;
+    dashas: Partial<Record<RasiDashaId, { level: string; signIndex: number; sign: string; startJd: number; endJd: number }[]>>;
+    /** The nine dashas with years of variable length, in each varga of `divisions`. */
+    transitions: Partial<Record<RasiDashaId, { division: VargaDivision; periods: RasiDashaTransition[] }[]>>;
+  }[];
   ephemerisUsage: EphemerisUsage;
 }
 
 /** The rasi dashas of a birth chart. Needs a birth time. */
 export function getRasiDashaChart(input: RasiDashaChartInput): RasiDashaChart {
-  const { date, latitude, longitude, dashas = RASI_DASHA_IDS, frame = "tropical", nakshatraFrame = "dhruva", node = DEFAULT_NODE_CONVENTION, depth = 1, yearDays, rule, ephemeris = "swiss", strictEphemeris } = input;
+  const { date, latitude, longitude, dashas = RASI_DASHA_IDS, frame = "tropical", nakshatraFrame = "dhruva", node = DEFAULT_NODE_CONVENTION, divisions = [1], depth = 1, yearDays, rule, ephemeris = "swiss", strictEphemeris } = input;
   if (frame !== "tropical" && frame !== "lahiri") throw new Error('frame must be "tropical" or "lahiri"');
   if (nakshatraFrame !== "dhruva" && nakshatraFrame !== "lahiri") throw new Error('nakshatraFrame must be "dhruva" or "lahiri"');
   for (const id of dashas) if (!RASI_DASHA_IDS.includes(id)) throw new Error(`Unknown rasi dasha: ${String(id)}. Valid: ${RASI_DASHA_IDS.join(", ")}`);
@@ -145,8 +171,32 @@ export function getRasiDashaChart(input: RasiDashaChartInput): RasiDashaChart {
 
   const days = (input.on ?? []).map((on) => { const jd = julianDayOf(on); if (!Number.isFinite(jd)) throw new Error("Every date in `on` must be valid"); return { on, jd }; });
   const deep = days.length ? pick(3) : {};
+  const vargas = divisions.map((division) => ({
+    division, lagnaSignIndex: getVarga(ascendant, division).signIndex,
+    secondStrength: Array.from({ length: 12 }, (_, sign) => getSecondStrength(sign, longitudes, { division })),
+  }));
+  const transitionsOf = (chain: readonly RasiDashaPeriod[]) => vargas.map(({ division, lagnaSignIndex }) => ({
+    division,
+    periods: chain.slice(0, 2).map((period, i): RasiDashaTransition => {
+      const gate = getDvaraBahya(period.signIndex, i === 0 ? lagnaSignIndex : chain[0].signIndex);
+      const passage = (sign: number): RasiDashaPassage => {
+        const sub = period.subPeriods!.find((p) => p.signIndex === sign)!;
+        return { ...readDvaraSign(sign, longitudes, { division }), startJd: sub.startJd!, endJd: sub.endJd! };
+      };
+      return {
+        level: i === 0 ? "maha" : "antar", count: gate.count, dvara: readDvaraSign(gate.dvara, longitudes, { division }),
+        bahya: passage(gate.bahya), bahyaByZodiac: passage(gate.bahyaByZodiac),
+      };
+    }),
+  }));
   const active = days.map(({ on, jd }) => ({
     date: on,
+    transitions: Object.fromEntries(
+      DVARA_BAHYA_DASHAS.filter((id) => dashas.includes(id)).map((id) => {
+        const result = deep[id]!;
+        return [id, transitionsOf(findActiveRasiDasha(result.periods, (jd - birthJd) / (result.options.yearDays as number)))];
+      })
+    ),
     dashas: Object.fromEntries(
       dashas.map((id) => {
         const result = deep[id]!;
@@ -158,7 +208,7 @@ export function getRasiDashaChart(input: RasiDashaChartInput): RasiDashaChart {
     ),
   }));
   return {
-    frame, nakshatraFrame, lagnaSignIndex: lagnaSign, atmakaraka, dashas: pick(depth), ...(days.length ? { active } : {}),
+    frame, nakshatraFrame, lagnaSignIndex: lagnaSign, atmakaraka, dashas: pick(depth), vargas, ...(days.length ? { active } : {}),
     ephemerisUsage: mergeEphemerisUsage(dhruva.ephemerisUsage, lahiri.ephemerisUsage),
   };
 }

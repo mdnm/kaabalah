@@ -186,8 +186,6 @@ describe("getJaiminiChart", () => {
       options: { peaks: "first-peak", listing: "first-peak", years: "variable" },
     });
     expect(defaults.drig.order.slice(0, 4)).toEqual([10, 6, 3, 0]);
-    expect(getJaiminiChart({ ...instant, drig: { peaks: "direction" } }).drig)
-      .toMatchObject({ startBasis: { rule: "mars", marsSignIndex: 10 }, options: { peaks: "direction", listing: "first-peak" } });
     expect(chart.drig.startBasis).toEqual({ rule: "ninth", marsSignIndex: 10, lagnaSignIndex: 3 });
     expect(chart.drig.options).toMatchObject({
       depth: 2, yearDays: 360, antarOrder: "same-rule", listing: "bphs", peaks: "consecutive", years: "sthira",

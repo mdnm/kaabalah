@@ -22,7 +22,9 @@
 - The planet summary gives each graha's `combustion`. Combustion facts have a `phase`: `setting` or `rising`. Retrograde Mercury and Venus are always `setting`.
 - Added South and North Indian square charts (`generateJyotishChartSvg` in `kaabalah/visual`, `astrology:jyotish-chart`).
 - Added the ten remaining Jaimini rasi dashas: Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Trikona, Tara Arkamsa and Sva (`getAyaDasha` and so on), and `getRasiDashaChart` and `astrology:rasi-dashas`, which compute all twelve and the periods running on given dates.
+- Added the door and outside signs of the rasi dashas (`getDvaraBahya`, `readDvaraSign`), with the dates of each running period's transition (`transitions` in `getRasiDashaChart` and `astrology:rasi-dashas --on`), and the Second Source of Strength of a sign (`getSecondStrength`), in the rasi or any varga (`divisions`, `--division`).
 - **Breaking.** Rasi dashas run one round of twelve signs: `untilYears` and the `cycle` field of a period are removed from `getCaranavamsaDasha`, `getCharaDasha` and `getDrigDasha`, because no source gives a second round.
+- **Breaking.** `getDrigDasha`, `getDrigOrder` and `astrology:jaimini` no longer take `peaks: "direction"`, `peaks: "quarter"` or `listing: "own-peak"`, earlier reconstructions with no source. The default order and the BPHS options are unchanged.
 - Added `getRasiDashaSubject`, `listRasiDashaSubjects` and `getRasiDashasForVarga` (`astrology:rasi-dasha-subjects`): which of the twelve rasi dashas to read for an area of life.
 - Added `getBhavaPsychology`: the inner side of each bhava, from its goal and its kind of strength (`psychology` in `astrology:bhava-indications`).
 - The bhava readout gives each cusp's `nakshatra`, pada and lord.

@@ -695,7 +695,7 @@ The division list applies to padas, shares and focal bhavas. Upapada uses the se
 
 Three sign periods are returned. `caranavamsa` is the primary one: it starts at the navamsa lagna, or at its mirror when that sign is even, and always runs forward; the text output prints it as "Caranavamsa from <sign> (navamsa lagna <sign>)" with each sign's years. `chara` is the lagna-started Chara of the older reading. Each schedule covers one round of twelve signs.
 
-Drig follows the first-peak rule by default: it starts at Mars's sign, the first peak's nature sets one direction for the whole sequence, and each antar restarts the sequence from its parent sign. `--drig-peaks` is optional: `direction`, `quarter` and `consecutive` select earlier reconstructions (`consecutive` can repeat or omit signs), and `--drig-listing=own-peak|bphs` the earlier aspect orders. `--depth=2` and `--depth=3` opt into equal twelfths with `--antar-order=same-rule` or `bphs`.
+Drig follows the first-peak rule by default: it starts at Mars's sign, the first peak's nature sets one direction for the whole sequence, and each antar restarts the sequence from its parent sign. `--drig-peaks=consecutive` (which can repeat or omit signs) and `--drig-listing=bphs` give the BPHS order. `--depth=2` and `--depth=3` opt into equal twelfths with `--antar-order=same-rule` or `bphs`.
 
 First Strength (`firstStrength`, argala and the `bphs` antar order) compares the signs the lords occupy and ends with the count to the lord. `--lord-reading=lord` compares the lords themselves and `--lord-degrees=on` adds the lords' degrees before the count (both off by default: `--lord-reading=sign`, `--lord-degrees=off`). For the complete list run `kaabalah help astrology:jaimini --json`.
 
@@ -1628,7 +1628,7 @@ kaabalah astrology:bhavas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --division=a
 kaabalah astrology:jyotish-chart 1991-04-12 14:30 --lat=48.856 --lon=2.352 --style=north --division=9 --output=d9.svg --json
 ```
 
-`astrology:rasi-dashas <YYYY-MM-DD> <HH:MM> --lat --lon` computes the twelve rasi dashas, or those in `--dasha=trikona,sva`. `--on` gives the periods running on dates and `--depth` lists sub-periods. `--rule=bphs` takes Manduka and Niryana from BPHS; `--balance` and `--continuation` set the Kalachakra.
+`astrology:rasi-dashas <YYYY-MM-DD> <HH:MM> --lat --lon` computes the twelve rasi dashas, or those in `--dasha=trikona,sva`. `--on` gives the periods running on dates, with the door, outside and transition dates of the maha and antar, and `--depth` lists sub-periods. `--division=1,9` chooses the vargas whose signs are read (the Second Source of Strength is in `vargas`). `--rule=bphs` takes Manduka and Niryana from BPHS; `--balance` and `--continuation` set the Kalachakra.
 
 ```bash
 kaabalah astrology:rasi-dashas 1991-04-12 14:30 --lat=48.856 --lon=2.352 --on=2026-03-01 --json --compact --fields=active

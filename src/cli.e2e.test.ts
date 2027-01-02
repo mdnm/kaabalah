@@ -2674,6 +2674,10 @@ describe("chart facts commands", () => {
     expect(Object.keys(two.dashas)).toEqual(["sva", "niryana"]);
     expect(two.dashas.niryana.options.rule).toBe("bphs");
     expect(two.active).toBeUndefined();
+    const read = cli(["astrology:rasi-dashas", ...BR, "--dasha=aya,niryana", "--on=2026-03-01", "--division=1,9"]);
+    expect(read.vargas.map((v: any) => v.division)).toEqual([1, 9]);
+    expect(Object.keys(read.active[0].transitions)).toEqual(["aya"]);
+    expect(read.active[0].transitions.aya[1].periods.map((p: any) => p.level)).toEqual(["maha", "antar"]);
     cliError(["astrology:rasi-dashas", ...BR, "--dasha=narayana"], "INVALID_ARGUMENT");
     cliError(["astrology:rasi-dashas", ...BR, "--on=2026-02-30"], "INVALID_DATE");
   });

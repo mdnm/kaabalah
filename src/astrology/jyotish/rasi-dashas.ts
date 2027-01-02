@@ -34,7 +34,7 @@ export const RASI_DASHAS_METHOD = Object.freeze({
   svakendra: "2.4.11. Begin at the navamsa sign of the Atmakaraka: its four angles, then the four of the next sign, then of the one after, always forward. Sub-periods restart at the parent sign.",
   chatushtaya: "2.4.12. Of the lagna's four angles take the stronger of the two odd ones: the angles from it, then those of the next sign, then of the one after, forward. Sub-periods: the same rule from the stronger odd angle of the parent.",
   manduka: "2.4.15. Begin at the lagna, or at its mirror when it is even (as Caranavamsa): the six odd signs forward, then the six even ones from the next sign. Sub-periods: the same rule from the parent or its mirror. `rule: \"bphs\"` is the Mandooka dasha of BPHS 46: the stronger of the lagna and the 7th, 7, 8 and 9 years for movable, fixed and dual signs, by angles (`step: \"kendra\"`) or by trines (`\"trikona\"`), forward from an odd sign. From an even sign the text says backward without giving the order of the groups, and the one printed example starts elsewhere, so that case is left unresolved (`even-start`).",
-  niryana: "2.4.16-17. Begin at the 7th from the lagna, forward when it is odd and backward when even; nine years each. Sub-periods: the same rule, so they begin at the 7th from the parent. `rule: \"bphs\"` is the Shoola dasha of BPHS 46: the stronger of the 2nd and the 8th, by parity, 7, 8 and 9 years.",
+  niryana: "2.4.16-17. Begin at the 7th from the lagna, forward when it is odd and backward when even; nine years each. Sub-periods: the same rule, so they begin at the 7th from the parent; the one of the 8th sign from the parent, counted forward, is the turning point (`eighths`). `rule: \"bphs\"` is the Shoola dasha of BPHS 46: the stronger of the 2nd and the 8th, by parity, 7, 8 and 9 years.",
   yogardha: "2.4.19-20. Begin at the lagna, or at its mirror when it is even, always forward. Years are half the sum of the variable years and the fixed 7, 8 or 9. Sub-periods: the same rule from the parent or its mirror.",
   trikona: "2.4.24. The strongest of the lagna, the 5th and the 9th; its trines in the direction of its parity, then the trines of the next sign in that direction, and so on. Sub-periods restart at the parent sign itself, not at the strongest of its trines.",
   taraArkamsa: "2.4.25-27. The twelfth of its nakshatra the Sun stands in, counted from Saturn's sign, gives the first sign; then one sign at a time, odd forward and even backward. The nakshatra is the chart's (Dhruva by default), the signs the rasi's. Sub-periods restart at the parent sign, by its parity.",
@@ -201,19 +201,19 @@ export function getNiryanaDasha(
     /** BPHS only: the 8th counted forward (default) or backward from an even sign. */
     eighthCounting?: "forward" | "odd-even";
   }
-): RasiDashaResult<"niryana"> & { /** For each sign, the 8th from it in its own direction: the turning point of its period. */ eighths: Record<number, number> } {
+): RasiDashaResult<"niryana"> & { /** For each sign, the 8th from it, counted forward: its sub-period is the turning point of the sign's period. Not given for the BPHS rule. */ eighths?: Record<number, number> } {
   checkLongitudes(input.longitudes);
   const rule = checkOption(input.rule ?? "jaimini", RASI_DASHA_RULES, "rule");
   const eighthCounting = checkOption(input.eighthCounting ?? "forward", ["forward", "odd-even"] as const, "eighthCounting");
   const lagna = toSignIndex(input.lagnaSign);
-  const eighths = Object.fromEntries(twelve((i) => i).map((s) => [s, mod12(s + 7 * parityDirection(s))]));
   if (rule === "bphs") {
     bphsAntars(input);
     const pair = (s: number) => (eighthCounting === "odd-even" && s % 2 === 1 ? [mod12(s - 1), mod12(s - 7)] : [mod12(s + 1), mod12(s + 7)]);
     const pick = (s: number) => chosen(pair(s), input, consecutive, s);
-    return { ...build("niryana", input, pick(lagna), (s) => pick(s) ?? NO_ORDER, sthiraYears, RASI_DASHAS_METHOD.niryana, { rule, eighthCounting }, "bphs"), eighths };
+    return build("niryana", input, pick(lagna), (s) => pick(s) ?? NO_ORDER, sthiraYears, RASI_DASHAS_METHOD.niryana, { rule, eighthCounting }, "bphs");
   }
   const order = (s: number) => consecutive(mod12(s + 6));
+  const eighths = Object.fromEntries(twelve((i) => i).map((s) => [s, mod12(s + 7)]));
   const nine = (s: number): RasiDashaYears => ({ ...sthiraYears(s), years: 9, rule: "nine" });
   return { ...build("niryana", input, { ...order(lagna), from: lagna }, order, nine, RASI_DASHAS_METHOD.niryana, { rule }), eighths };
 }

@@ -116,6 +116,10 @@ describe("Niryana", () => {
     expect(of(3)).toBe("Cp Sg Sc Li Vi Le Cn Ge Ta Ar Pi Aq");
     expect(of(2)).toBe("Sg Cp Aq Pi Ar Ta Ge Cn Le Vi Li Sc");
   });
+  it("counts the turning point, the 8th sign, forward from odd and even signs alike", () => {
+    const { eighths } = getNiryanaDasha({ lagnaSign: 0, longitudes: CHART });
+    expect([eighths![3], eighths![1], eighths![4]]).toEqual([10, 8, 11]); // Cancer: Aquarius; Taurus: Sagittarius; Leo: Pisces
+  });
   it("gives the BPHS Shoola from the stronger of the 2nd and 8th", () => {
     const shoola = (lagnaSign: number, winner: number, eighthCounting?: "odd-even") => getNiryanaDasha({ lagnaSign, longitudes: CHART, rule: "bphs", eighthCounting, options: { strongerOfTwo: prefer(winner) } });
     expect(names(shoola(10, 11).order.slice(0, 3))).toBe("Pi Aq Cp");
@@ -184,6 +188,25 @@ describe("getRasiDashaChart", () => {
     for (const [id, chain] of Object.entries(active![0].dashas)) {
       expect(chain).toHaveLength(id === "kalachakra" ? 2 : 3);
       expect(chain!.every((p) => p.startJd <= 2461100.5 && 2461100.5 < p.endJd)).toBe(true);
+    }
+  });
+
+  it("dates the transition of the running maha and antar, in each varga from its own lagna", () => {
+    const on = new Date("2026-03-01T00:00:00Z");
+    const { active, vargas } = getRasiDashaChart({ ...birth, on: [on], divisions: [1, 9] });
+    expect(vargas.map((v) => [v.division, v.secondStrength.length])).toEqual([[1, 12], [9, 12]]);
+    const { transitions, dashas } = active![0];
+    expect(Object.keys(transitions).sort()).toEqual(["aya", "caranavamsa", "chatushtaya", "drig", "manduka", "sva", "svakendra", "trikona", "yogardha"]);
+    for (const [id, read] of Object.entries(transitions)) {
+      const chain = dashas[id as "aya"]!;
+      read!.forEach(({ periods }, v) => periods.forEach((t, i) => {
+        expect(t.dvara.signIndex).toBe(chain[i].signIndex);
+        const from = i === 0 ? vargas[v].lagnaSignIndex : chain[0].signIndex;
+        expect((from + 2 * (t.count - 1)) % 12).toBe(t.bahya.signIndex);
+        expect(t.bahya.startJd).toBeGreaterThanOrEqual(chain[i].startJd - 1e-6);
+        expect(t.bahya.endJd).toBeLessThanOrEqual(chain[i].endJd + 1e-6);
+        expect(t.bahya.endJd - t.bahya.startJd).toBeCloseTo((chain[i].endJd - chain[i].startJd) / 12, 6);
+      }));
     }
   });
 

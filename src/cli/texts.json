@@ -15,8 +15,8 @@
   "Chara direction, lagna-sign or ninth-pada": {"en": "Chara direction, lagna-sign or ninth-pada", "pt": "Direção de Chara, lagna-sign ou ninth-pada"},
   "Chara years, jaimini or bphs": {"en": "Chara years, jaimini or bphs", "pt": "Anos de Chara, jaimini ou bphs"},
   "Drig origin, mars or ninth": {"en": "Drig origin, mars or ninth", "pt": "Origem de Drig, mars ou ninth"},
-  "Drig peaks, first-peak, direction, quarter or consecutive": {"en": "Drig peaks, first-peak, direction, quarter or consecutive", "pt": "Picos de Drig, first-peak, direction, quarter ou consecutive"},
-  "Drig aspect order, first-peak, own-peak or bphs": {"en": "Drig aspect order, first-peak, own-peak or bphs", "pt": "Ordem dos aspectos de Drig, first-peak, own-peak ou bphs"},
+  "Drig peaks, first-peak or consecutive (BPHS)": {"en": "Drig peaks, first-peak or consecutive (BPHS)", "pt": "Picos de Drig, first-peak ou consecutive (BPHS)"},
+  "Drig aspect order, first-peak or bphs": {"en": "Drig aspect order, first-peak or bphs", "pt": "Ordem dos aspectos de Drig, first-peak ou bphs"},
   "Drig years, variable or sthira": {"en": "Drig years, variable or sthira", "pt": "Anos de Drig, variable ou sthira"},
   "--compare needs two sign names.": {"en": "--compare needs two sign names.", "pt": "--compare exige os nomes de dois signos."},
   "D{0} Upapada {1}": {"en": "D{0} Upapada {1}", "pt": "D{0} Upapada {1}"},
@@ -4912,7 +4912,7 @@
   "   vargas: {0}; karakas: {1}": {"en": "   vargas: {0}; karakas: {1}", "pt": "   vargas: {0}; karakas: {1}"},
   "The twelve Jaimini rasi dashas of a birth chart (Caranavamsa, Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Drig, Trikona, Tara Arkamsa and Sva), with the periods running on given dates": {"en": "The twelve Jaimini rasi dashas of a birth chart (Caranavamsa, Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Drig, Trikona, Tara Arkamsa and Sva), with the periods running on given dates", "pt": "As doze rasi dashas de Jaimini de um mapa natal (Caranavamsa, Aya, Svakendra, Chatushtaya, Manduka, Niryana, Kalachakra, Yogardha, Drig, Trikona, Tara Arkamsa e Sva), com os períodos em curso em datas dadas"},
   "Dashas to compute, comma-separated, or all": {"en": "Dashas to compute, comma-separated, or all", "pt": "Dashas a calcular, separadas por vírgulas, ou all"},
-  "Dates (YYYY-MM-DD, comma-separated) whose running periods to give, to the third level (the second in Kalachakra)": {"en": "Dates (YYYY-MM-DD, comma-separated) whose running periods to give, to the third level (the second in Kalachakra)", "pt": "Datas (YYYY-MM-DD, separadas por vírgulas) cujos períodos em curso mostrar, até o terceiro nível (o segundo na Kalachakra)"},
+  "Dates (YYYY-MM-DD, comma-separated) whose running periods to give, to the third level (the second in Kalachakra), with the door, outside and transition dates of the maha and antar": {"en": "Dates (YYYY-MM-DD, comma-separated) whose running periods to give, to the third level (the second in Kalachakra), with the door, outside and transition dates of the maha and antar", "pt": "Datas (YYYY-MM-DD, separadas por vírgulas) cujos períodos em curso mostrar, até o terceiro nível (o segundo na Kalachakra), com a porta, o lado de fora e as datas de transição do maha e do antar"},
   "Levels listed: 1 maha, 2 antar, 3 the next (Kalachakra has two)": {"en": "Levels listed: 1 maha, 2 antar, 3 the next (Kalachakra has two)", "pt": "Níveis listados: 1 maha, 2 antar, 3 o seguinte (a Kalachakra tem dois)"},
   "Manduka and Niryana by the Upadesa Sutras (jaimini) or by BPHS (bphs: Mandooka and Shoola)": {"en": "Manduka and Niryana by the Upadesa Sutras (jaimini) or by BPHS (bphs: Mandooka and Shoola)", "pt": "Manduka e Niryana pelos Upadesa Sutras (jaimini) ou pelo BPHS (bphs: Mandooka e Shoola)"},
   "Kalachakra balance at birth: longitude (the arc of the pada) or time (the time the Moon spends in it)": {"en": "Kalachakra balance at birth: longitude (the arc of the pada) or time (the time the Moon spends in it)", "pt": "Saldo da Kalachakra no nascimento: longitude (o arco do pada) ou time (o tempo que a Lua passa nele)"},
@@ -4920,5 +4920,7 @@
   "Days in a dasha year (default 365.2422)": {"en": "Days in a dasha year (default 365.2422)", "pt": "Dias em um ano de dasha (padrão 365,2422)"},
   "unresolved: the signs compared tie": {"en": "unresolved: the signs compared tie", "pt": "sem resolução: os signos comparados empatam"},
   "unresolved: no source gives the order from an even sign": {"en": "unresolved: no source gives the order from an even sign", "pt": "sem resolução: nenhuma fonte dá a ordem a partir de um signo par"},
+  "Vargas whose signs, doors and outsides to read: a supported division, a comma-separated list, or all": {"en": "Vargas whose signs, doors and outsides to read: a supported division, a comma-separated list, or all", "pt": "Vargas cujos signos, portas e lados de fora ler: uma divisão suportada, uma lista separada por vírgulas ou all"},
+  " (outside {0}, from {1})": {"en": " (outside {0}, from {1})", "pt": " (lado de fora {0}, a partir de {1})"},
   "\nRunning on {0}\n": {"en": "\nRunning on {0}\n", "pt": "\nEm curso em {0}\n"}
 }

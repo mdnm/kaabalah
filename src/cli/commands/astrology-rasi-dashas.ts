@@ -4,12 +4,13 @@ import { getFlagBool, isJsonMode } from "../runtime/args";
 import type { ExecutionContext } from "../runtime/execution";
 import { NODE_CONVENTION_NAMES } from "../runtime/astro-names";
 import { exitWithError } from "../runtime/errors";
-import { civilToUtcDate, enumList, enumValue, listOption, numberOption, stringOption } from "../runtime/options";
+import { civilToUtcDate, enumList, enumValue, listOption, numberOption, payloadValue, stringOption } from "../runtime/options";
 import { outputJson } from "../runtime/output";
 import { parseCivilDateInput } from "../runtime/validation";
 import type { Flags, InputPayload } from "../runtime/types";
 import { RASI_DASHA_IDS, getRasiDashaSubject, type RasiDashaId } from "../../astrology/jyotish/rasi-dasha-subjects";
 import { parseSingleChartRequest, withSwissEph } from "./astrology";
+import { parseDivisions } from "./astrology-extra";
 
 /** The twelve rasi dashas of a birth chart, and the periods running on given dates. */
 export async function cmdAstrologyRasiDashas(args: string[], flags: Flags, payload: InputPayload, ctx: ExecutionContext): Promise<void> {
@@ -27,6 +28,8 @@ export async function cmdAstrologyRasiDashas(args: string[], flags: Flags, paylo
   const rule = option("rule", ["jaimini", "bphs"] as const) ?? "jaimini";
   const balance = option("balance", ["longitude", "time"] as const) ?? "longitude";
   const continuation = option("continuation", ["next-pada", "same-pada", "none"] as const) ?? "next-pada";
+  const division = payloadValue(payload, "division");
+  const divisions = parseDivisions(typeof division === "number" ? String(division) : stringOption(flags, payload, "division", "division") ?? "1", flags);
   const on = (listOption(flags, payload, "on", "on") ?? []).map((d) => civilToUtcDate(parseCivilDateInput(d, flags), 12));
   const natal = await parseSingleChartRequest(args, flags, payload, ctx);
 
@@ -36,7 +39,7 @@ export async function cmdAstrologyRasiDashas(args: string[], flags: Flags, paylo
     const birth = await toUtcDate(natal.birthDate, natal.latitude, natal.longitude, natal.timeZoneSettings as never);
     const r = getRasiDashaChart({
       date: birth, latitude: natal.latitude, longitude: natal.longitude, dashas, frame, nakshatraFrame, node, depth, yearDays, rule,
-      kalachakra: { balance, continuation }, on, strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
+      kalachakra: { balance, continuation }, divisions, on, strictEphemeris: getFlagBool(flags, "strict-ephemeris"),
     });
     ctx.throwIfInterrupted();
     if (isJsonMode(flags)) {
@@ -45,7 +48,7 @@ export async function cmdAstrologyRasiDashas(args: string[], flags: Flags, paylo
           ...r,
           input: {
             natal: { date: natal.dateStr, time: natal.timeStr, lat: natal.latitude, lon: natal.longitude },
-            birthUtc: birth.toISOString(), timeNotice: natal.timeNotice, dashas, depth, signFrame: frame, nakshatraFrame, node, rule, balance, continuation,
+            birthUtc: birth.toISOString(), timeNotice: natal.timeNotice, dashas, depth, signFrame: frame, nakshatraFrame, node, rule, balance, continuation, divisions,
           },
         },
         flags
@@ -60,9 +63,13 @@ export async function cmdAstrologyRasiDashas(args: string[], flags: Flags, paylo
       const text = periods.map((p) => `${cliValue(p.sign)} ${day(p.startJd!)}`).join(", ");
       console.log(`\n${getRasiDashaSubject(id).name}: ${text || reason}`);
     }
+    const outside = (read?: { periods: { bahya: { sign: string; startJd: number } }[] }[]) => {
+      const bahya = read?.[0].periods[0]?.bahya;
+      return bahya ? cliText(" (outside {0}, from {1})", [cliValue(bahya.sign), day(bahya.startJd)]) : "";
+    };
     for (const a of r.active ?? []) {
       console.log(cliText("\nRunning on {0}\n", [a.date.toISOString().slice(0, 10)]));
-      for (const id of dashas) console.log(`  ${getRasiDashaSubject(id).name}: ${a.dashas[id]!.map((p) => cliValue(p.sign)).join(" / ") || "-"}`);
+      for (const id of dashas) console.log(`  ${getRasiDashaSubject(id).name}: ${a.dashas[id]!.map((p) => cliValue(p.sign)).join(" / ") || "-"}${outside(a.transitions[id])}`);
     }
     console.log();
   });

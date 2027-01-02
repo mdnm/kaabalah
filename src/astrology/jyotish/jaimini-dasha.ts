@@ -31,9 +31,9 @@ export const CHARA_YEAR_RULES = ["jaimini", "bphs"] as const;
 export type CharaYearRule = (typeof CHARA_YEAR_RULES)[number];
 export const DRIG_STARTS = ["mars", "ninth"] as const;
 export type DrigStart = (typeof DRIG_STARTS)[number];
-export const DRIG_PEAKS = ["first-peak", "direction", "quarter", "consecutive"] as const;
+export const DRIG_PEAKS = ["first-peak", "consecutive"] as const;
 export type DrigPeaks = (typeof DRIG_PEAKS)[number];
-export const DRIG_LISTINGS = ["first-peak", "own-peak", "bphs"] as const;
+export const DRIG_LISTINGS = ["first-peak", "bphs"] as const;
 export type DrigListing = (typeof DRIG_LISTINGS)[number];
 export const DRIG_YEAR_RULES = ["variable", "sthira"] as const;
 export type DrigYearRule = (typeof DRIG_YEAR_RULES)[number];
@@ -66,8 +66,8 @@ export const CHARA_DASHA_METHOD = Object.freeze({
 
 export const DRIG_DASHA_METHOD = Object.freeze({
   start: "Start at the sign Mars occupies; the planet is not read as a house number. The ninth from the lagna is an option.",
-  peaks: "First peak (default): the sign of the first peak sets one direction for the whole sequence, forward for movable signs, backward for fixed signs, and by parity for dual signs (Gemini and Sagittarius forward, Virgo and Pisces backward). The second and third peaks are the next two signs in that direction. The other options are earlier reconstructions: direction goes backward from fixed starts and forward otherwise, quarter wraps forward within the start's group of three signs from Aries, and consecutive always goes forward and can repeat and omit signs.",
-  listing: "Each peak is followed by the three signs it aspects by sign. First peak (default): nearest first in the first peak's direction, for every peak. Own peak uses each peak's own direction (fixed backward, movable and dual by parity). BPHS runs backward for movable, forward for fixed and by parity for dual signs.",
+  peaks: "First peak (default): the sign of the first peak sets one direction for the whole sequence, forward for movable signs, backward for fixed signs, and by parity for dual signs (Gemini and Sagittarius forward, Virgo and Pisces backward). The second and third peaks are the next two signs in that direction. Consecutive is the BPHS reading: always forward, so it can repeat and omit signs.",
+  listing: "Each peak is followed by the three signs it aspects by sign. First peak (default): nearest first in the first peak's direction, for every peak. BPHS runs backward for movable, forward for fixed and by parity for dual signs.",
   years: "Variable (default): count forward from the sign to its ordinary lord, 12 for the same sign, as in the other variable rasi dashas; the count is never reversed. Sthira assigns 7, 8 and 9 years to movable, fixed and dual signs.",
   subPeriods: Object.freeze({
     ...SUB_PERIODS,
@@ -651,12 +651,10 @@ export function getDrigOrder(start: JaiminiDashaSign, peaks: DrigPeaks = "first-
   checkOption(peaks, DRIG_PEAKS, "peaks");
   checkOption(listing, DRIG_LISTINGS, "listing");
   const firstPeakDirection = drigDirection(s);
-  const quarter = s - (s % 3);
-  const step = peaks === "first-peak" ? firstPeakDirection : peaks === "direction" && getModality(s) === "fixed" ? -1 : 1;
-  const peakSigns = [0, 1, 2].map(i =>
-    peaks === "quarter" ? quarter + ((s - quarter + i) % 3) : mod12(s + step * i));
+  const step = peaks === "first-peak" ? firstPeakDirection : 1;
+  const peakSigns = [0, 1, 2].map((i) => mod12(s + step * i));
   const peakList: DrigPeak[] = peakSigns.map((p) => {
-    const direction = listing === "first-peak" ? firstPeakDirection : listingDirection(p, listing);
+    const direction = listing === "first-peak" ? firstPeakDirection : bphsListingDirection(p);
     const aspected = getRasiDrishti(p)
       .map((t) => t.signIndex)
       .sort((x, y) => mod12(direction * (x - p)) - mod12(direction * (y - p)));
@@ -676,12 +674,10 @@ function drigDirection(sign: number): 1 | -1 {
   return modality === "movable" ? 1 : modality === "fixed" ? -1 : parityDirection(sign);
 }
 
-function listingDirection(sign: number, listing: Exclude<DrigListing, "first-peak">): 1 | -1 {
+/** BPHS: movable backward, fixed forward, dual by parity. */
+function bphsListingDirection(sign: number): 1 | -1 {
   const modality = getModality(sign);
-  if (listing === "own-peak") return modality === "fixed" ? -1 : parityDirection(sign);
-  if (modality === "movable") return -1;
-  if (modality === "fixed") return 1;
-  return parityDirection(sign);
+  return modality === "movable" ? -1 : modality === "fixed" ? 1 : parityDirection(sign);
 }
 
 export interface DrigDashaResult {
