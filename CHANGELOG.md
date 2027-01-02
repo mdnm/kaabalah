@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 8.17.0 - 2027-01-02
 
 - `sunOrigin` is optional and defaults to `"birth"` in `calculateTimeLagnas`, `getTimeLagnas`, `getYogadaChart` and `getJaiminiChart`: the Bhava, Hora and Ghatika lagnas advance from the Sun at the birth moment. `astrology:jaimini` no longer requires `--sun-origin`. Use `sunOrigin: "sunrise"` (`--sun-origin=sunrise`) to start from the Sun at sunrise. Calls that already pass `sunOrigin` give the same results.
 - **Changed results.** The Dhruva nakshatras are anchored on the Galactic Center as it stands in the sky. The earlier anchor was the 1958 origin of galactic coordinates, 43 arcseconds from Sgr A* in right ascension, and it left out the nutation and the annual aberration that the planets' positions include. `DHRUVA_CONSTANTS` has the measured position and proper motion of Sgr A*, and the anchor is now an apparent place of date like the bodies. Nakshatra positions move by up to 87 arcseconds. Between 1950 and 2050 the Moon changes nakshatra in about 1 chart in 1,000 and pada in 4 in 1,000, and Vimshottari dates move by a median of 4 days and at most about 13. Mudda dates and everything else read from Dhruva nakshatras move with them. `getDhruvaOrigin(jd, { constants, tracker })` takes an options object and needs Swiss Ephemeris; `gcRightAscensionOfDate` is the apparent right ascension.
