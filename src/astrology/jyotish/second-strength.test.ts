@@ -38,5 +38,12 @@ describe("Second Source of Strength", () => {
     // 15 degrees of Cancer is Scorpio in the navamsa: Jupiter and Mercury join it there.
     expect(getSecondStrength(7, CHART, { division: 9 }).factors.filter((f) => f.by === "join").map((f) => f.role)).toEqual(["jupiter", "mercury"]);
   });
+  it("marks a combust factor and still counts it", () => {
+    const fact = { separation: 4, method: "setting", orb: 11, withinOrb: true, exempt: false, nashta: true } as const;
+    const r = getSecondStrength(8, { ...CHART, jupiter: at(8) }, { combustion: { jupiter: fact } });
+    expect(r.factors.every((f) => f.combust && f.sunSeparation === 4)).toBe(true);
+    expect(r.count).toBe(2);
+    expect(of(8, { jupiter: at(8) }).factors[0]).not.toHaveProperty("combust");
+  });
   it("refuses a bad sign", () => { expect(() => getSecondStrength(12, CHART)).toThrow(RangeError); });
 });

@@ -1,6 +1,6 @@
 /** Ephemeris wrapper for the twelve rasi dashas: placements, lagna, Atmakaraka and nakshatras of a birth moment. Requires Swiss Ephemeris. */
 
-import { julianDayOf, mergeEphemerisUsage, type EphemerisUsage, type JyotishEphemeris, type NodeConvention } from "./bodies";
+import { EphemerisTracker, julianDayOf, mergeEphemerisUsage, type EphemerisUsage, type JyotishEphemeris, type NodeConvention } from "./bodies";
 import { calculateDhruvaChart } from "./dhruva";
 import { DVARA_BAHYA_DASHAS, getDvaraBahya, readDvaraSign, type DvaraBahya, type DvaraSignReading } from "./dvara-bahya";
 import { DEFAULT_NODE_CONVENTION, normalizeDegrees } from "./frames";
@@ -15,6 +15,7 @@ import {
   type RasiDashaRule,
 } from "./rasi-dashas";
 import { GRAHAS, type Graha } from "./relationships";
+import { getPrimeVerticalFacts } from "./prime-vertical";
 import { getSecondStrength, type SecondStrength } from "./second-strength";
 import { getVarga, type VargaDivision } from "./vargas";
 
@@ -171,9 +172,11 @@ export function getRasiDashaChart(input: RasiDashaChartInput): RasiDashaChart {
 
   const days = (input.on ?? []).map((on) => { const jd = julianDayOf(on); if (!Number.isFinite(jd)) throw new Error("Every date in `on` must be valid"); return { on, jd }; });
   const deep = days.length ? pick(3) : {};
+  const tracker = new EphemerisTracker(ephemeris, strictEphemeris);
+  const combustion = getPrimeVerticalFacts(birthJd, latitude, longitude, ephemeris, tracker).conditions.nashta;
   const vargas = divisions.map((division) => ({
     division, lagnaSignIndex: getVarga(ascendant, division).signIndex,
-    secondStrength: Array.from({ length: 12 }, (_, sign) => getSecondStrength(sign, longitudes, { division })),
+    secondStrength: Array.from({ length: 12 }, (_, sign) => getSecondStrength(sign, longitudes, { division, combustion })),
   }));
   const transitionsOf = (chain: readonly RasiDashaPeriod[]) => vargas.map(({ division, lagnaSignIndex }) => ({
     division,
@@ -181,10 +184,10 @@ export function getRasiDashaChart(input: RasiDashaChartInput): RasiDashaChart {
       const gate = getDvaraBahya(period.signIndex, i === 0 ? lagnaSignIndex : chain[0].signIndex);
       const passage = (sign: number): RasiDashaPassage => {
         const sub = period.subPeriods!.find((p) => p.signIndex === sign)!;
-        return { ...readDvaraSign(sign, longitudes, { division }), startJd: sub.startJd!, endJd: sub.endJd! };
+        return { ...readDvaraSign(sign, longitudes, { division, combustion }), startJd: sub.startJd!, endJd: sub.endJd! };
       };
       return {
-        level: i === 0 ? "maha" : "antar", count: gate.count, dvara: readDvaraSign(gate.dvara, longitudes, { division }),
+        level: i === 0 ? "maha" : "antar", count: gate.count, dvara: readDvaraSign(gate.dvara, longitudes, { division, combustion }),
         bahya: passage(gate.bahya), bahyaByZodiac: passage(gate.bahyaByZodiac),
       };
     }),
@@ -209,6 +212,6 @@ export function getRasiDashaChart(input: RasiDashaChartInput): RasiDashaChart {
   }));
   return {
     frame, nakshatraFrame, lagnaSignIndex: lagnaSign, atmakaraka, dashas: pick(depth), vargas, ...(days.length ? { active } : {}),
-    ephemerisUsage: mergeEphemerisUsage(dhruva.ephemerisUsage, lahiri.ephemerisUsage),
+    ephemerisUsage: mergeEphemerisUsage(dhruva.ephemerisUsage, lahiri.ephemerisUsage, tracker.usage()),
   };
 }

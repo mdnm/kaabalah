@@ -62,7 +62,7 @@ export * from "./rasi-dashas";
 export * from "./kalachakra";
 export * from "./rasi-dasha-chart";
 export { DVARA_BAHYA_DASHAS, DVARA_BAHYA_METHOD, getDvaraBahya, readDvaraSign, type DvaraBahya, type DvaraBody, type DvaraInfluence, type DvaraReadingOptions, type DvaraSignReading } from "./dvara-bahya";
-export { SECOND_STRENGTH_METHOD, getSecondStrength, type SecondStrength, type SecondStrengthFactor, type SecondStrengthGrade, type SecondStrengthOptions, type SecondStrengthRole } from "./second-strength";
+export { SECOND_STRENGTH_METHOD, getSecondStrength, type CombustionFacts, type SecondStrength, type SecondStrengthFactor, type SecondStrengthGrade, type SecondStrengthOptions, type SecondStrengthRole } from "./second-strength";
 export * from "./prime-vertical";
 export * from "./brightness";
 export {

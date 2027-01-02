@@ -196,6 +196,9 @@ describe("getRasiDashaChart", () => {
     const { active, vargas } = getRasiDashaChart({ ...birth, on: [on], divisions: [1, 9] });
     expect(vargas.map((v) => [v.division, v.secondStrength.length])).toEqual([[1, 12], [9, 12]]);
     const { transitions, dashas } = active![0];
+    // The Moon to Saturn carry their combustion in every varga, the Sun and the nodes none.
+    const seen = Object.values(transitions).flatMap((r) => r!.flatMap((v) => v.periods.flatMap((t) => t.dvara.influences)));
+    for (const i of seen) expect(i.combust !== undefined).toBe(!["sun", "rahu", "ketu"].includes(i.body));
     expect(Object.keys(transitions).sort()).toEqual(["aya", "caranavamsa", "chatushtaya", "drig", "manduka", "sva", "svakendra", "trikona", "yogardha"]);
     for (const [id, read] of Object.entries(transitions)) {
       const chain = dashas[id as "aya"]!;
